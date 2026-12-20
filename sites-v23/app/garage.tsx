@@ -1,7 +1,7 @@
 import {privateInfo} from "./data"
 import {Workshop} from "./Street"
 import {useState} from "react"
-import {Gauge,Droplet,Plus,ChevronRight,Camera,TriangleAlert,Check} from "lucide-react"
+import {Gauge,Droplet,Plus,ChevronRight,Camera,TriangleAlert} from "lucide-react"
 import {bike,Task,garageTypes,garageJa,expenseJa,expenseNames} from "./data"
 import {L,n,jp} from "./language"
 export function Garage({arrival,suit,motor,all,l,ja,edit,add,service:cycle,extras}:{arrival?:"left"|"right",suit:number,motor:number,extras:React.ReactNode,service:React.ReactNode,all:Task[],l:L,ja:boolean,edit:(t:Task)=>void,add:(kind:number)=>void}){
