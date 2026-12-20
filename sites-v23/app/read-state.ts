@@ -1,0 +1,37 @@
+import type {EventRow} from "./data"
+
+export type ReadIssue = "auth"|"timeout"|"service"|"format"|"network"
+
+export function readIssue(status:number, aborted:boolean, invalid:boolean):ReadIssue {
+ if(aborted)return "timeout"
+ if(status===401||status===403)return "auth"
+ if(status>=400)return "service"
+ return invalid?"format":"network"
+}
+
+export function mergeRead(base:EventRow[],after:number,value:unknown):EventRow[]{
+ const delta=value as {after?:unknown,delta?:unknown}
+ if(after && (after!==base.length || delta?.after!==after))throw Error("offset")
+ const rows=after?delta?.delta:value
+ if(!Array.isArray(rows)||(!after&&rows.length<base.length))throw Error("revision")
+ // Only incoming rows need checking. An empty delta preserves the memoized replay.
+ for(const e of rows){
+  if(typeof e?.task?.id!=="string"||!e.task.id||typeof e.stamp!=="string"||!e.stamp)throw Error("event")
+  if(e.snap!=null&&!Array.isArray(e.snap))throw Error("snapshot")
+ }
+ return after?(rows.length?base.concat(rows):base):rows
+}
+
+export function isCurrent(token:number,latest:number,locked:boolean,base:EventRow[],current:EventRow[]){
+ return token===latest&&!locked&&base===current
+}
+
+export type Daily = {day:string,rev:number}
+export function validDays(value:unknown):value is Daily[]{
+ return Array.isArray(value)&&value.every(d=>typeof d?.day==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d.day)&&Number.isSafeInteger(d.rev)&&d.rev>=0)
+}
+
+export function coverage(current:number,latest:Daily|undefined){
+ if(!latest)return "empty"
+ return current===latest.rev?"equal":current>latest.rev?"behind":"ahead"
+}

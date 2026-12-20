@@ -1,3 +1,4 @@
+import {coverage,validDays} from "./read-state"
 import {pack,unpack,restorePhotos} from "./portable"
 import {useState,useEffect,useRef} from "react"
 import {Archive,Download,Upload,Undo2,Lock,RefreshCw,Clock,ShieldCheck,TriangleAlert} from "lucide-react"
@@ -8,7 +9,7 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<{op:string,source:any,label:string,rev:number}|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
  const file=useRef<HTMLInputElement>(null)
  const rev=log.length,last=lastAward(log)
- useEffect(()=>{let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();let b=await r.json() as typeof days;if(live){B(b);H(1)}}).catch(()=>H(-1))
+ useEffect(()=>{let live=true;H(0);B([]);fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b:unknown=await r.json();if(!validDays(b))throw Error();if(live){B(b);H(1)}}).catch(()=>{if(live)H(-1)})
  try{Z(JSON.parse(localStorage.getItem(key)||"null")?.when||"")}catch{}return()=>{live=false}},[rev])
  const ask=(op:string,source:any,label:string)=>{N("");P({op,source,label,rev})}
  async function confirm(){
@@ -53,7 +54,13 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  }catch{N(l("离线服务尚不可用，请在独立浏览器重新打开后重试。","オフライン機能が使えません。ブラウザで再度開いてください。"))}finally{W(false)}
  }
  return <section className="vault"><h3><ShieldCheck/>{l("存档保护","セーブ保護")}</h3>
- <small>{status===-1?l("自动备份未核实","自動保存未確認"):status===0?l("正在核对…","確認中…"):l("最近备份 ","最新バックアップ ")+days[0]?.day+" · REV "+days[0]?.rev}</small>
+ <small>{status===-1?l("自动备份未核实","自動保存未確認"):status===0?l("正在核对…","確認中…"):!days.length?l("暂无每日备份","日次バックアップなし"):l("最近备份 ","最新バックアップ ")+days[0].day+" · REV "+days[0].rev}</small>
+ {status===1&&days.length>0&&<small>{l("当前版本 ","現在の版 ")}REV {rev} · {{
+ equal:l("版本一致","版が一致"),
+ behind:l("后续变更未包含在此备份中","以降の変更はこの保存分に含まれません"),
+ ahead:l("备份版本较新，请刷新","保存版の方が新しいため再読込してください"),
+ empty:""
+ }[coverage(rev,days[0])]}</small>}
  <p>{l("保留每天首次备份，日内变更按版本恢复。无访问且后台未运行的日期不生成副本。","毎日の初回分を保持。変更は版ごとに復元。アクセスも定期実行もない日は作成されません。")}</p>
  <div className="pair"><button className="add" disabled={working} onClick={()=>download()}><Download/>{l("记录 JSON","記録 JSON")}</button><button className="add" onClick={()=>file.current?.click()}><Upload/>{l("导入","読込")}</button></div>
  <button className="add" disabled={working} onClick={()=>download(true)}>{l("完整导出 · 含照片","写真付きで保存")}</button><small>{l("备份未加密，含个人资料和账本。含照片请选 .tgbackup，妥善保管。","暗号化されていません。写真付きは .tgbackup を選択し、安全に保管してください。")}</small>

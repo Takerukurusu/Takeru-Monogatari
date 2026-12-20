@@ -1,11 +1,12 @@
 "use client"
+import {isCurrent,mergeRead,readIssue,type ReadIssue} from "./read-state"
 import {reconcile} from "./reconcile"
 import {Chronicle} from "./Chronicle"
 import {dress,effect,Ambience,Kitty,Opening,Wardrobe,outfit,wake,RIDING_OUTFIT} from "./World"
 import {Emblem} from "./Emblem"
 import {Gate,StartTour} from "./showcase"
 import {Pathways,Photo,Memoir,GarageExtras,Sprites,Weather,useSky} from "./collection"
-import {useEffect,useState,useRef} from "react"
+import {useEffect,useState,useRef,useMemo} from "react"
 import {Swords,UserRound,Backpack,Trophy,BookMarked,Plus,X,Check,ChevronDown,ChevronRight,Archive,Eye,EyeOff,CalendarDays,Shield,MapPin,Save,Coins,Medal,Music,Users,History,Flag,Target,Bike,ChevronLeft,SlidersHorizontal,Settings,Clock,Globe,Star,Lock,Compass,NotebookPen,ScrollText,CloudCheck,RefreshCw,Volume2,TriangleAlert,Languages,House} from 'lucide-react'
 import {Task,blank,seed,EventRow,restore,cats,groups,actions,states,bike,garageJa,garageTypes,spent} from "./data"
 import {stats,statsJ,dateJ,jp,n,cnPrefs,prefs} from "./language"
@@ -33,7 +34,7 @@ async function reverseLatest(){
  try{
  const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"version",...undo})})
  if(!r.ok)throw Error()
- L(await r.json() as EventRow[]);FX("");T(l("已撤销本次操作","取り消しました"))
+ acceptWrite(await r.json() as EventRow[]);FX("");T(l("已撤销本次操作","取り消しました"))
  }catch{T(l("撤销未确认，请查看最新记录","履歴を確認してください"))}
  finally{Undo(null);lock.current=false;saving.current=false;A(false);load()}
 }
@@ -57,7 +58,7 @@ const labels=ja?["在留・行政手続き","仕事・在留資格","日本語�
 const kinds=ja?["メイン","デイリー","ウィークリー","サブ","期間限定","発生待ち","計画","中止"]:groups
 const state=ja?["未着手","進行中","クリア","要確認"]:states,action=ja?["対応不要","手続き","要返信"]:actions
 const filters=l("全部 近期 即将到期 需我处理 逾期 已完成 已归档","すべて 直近 期限間近 要対応 期限超過 クリア 保管済み").split(" ")
-const {all,paid,exp,lv,progress,sp}=restore(log,today),at=(id:string)=>all.find(t=>t.id===id)!,car=bike(all),cash=at("r2-0"),profile=at("r1-0"),chapter=at("r1-3"),plan=at("sp-plan"),sync=at("sync-check"),free=sp-spent(plan).reduce((a,b)=>a+b,0),tasks=all.filter(t=>!t.section&&(t.id!=="q8"||school(today,all)===1||t.arch)),live=tasks.filter(t=>t.kind!==7&&!t.arch&&t.status!==2)
+const {all,paid,exp,lv,progress,sp}=useMemo(()=>restore(log,today),[log,today]),at=(id:string)=>all.find(t=>t.id===id)!,car=bike(all),cash=at("r2-0"),profile=at("r1-0"),chapter=at("r1-3"),plan=at("sp-plan"),sync=at("sync-check"),free=sp-spent(plan).reduce((a,b)=>a+b,0),tasks=all.filter(t=>!t.section&&(t.id!=="q8"||school(today,all)===1||t.arch)),live=tasks.filter(t=>t.kind!==7&&!t.arch&&t.status!==2)
 const props={all,log,today,l,ja,open}
 const suit=outfit(opts.wear,+today.slice(5,7))
 useEffect(()=>{if(!opts.amb&&!opts.motor)return;const start=()=>wake();window.addEventListener("pointerup",start);return()=>window.removeEventListener("pointerup",start)},[opts.amb,opts.motor])
@@ -77,21 +78,35 @@ const sub=[0,0,1,2,3,4,7,-1,-1,6,5,-1,-1,-1,15][view]
 const currentLog=useRef(log)
 currentLog.current=log
 const lastDay=useRef("")
+const [issue,setIssue]=useState<ReadIssue>("network")
+const reason={
+ auth:l("登录状态或访问权限需确认","ログインとアクセス権をご確認ください"),
+ timeout:l("读取超时","読み込みがタイムアウトしました"),
+ service:l("服务暂时无法响应","サービスが応答しません"),
+ format:l("存档响应格式或版本异常","データ形式または版が一致しません"),
+ network:l("网络连接中断","通信できません")
+}[issue]
+function acceptWrite(a:EventRow[]){
+ request.current++
+ currentLog.current=a
+ L(a)
+}
 async function load(){
  const token=++request.current,base=currentLog.current,day=dateJ()
  const after=lastDay.current===day?base.length:0
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000)
+ let status=0,invalid=false
  try{
  const r=await fetch(after?"/api?after="+after:"/api",{cache:"no-store",signal:controller.signal})
+ status=r.status
  if(!r.ok)throw Error()
- const data=await r.json() as {after:number,delta:EventRow[]}|EventRow[]
- if(lock.current||request.current!==token)return
- if(Array.isArray(data)?after!==0:!after||data.after!==after||!Array.isArray(data.delta))throw Error()
- const a:EventRow[]=Array.isArray(data)?data:data.delta.length?base.concat(data.delta):base
- if(!Array.isArray(a)||a.length<base.length||a.some(e=>!e?.task?.id||!e.stamp))throw Error()
+ const data:unknown=await r.json()
+ if(!isCurrent(token,request.current,lock.current,base,currentLog.current))return
+ invalid=true
+ const a=mergeRead(base,after,data)
  lastDay.current=day
  L(old=>old.length>a.length?old:a);R(true);W(false);Read(new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Tokyo"}))
- }catch{if(request.current===token&&!lock.current)W(true)}finally{clearTimeout(timer)}
+ }catch(error){if(isCurrent(token,request.current,lock.current,base,currentLog.current)){setIssue(readIssue(status,controller.signal.aborted,invalid||error instanceof SyntaxError));W(true)}}finally{clearTimeout(timer)}
 }
 useEffect(()=>{if(location.hash==="#garage")V(6);if(location.hash==="#settings")V(7);try{Opt({...def,motion:!matchMedia("(prefers-reduced-motion: reduce)").matches,...JSON.parse(localStorage.getItem("mou5")||"{}")})}catch{};if("serviceWorker"in navigator&&process.env.NODE_ENV==="production")navigator.serviceWorker.register("/mou-sw.js",{updateViaCache:"none"}).catch(()=>{});Year(+dateJ().slice(0,4))},[])
 useEffect(()=>{document.documentElement.lang=ja?"ja":"zh-CN";document.body.classList.toggle("still",!opts.motion)},[opts])
@@ -143,7 +158,7 @@ async function recheck(){
  if(conflicts.length)Collision({local:edit,fields:conflicts})
  E(result)
  }
- L(a);H("review")
+ acceptWrite(a);H("review")
  }catch{H("conflict")}finally{A(false)}
 }
 async function save(input:Task[]){
@@ -166,7 +181,7 @@ async function save(input:Task[]){
  if(!r.ok)throw Error(r.status===409?"conflict":r.status>=500?"storage":"invalid")
  const a=await r.json() as EventRow[],saved=restore(a),gain=saved.exp-exp
  Undo(a.length>log.length&&a.slice(log.length).every(e=>e.stamp===a[log.length].stamp)?{rev:a.length,source:log.length}:null)
- W(false);L(a);E(null);Y(false);P([]);lock.current=false
+ W(false);acceptWrite(a);E(null);Y(false);P([]);lock.current=false
  if(opts.sound)tap(opts.volume,gain?750:410);const rank=Math.max(0,...a.slice(log.length).map(e=>e.award||0));Grade(rank)
  if(rank>=80||saved.lv>lv)FX((saved.lv>lv?"LEVEL UP · ":"")+(rank>=2000?"SS":rank>=500?"S":rank>=200?"A":rank>=80?"B":rank>=30?"C":"D")+"  +"+gain+" EXP")
  else T(gain?"+"+gain+" EXP":l("已保存","保存しました"))
@@ -227,7 +242,7 @@ function dateJor(id:string){let prev=seed.find(a=>a.id===id)?.status,d="";for(co
 return <><Select items={years.map(String)} v={years.indexOf(year)} set={i=>Year(years[i])} label={menu[12]}/><section><h3>{year} · {l("年度足迹","年間の歩み")}</h3><h2>{done.length} {l("项完成","件クリア")}</h2><p>{l("本站新增结算","サイトでの獲得分")}　+{n(gain)} EXP</p><small>{l("按完成时间或原始日期统计，未标日期的历史事项不计。历史经验已含在初始存档中。","完了日または元の記録日があるものを集計。過去の経験値は初期記録に含まれます。")}</small></section><YearView log={log} year={year} ja={ja} l={l}/>{labels.map((c,i)=>done.some(a=>a.cat===i)&&<details className="panel" key={i}><summary>{c}<em>{done.filter(a=>a.cat===i).length}</em><ChevronDown/></summary>{done.filter(a=>a.cat===i).map((t,j)=><p key={t.id+j}>{t.date}　{title(t)}</p>)}</details>)}</>}
 function settings(){return <><StartTour ja={ja}/><details className="panel"><summary>{l("环境与车辆音效","環境・車両音")}</summary>{(["amb","motor"] as const).map(k=><label key={k}>{k==="amb"?l("环境与墨团","環境と墨団"):l("V161S 发动机","エンジン")} · {opts[k]}%<input type="range" min="0" max="100" value={opts[k]} onChange={e=>{wake();set({[k]:+e.target.value})}} onPointerUp={()=>effect(k==="amb"?"wind":"engine",opts[k])}/></label>)}</details>{opts.sound&&<section><label>{l("按键音量","音量")} · {opts.volume}%<input type="range" min="0" max="100" value={opts.volume} onChange={e=>set({volume:+e.target.value})} onPointerUp={()=>tap(opts.volume)}/></label></section>}<section><Weather on={opts.sky} set={()=>set({sky:!opts.sky})} l={l}/>{opts.sky&&<small>{code===null?l("本地场景","標準背景"):skyFx===2?l("雨景","雨"):l("普通街景","通常の街並み")}</small>}<button className="line" onClick={()=>set({sprites:!opts.sprites})}>{l("街头角色","街のキャラ")}<em>{opts.sprites?"ON":"OFF"}</em></button></section><details className="panel"><summary><Languages/>{l("语言","言語")}<em>{["中文","日本語","日本語＋中文"][opts.lang]}</em><ChevronDown/></summary><div className="chips">{["中文","日本語","日本語＋中文"].map((s,i)=><button key={i} className={opts.lang===i?"chosen":""} onClick={()=>set({lang:i})}>{s}</button>)}</div><small>{l("新文字未翻译时显示原文，已翻译内容即时切换。","翻訳のない項目は原文を表示します。")}</small>{study&&<p>実績（じっせき）· 成就<br/>期限（きげん）· 期限<br/>要確認（ようかくにん）· 待确认<br/>走行距離（そうこうきょり）· 行驶里程</p>}</details><section><h3>{l("成田场景","成田の風景")}</h3><div className="pair"><label>{l("时间","時間帯")}<Select items={l("东京时间 黎明·住宅区 白昼·机场 黄昏·站前 夜晚·便利店 深夜·表参道","東京時間 朝·住宅街 昼·空港 夕·駅前 夜·コンビニ 深夜·表参道").split(" ")} v={opts.theme} set={theme=>set({theme})} label="JST"/></label><label>{l("环境特效","エフェクト")}<Select items={l("季节 花瓣 雨 落叶 关闭","季節 花びら 雨 落ち葉 なし").split(" ")} v={opts.weather>=4?4:opts.weather} set={weather=>set({weather:weather===4?5:weather,sky:false})} label={l("环境","天候")}/></label></div><small>{l("手动选择特效会关闭天气联动。","手動選択で天気連動を解除します。")}</small>
 {(["motion","sound"] as const).map((k,i)=><button key={k} className="line" onClick={()=>{set({[k]:!opts[k]});if(i&&!opts.sound)tap(opts.volume)}}>{i?<Volume2/>:<Star/>}{i?l("按键音","操作音"):l("场景动画","アニメーション")}<em>{opts[k]?"ON":"OFF"}</em></button>)}</section><section><button className="line" onClick={toggleAlerts}><Clock/>{l("本机提醒","端末通知")}<em>{opts.alerts?"ON":"OFF"}</em></button><small>{l("仅在应用打开检查时、存在明天前的日程或保养提醒时触发，每天最多一次。关闭应用后不推送。","起動中に翌日までの予定や整備があれば1日1回まで通知。終了中の配信はありません。")}</small></section></>}
-function slot(){return <><section><h3><Save/>SAVE SLOT 001<em>REV {log.length}</em></h3><p>Lv. {lv}　·　{n(exp)} EXP　·　{free} SP</p><small>{l("站内读取","読込時刻")}　{lastRead||"—"} JST</small><button className="add" onClick={()=>load()}><RefreshCw/>{l("重新读取","再読込")}</button></section><Vault log={log} done={a=>{L(a);P([]);Z(false)}} l={l} ja={ja} refresh={load}/><section><h3><CloudCheck/>GPT · 10:00 JST</h3>{sync&&<small>{title(sync)}　</small>}<strong>{receipt}</strong>{check.checkedAt&&<p>{new Date(check.checkedAt).toLocaleString(ja?"ja-JP":"zh-CN",{timeZone:"Asia/Tokyo"})} JST</p>}{check.reset?<small>{l("恢复前的回执已失效","復元前の照合は無効です")}</small>:sync?<><p>{sync.date} · {txt(sync,"note")}</p><small>{l("上一次写入的核对记录，后续修改以下方历史为准。","前回の照合記録です。以降の変更は履歴を参照してください。")}</small></>:<p>{l("尚未收到每日任务的核对记录。","定期照合の記録はまだありません。")}</p>}<button className="line" onClick={()=>go(8)}><History/>{menu[8]}<ChevronRight/></button></section></>}
+function slot(){return <><section><h3><Save/>SAVE SLOT 001<em>REV {log.length}</em></h3><p>Lv. {lv}　·　{n(exp)} EXP　·　{free} SP</p><small>{l("站内读取","読込時刻")}　{lastRead||"—"} JST</small><button className="add" onClick={()=>load()}><RefreshCw/>{l("重新读取","再読込")}</button></section><Vault log={log} done={a=>{acceptWrite(a);P([]);Z(false)}} l={l} ja={ja} refresh={load}/><section><h3><CloudCheck/>GPT · 10:00 JST</h3>{sync&&<small>{title(sync)}　</small>}<strong>{receipt}</strong>{check.checkedAt&&<p>{new Date(check.checkedAt).toLocaleString(ja?"ja-JP":"zh-CN",{timeZone:"Asia/Tokyo"})} JST</p>}{check.reset?<small>{l("恢复前的回执已失效","復元前の照合は無効です")}</small>:sync?<><p>{sync.date} · {txt(sync,"note")}</p><small>{l("上一次写入的核对记录，后续修改以下方历史为准。","前回の照合記録です。以降の変更は履歴を参照してください。")}</small></>:<p>{l("尚未收到每日任务的核对记录。","定期照合の記録はまだありません。")}</p>}<button className="line" onClick={()=>go(8)}><History/>{menu[8]}<ChevronRight/></button></section></>}
 function add(kind=0){open({...blank,kind,section:sub,cat:Math.max(0,cat-1),date:sub?today:"",...(sub===7?{title:garageTypes[kind],jTitle:garageJa[kind],km:car.km,cat:5}:{})})}
 function form(t:Task){
  const financial=t.section===10,maint=t.section===11,cal=t.section===13,contact=t.section===12,garage=t.section===7,isMoney=t.id===cash.id
@@ -257,7 +272,7 @@ function form(t:Task){
  <label className="check"><input type="checkbox" checked={t.priority} onChange={e=>change({priority:e.target.checked})}/>{l("优先显示在首页","ホームで優先表示")}</label><small>{paid.has(t.id)?l("已计入旧账，不重复奖励","精算済み・再付与なし"):t.xp?"+"+t.xp+" EXP":l("无预设奖励","報酬未設定")}</small></>}
  <small>{l("保留历次修改，请勿输入证件、车牌、账号或密码。","履歴が残るため、証明書番号・ナンバー・口座番号・パスワードは入力しないでください。")}</small>
  <div className="buttons">{at(t.id)&&(!t.section||garage||financial||contact||cal||t.section>=15)&&<button type="button" onClick={()=>save([{...t,arch:!t.arch,kind:!t.section&&t.arch&&t.kind===7?3:t.kind}])}><Archive/>{t.arch?l("恢复","復元"):l("归档","保管")}</button>}<button className="gold" disabled={busy||!title(t).trim()}><Check/>{!t.section&&t.status===2&&reward(t)?l("完成并结算","クリア・精算"):l("保存","保存")}</button></div></form>}
-if(!ready)return <main className="deck"><section role="status"><h3>猛物語 6.0</h3><p>{warn?l("存档暂时无法读取，未显示初始数据。","セーブを読み込めません。"):l("正在读取存档…","セーブ読込中…")}</p>{warn&&<button className="gold" onClick={()=>{W(false);load()}}>{l("重新连接","再試行")}</button>}</section></main>
+if(!ready)return <main className="deck"><section role="status"><h3>猛物語 6.0</h3><p>{warn?reason+l("。未显示初始数据。","。初期データは表示していません。"):l("正在读取存档…","セーブ読込中…")}</p>{warn&&<button className="gold" onClick={()=>{W(false);load()}}>{l("重新连接","再試行")}</button>}</section></main>
 const back=view===6||view===7||view===13||view<=5?0:5
 return <div onTouchStart={e=>{gesture.current=null;if(e.touches.length!==1||(e.target as HTMLElement).closest("input,textarea,select"))return;const {clientX:x,clientY:y}=e.touches[0];const dlg=!!(edit||report);if(dlg&&(!(e.target as HTMLElement).closest("dialog h3")||modal.current?.scrollTop))return;if(dlg||x<36)gesture.current={x,y,dialog:dlg}}} onTouchEnd={e=>{const start=gesture.current;gesture.current=null;if(!start||e.touches.length)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(start.dialog&&dy>80&&dy>Math.abs(dx)*1.4)close();else if(!start.dialog&&view&&dx>88&&dx>Math.abs(dy)*1.6)returnPage()}} onClickCapture={e=>{if(opts.amb||opts.motor)wake();if(opts.sound&&(e.target as Element).closest("button,summary"))tap(opts.volume,(e.target as Element).closest("summary")?450:180)}}>
 {!view?home():<main key={view} className={"deck deck"+view}><div className="bar"><button onClick={returnPage}><ChevronLeft/>{back?menu[5]:l("返回","戻る")}</button><strong>{view===3&&<Kitty index={2}/>}{view===8&&<Kitty index={3}/>}{menu[view]}{study&&<small>{readings[view]}</small>}</strong><button aria-label={sub>=0?l("新增","追加"):menu[0]} onClick={()=>sub>=0?add():go(0)}>{sub>=0?<Plus/>:<House/>}</button></div>
@@ -266,7 +281,7 @@ return <div onTouchStart={e=>{gesture.current=null;if(e.touches.length!==1||(e.t
 {selected.length>0&&<div className="batch"><button onClick={()=>P([])}>{l("取消","取消")}</button><button className="gold" onClick={()=>{H("");lock.current=true;Y(true)}}>{l("确认完成","クリア確認")} · {selected.length}</button></div>}
 {undo&&log.length===undo.rev&&!edit&&!report&&!toast&&!rewardFx&&<button className="reverseNow" onClick={reverseLatest}>{l("撤销本次保存","直前の保存を取消")}</button>}
 {toast&&<div className="toast">{toast}</div>}{rewardFx&&<div className={"fxbox "+(grade>=500&&opts.motion?"rare":grade>=200?"major":"")}><img src="/crest.svg" alt=""/><Kitty index={4}/><strong>{rewardFx}</strong>{grade>=200&&<small>{l("里程碑达成","節目を達成")}</small>}<div className="track" style={{width:"60%"}}><i style={{width:progress/lv+"%"}}/></div><small>Lv. {lv}　·　{n(exp)} EXP</small></div>}
-{warn&&<button className="toast" onClick={load}>{l("未同步 · 显示上次数据 · 重试","読込失敗・再試行")}</button>}
+{warn&&<button className="toast" onClick={load}>{reason} · {l("显示上次数据 · 重试","前回の内容・再試行")}</button>}
 <dialog ref={modal} onCancel={e=>{e.preventDefault();close()}}><h3><Save/>{report?l("任务结算","精算"):edit?.section?menu[view]:l("任务详情","クエスト詳細")}<button aria-label={l("关闭","閉じる")} onClick={()=>close()}><X/></button></h3>
 {report&&<>{selected.map(t=><p key={t.id}>{title(t)}　+{reward(t)} EXP</p>)}<button className="gold" disabled={busy} onClick={()=>save(selected.map(t=>({...t,status:2,action:0,priority:false})))}>{l("实际完成并结算","クリア・精算")} +{selected.reduce((s,t)=>s+reward(t),0)} EXP</button></>}
 {collision&&edit&&!discard?<div className="warning"><p>{l("两端改了相同字段。其他改动已合并，选择冲突字段的来源后再保存。","同じ項目に変更があります。採用する内容を選択してください。")}</p><small>{collision.fields.join(" · ")}</small><button className="line" onClick={()=>{const merged={...edit};for(const key of collision.fields)Object.assign(merged,{[key]:collision.local[key]});E(merged);Collision(null)}}>{l("冲突处用我的草稿","下書きを採用")}</button><button className="line" onClick={()=>Collision(null)}>{l("冲突处用最新存档","最新を採用")}</button></div>:edit&&discard?<div className="warning"><p>{l("还有未保存的修改，放弃这次编辑？","未保存の変更を破棄しますか？")}</p><div className="between"><button onClick={()=>close(true)}>{l("放弃","破棄")}</button><button className="gold" onClick={()=>Discard(false)}>{l("继续编辑","編集に戻る")}</button></div></div>:edit&&form(edit)}{err==="conflict"&&edit?<button type="button" disabled={busy} className="line" onClick={recheck}>{l("存档有变化 · 重新核对并保留草稿","更新を確認し下書きを維持")}</button>:err==="review"?<p>{l("请核对合并后的内容，再保存。","内容を確認して保存してください。")}</p>:err&&<p className="danger">{err==="storage"?l("存储服务暂不可用，草稿保留。","保存先に接続できません。"):err==="network"?l("网络中断，保存结果未确认，请先核对。","通信中断。保存結果をご確認ください。"):err==="conflict"?l("存档已变化，请关闭并重新核对。","更新があります。閉じて再確認してください。"):l("保存失败，请检查输入、重复编号或网络。","保存失敗。入力・番号の重複・接続を確認してください。")}</p>}</dialog></div>}
