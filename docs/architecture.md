@@ -5,7 +5,7 @@
 | 路径 | 职责 |
 |---|---|
 | modules/core | 模块描述校验、注册表 |
-| modules/ui | scoped CSS 设计变量 |
+| modules/ui | 作用域 CSS 设计变量与 M01 原生 DOM 组件 |
 | adapters/contracts | 本地模拟记录契约说明 |
 | adapters/mock | 无网络、无文件持久化的内存模拟适配器 |
 | mocks | 明确标记的虚构示例 |

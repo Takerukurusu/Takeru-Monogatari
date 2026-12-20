@@ -7,3 +7,17 @@
   --tm6-text: #F1F3F7;
   --tm6-muted: #A7B4C8;
 }
+
+/* M01: additional tokens; all values provisional pending visual reference. */
+.tm6-scope {
+  --tm6-line: #52617A;
+  --tm6-line-gold: #806C48;
+  --tm6-hover: #20334F;
+  --tm6-success: #8DDEAC;
+  --tm6-warning: #F3CA77;
+  --tm6-danger: #FFACAE;
+  --tm6-radius: 0.75rem;
+  --tm6-control-radius: 0.5rem;
+  --tm6-space: 1rem;
+  --tm6-font: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK SC", sans-serif;
+}

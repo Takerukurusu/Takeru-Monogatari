@@ -2,7 +2,7 @@
 
 本私有仓库仅保存独立功能模块及模拟测试，不是正式 Sites 工程。
 
-- 项目：M00 基础模块，v0.1.0-alpha。
+- 项目：M00 基础模块与 M01 独立 UI 组件，v0.2.0-alpha。
 - 禁止新建或部署替代站点；禁止连接或修改正式数据库；禁止读写 SAVE SLOT 001 真实存档。
 - 原始工程源码尚未取得。不得推测真实技术栈、数据库结构或 MCP 接口。
 - 所有测试仅使用虚构数据；所有开发成果提交本私有仓库。
@@ -20,6 +20,8 @@
 - [设计规范](docs/design-system.md)
 - [未来集成检查](integration/README.md)
 - [本地模拟契约](adapters/contracts/README.md)
+- [M01 UI 使用指南](modules/ui/README.md)
+- [视觉参考记录](docs/m01-visual-reference.md)
 - [版本日志](CHANGELOG.md)
 
-当前分支：`feature/m00-foundation`。仅供辅助开发审核；未自动合并到 main。
+当前分支：`feature/m01-ui-components`。仅供辅助开发审核；未自动合并到 main。
