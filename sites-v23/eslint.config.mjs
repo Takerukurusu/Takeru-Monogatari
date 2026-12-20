@@ -14,6 +14,11 @@ const eslintConfig = defineConfig([
     "work/**",
   ]),
   {
+    // Pixel-art and private-media <img> usage is intentional: next/image
+    // optimization does not apply to authenticated media routes or sprites.
+    rules: { "@next/next/no-img-element": "off" },
+  },
+  {
     files: ["components/ui/**/*.{ts,tsx}", "hooks/use-mobile.ts"],
     rules: {
       // These files are vendored verbatim from shadcn@4.17.0. Keep the
