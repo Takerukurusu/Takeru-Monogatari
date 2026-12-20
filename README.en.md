@@ -1,14 +1,14 @@
-# 猛物語 6.0 · Takeru Monogatari
+<h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 6.0 · Takeru Monogatari"></h1>
 
-[简体中文](./README.md) · **English** · [日本語](./README.ja.md)
+<p align="center"><a href="./README.md">简体中文</a>　 · 　<strong>◆ English</strong>　 · 　<a href="./README.ja.md">日本語</a></p>
 
-[Origins](docs/en/ORIGINS.md) · [Development changelog](CHANGELOG.en.md) · [Engineering](docs/en/ENGINEERING.md) · [Language policy](LANGUAGES.md)
+<p align="center"><em>The album remembers the past. The RPG organizes the present. The progression system helps plan the future.</em></p>
+
+<p align="center"><a href="docs/en/ORIGINS.md">Origins</a> &nbsp;·&nbsp; <a href="CHANGELOG.en.md">Changelog</a> &nbsp;·&nbsp; <a href="docs/en/ENGINEERING.md">Engineering</a> &nbsp;·&nbsp; <a href="LANGUAGES.md">Languages</a></p>
 
 Based on 来栖猛’s autobiographical album of the same name, 猛物語 is a personal RPG that connects real-world actions with a lasting record of growth.
 
-> The album remembers the past. The RPG organizes the present. The progression system helps plan the future.
-
-## Repository guide
+## ◆ Repository guide
 
 This private repository supports development in the Business workspace. The personal workspace maintains the live web app. Its source has not yet been imported.
 
@@ -20,7 +20,7 @@ This private repository supports development in the Business workspace. The pers
 
 These links point to the development branch. Most detailed documents there are currently in Chinese.
 
-## Development boundaries
+## ◆ Development boundaries
 
 Use fictional test data only. Keep deliverables in this private repository. Do not create or deploy a replacement site, connect to or modify the production database, or read or write SAVE SLOT 001, the sole live save. Verify the stack, schema and MCP interfaces against the source. Integration requires authorization, access to the source, interface verification and human review.
 
