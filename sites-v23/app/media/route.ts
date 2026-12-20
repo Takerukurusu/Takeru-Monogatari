@@ -1,7 +1,8 @@
+import {ownerOnly} from "../owner"
 import {env} from "cloudflare:workers"
 import {getChatGPTUser} from "../chatgpt-auth"
 export const dynamic="force-dynamic"
-async function key(){return (await getChatGPTUser())?.userId||(process.env.NODE_ENV==="development"?"preview":null)}
+async function key(){return ownerOnly((await getChatGPTUser())?.userId)}
 export async function GET(r:Request){
  const who=await key(),file=new URL(r.url).searchParams.get("id")||""
  if(!who||!/^[a-f0-9-]{36}$/.test(file))return new Response(null,{status:403})

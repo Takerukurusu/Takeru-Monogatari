@@ -22,12 +22,13 @@ export async function unpack(f:File){
  if(pos>f.size)throw Error()
  const {backup,photos}=JSON.parse(await f.slice(8,pos).text())
  const ids=photoIds(backup.data.log)
- if(!Array.isArray(photos)||photos.length!==ids.length)throw Error()
+ if(!Array.isArray(backup.data.records)||!Array.isArray(photos)||photos.length!==ids.length)throw Error()
  const files=[]
  for(const [i,p] of photos.entries()){
  if(p.id!==ids[i]||!Number.isInteger(p.size)||p.size<3||p.size>3000000)throw Error()
  const b=f.slice(pos,pos+p.size,"image/jpeg");pos+=p.size
- if(await digest(b)!==p.sha)throw Error()
+ const magic=new Uint8Array(await b.slice(0,3).arrayBuffer())
+ if(b.size!==p.size||magic[0]!==255||magic[1]!==216||magic[2]!==255||await digest(b)!==p.sha)throw Error()
  files.push({id:p.id,b,sha:p.sha})
  }
  if(pos!==f.size)throw Error()

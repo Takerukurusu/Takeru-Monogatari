@@ -8,7 +8,7 @@ import {Gate,StartTour} from "./showcase"
 import {Pathways,Photo,Memoir,GarageExtras,Sprites,Weather,useSky} from "./collection"
 import {useEffect,useState,useRef,useMemo} from "react"
 import {Swords,UserRound,Backpack,Trophy,BookMarked,Plus,X,Check,ChevronDown,ChevronRight,Archive,Eye,EyeOff,CalendarDays,Shield,MapPin,Save,Coins,Medal,Music,Users,History,Flag,Target,Bike,ChevronLeft,SlidersHorizontal,Settings,Clock,Globe,Star,Lock,Compass,NotebookPen,ScrollText,CloudCheck,RefreshCw,Volume2,TriangleAlert,Languages,House} from 'lucide-react'
-import {Task,blank,seed,EventRow,restore,cats,groups,actions,states,bike,garageJa,garageTypes,spent} from "./data"
+import {installProfile,Task,blank,seed,EventRow,restore,cats,groups,actions,states,bike,garageJa,garageTypes,spent} from "./data"
 import {stats,statsJ,dateJ,jp,n,cnPrefs,prefs} from "./language"
 import {Explore,Radar,Scene,timeSlot} from "./widgets"
 import {Vault} from "./vault"
@@ -21,8 +21,30 @@ const readings=["","クエスト","キャラクター","しょじひん","じっ
 function Select({items,v,set,label}:{items:string[],v:number,set:(i:number)=>void,label:string}){return <span className="sel"><select aria-label={label} value={v} onChange={e=>set(+e.target.value)}>{items.map((a,i)=><option key={i} value={i}>{a}</option>)}</select><ChevronDown/></span>}
 let audio:AudioContext|undefined
 function tap(volume=55,decay=240){try{audio??=new AudioContext();let b=audio.createBuffer(1,1200,44100),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.0025*volume*Math.exp(-i/decay);const s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start()}catch{}}
-export default function Page(){return <Gate><Opening/><Game/></Gate>}
-function Game(){
+export default function Page(){return <Gate><PrivateGame/></Gate>}
+function PrivateGame(){
+ const [state,setState]=useState<"loading"|"ready"|"denied"|"error">("loading")
+ useEffect(()=>{
+  const controller=new AbortController()
+  let live=true
+  const timer=setTimeout(()=>controller.abort(),15000)
+  fetch("/profile",{cache:"no-store",signal:controller.signal}).then(async r=>{
+   if(!live)return
+   if(r.status===401||r.status===403){setState("denied");return}
+   if(!r.ok)throw Error()
+   const profile=await r.json()
+   if(!live)return
+   installProfile(profile)
+   setState("ready")
+  }).catch(()=>{if(live)setState("error")}).finally(()=>clearTimeout(timer))
+  return()=>{live=false;clearTimeout(timer);controller.abort()}
+ },[])
+ if(state==="ready")return <><Opening/><Game onDenied={()=>setState("denied")}/></>
+ return <main className="deck"><section role="status"><h3>猛物語 6.0</h3>
+ <p>{state==="loading"?"核对访问权限… / アクセス確認中…":state==="denied"?"请确认所有者身份及权限 / 所有者の権限をご確認ください":"资料暂时无法读取 / 読み込みに失敗しました"}</p>
+ {state!=="loading"&&<button className="gold" onClick={()=>location.reload()}>重试 / 再試行</button>}</section></main>
+}
+function Game({onDenied}:{onDenied:()=>void}){
 const [collision,Collision]=useState<{local:Task,fields:(keyof Task)[]}|null>(null)
 const request=useRef(0)
 
@@ -33,6 +55,7 @@ async function reverseLatest(){
  saving.current=true;A(true);lock.current=true
  try{
  const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"version",...undo})})
+ if(r.status===401||r.status===403){onDenied();return}
  if(!r.ok)throw Error()
  acceptWrite(await r.json() as EventRow[]);FX("");T(l("已撤销本次操作","取り消しました"))
  }catch{T(l("撤销未确认，请查看最新记录","履歴を確認してください"))}
@@ -98,6 +121,7 @@ async function load(){
  let status=0,invalid=false
  try{
  const r=await fetch(after?"/api?after="+after:"/api",{cache:"no-store",signal:controller.signal})
+ if(r.status===401||r.status===403){onDenied();return}
  status=r.status
  if(!r.ok)throw Error()
  const data:unknown=await r.json()
@@ -148,6 +172,7 @@ async function recheck(){
  A(true)
  try{
  const r=await fetch("/api",{cache:"no-store"})
+ if(r.status===401||r.status===403){onDenied();return}
  if(!r.ok)throw Error()
  const a=await r.json() as EventRow[]
  const latest=restore(a),remote=latest.all.find(t=>t.id===edit.id),base=at(edit.id)
@@ -178,6 +203,7 @@ async function save(input:Task[]){
  }
  }
  const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rev:log.length,changes,settle:true})})
+ if(r.status===401||r.status===403){onDenied();return}
  if(!r.ok)throw Error(r.status===409?"conflict":r.status>=500?"storage":"invalid")
  const a=await r.json() as EventRow[],saved=restore(a),gain=saved.exp-exp
  Undo(a.length>log.length&&a.slice(log.length).every(e=>e.stamp===a[log.length].stamp)?{rev:a.length,source:log.length}:null)

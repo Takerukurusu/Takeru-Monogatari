@@ -1,7 +1,8 @@
+import {ownerOnly} from "../owner"
 import {getChatGPTUser} from "../chatgpt-auth"
-import {read,write,checkpoint,daily,recover} from "../store"
+import {read,write,checkpoint,daily,recover,verifyDay} from "../store"
 export const dynamic="force-dynamic"
-async function id(){return (await getChatGPTUser())?.userId || (process.env.NODE_ENV==="development"?"local":null)}
+async function id(){return ownerOnly((await getChatGPTUser())?.userId)}
 const json=(x:unknown)=>Response.json(x,{headers:{"Cache-Control":"no-store"}})
 export async function GET(req:Request){
  const owner=await id()
@@ -12,7 +13,14 @@ export async function GET(req:Request){
  return json({after,delta})
  }
  const log=await read(owner)
- if(new URL(req.url).searchParams.has("backups")){await checkpoint(owner,log);return json(await daily(owner))}
+ if(new URL(req.url).searchParams.has("backups")){
+  try{
+   await checkpoint(owner,log)
+   const days=await daily(owner)
+   if(days.length)await verifyDay(owner,days[0].day)
+   return json(days)
+  }catch{return new Response("storage",{status:503,headers:{"Cache-Control":"no-store"}})}
+ }
  await checkpoint(owner,log).catch(()=>{})
  return json(log)
 }

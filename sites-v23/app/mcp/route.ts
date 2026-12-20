@@ -1,3 +1,4 @@
+import {ownerOnly} from "../owner"
 import {read,write,checkpoint} from "../store"
 import {dailyPlan,audit,restore,bike,spent,effective,funds,maintenance,school,tokyo,garageTypes,cats,groups,states,actions,tabs} from "../data"
 export const dynamic="force-dynamic"
@@ -10,7 +11,7 @@ export async function POST(req:Request){
  if(method==="server/discover"||method==="initialize")return ok({supportedVersions:["2026-07-28"],protocolVersion:params?.protocolVersion||"2026-07-28",serverInfo:{name:"Takeru Monogatari",version:"1.0.0"},capabilities:{tools:{}}})
  if(method==="tools/list")return ok({tools})
  if(method?.startsWith("notifications/"))return new Response(null,{status:202})
- const owner=req.headers.get("oai-authenticated-user-id")
+ const owner=ownerOnly(req.headers.get("oai-authenticated-user-id"))
  if(!owner)return new Response(null,{status:401})
  if(method!=="tools/call"||!tools.some(t=>t.name===params?.name))return Response.json({jsonrpc:"2.0",id,error:{code:-32601,message:"Unknown method"}})
  try{

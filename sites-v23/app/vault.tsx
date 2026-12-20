@@ -14,6 +14,7 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  const ask=(op:string,source:any,label:string)=>{N("");P({op,source,label,rev})}
  async function confirm(){
  if(!pending||working)return
+ if(pending.rev!==rev){P(null);N(l("版本已更新，请重新选择。","版が更新されました。選択し直してください。"));return}
  W(true)
  try{
  const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pending.op==="import"?{...pending,source:await restorePhotos(pending.source)}:pending)})
@@ -33,7 +34,7 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  async function inspect(f:File){
  try{W(true)
  const b=await unpack(f),s=b.data
- if(s?.format!=="MOU-001/1"||await hash(s)!==b.digest||!Array.isArray(s.log)||s.log.some((e:EventRow)=>e.snap)||restore(s.log).exp!==s.exp)throw Error()
+ if(s?.format!=="MOU-001/1"||await hash(s)!==b.digest||!Array.isArray(s.records)||!Array.isArray(s.log)||s.log.some((e:EventRow)=>e.snap)||restore(s.log).exp!==s.exp)throw Error()
  ask("import",b,(b.files?l("含照片 ","写真付き ")+b.files.length:l("仅记录，照片依赖原站点","記録のみ"))+" REV "+s.revision+" · "+s.records.length+l(" 条"," 件")+" · "+n(s.exp)+" EXP")
  }catch{P(null);N(l("无法验证文件。请检查备份格式和完整性。","ファイルが不正です。SLOT 001のバックアップを確認してください。"))}finally{W(false)}
  }

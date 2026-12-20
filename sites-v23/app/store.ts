@@ -1,3 +1,4 @@
+import "./server-profile"
 import {env} from "cloudflare:workers"
 import {z} from "zod"
 const date=z.union([z.literal(""),z.string().date()])
@@ -10,14 +11,19 @@ const schema=z.object({id:z.string().regex(/^[a-z0-9-]{1,50}$/),title:safe.and(z
 async function putSnapshot(owner:string,snap:EventRow[]){
  const key=owner+"/snapshots/"+await hash(snap)
  if(!env.BUCKET)throw Error("storage")
- try{if(!await env.BUCKET.head(key))await env.BUCKET.put(key,JSON.stringify(snap))}catch{throw Error("storage")}
+ try{
+  if(!await env.BUCKET.head(key))await env.BUCKET.put(key,JSON.stringify(snap))
+  // Do not publish a D1 pointer until the object can be read and verified.
+  await getSnapshot(owner,key)
+ }catch{throw Error("storage")}
  return key
 }
 async function getSnapshot(owner:string,key:string){
  if(!key.startsWith(owner+"/snapshots/"))throw Error("storage")
- const obj=await env.BUCKET?.get(key)
+ const obj=await env.BUCKET?.get(key).catch(()=>null)
  if(!obj)throw Error("storage")
- const snap=await obj.json<EventRow[]>()
+ const snap=await obj.json<EventRow[]>().catch(()=>null)
+ if(!Array.isArray(snap))throw Error("storage")
  if(key!==owner+"/snapshots/"+await hash(snap))throw Error("storage")
  return snap
 }
@@ -84,6 +90,16 @@ export async function checkpoint(owner:string,log:EventRow[]){
 export async function daily(owner:string){
  return getDb().select({day:backups.day,rev:backups.rev}).from(backups).where(eq(backups.owner,owner)).orderBy(desc(backups.day))
 }
+export async function verifyDay(owner:string,day:string){
+ const row=await getDb().select().from(backups).where(and(eq(backups.owner,owner),eq(backups.day,day))).get()
+ if(!row)throw Error("storage")
+ try{
+  const raw=JSON.parse(row.body)
+  const snap=Array.isArray(raw)?raw:await getSnapshot(owner,raw.snapshotKey)
+  if(!snap.every(e=>typeof e?.task?.id==="string"&&e.task.id&&typeof e.stamp==="string"&&e.stamp))throw Error()
+  return snap as EventRow[]
+ }catch{throw Error("storage")}
+}
 export async function recover(owner:string,rev:number,op:string,source:any){
  const log=await read(owner)
  if(rev!==log.length)throw Error("conflict")
@@ -93,12 +109,11 @@ export async function recover(owner:string,rev:number,op:string,source:any){
  }else if(op==="version"&&Number.isInteger(source)&&source>=0&&source<rev&&(!source||log[source-1].stamp!==log[source].stamp)){
   snap=effective(log.slice(0,source));title+=" · REV "+source;jTitle+=" · REV "+source
  }else if(op==="daily"){
-  const row=await getDb().select().from(backups).where(and(eq(backups.owner,owner),eq(backups.day,source))).get()
-  if(!row)throw Error("invalid")
-  const raw=JSON.parse(row.body);snap=Array.isArray(raw)?raw:await getSnapshot(owner,raw.snapshotKey);title+=" · "+row.day;jTitle+=" · "+row.day
+  if(typeof source!=="string")throw Error("invalid")
+  snap=await verifyDay(owner,source);title+=" · "+source;jTitle+=" · "+source
  }else if(op==="import"){
-  const {data,digest}=source
-  if(data?.format!=="MOU-001/1"||digest!==await hash(data)||!Array.isArray(data.log))throw Error("invalid")
+  const {data,digest}=source??{}
+  if(data?.format!=="MOU-001/1"||digest!==await hash(data)||!Array.isArray(data.log)||!Array.isArray(data.records))throw Error("invalid")
   const map=new Map(seed.map(t=>[t.id,t]))
   snap=data.log.map((e:any)=>{
    const t=schema.parse({...blank,...e.task}),old=map.get(t.id)
@@ -113,6 +128,7 @@ export async function recover(owner:string,rev:number,op:string,source:any){
  }else throw Error("invalid")
  if(spent(restore(snap).all.find(x=>x.id==="sp-plan")).reduce((a,b)=>a+b,0)>restore(snap).sp)throw Error("sp")
  await checkpoint(owner,log)
+ await verifyDay(owner,tokyo())
  const stamp=new Date().toISOString()
  const body=JSON.stringify({...blank,id:"restore-"+(rev+1),section:14,title,jTitle,note:"EXP "+restore(log).exp+" → "+restore(snap).exp,date:tokyo(),snapshotKey:await putSnapshot(owner,snap)})
 
