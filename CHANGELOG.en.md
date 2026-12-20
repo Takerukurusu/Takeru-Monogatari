@@ -4,6 +4,12 @@
 
 These versions track auxiliary work only. No changes were deployed to the live site.
 
+## 2026-12-21 · Muse stability development (PR #11/#13/#15)
+
+Added semantic backup validation and recovery fallback, import reward eligibility and SP checks, owner authorization for MCP tools/list, object storage for the vehicle photo, clean lint and TypeScript checks, a one-command quality gate and mock store tests, M01.1 mobile adjustments and an offline queue prototype. These changes have not been deployed to the live site. Release remains on HOLD; see Issue #14.
+
+Verification scope: Muse reported an isolated build with placeholder assets. Full-asset build, gateway compatibility, real concurrency and physical device acceptance are still pending. Minor dependency updates were verified locally only; the lockfile changes have not been committed and are excluded from this delivery.
+
 ## lab-v0.3.0-alpha · 2026-12-21
 
 Improved ZIP screening, corrected baselines and paths, added visual asset, font, notice and source comparison templates, and documented the lab environment, contributions and tests.
