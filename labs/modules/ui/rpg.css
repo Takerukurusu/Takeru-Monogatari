@@ -54,3 +54,20 @@
 .tm6-scope.tm6-rpg .tm6-header .tm6-heading {margin:0;text-align:center;overflow-wrap:anywhere}
 .tm6-scope.tm6-rpg .tm6-header .tm6-heading::before,.tm6-scope.tm6-rpg .tm6-header .tm6-heading::after {content:"◆";font-size:.6em;margin:.6em;color:var(--tm6-gold)}
 .tm6-scope.tm6-rpg .tm6-header button {border:0;color:var(--tm6-gold);padding:.4rem}
+/* Mobile adaptation (M01.1): touch targets, narrow screens, reduced motion. */
+.tm6-scope.tm6-rpg :is(.tm6-dock,.tm6-tabs) .tm6-nav-button {min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tm6-scope.tm6-rpg .tm6-header button {min-width:44px;min-height:44px;touch-action:manipulation}
+.tm6-scope.tm6-rpg .tm6-tile {min-height:44px;touch-action:manipulation}
+.tm6-scope.tm6-rpg .tm6-tabs {scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tm6-scope.tm6-rpg .tm6-tabs::-webkit-scrollbar {display:none}
+@media (max-width:360px) {
+  .tm6-scope.tm6-rpg .tm6-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tm6-scope.tm6-rpg .tm6-profile {grid-template-columns:2.5rem minmax(0,1fr)}
+  .tm6-scope.tm6-rpg :is(.tm6-dock,.tm6-tabs) .tm6-nav-button {font-size:.8125rem}
+}
+@media (prefers-reduced-motion:reduce) {
+  .tm6-scope.tm6-rpg *, .tm6-scope.tm6-rpg *::before, .tm6-scope.tm6-rpg *::after {
+    animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important;
+  }
+}

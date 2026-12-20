@@ -34,7 +34,7 @@ function PrivateGame(){
    if(!r.ok)throw Error()
    const profile=await r.json()
    if(!live)return
-   installProfile(profile)
+   installProfile(profile as Parameters<typeof installProfile>[0])
    setState("ready")
   }).catch(()=>{if(live)setState("error")}).finally(()=>clearTimeout(timer))
   return()=>{live=false;clearTimeout(timer);controller.abort()}

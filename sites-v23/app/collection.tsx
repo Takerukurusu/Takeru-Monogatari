@@ -25,7 +25,10 @@ export function Photo({t,change,l}:{t:Task,change:(v:Partial<Task>)=>void,l:L}){
 }
 export function Memoir({all,open,today,l,ja,log}:Props){
  const entries=all.filter(t=>!t.arch&&(t.section===15||t.section===0&&t.status===2&&!recurring(t)&&(t.date||log.some(e=>e.task.id===t.id&&e.task.status===2))))
- const events=entries.map(t=>({t,d:t.section===15?t.date:effective(log).filter(e=>e.task.id===t.id&&e.task.status===2).map(e=>tokyo(Date.parse(e.stamp)))[0]&&!seed.some(a=>a.id===t.id&&a.status===2)?tokyo(Date.parse(effective(log).find(e=>e.task.id===t.id&&e.task.status===2)!.stamp)):t.date}))
+ const journal=effective(log),firstDone=new Map<string,string>()
+ for(const e of journal)if(e.task.status===2&&!firstDone.has(e.task.id))firstDone.set(e.task.id,tokyo(Date.parse(e.stamp)))
+ const seedDone=new Set(seed.filter(a=>a.status===2).map(a=>a.id))
+ const events=entries.map(t=>({t,d:t.section===15?t.date:firstDone.has(t.id)&&!seedDone.has(t.id)?firstDone.get(t.id)!:t.date}))
  const marks=[["2026-09-02","购入 V125S","V125S購入"],["2026-12-19","猛物語 6.0 上线","猛物語 6.0 公開"]]
  for(const [d,title,jTitle] of marks)if(!entries.some(t=>t.date===d&&t.title===title))events.push({d,t:{...blank,section:15,date:d,title,jTitle}})
  const [part,Part]=useState(0)
