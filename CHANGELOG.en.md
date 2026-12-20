@@ -4,6 +4,10 @@
 
 These versions track auxiliary work only. No changes were deployed to the live site.
 
+## 2026-12-21 · Maturity batch 01 candidate
+
+Save delta/write reply validation, import duplicate award and record ID checks, API/MCP error and privacy protection, replay optimization, narrow-screen and bilingual copy checks, synthetic backup benchmarking and expanded gate. Nine new tests and existing synthetic gate passed; scoped type checks used fictional stubs. Full project, browser and device review pending; not released. HOLD #14. [Trilingual handover and benchmark](docs/development/MATURITY_BATCH_01.md)
+
 ## 2026-12-21 · M07/M08 candidate (not released)
 
 Data-free loading placeholders, offline/last-read status, history pagination above 200 entries (30 per page), and resilient art caching. Eight new synthetic tests and existing synthetic gate passed on a partial source copy. Full build, project-wide type check, lint, browser and physical device verification pending. No save API or production changes; HOLD #14 remains. [Trilingual handoff and retest checklist](docs/development/M07_M08_CANDIDATE.md)
