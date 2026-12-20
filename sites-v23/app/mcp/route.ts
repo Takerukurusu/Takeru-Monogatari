@@ -1,0 +1,23 @@
+import {read,write,checkpoint} from "../store"
+import {dailyPlan,audit,restore,bike,spent,effective,funds,maintenance,school,tokyo,garageTypes,cats,groups,states,actions,tabs} from "../data"
+export const dynamic="force-dynamic"
+const tools=[
+{name:"read_mou_save",description:"读取猛物語 SAVE SLOT 001 最新存档、编号、已结算、字段字典和近期变更。",inputSchema:{type:"object",properties:{}}},
+{name:"sync_mou_save",description:"同步本人确认的猛物語变化。先读取，按 id 局部更新，新增不传 id。周期任务按东京日期自动重置，不重复建项。section=10 日本财务、11 保养节点、12 人物互动、13 校历。section=7 是车库，kind=0里程/1机油机滤/2加油/3维修/4改装/5其他支出，km表显,cost增量日元,litres升数,full满箱，jTitle/jNext/jNote为对应日文。禁止写入证件号、账号、密码。仅明确完成并授权结算时 settle=true。",inputSchema:{type:"object",properties:{rev:{type:"integer"},changes:{type:"array",items:{type:"object",properties:Object.fromEntries(["id","title","note","next","date","due","code","cat","status","action","kind","section","xp","arch","priority","jTitle","jNote","jNext","km","cost","litres","full"].map((k,i)=>[k,{type:i<7?"string":i<13?"integer":i<15||i===21?"boolean":i<18?"string":i===20?"number":"integer"}]))}},settle:{type:"boolean"}},required:["rev","changes"]}}]
+export async function POST(req:Request){
+ const {method,id,params}=await req.json() as any
+ const ok=(result:unknown)=>Response.json({jsonrpc:"2.0",id,result})
+ if(method==="server/discover"||method==="initialize")return ok({supportedVersions:["2026-07-28"],protocolVersion:params?.protocolVersion||"2026-07-28",serverInfo:{name:"Takeru Gatari",version:"1.0.0"},capabilities:{tools:{}}})
+ if(method==="tools/list")return ok({tools})
+ if(method?.startsWith("notifications/"))return new Response(null,{status:202})
+ const owner=req.headers.get("oai-authenticated-user-id")
+ if(!owner)return new Response(null,{status:401})
+ if(method!=="tools/call"||!tools.some(t=>t.name===params?.name))return Response.json({jsonrpc:"2.0",id,error:{code:-32601,message:"Unknown method"}})
+ try{
+ const a=params.arguments
+ const log=params.name==="read_mou_save"?await read(owner):await write(owner,a.rev,a.changes,a.settle===true)
+ const {all,paid,exp,lv,sp}=restore(log);const backup=await checkpoint(owner,log).then(()=>tokyo()).catch(()=>null);const f=funds(all)
+ const data=params.name==="read_mou_save"?{rev:log.length,plan:dailyPlan(all),audit:audit(log),exp,lv,sp,backup,schoolToday:school(tokyo(),all),finance:{...f,flow:f.cashflow(tokyo().slice(0,7))},maintenance:maintenance(all).map(({service,...rest})=>rest),garage:{...bike(all),entries:undefined},allocated:spent(all.find(t=>t.id==="sp-plan")),paid:[...paid],dictionary:{cat:cats,kind:groups,status:states,action:actions,section:tabs,garageKind:garageTypes},all:all.map(t=>Object.fromEntries(Object.entries(t).filter(([k,v])=>v!==""&&v!==false&&!(v===0&&["km","litres","cost"].includes(k))))),last:effective(log).slice(-8),lastRestore:[...log].reverse().find(x=>x.snap)?.stamp}:{rev:log.length,exp,lv,sp,changes:log.slice(a.rev)}
+ return ok({content:[{type:"text",text:JSON.stringify(data,(key,v)=>v?.section>=15?{...v,next:undefined}:v)}]})
+ }catch(error){return ok({isError:true,content:[{type:"text",text:(error as Error).message==="storage"?"存储暂不可用，先回读再决定是否重试。":(error as Error).message==="conflict"?"版本冲突，请先回读最新存档。":"未同步。请重读存档并检查版本、编号、日期与敏感字段。"}]})}
+}
