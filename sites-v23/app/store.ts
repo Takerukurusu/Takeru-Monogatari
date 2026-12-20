@@ -83,9 +83,12 @@ function validate(t:Task){
 export async function checkpoint(owner:string,log:EventRow[]){
  const db=getDb(),day=tokyo(),rev=log.length
  const last=await db.select({rev:backups.rev}).from(backups).where(and(eq(backups.owner,owner),eq(backups.day,day))).get()
- if(last)return
+ if(last){await verifyDay(owner,day);return day}
  const body=JSON.stringify({snapshotKey:await putSnapshot(owner,effective(log))})
  await db.insert(backups).values({owner,day,rev,body}).onConflictDoNothing()
+ // Verify the actual daily winner, including a concurrent insert.
+ await verifyDay(owner,day)
+ return day
 }
 export async function daily(owner:string){
  return getDb().select({day:backups.day,rev:backups.rev}).from(backups).where(eq(backups.owner,owner)).orderBy(desc(backups.day))
@@ -128,7 +131,6 @@ export async function recover(owner:string,rev:number,op:string,source:any){
  }else throw Error("invalid")
  if(spent(restore(snap).all.find(x=>x.id==="sp-plan")).reduce((a,b)=>a+b,0)>restore(snap).sp)throw Error("sp")
  await checkpoint(owner,log)
- await verifyDay(owner,tokyo())
  const stamp=new Date().toISOString()
  const body=JSON.stringify({...blank,id:"restore-"+(rev+1),section:14,title,jTitle,note:"EXP "+restore(log).exp+" → "+restore(snap).exp,date:tokyo(),snapshotKey:await putSnapshot(owner,snap)})
 

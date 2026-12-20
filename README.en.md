@@ -10,7 +10,7 @@ Based on 来栖猛’s autobiographical album of the same name, 猛物語 is a p
 
 ## ◆ Repository guide
 
-This private repository supports development in the Business workspace. The personal workspace maintains the live web app. Its source has not yet been imported.
+This private repository contains the received v23 source and unreleased candidate changes. Personal confirmed the v24 release. Business develops and prepares the handoff; Muse independently tests; Personal maintains and releases the original site. No additional spending.
 
 | Destination | Contents |
 |---|---|
@@ -23,3 +23,5 @@ This private repository supports development in the Business workspace. The pers
 ## ◆ Development boundaries
 
 Use fictional test data only. Keep deliverables in this private repository. Do not create or deploy a replacement site, connect to or modify the production database, or read or write SAVE SLOT 001, the sole live save. Verify the stack, schema and MCP interfaces against the source. Integration requires authorization, access to the source, interface verification and human review.
+
+[Team / 团队 / チーム](https://github.com/Takerukurusu/Takeru-Monogatari/blob/main/TEAM.md) · [QA / 验收 / 検証](https://github.com/Takerukurusu/Takeru-Monogatari/blob/main/QA.md)

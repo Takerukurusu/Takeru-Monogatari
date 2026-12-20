@@ -40,14 +40,14 @@ for(const p of ['profile','vehicle-photo']){
  }
 }
 const store=read('store.ts')
-let object=null,record=null,writes=0
+let object=null,record=null,writes=0,raceWinner=null
 const bucket={
  head:async()=>object,
  put:async(_,s)=>{object=JSON.parse(s)},
  get:async()=>object?{json:async()=>object}:null
 }
 const query={from:()=>query,where:()=>query,get:async()=>record}
-const db={select:()=>query,insert:()=>({values:r=>({onConflictDoNothing:async()=>{record=r;writes++}})})}
+const db={select:()=>query,insert:()=>({values:r=>({onConflictDoNothing:async()=>{record=raceWinner??r;writes++}})})}
 const unit=run(store.slice(store.indexOf('async function putSnapshot'),store.indexOf('export async function read('))+
  store.slice(store.indexOf('export async function checkpoint'),store.indexOf('export async function recover'))+
  '\n;({checkpoint,verifyDay,getSnapshot})',{
@@ -61,6 +61,37 @@ assert.equal(writes,1)
 assert.equal(record.rev,1)
 assert.deepEqual(await unit.verifyDay('mock','mock-day'),log)
 await assert.rejects(unit.getSnapshot('other',JSON.parse(record.body).snapshotKey),/storage/)
+
+const mcpRead=read('mcp/route.ts'),empty=()=>({})
+const readPost=run(mcpRead.slice(mcpRead.indexOf('export async function POST'))+'\nPOST',{
+ Response,tools:[{name:'read_mou_save'}],ownerOnly:v=>permitted(v,'mock')?v:null,read:async()=>log,
+ restore:()=>({all:[],paid:[],exp:0,lv:1,sp:0}),checkpoint:unit.checkpoint,tokyo:()=>'mock-day',funds:()=>({cashflow:empty}),
+ dailyPlan:empty,audit:empty,school:empty,maintenance:()=>[],bike:empty,spent:empty,cats:[],groups:[],states:[],actions:[],tabs:[],garageTypes:[],effective:x=>x
+})
+async function backupStatus(){
+ const response=await readPost({headers:{get:()=>'mock'},json:async()=>({id:1,method:'tools/call',params:{name:'read_mou_save',arguments:{}}})})
+ const payload=JSON.parse((await response.json()).result.content[0].text)
+ assert.equal(payload.rev,1)
+ return payload.backup
+}
+assert.equal(await backupStatus(),'mock-day')
+const originalRecord=record
+object=null
+assert.equal(await backupStatus(),null)
+await assert.rejects(unit.checkpoint('mock',log),/storage/)
+object=[]
+assert.equal(await backupStatus(),null)
+assert.equal(record,originalRecord)
+assert.equal(writes,1)
+object=log
+assert.equal(await backupStatus(),'mock-day')
+record={...originalRecord,body:JSON.stringify(log)}
+assert.equal(await backupStatus(),'mock-day')
+record={...originalRecord,body:'broken'}
+assert.equal(await backupStatus(),null)
+record=originalRecord
+console.log('PASS MCP backup status: healthy, missing, corrupt, old inline, malformed; no overwrite')
+
 object=[]
 await assert.rejects(unit.verifyDay('mock','mock-day'),/storage/)
 object=null
@@ -69,6 +100,14 @@ record=null
 bucket.put=async()=>{}
 await assert.rejects(unit.checkpoint('mock',log),/storage/)
 assert.equal(writes,1)
+// Simulate a concurrent insert that wins the daily uniqueness constraint.
+record=null
+bucket.put=async(_,s)=>{object=JSON.parse(s)}
+raceWinner={...originalRecord,body:'invalid concurrent winner'}
+assert.equal(await backupStatus(),null)
+assert.equal(record,raceWinner)
+assert.equal(writes,2)
+raceWinner=null
 const portable=read('portable.ts')
 const unpack=run(portable.slice(portable.indexOf('const photoIds='),portable.indexOf('export async function pack'))+
  portable.slice(portable.indexOf('export async function unpack'),portable.indexOf('export async function restorePhotos'))+

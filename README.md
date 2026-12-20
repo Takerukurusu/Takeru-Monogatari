@@ -10,7 +10,7 @@
 
 ## ◆ 仓库导览
 
-这里是 Business 辅助研发的私有仓库。正式网页应用由个人工作空间维护。正式工程源码尚未导入。
+这里是《猛物語》6.0 私有研发仓库。正式 v23 源码已接收，Personal 确认 v24 已发布，本分支为未发布候选。Business 集中研发并准备交接，Muse 独立验收，Personal 负责长期维护与正式发布。新增费用 0 日元。
 
 | 入口 | 内容 |
 |---|---|
@@ -23,3 +23,5 @@
 ## ◆ 开发边界
 
 只用虚构数据测试，成果保存在本私有仓库。禁止创建或部署替代站点、连接或修改正式数据库、读写唯一正式存档 SAVE SLOT 001。技术栈、数据库结构与 MCP 接口以源码核实为准。正式集成须取得授权和源码，确认接口并经人工审核。
+
+[Team / 团队 / チーム](https://github.com/Takerukurusu/Takeru-Monogatari/blob/main/TEAM.md) · [QA / 验收 / 検証](https://github.com/Takerukurusu/Takeru-Monogatari/blob/main/QA.md)
