@@ -110,22 +110,22 @@ export async function verifyDay(owner:string,day:string){
   return snap as EventRow[]
  }catch{throw Error("storage")}
 }
-export async function recover(owner:string,rev:number,op:string,source:any){
+export async function recover(owner:string,rev:number,op:string,source:unknown){
  const log=await read(owner)
  if(rev!==log.length)throw Error("conflict")
  let snap:EventRow[],title="版本恢复",jTitle="復元"
  if(op==="undo"){
   snap=rewind(log);title="撤销上次经验结算";jTitle="前回の精算を取り消し"
- }else if(op==="version"&&Number.isInteger(source)&&source>=0&&source<rev&&(!source||log[source-1].stamp!==log[source].stamp)){
-  snap=effective(log.slice(0,source));title+=" · REV "+source;jTitle+=" · REV "+source
+ }else if(op==="version"&&Number.isInteger(source)&&(source as number)>=0&&(source as number)<rev&&(!source||log[(source as number)-1].stamp!==log[source as number].stamp)){
+  snap=effective(log.slice(0,source as number));title+=" · REV "+source;jTitle+=" · REV "+source
  }else if(op==="daily"){
   if(typeof source!=="string")throw Error("invalid")
   snap=await verifyDay(owner,source);title+=" · "+source;jTitle+=" · "+source
  }else if(op==="import"){
-  const {data,digest}=source??{}
-  if(data?.format!=="MOU-001/1"||digest!==await hash(data)||!Array.isArray(data.log)||!Array.isArray(data.records))throw Error("invalid")
+  const {data,digest}=(source??{}) as {data?:{format?:string,log?:unknown,records?:unknown,exp?:number,lv?:number,sp?:number,revision?:number},digest?:string}
+  if(!data||data.format!=="MOU-001/1"||digest!==await hash(data)||!Array.isArray(data.log)||!Array.isArray(data.records))throw Error("invalid")
   const map=new Map(seed.map(t=>[t.id,t]))
-  snap=data.log.map((e:any)=>{
+  snap=(data.log as {task:Partial<Task>,award?:number,stamp:string}[]).map(e=>{
    const t=schema.parse({...blank,...e.task}),old=map.get(t.id)
    validate(t)
    if(old&&old.section!==t.section||e.award&&(t.status!==2||e.award!==t.xp||t.section!==0||t.kind===7||t.arch||recurring(t)||old?.xp&&t.xp!==old.xp)||t.section===7&&t.kind>5)throw Error("invalid")

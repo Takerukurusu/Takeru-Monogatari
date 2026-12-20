@@ -9,7 +9,7 @@ const tag="mou-private-demo"
 export function Gate({children}:{children:React.ReactNode}){
  const [mode,M]=useState(""),[jp,J]=useState(false)
  function sync(){try{M(localStorage.getItem(tag)||"play");J(document.documentElement.lang==="ja")}catch{M("play")}}
- useEffect(()=>{sync();window.addEventListener("storage",sync);window.addEventListener("pageshow",sync);window.addEventListener("mou-demo",sync);return()=>{window.removeEventListener("storage",sync);window.removeEventListener("pageshow",sync);window.removeEventListener("mou-demo",sync)}},[])
+ useEffect(()=>{queueMicrotask(sync);window.addEventListener("storage",sync);window.addEventListener("pageshow",sync);window.addEventListener("mou-demo",sync);return()=>{window.removeEventListener("storage",sync);window.removeEventListener("pageshow",sync);window.removeEventListener("mou-demo",sync)}},[])
  if(!mode)return <div className="splash"><img src="/takeru-title.webp" width="226" alt="猛物語"/></div>
  return mode==="play"?children:<Tour pass={mode} jp={jp}/>
 }
