@@ -17,7 +17,7 @@ export function Photo({t,change,l}:{t:Task,change:(v:Partial<Task>)=>void,l:L}){
    const b=await new Promise<Blob>((res,rej)=>canvas.toBlob(v=>v?res(v):rej(),"image/jpeg",.85))
    const r=await fetch("/media",{method:"POST",headers:{"x-mou":"photo","Content-Type":"image/jpeg"},body:b})
    if(!r.ok)throw Error()
-   const id=(await r.json() as any).id
+   const id=(await r.json() as {id:string}).id
    if(form?.isConnected)change({next:id})
    S("")
   }catch{S(l("照片上传失败，可重选或只保存文字","写真を保存できません"))}finally{if(submit)submit.disabled=false}
