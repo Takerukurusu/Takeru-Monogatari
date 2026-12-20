@@ -22,14 +22,14 @@
   --tm6-font: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK SC", sans-serif;
 }
 
-/* M01.1 opt-in screenshot estimates; preserve the plain M01 theme. */
+/* M01.1 approved HUD palette; preserve the plain M01 theme. */
 .tm6-scope.tm6-rpg {
-  --tm6-bg: #09182f;
-  --tm6-surface: #122542;
+  --tm6-bg: #07152E;
+  --tm6-surface: #102342;
   --tm6-hover: #203b5b;
-  --tm6-line-gold: #a88950;
-  --tm6-gold: #f5d784;
-  --tm6-gold-light: #fff0b8;
+  --tm6-line-gold: #806337;
+  --tm6-gold: #E6BD62;
+  --tm6-gold-light: #F5D78A;
   --tm6-text: #f4ebcf;
   --tm6-muted: #a9bdd9;
   --tm6-radius: 2px;
@@ -38,7 +38,7 @@
   --tm6-weave: repeating-linear-gradient(30deg,#accaff0a 0 1px,transparent 1px 18px),
     repeating-linear-gradient(-30deg,#accaff0a 0 1px,transparent 1px 18px),
     repeating-linear-gradient(90deg,#accaff08 0 1px,transparent 1px 31px);
-  --tm6-metal: linear-gradient(#fff0ac,#e3b352 84%,#986027);
+  --tm6-metal: linear-gradient(var(--tm6-gold-light),var(--tm6-gold) 84%,var(--tm6-line-gold));
   background: var(--tm6-bg);
   color: var(--tm6-text);
   font: 1rem/1.5 var(--tm6-font);

@@ -24,4 +24,7 @@
 - [视觉参考记录](docs/m01-visual-reference.md)
 - [版本日志](CHANGELOG.md)
 
-当前分支：`feature/m01-1-rpg-ui`。仅供辅助开发审核；未自动合并到 main。
+## 项目交接入口
+- [产品原文](docs/product/PRODUCT_HANDOVER.md) · [项目宪章](docs/product/PROJECT_CHARTER.md) · [研发指引](AGENTS.md)
+- [源码接收清单](docs/development/SOURCE_IMPORT.md) · [跨空间交接单](docs/development/WORKSPACE_HANDOVER.md)
+- [当前决策](docs/management/DECISIONS.md) · [研发安排](docs/management/ROADMAP.md) · [问题登记](docs/management/KNOWN_ISSUES.md)

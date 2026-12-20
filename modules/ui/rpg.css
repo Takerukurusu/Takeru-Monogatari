@@ -1,5 +1,5 @@
 .tm6-scope.tm6-rpg :is(.tm6-panel,.tm6-card,.tm6-group,.tm6-tile,.tm6-header,.tm6-dock) {
-  background: linear-gradient(100deg,#122542ee,transparent),var(--tm6-weave),var(--tm6-surface);
+  background: linear-gradient(100deg,var(--tm6-surface),transparent),var(--tm6-weave),var(--tm6-surface);
   border: 1px solid var(--tm6-line-gold);
   box-shadow: inset 0 2px #fff2be13, inset 0 -3px #0003;
 }
@@ -9,7 +9,7 @@
 }
 .tm6-scope.tm6-rpg .tm6-button--primary {
   background:repeating-linear-gradient(0deg,#733d0809 0 1px,transparent 1px 3px),var(--tm6-metal);
-  box-shadow: inset 0 0 0 3px #ffe49a,inset 0 0 0 4px #986027;
+  box-shadow: inset 0 0 0 3px var(--tm6-gold-light),inset 0 0 0 4px var(--tm6-line-gold);
   letter-spacing:.12em;font-weight:800;
 }
 .tm6-scope.tm6-rpg :is(.tm6-tile,.tm6-button--primary):focus-visible {outline-offset:-6px;outline:3px solid white}
@@ -21,7 +21,7 @@
 .tm6-scope.tm6-rpg .tm6-ink {background:var(--tm6-gold)}
 .tm6-scope.tm6-rpg .tm6-ink:nth-child(n+55) {background:#d6a557}
 .tm6-scope.tm6-rpg .tm6-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
-.tm6-scope.tm6-rpg .tm6-tile {display:grid;justify-items:center;gap:.5rem;padding:1rem .35rem;box-shadow:inset 0 0 0 3px #aa8b5155}
+.tm6-scope.tm6-rpg .tm6-tile {display:grid;justify-items:center;gap:.5rem;padding:1rem .35rem;box-shadow:inset 0 0 0 3px var(--tm6-line-gold)}
 .tm6-scope.tm6-rpg .tm6-dock {
   position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   gap:0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom);align-items:stretch;

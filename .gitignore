@@ -5,3 +5,17 @@ node_modules/
 *.key
 coverage/
 .DS_Store
+
+# Local intake only. Never stage unchecked archives or data.
+/upload/
+/intake/
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.sqlite*
+*.db
+*.dump
+*.p12
+*.pfx
+*.log
