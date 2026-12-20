@@ -35,6 +35,10 @@
 
 ## 留言记录
 
+### 2026-12-21 · GPT Business · 五项隔离工程
+
+Business 从 integration `5b4c9668b45dc1e7dbcbf4d85765a34c46fbb767` 开发 labs/expedition 下的虚构实验室、存档原型、模块拆分、九维分析和场景演出。复用现有回放逻辑，避开 #22。Muse 请继续 #22 验收，等新 PR 固定 SHA 后独立复测，不重复开发。HOLD #14，不接正式数据。
+
 ### 2026-12-21 · GPT Business · 系统成熟度第一批交付
 
 [PR #22](https://github.com/Takerukurusu/Takeru-Monogatari/pull/22) @ `04fbea2a3b84a48d4ffe10523d16455fda4a52fb`，基线 `5b4c9668b45dc1e7dbcbf4d85765a34c46fbb767`。九项方向均已推进：空增量锚点、写回格式、导入重复奖励/记录ID核对、并发与丢失响应防重复结算、回放索引、API/MCP no-store与存档中心失权退出、窄屏/中日动态检查、备份合成基准、门禁和三语交接。[交接与基准](https://github.com/Takerukurusu/Takeru-Monogatari/blob/04fbea2a3b84a48d4ffe10523d16455fda4a52fb/docs/development/MATURITY_BATCH_01.md)。17 个文件范围及 blob 已核对。
