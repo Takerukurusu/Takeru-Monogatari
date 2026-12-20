@@ -16,11 +16,23 @@ export function mergeRead(base:EventRow[],after:number,value:unknown):EventRow[]
  if(!Array.isArray(rows)||(!after&&rows.length<base.length))throw Error("revision")
  // Only incoming rows need checking. An empty delta preserves the memoized replay.
  const awards=[0,10,30,80,200,500,2000]
- for(const e of rows){
+ function validate(e:EventRow,nested=false){
+  if(!e||typeof e!=="object"||Array.isArray(e)||!e.task||typeof e.task!=="object"||Array.isArray(e.task))throw Error("event")
   if(typeof e?.task?.id!=="string"||!/^[a-z0-9-]{1,50}$/.test(e.task.id)||typeof e.stamp!=="string"||Number.isNaN(Date.parse(e.stamp)))throw Error("event")
   if(e.award!==undefined&&!awards.includes(e.award))throw Error("award")
-  if(e.snap!=null&&!Array.isArray(e.snap))throw Error("snapshot")
+  if(e.snap!==undefined){
+   if(nested||!Array.isArray(e.snap))throw Error("snapshot")
+   for(const row of e.snap)validate(row,true)
+  }
+  const t=e.task
+  for(const key of ["section","kind","status","action","cat"] as const){
+   if(t[key]!==undefined&&(!Number.isInteger(t[key])||t[key]<0||t[key]>({section:16,kind:7,status:3,action:2,cat:7}[key])))throw Error("event")
+  }
+  for(const key of ["title","note","next","date","due","code","period","jTitle","jNote","jNext"] as const)if(t[key]!==undefined&&typeof t[key]!=="string")throw Error("event")
+  for(const key of ["arch","priority","full"] as const)if(t[key]!==undefined&&typeof t[key]!=="boolean")throw Error("event")
+  for(const key of ["xp","km","cost","litres"] as const)if(t[key]!==undefined&&(!Number.isFinite(t[key])||t[key]<0))throw Error("event")
  }
+ for(const e of rows)validate(e)
  return after?(rows.length?base.concat(rows):base):rows
 }
 
