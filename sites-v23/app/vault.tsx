@@ -1,4 +1,4 @@
-import {coverage,validDays} from "./read-state"
+import {coverage,validDays,type Daily} from "./read-state"
 import {pack,unpack,restorePhotos} from "./portable"
 import {useState,useEffect,useRef} from "react"
 import {Download,Upload,Undo2,Lock,Clock,ShieldCheck} from "lucide-react"
@@ -6,9 +6,9 @@ import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school} from "./data
 import {L,dateJ,jp,n} from "./language"
 const key="mou-offline-1"
 export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventRow[])=>void,refresh:()=>void,ja:boolean}){
- const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<{op:string,source:unknown,label:string,rev:number}|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
+ const [days,B]=useState<Daily[]>([]),[note,N]=useState(""),[pending,P]=useState<{op:string,source:unknown,label:string,rev:number}|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
  const file=useRef<HTMLInputElement>(null)
- const rev=log.length,last=lastAward(log)
+ const rev=log.length,last=lastAward(log),latest=days.find(d=>d.state==="verified")
  useEffect(()=>{let live=true;queueMicrotask(()=>{if(live){H(0);B([])}});fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b:unknown=await r.json();if(!validDays(b))throw Error();if(live){B(b);H(1)}}).catch(()=>{if(live)H(-1)})
  try{const when=JSON.parse(localStorage.getItem(key)||"null")?.when||"";queueMicrotask(()=>{if(live)Z(when)})}catch{}return()=>{live=false}},[rev])
  const ask=(op:string,source:unknown,label:string)=>{N("");P({op,source,label,rev})}
@@ -55,13 +55,14 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  }catch{N(l("离线服务尚不可用，请在独立浏览器重新打开后重试。","オフライン機能が使えません。ブラウザで再度開いてください。"))}finally{W(false)}
  }
  return <section className="vault"><h3><ShieldCheck/>{l("存档保护","セーブ保護")}</h3>
- <small>{status===-1?l("自动备份未核实","自動保存未確認"):status===0?l("正在核对…","確認中…"):!days.length?l("暂无每日备份","日次バックアップなし"):l("最近备份 ","最新バックアップ ")+days[0].day+" · REV "+days[0].rev}</small>
- {status===1&&days.length>0&&<small>{l("当前版本 ","現在の版 ")}REV {rev} · {{
+ <small>{status===-1?l("自动备份未核实","自動保存未確認"):status===0?l("正在核对…","確認中…"):!days.length?l("暂无每日备份","日次バックアップなし"):latest?l("最近已核验备份 ","最新の検証済みバックアップ ")+latest.day+" · REV "+latest.rev:l("暂无已核验备份","検証済みバックアップなし")}</small>
+ {status===1&&latest&&<small>{l("当前版本 ","現在の版 ")}REV {rev} · {{
  equal:l("版本一致","版が一致"),
  behind:l("后续变更未包含在此备份中","以降の変更はこの保存分に含まれません"),
  ahead:l("备份版本较新，请刷新","保存版の方が新しいため再読込してください"),
  empty:""
- }[coverage(rev,days[0])]}</small>}
+ }[coverage(rev,latest)]}</small>}
+ {days.some(d=>d.state==="unavailable")&&<small role="status">{l("部分备份无法验证，可选择其他恢复点。","一部のバックアップを検証できません。他の復元先を選択してください。")}</small>}
  <p>{l("保留每天首次备份，日内变更按版本恢复。无访问且后台未运行的日期不生成副本。","毎日の初回分を保持。変更は版ごとに復元。アクセスも定期実行もない日は作成されません。")}</p>
  <div className="pair"><button className="add" disabled={working} onClick={()=>download()}><Download/>{l("记录 JSON","記録 JSON")}</button><button className="add" onClick={()=>file.current?.click()}><Upload/>{l("导入","読込")}</button></div>
  <button className="add" disabled={working} onClick={()=>download(true)}>{l("完整导出 · 含照片","写真付きで保存")}</button><small>{l("备份未加密，含个人资料和账本。含照片请选 .tgbackup，妥善保管。","暗号化されていません。写真付きは .tgbackup を選択し、安全に保管してください。")}</small>
@@ -70,9 +71,10 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  {last.length?<button className="add" onClick={()=>ask("undo",null,last.map(e=>(ja?jp(e.task,"title"):e.task.title)+" −"+e.award+" EXP").join(" / "))}>{last.length} {l("项","件")} · −{last.reduce((a,b)=>a+(b.award||0),0)} EXP</button>:<small>{l("没有可撤销的新增奖励。旧存档的已结算经验受保护。","取り消せる追加報酬なし。過去の初期経験値は保護されています。")}</small>}</details>
  <details><summary><Clock/>{l("按日期或版本恢复","日付・バージョンで復元")}</summary>
  <select aria-label={l("选择恢复点","復元先")} value={version} onChange={e=>V(e.target.value)}><option value="">{l("选择恢复点","復元先を選択")}</option>
- {days.filter(a=>a.rev<rev).map(a=><option value={a.day} key={a.day}>{a.day} · REV {a.rev}</option>)}
+ {days.filter(a=>a.rev<rev).map(a=><option value={a.day} key={a.day} disabled={a.state==="unavailable"}>{a.day} · REV {a.rev}{a.state==="unavailable"?l("（不可用）","（利用不可）"):a.state!=="verified"?l("（恢复时核验）","（復元時に検証）"):""}</option>)}
+ {log.map((e,i)=>({e,i})).reverse().filter(({e})=>e.protected).map(({e,i})=><option key={"p:"+i} value={"p:"+(i+1)}>{l("恢复前保护点","復元前の保護点")} · REV {i} · {dateJ(new Date(e.stamp))}</option>)}
  {log.map((e,i)=>({e,i})).reverse().filter(({e,i})=>i<rev-1&&e.stamp!==log[i+1].stamp).map(({e,i})=><option key={i} value={i+1}>REV {i+1} · {dateJ(new Date(e.stamp))} · {ja?jp(e.task,"title"):e.task.title}</option>)}</select>
- {version&&<button className="add" onClick={()=>ask(version.includes("-")?"daily":"version",version.includes("-")?version:+version,l("恢复到 ","復元先 ")+(version.includes("-")?version:"REV "+version))}>{l("预览恢复","復元を確認")}</button>}</details>
+ {version&&<button className="add" onClick={()=>ask(version.startsWith("p:")?"protected":version.includes("-")?"daily":"version",version.startsWith("p:")?Number(version.slice(2)):version.includes("-")?version:+version,l("恢复到 ","復元先 ")+(version.startsWith("p:")?"REV "+(Number(version.slice(2))-1):version.includes("-")?version:"REV "+version))}>{l("预览恢复","復元を確認")}</button>}</details>
  {pending&&<div className="warning"><strong>{pending.label}</strong><p>{l("将改变当前进度、任务及经验，恢复前的历史仍保留。","現在の進捗と経験値が変わります。復元前の履歴は残ります。")}</p><div className="between"><button disabled={working} onClick={()=>P(null)}>{l("取消","取消")}</button><button className="gold" disabled={working} onClick={confirm}>{l("确认执行","実行")}</button></div></div>}
  <details><summary><Lock/>{l("本机离线查看","オフラインで見る")}</summary><small>{l("可选。用本机专用口令加密保存等级、未完成任务和保养里程。手动更新，只读，不上传口令。请勿使用银行或登录密码。","任意。レベル・未完了の予定と整備距離を端末専用の合言葉で暗号化。手動更新、閲覧のみ。合言葉は送信されません。")}</small><input type="password" autoComplete="new-password" placeholder={l("单独设置至少 8 位口令","専用の合言葉・8文字以上")} value={pin} onChange={e=>K(e.target.value)}/><button className="add" disabled={working||pin.length<8} onClick={offline}>{l("加密保存到本机","暗号化して保存")}</button>
  {cached&&<><a href="/reader.html">{cached} · {l("打开","開く")}</a><button onClick={()=>{localStorage.removeItem(key);Z("")}}>{l("移除本机副本","端末のコピーを削除")}</button></>}</details>

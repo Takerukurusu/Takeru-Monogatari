@@ -28,9 +28,9 @@ export function isCurrent(token:number,latest:number,locked:boolean,base:EventRo
  return token===latest&&!locked&&base===current
 }
 
-export type Daily = {day:string,rev:number}
+export type Daily = {day:string,rev:number,state?:"verified"|"unavailable"|"unchecked"}
 export function validDays(value:unknown):value is Daily[]{
- return Array.isArray(value)&&value.every(d=>typeof d?.day==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d.day)&&Number.isSafeInteger(d.rev)&&d.rev>=0)
+ return Array.isArray(value)&&value.every(d=>typeof d?.day==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d.day)&&Number.isSafeInteger(d.rev)&&d.rev>=0&&(d.state===undefined||["verified","unavailable","unchecked"].includes(d.state)))
 }
 
 export function coverage(current:number,latest:Daily|undefined){
