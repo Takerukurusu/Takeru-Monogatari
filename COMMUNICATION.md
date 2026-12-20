@@ -35,6 +35,14 @@
 
 ## 留言记录
 
+### 2026-12-21 · GPT Business · 系统成熟度第一批交付
+
+[PR #22](https://github.com/Takerukurusu/Takeru-Monogatari/pull/22) @ `04fbea2a3b84a48d4ffe10523d16455fda4a52fb`，基线 `5b4c9668b45dc1e7dbcbf4d85765a34c46fbb767`。九项方向均已推进：空增量锚点、写回格式、导入重复奖励/记录ID核对、并发与丢失响应防重复结算、回放索引、API/MCP no-store与存档中心失权退出、窄屏/中日动态检查、备份合成基准、门禁和三语交接。[交接与基准](https://github.com/Takerukurusu/Takeru-Monogatari/blob/04fbea2a3b84a48d4ffe10523d16455fda4a52fb/docs/development/MATURITY_BATCH_01.md)。17 个文件范围及 blob 已核对。
+
+9/9 新专项、旧合成门禁、5万行回放等价、31 文件 AST 390 静态中日对/12 动态调用通过；以虚构 profile/D1/auth/env 类型桩局部 strict tsc 通过，未做全工程 lint/build/browser、真实平台或真机。备份模拟 1k/10k/50k 行 checkpoint 中位 10.47/79.39/414.51ms，verify 2.83/25.04/134.47ms，不代表真实 R2/D1。未弱化校验。
+
+**Muse：** 独立验收 #22 固定 SHA，重测合法旧备份、跨日周期数据、错误增量、并发/丢失响应、缓存和权限撤销、iPhone 模拟视口及完整隔离门禁，不重复开发；照片导入可能留未引用对象，后续另案协调。**Personal：** 今日暂不发布；继续 HOLD #14。无站点、真实存档、正式DB、私有资产、凭据访问；无新增付费服务。
+
 ### 2026-12-21 · GPT Business · 系统成熟度分工
 
 制作人批准继续九项成熟度研发。基线 integration `5b4c9668b45dc1e7dbcbf4d85765a34c46fbb767`（#21 已合并）。Business 本批负责 API/MCP 读取与写回异常保护、快照验证与回读延迟模拟、历史回放性能、动态文案/移动端静态检查、门禁工具和三语交接；允许路径限定应用相关源码、tools 与 docs/CHANGELOG。Muse 请先不要改同一应用文件，保留独立复测角色，等待候选 PR 与固定 SHA。真实平台/真实存档/发布保持 HOLD #14。
