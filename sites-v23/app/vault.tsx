@@ -1,16 +1,16 @@
-import {coverage,validDays,type Daily} from "./read-state"
+import {coverage,validDays,mergeRead,type Daily} from "./read-state"
 import {pack,unpack,restorePhotos} from "./portable"
 import {useState,useEffect,useRef} from "react"
 import {Download,Upload,Undo2,Lock,Clock,ShieldCheck} from "lucide-react"
-import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school} from "./data"
+import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school,seed} from "./data"
 import {L,dateJ,jp,n} from "./language"
 const key="mou-offline-1"
-export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventRow[])=>void,refresh:()=>void,ja:boolean}){
+export function Vault({l,log,done,refresh,ja,onDenied}:{l:L,log:EventRow[],done:(a:EventRow[])=>void,refresh:()=>void,ja:boolean,onDenied:()=>void}){
  const [days,B]=useState<Daily[]>([]),[note,N]=useState(""),[pending,P]=useState<{op:string,source:unknown,label:string,rev:number}|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
  const file=useRef<HTMLInputElement>(null)
  const rev=log.length,last=lastAward(log),latest=days.find(d=>d.state==="verified")
- useEffect(()=>{let live=true;queueMicrotask(()=>{if(live){H(0);B([])}});fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b:unknown=await r.json();if(!validDays(b))throw Error();if(live){B(b);H(1)}}).catch(()=>{if(live)H(-1)})
- try{const when=JSON.parse(localStorage.getItem(key)||"null")?.when||"";queueMicrotask(()=>{if(live)Z(when)})}catch{}return()=>{live=false}},[rev])
+ useEffect(()=>{let live=true;queueMicrotask(()=>{if(live){H(0);B([])}});fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(r.status===401||r.status===403){if(live)onDenied();return}if(!r.ok)throw Error();const b:unknown=await r.json();if(!validDays(b))throw Error();if(live){B(b);H(1)}}).catch(()=>{if(live)H(-1)})
+ try{const when=JSON.parse(localStorage.getItem(key)||"null")?.when||"";queueMicrotask(()=>{if(live)Z(when)})}catch{}return()=>{live=false}},[rev,onDenied])
  const ask=(op:string,source:unknown,label:string)=>{N("");P({op,source,label,rev})}
  async function confirm(){
  if(!pending||working)return
@@ -18,11 +18,15 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  W(true)
  try{
  const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pending.op==="import"?{...pending,source:await restorePhotos(pending.source as Parameters<typeof restorePhotos>[0])}:pending)})
- if(r.status===409){refresh();throw Error(l("存档有新变动，已停止。请重新核对。","更新があります。もう一度確認してください。"))}
- if(r.status>=500)throw Error(l("存储服务不可用，请重新读取后核对。","保存先に接続できません。再読込してください。"))
- if(!r.ok){if(await r.text()==="sp")throw Error(l("请先收回超出原等级的 SP 再撤销。","先に余分なSPを戻してください。"));throw Error(l("恢复失败，请检查备份格式或网络。","復元できません。形式や接続をご確認ください。"))}
+ if(r.status===401||r.status===403){onDenied();return}
+ if(r.status===409){refresh();throw Error("conflict")}
+ if(r.status>=500)throw Error("storage")
+ if(!r.ok){if(await r.text()==="sp")throw Error("sp");throw Error("invalid")}
  const x=await r.json() as EventRow[];done(x);N(l("已恢复，原版本仍可找回。","復元しました。以前の版も残ります。"))
- }catch(e){N((e as Error).message)}finally{P(null);W(false)}
+  }catch(e){
+ const message=(e as Error).message
+ N(message==="conflict"?l("存档有新变动，已停止。请重新核对。","更新があります。もう一度確認してください。"):message==="storage"?l("存储服务不可用，请重新读取后核对。","保存先に接続できません。再読込してください。"):message==="sp"?l("请先收回超出原等级的 SP 再撤销。","先に余分なSPを戻してください。"):message==="invalid"?l("恢复失败，请检查备份格式或网络。","復元できません。形式や接続をご確認ください。"):l("恢复结果未确认，请先重新读取。","復元結果を確認できません。再読込してください。"))
+ }finally{P(null);W(false)}
  }
  async function download(full=false){
  W(true);N("");try{
@@ -34,7 +38,11 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  async function inspect(f:File){
  try{W(true)
  const b=await unpack(f),s=b.data
- if(s?.format!=="MOU-001/1"||await hash(s)!==b.digest||!Array.isArray(s.records)||!Array.isArray(s.log)||s.log.some((e:EventRow)=>e.snap)||restore(s.log).exp!==s.exp)throw Error()
+ if(s?.format!=="MOU-001/1"||!Number.isSafeInteger(s.revision)||s.revision<0||await hash(s)!==b.digest||!Array.isArray(s.records)||!Array.isArray(s.log)||s.log.some((e:EventRow)=>e.snap!==undefined))throw Error()
+ const rows=mergeRead([],0,s.log),paid=new Set(seed.filter(t=>!t.section&&t.status===2).map(t=>t.id))
+ for(const e of rows)if(e.award){if(paid.has(e.task.id))throw Error();paid.add(e.task.id)}
+ const result=restore(rows),ids=new Set(s.records.map((t:{id:string})=>t?.id))
+ if(result.exp!==s.exp||result.lv!==s.lv||result.sp!==s.sp||ids.size!==s.records.length||result.all.length!==ids.size||result.all.some(t=>!ids.has(t.id)))throw Error()
  ask("import",b,(b.files?l("含照片 ","写真付き ")+b.files.length:l("仅记录，照片依赖原站点","記録のみ"))+" REV "+s.revision+" · "+s.records.length+l(" 条"," 件")+" · "+n(s.exp)+" EXP")
  }catch{P(null);N(l("无法验证文件。请检查备份格式和完整性。","ファイルが不正です。SLOT 001のバックアップを確認してください。"))}finally{W(false)}
  }
@@ -42,8 +50,10 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  W(true)
  try{
  if(!("serviceWorker" in navigator)||!navigator.serviceWorker.controller)throw Error()
- const test=await caches.match("/reader.html")
- if(!test)throw Error()
+ const readerCache="mou-art-takeru-monogatari-2"
+ const [html,script]=await Promise.all([caches.match("/reader.html",{cacheName:readerCache}),caches.match("/reader.js",{cacheName:readerCache})])
+ const eligible=(r:Response|undefined,types:string[])=>!!r?.ok&&!r.redirected&&!/(?:^|,)\s*(?:private|no-store)(?:\s|,|=|$)/i.test(r.headers.get("cache-control")||"")&&types.includes((r.headers.get("content-type")||"").split(";")[0].trim().toLowerCase())
+ if(!eligible(html,["text/html"])||!eligible(script,["text/javascript","application/javascript"]))throw Error()
  const {all,exp,lv}=restore(log),b=bike(all)
  const rows=all.filter(t=>!t.arch&&t.section===0&&t.kind!==7&&t.status!==2&&(t.id!=="q8"||school(tokyo(),all)===1)).map(t=>[t.code,ja?jp(t,"title"):t.title,t.due||t.date,ja?jp(t,"next"):t.next])
  const when=tokyo()+" · REV "+rev,plain={when,exp,lv,km:b.km,due:b.due,rows}
