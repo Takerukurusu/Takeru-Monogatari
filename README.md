@@ -1,11 +1,27 @@
-# 猛物語 6.0 — Business 辅助开发
+# 猛物語 6.0
 
-本私有仓库仅保存独立功能模块及模拟测试，不是正式 Sites 工程。
+**简体中文** · [English](./README.en.md) · [日本語](./README.ja.md)
 
-- 项目：M00 基础模块，v0.1.0-alpha。
-- 禁止新建或部署替代站点；禁止连接或修改正式数据库；禁止读写 SAVE SLOT 001 真实存档。
-- 原始工程源码尚未取得。不得推测真实技术栈、数据库结构或 MCP 接口。
-- 所有测试仅使用虚构数据；所有开发成果提交本私有仓库。
-- 正式工程合并必须在获取授权及源码、确认接口并人工审核后另行进行。
+源自来栖猛的同名自传式音乐专辑，《猛物語》将现实行动与长期成长记录结合，构成一款个人专属的人生 RPG。
 
-M00 详细成果位于独立开发分支 `feature/m00-foundation`。默认分支仅作为初始化入口。
+> 音乐专辑记录过去，人生 RPG 管理现在，成长系统规划未来。
+
+## 仓库导览
+
+这里是 Business 辅助研发的私有仓库。正式网页应用由个人工作空间维护。正式工程源码尚未导入。
+
+| 入口 | 内容 |
+|---|---|
+| [产品档案](https://github.com/Takerukurusu/Takeru-Monogatari/tree/chore/handover-hud-intake/docs/product) | 创作背景、项目沿革、设计原则 |
+| [辅助模块](https://github.com/Takerukurusu/Takeru-Monogatari/tree/chore/handover-hud-intake/modules) | M00 基础框架、M01 组件库与 M01.1 深藏蓝金色 HUD |
+| [源码接收准备](https://github.com/Takerukurusu/Takeru-Monogatari/tree/chore/handover-hud-intake/docs/development) | 交接、敏感文件排查与备份验证 |
+
+以上链接指向开发分支，现有详细文档以中文为主。
+
+## 开发边界
+
+只用虚构数据测试，成果保存在本私有仓库。禁止创建或部署替代站点、连接或修改正式数据库、读写唯一正式存档 SAVE SLOT 001。技术栈、数据库结构与 MCP 接口以源码核实为准。正式集成须取得授权和源码，确认接口并经人工审核。
+
+## 多语言维护
+
+新增或更新首页、指南、设计规范、交接文档和版本说明时，同步维护简体中文、英文、日文，互链并核对三版内容。历史原文单独保留，译文注明来源。程序标识符、路径与命令保持一致。
