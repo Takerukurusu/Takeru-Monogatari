@@ -14,6 +14,7 @@ run node tools/test_recovery_vehicle.mjs
 run python3 -B tools/test_check.py
 run python3 -B tools/test_delta.py
 run node tools/test_history.mjs
+run node --test tools/test_m07_m08.mjs
 if [ -f sites-v23/node_modules/typescript/lib/typescript.js ]; then run node tools/check_ui.mjs; else echo "SKIP UI AST (TypeScript missing)"; fi
 if [ "${1:-}" = "--browser" ]; then
   (cd labs && node tests/rpg-browser.cjs); rc=$?; echo "browser exit=$rc"; [ $rc -ne 0 ] && fail=1
