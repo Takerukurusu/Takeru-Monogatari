@@ -1,4 +1,5 @@
 "use client"
+import {historyIndices,historyPage} from "./history-page"
 import {historyBefore} from "./history-before"
 import {isCurrent,mergeRead,readIssue,type ReadIssue} from "./read-state"
 import {reconcile} from "./reconcile"
@@ -23,7 +24,19 @@ function Select({items,v,set,label}:{items:string[],v:number,set:(i:number)=>voi
 let audio:AudioContext|undefined
 function tap(volume=55,decay=240){try{audio??=new AudioContext();const b=audio.createBuffer(1,1200,44100),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.0025*volume*Math.exp(-i/decay);const s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start()}catch{}}
 export default function Page(){return <Gate><PrivateGame/></Gate>}
+// navigator.onLine is a hint, never an authentication or freshness signal.
+function useOffline(){
+ const [offline,setOffline]=useState(false)
+ useEffect(()=>{
+  const update=()=>setOffline(navigator.onLine===false)
+  update();window.addEventListener("online",update);window.addEventListener("offline",update)
+  return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update)}
+ },[])
+ return offline
+}
+function LoadingSkeleton(){return <div className="readSkeleton" aria-hidden="true"><span/><span/><span/></div>}
 function PrivateGame(){
+ const offline=useOffline()
  const [state,setState]=useState<"loading"|"ready"|"denied"|"error">("loading")
  useEffect(()=>{
   const controller=new AbortController()
@@ -41,11 +54,12 @@ function PrivateGame(){
   return()=>{live=false;clearTimeout(timer);controller.abort()}
  },[])
  if(state==="ready")return <><Opening/><Game onDenied={()=>setState("denied")}/></>
- return <main className="deck"><section role="status"><h3>猛物語 6.0</h3>
- <p>{state==="loading"?"核对访问权限… / アクセス確認中…":state==="denied"?"请确认所有者身份及权限 / 所有者の権限をご確認ください":"资料暂时无法读取 / 読み込みに失敗しました"}</p>
- {state!=="loading"&&<button className="gold" onClick={()=>location.reload()}>重试 / 再試行</button>}</section></main>
+ return <main className="deck"><section role="status" aria-busy={state==="loading"}><h3>猛物語 6.0</h3>
+ <p>{state==="denied"?"请确认所有者身份及权限 / 所有者の権限をご確認ください":offline?"当前离线，无法核对权限 / オフライン・アクセス確認不可":state==="loading"?"核对访问权限… / アクセス確認中…":"资料暂时无法读取 / 読み込みに失敗しました"}</p>
+ {state==="loading"&&!offline&&<LoadingSkeleton/>}{state!=="loading"&&<button className="gold" onClick={()=>location.reload()}>重试 / 再試行</button>}</section></main>
 }
 function Game({onDenied}:{onDenied:()=>void}){
+const offline=useOffline()
 const [collision,Collision]=useState<{local:Task,fields:(keyof Task)[]}|null>(null)
 const request=useRef(0)
 
@@ -71,7 +85,8 @@ const [log,L]=useState<EventRow[]>([]),[now,D]=useState(0),[view,V]=useState(0),
 const stack=useRef<{v:number,y:number,f:number,st:number,q:string,cat:number,filterKind:number,drawer:boolean,more:boolean}[]>([]),gesture=useRef<{x:number,y:number,dialog:boolean}|null>(null),initial=useRef("")
 const [discard,Discard]=useState(false)
 const [filterKind,K]=useState(0),[grade,Grade]=useState(0),[link,Link]=useState(false)
-const [hist,Hist]=useState(0),[limit,Limit]=useState(30),saving=useRef(false)
+const [hist,Hist]=useState(0),[limit,Limit]=useState(30),[historyPageNo,HistoryPageNo]=useState(0),saving=useRef(false)
+const indices=useMemo(()=>view===8?historyIndices(log,hist):[],[log,hist,view])
 const modal=useRef<HTMLDialogElement>(null), lock=useRef(false)
 const ja=opts.lang>0,study=opts.lang===2,l=useCallback((c:string,j:string)=>ja?j:c,[ja])
 const code=useSky(opts.sky),skyFx=code===null?opts.weather:code>=51&&code<=67||code>=80&&code<=82||code>=95?2:5
@@ -89,7 +104,7 @@ useEffect(()=>{if(!opts.amb&&!opts.motor)return;const start=()=>wake();window.ad
 const delta=(s:string)=>(Date.parse(s)-Date.parse(today))/86400000,soon=(d:string)=>delta(d)>=0&&delta(d)<=7
 const agenda=live.flatMap(t=>[t.date,t.due].map((d,i)=>({t,d,i}))).filter(e=>e.d&&(e.i||delta(e.d)>=0)).sort((a,b)=>a.d.localeCompare(b.d))
 const check=audit(log,today),planToday=dailyPlan(all,today),priorities=planToday.ids.map(at)
-const receipt=warn||!ready?l("未核实","未確認"):check.reset?l("恢复后待核","復元後未確認"):check.current?l("已核对","照合済"):check.checkedAt&&check.pending?l("待核 ","未確認 ")+check.pending:l("待核对","未照合")
+const receipt=offline||warn||!ready?l("未核实","未確認"):check.reset?l("恢复后待核","復元後未確認"):check.current?l("已核对","照合済"):check.checkedAt&&check.pending?l("待核 ","未確認 ")+check.pending:l("待核对","未照合")
 const group=(t:Task)=>t.status===2?4:t.arch?3:priorities.includes(t)?0:t.kind===5||t.kind===7?3:t.kind===0?1:2
 const focus=priorities.length?priorities:agenda.length?[agenda[0].t]:[],mission=focus[slide%Math.max(1,focus.length)]
 const selected=live.filter(t=>pick.includes(t.id)),reward=(t:Task)=>paid.has(t.id)||recurring(t)?0:t.xp
@@ -116,6 +131,7 @@ function acceptWrite(a:EventRow[]){
  L(a)
 }
 async function load(){
+ if(navigator.onLine===false){setIssue("network");W(true);return}
  const token=++request.current,base=currentLog.current,day=dateJ()
  const after=lastDay.current===day?base.length:0
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000)
@@ -136,18 +152,18 @@ async function load(){
 useEffect(()=>{if(location.hash==="#garage")V(6);if(location.hash==="#settings")V(7);try{Opt({...def,motion:!matchMedia("(prefers-reduced-motion: reduce)").matches,...JSON.parse(localStorage.getItem("mou5")||"{}")})}catch{};if("serviceWorker"in navigator&&process.env.NODE_ENV==="production")navigator.serviceWorker.register("/mou-sw.js",{updateViaCache:"none"}).catch(()=>{});Year(+dateJ().slice(0,4))},[])
 useEffect(()=>{document.documentElement.lang=ja?"ja":"zh-CN";document.body.classList.toggle("still",!opts.motion)},[opts,ja])
 // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only refresh loop
-useEffect(()=>{let t=0;function refresh() /* mount-only refresh loop; load reads refs */{clearTimeout(t);if(document.hidden)return;D(Date.now());if(!lock.current)load();t=window.setTimeout(refresh,60000)}refresh();window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("focus",refresh)}},[])
+useEffect(()=>{let t=0;function disconnected(){setIssue("network");W(true)}function refresh() /* mount-only refresh loop; load reads refs */{clearTimeout(t);if(document.hidden)return;D(Date.now());if(!lock.current)load();t=window.setTimeout(refresh,60000)}refresh();window.addEventListener("focus",refresh);window.addEventListener("online",refresh);window.addEventListener("offline",disconnected);document.addEventListener("visibilitychange",refresh);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("focus",refresh);window.removeEventListener("online",refresh);window.removeEventListener("offline",disconnected)}},[])
 const editing=!!edit;useEffect(()=>{if(editing||report)modal.current?.showModal();else modal.current?.close()},[editing,report])
 useEffect(()=>{if(toast||rewardFx){const id=setTimeout(()=>{T("");FX("")},2400);return()=>clearTimeout(id)}},[toast,rewardFx])
 useEffect(()=>{
- if(!ready||!opts.alerts||!reminders||warn||!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return
+ if(offline||!ready||!opts.alerts||!reminders||warn||!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return
  const id="mou-notice-"+today
  try{if(localStorage.getItem(id))return}catch{return}
  navigator.serviceWorker.getRegistration().then(async reg=>{if(!reg?.active)return
  await reg.showNotification("猛物語 6.0",{body:l("有近期日程或保养提醒，打开存档查看。","予定または整備のお知らせがあります。"),icon:"/takeru-180.png",tag:id})
  localStorage.setItem(id,"1")
  }).catch(()=>{})
-},[ready,reminders,today,opts.alerts,warn,l])
+},[offline,ready,reminders,today,opts.alerts,warn,l])
 async function toggleAlerts(){
  if(opts.alerts){set({alerts:false});return}
  try{if("Notification" in window&&"serviceWorker" in navigator&&await Notification.requestPermission()==="granted"&&(await navigator.serviceWorker.getRegistration())?.active){set({alerts:true});return}}catch{}
@@ -263,8 +279,8 @@ function book(){
  if(view===5)return <><Chronicle {...props} save={save} exp={exp}/><div className="library">{[14,8,9,10,11,12,13].map(button)}</div><h3>{l("人生履历","これまでの歩み")}</h3>{rows.map(card)}</>
  if(view===9){const count=Number(at("r6-0").note.match(/(\d+)\s*\/\s*12/)?.[1]||0);return <>{card(rows[0])}<section><h3><Music/>{title(rows[1])}<em>{count} / 12</em></h3><div className="track"><i style={{width:count/12*100+"%"}}/></div><button className="tracklist" onClick={()=>open(rows[1])}>{txt(rows[1],"note").split("｜").map((s,i)=><span key={i}><b>{String(i+1).padStart(2,"0")}</b>{s}</span>)}</button></section>{rows.slice(2).map(card)}</>}
  return rows.map(card)}
-function history(){const events=[...log].reverse().map((e,i)=>({...e,i})).filter(({task:t})=>!hist||[false,!t.section,[7,11,16].includes(t.section),t.section===10,[9,14].includes(t.section)][hist]);return <><div className="rail">{l("全部 任务 车库 财务 存档","全て 任務 車庫 家計 セーブ").split(" ").map((x,i)=><button key={x} className={hist===i?"on":""} onClick={()=>{Hist(i);Limit(30)}}>{x}</button>)}</div><button className="add" onClick={()=>Z(!reveal)}>{reveal?<EyeOff/>:<Eye/>}{l("财务金额","金額表示")}</button><button className="add" onClick={()=>{go(1);F(6)}}><Archive/>{filters[6]}</button>{events.slice(0,limit).map(({task:t,stamp,award,i})=>{const old=historyBefore(log,log.length-i-1,t.id),base=seed.find(a=>a.id===t.id),before=old?{...blank,...base,...old}:base
-return <details className="panel" key={stamp+i}><summary><span className="grow">{title(t)} {award?" +"+award+" EXP":""}<small>{new Date(stamp).toLocaleString(ja?"ja-JP":"zh-CN",{timeZone:"Asia/Tokyo"})}</small></span><ChevronDown/></summary>{[before,t].map((a,j)=>a&&<p key={j}>{j?l("保存后","変更後"):l("保存前","変更前")}　{title(a)} {a.arch?filters[6]:""}　{a.section?"":[state[a.status],labels[a.cat],action[a.action],a.code,kinds[a.kind]].join(" · ")}　{a.date} {a.due}<br/>{a.id===cash.id&&!reveal?"••••••":txt(a,"note")} {a.section<15&&txt(a,"next")} {a.section===10&&(reveal?"¥"+n(a.cost):"¥ ••••••")} {a.section===11&&[a.km+" km",a.cost+" km",a.due].join(" · ")} {a.section===7&&[a.km+" km","¥"+a.cost,a.litres+" L"].join(" · ")}</p>)}{(t.section<8||t.section>=10&&t.section!==14)&&at(t.id)&&<button className="add" onClick={()=>open(at(t.id))}>{l("打开最新记录","最新の記録を開く")}</button>}</details>})}{limit<events.length&&<button className="add" onClick={()=>Limit(limit+30)}>{l('查看更多','もっと見る')}</button>}{hist<2&&<section><h3>2026.12.19 · SLOT 001</h3><p>16,880 EXP</p>{seed.filter(t=>!t.section&&t.status===2).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>row(t))}</section>}</>}
+function history(){const page=historyPage(indices,historyPageNo,limit),events=page.indices.map(index=>({...log[index],i:log.length-index-1}));return <><div className="rail">{l("全部 任务 车库 财务 存档","全て 任務 車庫 家計 セーブ").split(" ").map((x,i)=><button key={x} className={hist===i?"on":""} onClick={()=>{Hist(i);Limit(30);HistoryPageNo(0)}}>{x}</button>)}</div><button className="add" onClick={()=>Z(!reveal)}>{reveal?<EyeOff/>:<Eye/>}{l("财务金额","金額表示")}</button><button className="add" onClick={()=>{go(1);F(6)}}><Archive/>{filters[6]}</button>{page.paged?<div className="historyPager"><button className="add" aria-disabled={page.current===0} onClick={()=>HistoryPageNo(Math.max(0,page.current-1))}>{l("上一页","前へ")}</button><span role="status">{page.start+1}–{page.start+events.length} / {indices.length}</span><button className="add" aria-disabled={page.current>=page.pages-1} onClick={()=>HistoryPageNo(Math.min(page.pages-1,page.current+1))}>{l("下一页","次へ")}</button></div>:null}{events.map(({task:t,stamp,award,i})=>{const old=historyBefore(log,log.length-i-1,t.id),base=seed.find(a=>a.id===t.id),before=old?{...blank,...base,...old}:base
+return <details className="panel" key={stamp+":"+(log.length-i-1)}><summary><span className="grow">{title(t)} {award?" +"+award+" EXP":""}<small>{new Date(stamp).toLocaleString(ja?"ja-JP":"zh-CN",{timeZone:"Asia/Tokyo"})}</small></span><ChevronDown/></summary>{[before,t].map((a,j)=>a&&<p key={j}>{j?l("保存后","変更後"):l("保存前","変更前")}　{title(a)} {a.arch?filters[6]:""}　{a.section?"":[state[a.status],labels[a.cat],action[a.action],a.code,kinds[a.kind]].join(" · ")}　{a.date} {a.due}<br/>{a.id===cash.id&&!reveal?"••••••":txt(a,"note")} {a.section<15&&txt(a,"next")} {a.section===10&&(reveal?"¥"+n(a.cost):"¥ ••••••")} {a.section===11&&[a.km+" km",a.cost+" km",a.due].join(" · ")} {a.section===7&&[a.km+" km","¥"+a.cost,a.litres+" L"].join(" · ")}</p>)}{(t.section<8||t.section>=10&&t.section!==14)&&at(t.id)&&<button className="add" onClick={()=>open(at(t.id))}>{l("打开最新记录","最新の記録を開く")}</button>}</details>})}{!page.paged&&limit<indices.length&&<button className="add" onClick={()=>Limit(limit+30)}>{l('查看更多','もっと見る')}</button>}{hist<2&&<section><h3>2026.12.19 · SLOT 001</h3><p>16,880 EXP</p>{seed.filter(t=>!t.section&&t.status===2).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>row(t))}</section>}</>}
 function annual(){const years=Array.from(new Set([+today.slice(0,4),2026,...log.map(e=>+dateJ(new Date(e.stamp)).slice(0,4))])).sort((a,b)=>b-a)
 const journal=effective(log),y=String(year),done=annualCompletions(log,y),gain=journal.filter(e=>dateJ(new Date(e.stamp)).startsWith(y)).reduce((a,b)=>a+(b.award||0),0)
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for upcoming journal view
@@ -302,7 +318,7 @@ function form(t:Task){
  <label className="check"><input type="checkbox" checked={t.priority} onChange={e=>change({priority:e.target.checked})}/>{l("优先显示在首页","ホームで優先表示")}</label><small>{paid.has(t.id)?l("已计入旧账，不重复奖励","精算済み・再付与なし"):t.xp?"+"+t.xp+" EXP":l("无预设奖励","報酬未設定")}</small></>}
  <small>{l("保留历次修改，请勿输入证件、车牌、账号或密码。","履歴が残るため、証明書番号・ナンバー・口座番号・パスワードは入力しないでください。")}</small>
  <div className="buttons">{at(t.id)&&(!t.section||garage||financial||contact||cal||t.section>=15)&&<button type="button" onClick={()=>save([{...t,arch:!t.arch,kind:!t.section&&t.arch&&t.kind===7?3:t.kind}])}><Archive/>{t.arch?l("恢复","復元"):l("归档","保管")}</button>}<button className="gold" disabled={busy||!title(t).trim()}><Check/>{!t.section&&t.status===2&&reward(t)?l("完成并结算","クリア・精算"):l("保存","保存")}</button></div></form>}
-if(!ready)return <main className="deck"><section role="status"><h3>猛物語 6.0</h3><p>{warn?reason+l("。未显示初始数据。","。初期データは表示していません。"):l("正在读取存档…","セーブ読込中…")}</p>{warn&&<button className="gold" onClick={()=>{W(false);load()}}>{l("重新连接","再試行")}</button>}</section></main>
+if(!ready)return <main className="deck"><section role="status" aria-busy={!warn&&!offline}><h3>猛物語 6.0</h3><p>{offline?l("当前离线，未读取存档。","オフライン・セーブ未読込。"):warn?reason+l("。未显示初始数据。","。初期データは表示していません。"):l("正在读取存档…","セーブ読込中…")}</p>{!warn&&!offline&&<LoadingSkeleton/>}{(warn||offline)&&<button className="gold" onClick={()=>{W(false);load()}}>{l("重新连接","再試行")}</button>}</section></main>
 const back=view===6||view===7||view===13||view<=5?0:5
 return <div onTouchStart={e=>{gesture.current=null;if(e.touches.length!==1||(e.target as HTMLElement).closest("input,textarea,select"))return;const {clientX:x,clientY:y}=e.touches[0];const dlg=!!(edit||report);if(dlg&&(!(e.target as HTMLElement).closest("dialog h3")||modal.current?.scrollTop))return;if(dlg||x<36)gesture.current={x,y,dialog:dlg}}} onTouchEnd={e=>{const start=gesture.current;gesture.current=null;if(!start||e.touches.length)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(start.dialog&&dy>80&&dy>Math.abs(dx)*1.4)close();else if(!start.dialog&&view&&dx>88&&dx>Math.abs(dy)*1.6)returnPage()}} onClickCapture={e=>{if(opts.amb||opts.motor)wake();if(opts.sound&&(e.target as Element).closest("button,summary"))tap(opts.volume,(e.target as Element).closest("summary")?450:180)}}>
 {!view?home():<main key={view} className={"deck deck"+view}><div className="bar"><button onClick={returnPage}><ChevronLeft/>{back?menu[5]:l("返回","戻る")}</button><strong>{view===3&&<Kitty index={2}/>}{view===8&&<Kitty index={3}/>}{menu[view]}{study&&<small>{readings[view]}</small>}</strong><button aria-label={sub>=0?l("新增","追加"):menu[0]} onClick={()=>sub>=0?add():go(0)}>{sub>=0?<Plus/>:<House/>}</button></div>
@@ -311,7 +327,7 @@ return <div onTouchStart={e=>{gesture.current=null;if(e.touches.length!==1||(e.t
 {selected.length>0&&<div className="batch"><button onClick={()=>P([])}>{l("取消","取消")}</button><button className="gold" onClick={()=>{H("");lock.current=true;Y(true)}}>{l("确认完成","クリア確認")} · {selected.length}</button></div>}
 {undo&&log.length===undo.rev&&!edit&&!report&&!toast&&!rewardFx&&<button className="reverseNow" onClick={reverseLatest}>{l("撤销本次保存","直前の保存を取消")}</button>}
 {toast&&<div className="toast">{toast}</div>}{rewardFx&&<div className={"fxbox "+(grade>=500&&opts.motion?"rare":grade>=200?"major":"")}><img src="/crest.svg" alt=""/><Kitty index={4}/><strong>{rewardFx}</strong>{grade>=200&&<small>{l("里程碑达成","節目を達成")}</small>}<div className="track" style={{width:"60%"}}><i style={{width:progress/lv+"%"}}/></div><small>Lv. {lv}　·　{n(exp)} EXP</small></div>}
-{warn&&<button className="toast" onClick={load}>{reason} · {l("显示上次数据 · 重试","前回の内容・再試行")}</button>}
+{(warn||offline)&&<aside className="readNotice"><span role="status">{offline?l("当前离线","オフライン"):reason} · {l("显示上次读取的数据","前回の読込内容")} {lastRead&&lastRead+" JST"}</span><button onClick={load}>{l("重新连接","再試行")}</button></aside>}
 <dialog ref={modal} onCancel={e=>{e.preventDefault();close()}}><h3><Save/>{report?l("任务结算","精算"):edit?.section?menu[view]:l("任务详情","クエスト詳細")}<button aria-label={l("关闭","閉じる")} onClick={()=>close()}><X/></button></h3>
 {report&&<>{selected.map(t=><p key={t.id}>{title(t)}　+{reward(t)} EXP</p>)}<button className="gold" disabled={busy} onClick={()=>save(selected.map(t=>({...t,status:2,action:0,priority:false})))}>{l("实际完成并结算","クリア・精算")} +{selected.reduce((s,t)=>s+reward(t),0)} EXP</button></>}
 {collision&&edit&&!discard?<div className="warning"><p>{l("两端改了相同字段。其他改动已合并，选择冲突字段的来源后再保存。","同じ項目に変更があります。採用する内容を選択してください。")}</p><small>{collision.fields.join(" · ")}</small><button className="line" onClick={()=>{const merged={...edit};for(const key of collision.fields)Object.assign(merged,{[key]:collision.local[key]});E(merged);Collision(null)}}>{l("冲突处用我的草稿","下書きを採用")}</button><button className="line" onClick={()=>Collision(null)}>{l("冲突处用最新存档","最新を採用")}</button></div>:edit&&discard?<div className="warning"><p>{l("还有未保存的修改，放弃这次编辑？","未保存の変更を破棄しますか？")}</p><div className="between"><button onClick={()=>close(true)}>{l("放弃","破棄")}</button><button className="gold" onClick={()=>Discard(false)}>{l("继续编辑","編集に戻る")}</button></div></div>:edit&&form(edit)}{err==="conflict"&&edit?<button type="button" disabled={busy} className="line" onClick={recheck}>{l("存档有变化 · 重新核对并保留草稿","更新を確認し下書きを維持")}</button>:err==="review"?<p>{l("请核对合并后的内容，再保存。","内容を確認して保存してください。")}</p>:err&&<p className="danger">{err==="storage"?l("存储服务暂不可用，草稿保留。","保存先に接続できません。"):err==="network"?l("网络中断，保存结果未确认，请先核对。","通信中断。保存結果をご確認ください。"):err==="conflict"?l("存档已变化，请关闭并重新核对。","更新があります。閉じて再確認してください。"):l("保存失败，请检查输入、重复编号或网络。","保存失敗。入力・番号の重複・接続を確認してください。")}</p>}</dialog></div>}
