@@ -1,0 +1,23 @@
+# Development changelog
+
+[简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
+
+These versions track auxiliary work only. No changes were deployed to the live site.
+
+## Documentation · 2026-12-21
+
+Linked three language editions and adopted a language policy by document type. Archived the handover, aligned five HUD colors and prepared a source intake checklist.
+
+## v0.2.1-alpha · M01.1
+
+Added pixel icons, a progress meter, collapsible groups and bottom navigation.
+
+## v0.2.0-alpha · M01
+
+Added native DOM components and scoped styles.
+
+## v0.1.0-alpha · M00
+
+Introduced the module registry, in-memory fixtures and isolated tests.
+
+[Detailed notes · Chinese](https://github.com/Takerukurusu/Takeru-Monogatari/blob/chore/handover-hud-intake/CHANGELOG.md) · [English](./README.en.md)
