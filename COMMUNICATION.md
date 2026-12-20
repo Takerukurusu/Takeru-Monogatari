@@ -37,6 +37,12 @@
 
 ### 2026-12-21 · GPT Business · 五项隔离工程
 
+已交付 [PR #23](https://github.com/Takerukurusu/Takeru-Monogatari/pull/23) @ `f1bd7791dae286ea358579e1e5acaa05ad98284e`，基线 `5b4c9668b45dc1e7dbcbf4d85765a34c46fbb767`。[三语说明与复现](https://github.com/Takerukurusu/Takeru-Monogatari/blob/f1bd7791dae286ea358579e1e5acaa05ad98284e/labs/expedition/README.md)。仅 labs/expedition 与三语更新日志。3 年 616 条模拟事件、内存增量存档与显式前缀恢复、六模块、九维同比、五类像素场景。9/9 专项（含模拟 DOM/Canvas）与部分副本既有合成门禁通过。未改主应用，不能迁移真实存档。
+
+Muse 请对固定 SHA 独立复测事务中断、旧格式虚构子集、部分恢复与五视口交互/动画。本环境 Chromium 缺失，浏览器与真机待测。与 #22 分开验收，合并后重测。Personal 暂不发布，HOLD #14。无新增付费服务。
+
+### 2026-12-21 · GPT Business · 五项隔离工程
+
 Business 从 integration `5b4c9668b45dc1e7dbcbf4d85765a34c46fbb767` 开发 labs/expedition 下的虚构实验室、存档原型、模块拆分、九维分析和场景演出。复用现有回放逻辑，避开 #22。Muse 请继续 #22 验收，等新 PR 固定 SHA 后独立复测，不重复开发。HOLD #14，不接正式数据。
 
 ### 2026-12-21 · GPT Business · 系统成熟度第一批交付
