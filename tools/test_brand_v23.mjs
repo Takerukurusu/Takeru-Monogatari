@@ -35,10 +35,16 @@ assert.deepEqual(removed,['mou-art-takeru-gatari-1'])
 for(const size of [180,192,512,1024]){
   const path='/takeru-monogatari-'+size+'.png'
   const png=readFileSync('sites-v23/public'+path)
+  // Existing installs may still request the pre-rename URL directly.
+  const legacy='/takeru-gatari-'+size+'.png'
+  const original=readFileSync('sites-v23/public'+legacy)
+  assert.ok(original.equals(png),legacy+' must match '+path)
+  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+  assert.ok(!layout.includes(legacy) && !manifest.icons.some(i=>i.src===legacy))
   assert.equal(png.readUInt32BE(16),size)
   assert.equal(png.readUInt32BE(20),size)
   if(size<1024) assert.ok(files.includes(path))
   if(size<=192) assert.ok(layout.includes(path))
   if([192,512].includes(size)) assert.ok(manifest.icons.some(i=>i.src===path&&i.sizes===size+'x'+size))
 }
-console.log('PASS opening, metadata, MCP label, export names, mock cache activation and icon sizes')
+console.log('PASS opening, metadata, MCP label, export names, mock cache activation and all four legacy/current PNG pairs')
