@@ -27,4 +27,12 @@ panel.append(ui.button({ label: '确认', onClick: () => {} }));
 - 所有样式限定于 .tm6-scope；调用方处理业务行为。
 - 组件自带可访问标签、按钮语义、可见焦点、文本状态与小屏换行。
 - 正式技术栈未知，后续以授权源码决定最终 React/Vue/原生适配方式。
-- 用户提供的正式入口加载时提示存档不可读，立即停止检查；不点击重新连接、不操作存档。实际站点的视觉样式未验证，使用 M00 暂定设计变量。待脱敏截图再校准。
+
+## M01.1 · v0.2.1-alpha
+依次加载 tokens.css、components.css、rpg.css，在同一容器添加 tm6-scope 和 tm6-rpg。保留旧接口。
+- panel、card、button 自动使用主题。tm6-grid 容器放置 tile({icon,label,onClick})。
+- icon(name) 支持 home/swords/bike/person/book/flag/calendar/star。
+- dock({label,items,onSelect}) 要求五个 {id,label,icon}。置于滚动容器末尾，使用 sticky。tabs 同 navigation，允许水平滚动。
+- experience({value,max}) 返回 element 与 update(value,max?)。profile({name,level,value,max,avatar}) 可传本地头像节点，默认像素人像。
+- group({title,count,content}) 使用原生 details，content 传文字或可信节点。header({title,onBack,onAdd}) 缺少回调时按钮禁用。
+- npm test 运行模拟 DOM 测试。另可在有 Playwright 和 Chromium 的环境运行 node tests/rpg-browser.cjs，CHROMIUM_PATH 可指定浏览器。

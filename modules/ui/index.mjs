@@ -1,3 +1,4 @@
+import { createRpg } from "./rpg.mjs";
 // Framework-neutral DOM components. No fetch, storage, site or production deps.
 const variants = new Set(['primary', 'secondary', 'danger']);
 const tones = new Set(['neutral', 'success', 'warning', 'danger']);
@@ -105,5 +106,6 @@ export function createUI(doc) {
     });
     return Object.freeze({ element: node, open, close });
   }
-  return Object.freeze({ button, panel, card, status, navigation, dialog });
+  const base = { button, panel, card, status, navigation, dialog };
+  return Object.freeze({ ...base, ...createRpg(doc, base) });
 }

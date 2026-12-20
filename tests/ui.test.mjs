@@ -6,6 +6,10 @@ import { createUI } from '../modules/ui/index.mjs';
 // Lightweight DOM test double. It tests API and event logic, not browser rendering.
 class Node extends EventTarget {
   constructor(tag, doc) { super(); this.tagName = tag; this.doc = doc; this.nodeType = 1; this.children = []; this.attrs = {}; this.isConnected = false; }
+  style = {};
+  classList = {add: name => {this.className += " "+name;}};
+  prepend(...children) {this.children.unshift(...children);}
+  get firstElementChild() {return this.children[0];}
   append(...children) { this.children.push(...children); }
   setAttribute(key, value) { this.attrs[key] = value; }
   click() { if (!this.disabled) this.dispatchEvent(new Event('click')); }
@@ -73,4 +77,44 @@ test('CSS scoping, focus and responsive definitions', () => {
   assert.match(css,/@media \(max-width: 420px\)/);
   assert.doesNotMatch(css,/@import|url\(/);
   assert.doesNotMatch(css,/\n\s*(body|html|:root)\s*[{,]/);
+});
+
+test('segmented progress handles limits and rejects invalid updates atomically',()=>{
+  const {ui}=setup();
+  const bar=ui.experience({value:0,max:10});
+  assert.equal(bar.element.children[0].style.width,'0%');
+  bar.update(5,20);
+  assert.equal(bar.element.children[0].style.width,'25%');
+  for(const n of [NaN,Infinity,-1,21]) assert.throws(()=>bar.update(n),RangeError);
+  assert.equal(bar.element.attrs['aria-valuenow'],'5');
+  bar.update(20);
+  assert.equal(bar.element.children[0].style.width,'100%');
+});
+test('dock requires five icons and tabs maintain independent selection',()=>{
+  const {ui}=setup();
+  const items=['home','swords','bike','person','book'].map(id=>({id,label:id,icon:id}));
+  const dock=ui.dock({label:'模拟',items}), tabs=ui.tabs({label:'模拟',items});
+  dock.element.children[3].click();
+  assert.equal(dock.getSelected(),'person');
+  assert.equal(tabs.getSelected(),'home');
+  assert.throws(()=>ui.dock({items:[]}),RangeError);
+  assert.throws(()=>ui.icon('unknown'),TypeError);
+});
+test('pixel entries and header callbacks',()=>{
+  const {ui}=setup();let n=0;
+  const tile=ui.tile({icon:'star',label:'测试',onClick:()=>n++});
+  assert.equal(tile.children[0].children.length,81);
+  tile.click();
+  const h=ui.header({title:'模拟',onBack:()=>n++});
+  h.children[0].click();
+  assert.equal(n,2);
+  assert.ok(h.children[2].disabled);
+});
+test('profile and disclosure semantics',()=>{
+  const {ui}=setup();
+  const panel=ui.profile({name:'模拟',level:1,value:2,max:10});
+  assert.equal(panel.children[2].attrs.role,'progressbar');
+  const group=ui.group({title:'测试',count:'1/2',content:'模拟'});
+  assert.equal(group.tagName,'details');
+  assert.equal(group.firstElementChild.tagName,'summary');
 });
