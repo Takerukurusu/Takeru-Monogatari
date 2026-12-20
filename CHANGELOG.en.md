@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-The branch improves read diagnostics and revision hints. Owner checks and snapshot readback are isolated experiments pending app integration.
+The candidate integrates owner checks and snapshot readback alongside read diagnostics and revision hints. Release remains on hold pending identity mapping and build inspection. Added collaboration guides and engineering, QA and PR templates. [QA](QA.md)
 
 ## Sites v24 · 2026-12-21
 

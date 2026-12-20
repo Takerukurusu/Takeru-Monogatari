@@ -10,3 +10,11 @@
 
 ## Documentation languages
 Follow the [repository language policy](LANGUAGES.md). Keep the three homepages, product story and release notes aligned. Preserve Chinese originals for product decisions. Use English for technical interfaces, identifiers, code comments and commit titles. Add Chinese summaries to architecture guides. Keep paths and commands unchanged.
+
+## 联合研发 · Shared review
+
+从 main 读取[团队分工](TEAM.md)、[协作流程](WORKFLOW.md)及[验收标准](QA.md)。[Gemini](GEMINI.md) 和 [Muse](MUSE.md) 分别读取自己的指引。记录规范版本和待测提交，不把两个分支混用。若连接器无法读取指定版本，明确报告缺口。
+
+- 每项任务记录负责人、允许路径、完整 SHA、测试与回退依据。仅在明确授权范围内写入，禁止自行合并、改权限或启动后台任务。
+- 已有私有工程内容只在获准的环境中处理。工单与评论只留脱敏证据。禁止访问正式对象存储、调用真实存档工具或把线上身份用于测试。
+- 角色指引不会开通访问。保持既有测试 Space 冻结，不恢复每日刷新，不接入私人消息。

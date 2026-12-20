@@ -29,6 +29,12 @@ The main branch holds documentation and isolated experiments. Follow the branch 
 
 [Start here](START_HERE.md) · [Security](SECURITY.md) · [Credits](COPYRIGHT.md) · [Issues](docs/management/ISSUES.md) (Chinese)
 
+## ◆ Joint development
+
+Business integrates changes, Gemini reviews code and Muse tests synthetic scenarios. The first review covers privacy. External access and automated runs remain unverified.
+
+[Team](TEAM.md) · [Workflow](WORKFLOW.md) · [QA matrix](QA.md) · [Gemini](GEMINI.md) · [Muse](MUSE.md)
+
 ## ◆ Development boundaries
 
 Use fictional test data only. Keep deliverables in this private repository. Do not create or deploy a replacement site, connect to or modify the production database, or read or write SAVE SLOT 001, the sole live save. Verify the stack, schema and MCP interfaces against the source. Integration requires authorization, access to the source, interface verification and human review.

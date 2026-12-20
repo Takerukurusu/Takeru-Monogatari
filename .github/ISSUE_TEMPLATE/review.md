@@ -1,11 +1,21 @@
 ---
-name: 工程检查与需求
-about: 使用虚构数据说明问题或需求
-title: ""
+name: "工程任务 · Engineering · 開発"
+about: "记录需求或缺陷，指定负责人、提交与验收条件"
+title: "[Work] "
 labels: needs-review
 ---
-## 事实与待核实项
-## 使用虚构数据复现的步骤
-## 预期、现象和验收标准
-## 前置条件与风险
-请勿粘贴真实记录、凭据或私人截图。
+
+## Goal · 目标
+- Type (bug / approved change / documentation)
+- Owner and reviewer
+- Base branch and full SHA
+- Allowed paths and exclusions
+
+## Evidence · 依据
+- Confirmed behavior and unknowns
+- Synthetic steps, expected and observed behavior
+- Risk and rollback reference
+
+## Acceptance · 验收
+- [ ] Measurable criteria and offline checks specified
+- [ ] No live data, screenshots of personal records, credentials or raw logs

@@ -29,6 +29,12 @@ main 汇总资料和独立实验。正式源码与候选改动分别保存在上
 
 [接手指南](START_HERE.md) · [安全规范](SECURITY.md) · [作品署名](COPYRIGHT.md) · [事项管理](docs/management/ISSUES.md)
 
+## ◆ 联合研发
+
+Business 负责集成，Gemini 独立审查，Muse 用虚构数据验收。首轮任务核对隐私补丁。外部工具接入与自动执行尚待验证。
+
+[团队分工](TEAM.md) · [协作流程](WORKFLOW.md) · [验收清单](QA.md) · [Gemini](GEMINI.md) · [Muse](MUSE.md)
+
 ## ◆ 开发边界
 
 只用虚构数据测试，成果保存在本私有仓库。禁止创建或部署替代站点、连接或修改正式数据库、读写唯一正式存档 SAVE SLOT 001。技术栈、数据库结构与 MCP 接口以源码核实为准。正式集成须取得授权和源码，确认接口并经人工审核。

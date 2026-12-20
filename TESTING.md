@@ -18,13 +18,17 @@ Expect zero exit codes, a tracked file count, no failed Node tests and Python OK
 
 ## Candidate branch · 候选分支
 
-On integration/v24-stability run these checks with Node 24 from the root.
+Use a separate offline checkout of the [pinned candidate](QA.md) on integration/v24-stability. Inspect the scripts and confirm isolation first. From its root with Node 24:
 
 ```sh
 node tools/test_stability.mjs
-node --test labs/tests/privacy.test.mjs
+node --test labs/tests/*.test.mjs
+node tools/test_privacy_recovery.mjs
+node tools/review_privacy.mjs
 ```
 
-[Isolated checks](https://github.com/Takerukurusu/Takeru-Monogatari/tree/59705059cf969cf3d202cde810256ed533461b64/labs/modules/privacy) use synthetic identities and an in-memory adapter. They do not verify platform access or production recovery. The main branch Python checks apply only to the auxiliary tree. Keep ZIP restrictions enabled.
+Record each result separately. The review script skips compiled checks when output is missing. Then run `env -i PATH="$PATH" node tools/check_owner.mjs` separately on Linux. Expect exit 2 and HOLD without identity bindings. Do not supply real values. A successful negative test does not authorize release.
 
-本轮 GitHub 交付仅含权限与回读实验。应用层接入未提交。正式更新前仍需验证平台映射、构建产物、缓存与恢复流程。
+The main Python checks target only the auxiliary tree. Do not disable their restrictions to scan the imported project.
+
+候选应用已接入权限与快照检查。模拟测试不证明平台身份一致、构建安全或完整恢复。详见[验收清单](QA.md)。
