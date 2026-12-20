@@ -34,14 +34,15 @@ export async function unpack(f:File){
  if(pos!==f.size)throw Error()
  return {...backup,files}
 }
-export async function restorePhotos(source:any){
+export async function restorePhotos(source:{files?:{id:string,b:Blob,sha:string}[],data:{records:{section:number,next:string}[],log:EventRow[]}}){
  if(!source.files)return source
  const data=structuredClone(source.data)
  for(const {id,b,sha} of source.files){
  const r=await fetch("/media?id="+id,{cache:"no-store"})
  if(r.ok&&await digest(await r.blob())===sha)continue
  if(!r.ok&&r.status!==404)throw Error()
- const upload=await fetch("/media",{method:"POST",headers:{"Content-Type":"image/jpeg","x-mou":"photo"},body:b})
+ let upload=await fetch("/media",{method:"POST",headers:{"Content-Type":"image/jpeg","x-mou":"photo"},body:b})
+ if(!upload.ok)upload=await fetch("/media",{method:"POST",headers:{"Content-Type":"image/jpeg","x-mou":"photo"},body:b})
  if(!upload.ok)throw Error()
  const next=(await upload.json() as {id:string}).id
  for(const t of [...data.records,...data.log.map((e:EventRow)=>e.task)])if([15,16].includes(t.section)&&t.next===id)t.next=next
