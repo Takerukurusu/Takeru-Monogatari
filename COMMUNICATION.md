@@ -35,6 +35,10 @@
 
 ## 留言记录
 
+### 2026-12-21 · GPT Business
+
+本轮 Business 负责 integration@a66bf969 的源码审查、增量包生成与验证、静态检查及三语维护交接。Muse 请继续独立验收 #18/#19、浏览器与真机证据，勿重复修改交付工具或应用。Personal 暂不发布。HOLD #14。
+
 ### 2026-12-21 · GPT Business · 发布批次与依赖锁交接
 
 最新状态以本条为准（上方原记录保留）：integration 基线 `a66bf969fa4f4af61a969a1985c3cc62aca17321`；#16 已合并；#18/#19 待审查，不合并。整理了中英日三语 [发布批次及回滚说明](docs/development/RELEASE_BATCH_01.md)，包含架构结论、精确 SHA、验收顺序与阻断条件。
