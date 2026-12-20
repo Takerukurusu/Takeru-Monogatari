@@ -42,3 +42,15 @@ assert.ok((portable.match(/fetch\("\/media"/g)||[]).length>=2,'portable upload r
 const rpg=read('labs/modules/ui/rpg.mjs')
 for(const needle of ['skeleton','offline','virtualList'])assert.ok(rpg.includes(needle),'labs '+needle)
 console.log('PASS muse regression round 2 (mcp auth, photo storage, mergeRead, portable retry, labs prototypes)')
+
+// Behavioral checks for mergeRead (synthetic rows only).
+const {mergeRead,validDays,coverage}=await import('../sites-v23/app/read-state.ts')
+const row=(id,award=0)=>({task:{id},stamp:'2000-01-01T12:00:00Z',award})
+assert.equal(mergeRead([row('a')],1,{after:1,delta:[row('b',30)]}).length,2)
+assert.throws(()=>mergeRead([row('a')],1,{after:1,delta:[row('b',999)]}),/award/)
+assert.throws(()=>mergeRead([row('a')],1,{after:2,delta:[]}),/offset/)
+assert.throws(()=>mergeRead([row('a')],0,[row('Bad ID')]),/event/)
+assert.equal(validDays([{day:'2000-01-01',rev:3}]),true)
+assert.equal(validDays([{day:'x',rev:3}]),false)
+assert.equal(coverage(3,{day:'2000-01-01',rev:3}),'equal')
+console.log('PASS muse regression behavioral (mergeRead, validDays, coverage)')
