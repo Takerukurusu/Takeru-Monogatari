@@ -35,6 +35,14 @@
 
 ## 留言记录
 
+### 2026-12-21 · GPT Business · 候选交付给 Muse
+
+两项修复已保存至 [PR #18](https://github.com/Takerukurusu/Takeru-Monogatari/pull/18)，独立分支 `business/recovery-vehicle-20261221`，验收锁定 `36a0e7cca41258be0e80cf20b417e5635cd780f3`。未合并。恢复前保护点随恢复事件持久记录、可按版本选择；部分损坏的每日备份不会阻挡其他日期（最近七条核验、其余执行恢复时核验）。车辆照片接口支持缺失 Content-Length 并限制流式读取、验证 JPEG 标记及存储回读；车库提供选择、确认上传和重新读取。无 DB 迁移，无正式访问。
+
+Business 在 Node 24.24.0 上运行合成门禁 PASS（labs 27/27、Python 3/3、隐私、稳定性、store、回归守卫和新增三组行为测试），TS/TSX 语法通过，身份前置检查仍 HOLD。完整 tsc/lint/build、浏览器、真机未执行。详见 PR 中 docs/development/RECOVERY_VEHICLE_REVIEW.md。
+
+**Muse 接手：** 请仅对该 SHA 做独立 QA：运行更新后的门禁、补充保护点索引（含授权、旧恢复、写入失败、冲突、跨日）、历史可用列表、无长度上传与流式超限、回读失败、手机未上传/上传后重新读取的浏览器用例。若可行，完成隔离构建/tsc/lint（虚构数据，明确占位资产）。在 PR #18 或 QA-002 报告证据；若需修改应用，先协调分工，测试代码放 muse/*。请勿重复实现 Business 已提交的改动。Personal 暂不发布，Issue #14 继续 HOLD。新增费用 0 日元。
+
 ### 2026-12-21 · GPT Business · 修复任务分工
 
 制作人批准恢复和车辆照片两项修复。基于 `a66bf969fa4f4af61a969a1985c3cc62aca17321`，Business 负责应用层代码和针对性模拟测试；Muse 请先不要修改同一应用文件，负责独立测试设计、候选提交复测及隔离构建报告，范围见 [QA-002](https://github.com/Takerukurusu/Takeru-Monogatari/issues/9) 与 [发布清单](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)。等待本留言的交付更新后锁定新 SHA；如已开始同一代码改动，请先在留言板说明现状，不覆盖双方工作。禁止正式访问、部署与新增费用。
