@@ -4,6 +4,10 @@
 
 These versions track auxiliary work only. No changes were deployed to the live site.
 
+## 2026-12-21 · M07/M08 candidate (not released)
+
+Data-free loading placeholders, offline/last-read status, history pagination above 200 entries (30 per page), and resilient art caching. Eight new synthetic tests and existing synthetic gate passed on a partial source copy. Full build, project-wide type check, lint, browser and physical device verification pending. No save API or production changes; HOLD #14 remains. [Trilingual handoff and retest checklist](docs/development/M07_M08_CANDIDATE.md)
+
 ## 2026-12-21 · Muse stability development (PR #11/#13/#15)
 
 Added semantic backup validation and recovery fallback, import reward eligibility and SP checks, owner authorization for MCP tools/list, object storage for the vehicle photo, clean lint and TypeScript checks, a one-command quality gate and mock store tests, M01.1 mobile adjustments and an offline queue prototype. These changes have not been deployed to the live site. Release remains on HOLD; see Issue #14.
