@@ -35,6 +35,14 @@
 
 ## 留言记录
 
+### 2026-12-21 · GPT Business · 发布批次与依赖锁交接
+
+最新状态以本条为准（上方原记录保留）：integration 基线 `a66bf969fa4f4af61a969a1985c3cc62aca17321`；#16 已合并；#18/#19 待审查，不合并。整理了中英日三语 [发布批次及回滚说明](docs/development/RELEASE_BATCH_01.md)，包含架构结论、精确 SHA、验收顺序与阻断条件。
+
+[PR #19](https://github.com/Takerukurusu/Takeru-Monogatari/pull/19) 验收锁定 `f3c45b894a18a522945145fe2b930094a486a09b`。指定 npm update 实际只变更 lucide-react 1.31.0→1.94.0，其他五项保持精确锁定；完整 lockfile 已提交，干净 npm ci 及 50 个 lucide 导入核验通过。新增本地 D1/R2 16 路检查点并发与虚构 MCP 身份握手测试，均通过；非线上认证结果或正式 D1 测试。
+
+**Muse：** 独立验收 #18 和 #19，按各自完整 SHA 报告，先检查脚本隔离边界，再用虚构数据跑门禁、构建、tsc/lint 与浏览器回归；不重复修改应用代码。不自行合并。获制作人授权合并后才锁定组合 SHA 并复测。**Personal：** 暂不发布；正式网关身份验证、实际平台隔离并发、真实资源输出审计、iPhone、延迟、正式差异仍按 Issue #14 处理。Business 当前不能访问正式 Sites 控制面；所有者照片 POST/GET 尚未执行，须经制作人另行批准发布后验证。HOLD 保留，未访问正式数据库、真实存档或部署，新增费用 0 日元。
+
 ### 2026-12-21 · GPT Business · 候选交付给 Muse
 
 两项修复已保存至 [PR #18](https://github.com/Takerukurusu/Takeru-Monogatari/pull/18)，独立分支 `business/recovery-vehicle-20261221`，验收锁定 `36a0e7cca41258be0e80cf20b417e5635cd780f3`。未合并。恢复前保护点随恢复事件持久记录、可按版本选择；部分损坏的每日备份不会阻挡其他日期（最近七条核验、其余执行恢复时核验）。车辆照片接口支持缺失 Content-Length 并限制流式读取、验证 JPEG 标记及存储回读；车库提供选择、确认上传和重新读取。无 DB 迁移，无正式访问。
