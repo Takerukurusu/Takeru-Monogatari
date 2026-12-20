@@ -11,7 +11,7 @@ const css=read('labs/modules/ui/rpg.css')
 // Backup verification is semantic, not only structural.
 assert.ok(store.includes('awards.includes(e.award)'),'verifyDay checks award values')
 // Recovery is not locked out by a corrupt daily backup.
-assert.ok(store.includes('catch{await putSnapshot(owner,effective(log))}'),'recover fallback snapshot')
+assert.ok(store.includes('const beforeSnapshotKey=await putSnapshot(owner,effective(log))')&&store.includes('snapshotKey:await putSnapshot(owner,snap),beforeSnapshotKey'),'recover fallback snapshot')
 // Import award eligibility matches write() and sp is verified.
 assert.ok(store.includes('t.kind===7||t.arch||recurring(t)'),'import award eligibility')
 assert.ok(store.includes('result.sp!==data.sp'),'import sp check')

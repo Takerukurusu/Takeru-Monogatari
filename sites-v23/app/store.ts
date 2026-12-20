@@ -33,10 +33,10 @@ export async function read(owner:string,after=0):Promise<EventRow[]>{
  const cache=new Map<string,EventRow[]>()
  for(const e of rows){
  if(e.rev!==after+log.length+1)throw Error("storage")
- const {award,snap,snapshotKey,...task}=JSON.parse(e.body)
+ const {award,snap,snapshotKey,beforeSnapshotKey,...task}=JSON.parse(e.body)
  if(snapshotKey&&!cache.has(snapshotKey))cache.set(snapshotKey,await getSnapshot(owner,snapshotKey))
  const state=snapshotKey?cache.get(snapshotKey):snap
- log.push({task,stamp:e.stamp,award,...(state?{snap:state}:{})})
+ log.push({task,stamp:e.stamp,award,...(state?{snap:state}:{}),...(task.section===14&&typeof beforeSnapshotKey==="string"?{protected:true}:{})})
  }
  return log
 }
@@ -118,6 +118,13 @@ export async function recover(owner:string,rev:number,op:string,source:unknown){
   snap=rewind(log);title="撤销上次经验结算";jTitle="前回の精算を取り消し"
  }else if(op==="version"&&Number.isInteger(source)&&(source as number)>=0&&(source as number)<rev&&(!source||log[(source as number)-1].stamp!==log[source as number].stamp)){
   snap=effective(log.slice(0,source as number));title+=" · REV "+source;jTitle+=" · REV "+source
+ }else if(op==="protected"){
+  if(typeof source!=="number"||!Number.isSafeInteger(source)||source<1||source>rev||!log[source-1]?.protected)throw Error("invalid")
+  const row=await getDb().select().from(events).where(and(eq(events.owner,owner),eq(events.rev,source))).get()
+  if(!row)throw Error("storage")
+  const {beforeSnapshotKey,section}=JSON.parse(row.body)
+  if(section!==14||typeof beforeSnapshotKey!=="string")throw Error("storage")
+  snap=await getSnapshot(owner,beforeSnapshotKey);title+=" · REV "+(source-1);jTitle+=" · REV "+(source-1)
  }else if(op==="daily"){
   if(typeof source!=="string")throw Error("invalid")
   snap=await verifyDay(owner,source);title+=" · "+source;jTitle+=" · "+source
@@ -138,11 +145,12 @@ export async function recover(owner:string,rev:number,op:string,source:unknown){
  }else throw Error("invalid")
  const target=restore(snap),current=restore(log)
  if(spent(target.all.find(x=>x.id==="sp-plan")).reduce((a,b)=>a+b,0)>target.sp)throw Error("sp")
- // A corrupt daily backup must not lock out recovery: fall back to a
- // standalone verified snapshot of the current log before restoring.
- try{await checkpoint(owner,log)}catch{await putSnapshot(owner,effective(log))}
+ // A damaged daily backup must not prevent recovery. Protect the actual
+ // current revision and publish its pointer in the same restore event.
+ await checkpoint(owner,log).catch(()=>{})
+ const beforeSnapshotKey=await putSnapshot(owner,effective(log))
  const stamp=new Date().toISOString()
- const body=JSON.stringify({...blank,id:"restore-"+(rev+1),section:14,title,jTitle,note:"EXP "+current.exp+" → "+target.exp,date:tokyo(),snapshotKey:await putSnapshot(owner,snap)})
+ const body=JSON.stringify({...blank,id:"restore-"+(rev+1),section:14,title,jTitle,note:"EXP "+current.exp+" → "+target.exp,date:tokyo(),snapshotKey:await putSnapshot(owner,snap),beforeSnapshotKey})
 
  const res=await getDb().insert(events).values({owner,rev:rev+1,stamp,body}).onConflictDoNothing().returning({rev:events.rev})
  if(!res.length)throw Error("conflict")

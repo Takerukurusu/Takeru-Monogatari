@@ -20,7 +20,7 @@ export function installProfile(value:Profile){
  seed=value.seed
  expenses=value.expenses
 }
-export type EventRow={task:Task,stamp:string,award?:number,snap?:EventRow[]}
+export type EventRow={task:Task,stamp:string,award?:number,snap?:EventRow[],protected?:boolean}
 export const tokyo=(stamp=Date.now())=>new Date(stamp+32400000).toISOString().slice(0,10)
 export const weekStart=(date:string)=>{const d=new Date(date);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}
 export function effective(log:EventRow[]){

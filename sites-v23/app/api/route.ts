@@ -15,10 +15,12 @@ export async function GET(req:Request){
  const log=await read(owner)
  if(new URL(req.url).searchParams.has("backups")){
   try{
-   await checkpoint(owner,log)
+   await checkpoint(owner,log).catch(()=>{})
    const days=await daily(owner)
-   if(days.length)await verifyDay(owner,days[0].day)
-   return json(days)
+   // Bound object reads for long histories. Unchecked dates remain selectable;
+   // recover always verifies the selected snapshot before a restore.
+   const checked=await Promise.all(days.slice(0,7).map(async d=>({...d,state:await verifyDay(owner,d.day).then(()=>"verified",()=>"unavailable")})))
+   return json([...checked,...days.slice(7).map(d=>({...d,state:"unchecked"}))])
   }catch{return new Response("storage",{status:503,headers:{"Cache-Control":"no-store"}})}
  }
  await checkpoint(owner,log).catch(()=>{})

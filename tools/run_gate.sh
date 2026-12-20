@@ -10,6 +10,7 @@ run node tools/test_privacy_recovery.mjs
 run node tools/test_stability.mjs
 run node tools/test_muse_regression.mjs
 run node tools/test_store_mock.mjs
+run node tools/test_recovery_vehicle.mjs
 run python3 -B tools/test_check.py
 if [ "${1:-}" = "--browser" ]; then
   (cd labs && node tests/rpg-browser.cjs); rc=$?; echo "browser exit=$rc"; [ $rc -ne 0 ] && fail=1
