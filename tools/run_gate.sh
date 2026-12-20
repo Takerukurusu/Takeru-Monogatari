@@ -11,6 +11,9 @@ run node tools/test_stability.mjs
 run node tools/test_muse_regression.mjs
 run node tools/test_store_mock.mjs
 run python3 -B tools/test_check.py
+run python3 -B tools/test_delta.py
+run node tools/test_history.mjs
+if [ -f sites-v23/node_modules/typescript/lib/typescript.js ]; then run node tools/check_ui.mjs; else echo "SKIP UI AST (TypeScript missing)"; fi
 if [ "${1:-}" = "--browser" ]; then
   (cd labs && node tests/rpg-browser.cjs); rc=$?; echo "browser exit=$rc"; [ $rc -ne 0 ] && fail=1
 fi

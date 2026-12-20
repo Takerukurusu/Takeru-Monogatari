@@ -1,4 +1,5 @@
 "use client"
+import {historyBefore} from "./history-before"
 import {isCurrent,mergeRead,readIssue,type ReadIssue} from "./read-state"
 import {reconcile} from "./reconcile"
 import {Chronicle} from "./Chronicle"
@@ -141,7 +142,7 @@ useEffect(()=>{if(toast||rewardFx){const id=setTimeout(()=>{T("");FX("")},2400);
 useEffect(()=>{
  if(!ready||!opts.alerts||!reminders||warn||!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return
  const id="mou-notice-"+today
- if(localStorage.getItem(id))return
+ try{if(localStorage.getItem(id))return}catch{return}
  navigator.serviceWorker.getRegistration().then(async reg=>{if(!reg?.active)return
  await reg.showNotification("猛物語 6.0",{body:l("有近期日程或保养提醒，打开存档查看。","予定または整備のお知らせがあります。"),icon:"/takeru-180.png",tag:id})
  localStorage.setItem(id,"1")
@@ -262,7 +263,7 @@ function book(){
  if(view===5)return <><Chronicle {...props} save={save} exp={exp}/><div className="library">{[14,8,9,10,11,12,13].map(button)}</div><h3>{l("人生履历","これまでの歩み")}</h3>{rows.map(card)}</>
  if(view===9){const count=Number(at("r6-0").note.match(/(\d+)\s*\/\s*12/)?.[1]||0);return <>{card(rows[0])}<section><h3><Music/>{title(rows[1])}<em>{count} / 12</em></h3><div className="track"><i style={{width:count/12*100+"%"}}/></div><button className="tracklist" onClick={()=>open(rows[1])}>{txt(rows[1],"note").split("｜").map((s,i)=><span key={i}><b>{String(i+1).padStart(2,"0")}</b>{s}</span>)}</button></section>{rows.slice(2).map(card)}</>}
  return rows.map(card)}
-function history(){const events=[...log].reverse().map((e,i)=>({...e,i})).filter(({task:t})=>!hist||[false,!t.section,[7,11,16].includes(t.section),t.section===10,[9,14].includes(t.section)][hist]);return <><div className="rail">{l("全部 任务 车库 财务 存档","全て 任務 車庫 家計 セーブ").split(" ").map((x,i)=><button key={x} className={hist===i?"on":""} onClick={()=>{Hist(i);Limit(30)}}>{x}</button>)}</div><button className="add" onClick={()=>Z(!reveal)}>{reveal?<EyeOff/>:<Eye/>}{l("财务金额","金額表示")}</button><button className="add" onClick={()=>{go(1);F(6)}}><Archive/>{filters[6]}</button>{events.slice(0,limit).map(({task:t,stamp,award,i})=>{const old=effective(log.slice(0,log.length-i-1)).reverse().find(a=>a.task.id===t.id)?.task,base=seed.find(a=>a.id===t.id),before=old?{...blank,...base,...old}:base
+function history(){const events=[...log].reverse().map((e,i)=>({...e,i})).filter(({task:t})=>!hist||[false,!t.section,[7,11,16].includes(t.section),t.section===10,[9,14].includes(t.section)][hist]);return <><div className="rail">{l("全部 任务 车库 财务 存档","全て 任務 車庫 家計 セーブ").split(" ").map((x,i)=><button key={x} className={hist===i?"on":""} onClick={()=>{Hist(i);Limit(30)}}>{x}</button>)}</div><button className="add" onClick={()=>Z(!reveal)}>{reveal?<EyeOff/>:<Eye/>}{l("财务金额","金額表示")}</button><button className="add" onClick={()=>{go(1);F(6)}}><Archive/>{filters[6]}</button>{events.slice(0,limit).map(({task:t,stamp,award,i})=>{const old=historyBefore(log,log.length-i-1,t.id),base=seed.find(a=>a.id===t.id),before=old?{...blank,...base,...old}:base
 return <details className="panel" key={stamp+i}><summary><span className="grow">{title(t)} {award?" +"+award+" EXP":""}<small>{new Date(stamp).toLocaleString(ja?"ja-JP":"zh-CN",{timeZone:"Asia/Tokyo"})}</small></span><ChevronDown/></summary>{[before,t].map((a,j)=>a&&<p key={j}>{j?l("保存后","変更後"):l("保存前","変更前")}　{title(a)} {a.arch?filters[6]:""}　{a.section?"":[state[a.status],labels[a.cat],action[a.action],a.code,kinds[a.kind]].join(" · ")}　{a.date} {a.due}<br/>{a.id===cash.id&&!reveal?"••••••":txt(a,"note")} {a.section<15&&txt(a,"next")} {a.section===10&&(reveal?"¥"+n(a.cost):"¥ ••••••")} {a.section===11&&[a.km+" km",a.cost+" km",a.due].join(" · ")} {a.section===7&&[a.km+" km","¥"+a.cost,a.litres+" L"].join(" · ")}</p>)}{(t.section<8||t.section>=10&&t.section!==14)&&at(t.id)&&<button className="add" onClick={()=>open(at(t.id))}>{l("打开最新记录","最新の記録を開く")}</button>}</details>})}{limit<events.length&&<button className="add" onClick={()=>Limit(limit+30)}>{l('查看更多','もっと見る')}</button>}{hist<2&&<section><h3>2026.12.19 · SLOT 001</h3><p>16,880 EXP</p>{seed.filter(t=>!t.section&&t.status===2).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>row(t))}</section>}</>}
 function annual(){const years=Array.from(new Set([+today.slice(0,4),2026,...log.map(e=>+dateJ(new Date(e.stamp)).slice(0,4))])).sort((a,b)=>b-a)
 const journal=effective(log),y=String(year),done=annualCompletions(log,y),gain=journal.filter(e=>dateJ(new Date(e.stamp)).startsWith(y)).reduce((a,b)=>a+(b.award||0),0)
