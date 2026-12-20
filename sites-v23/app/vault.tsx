@@ -1,8 +1,8 @@
 import {coverage,validDays} from "./read-state"
 import {pack,unpack,restorePhotos} from "./portable"
 import {useState,useEffect,useRef} from "react"
-import {Archive,Download,Upload,Undo2,Lock,RefreshCw,Clock,ShieldCheck,TriangleAlert} from "lucide-react"
-import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school,effective} from "./data"
+import {Download,Upload,Undo2,Lock,Clock,ShieldCheck} from "lucide-react"
+import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school} from "./data"
 import {L,dateJ,jp,n} from "./language"
 const key="mou-offline-1"
 export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventRow[])=>void,refresh:()=>void,ja:boolean}){

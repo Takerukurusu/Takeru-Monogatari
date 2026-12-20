@@ -2,7 +2,7 @@
 import {Sprites,Workshop} from "./Street"
 import {Emblem} from "./Emblem"
 import {useEffect,useState} from "react"
-import {Camera,Lock,Shield,MonitorPlay,ChevronLeft,Check,Sun,Medal,BookMarked,Gauge,Bike} from "lucide-react"
+import {Camera,Lock,MonitorPlay,ChevronLeft,Check,Sun,Medal,BookMarked,Bike} from "lucide-react"
 import {Scene} from "./widgets"
 import {hash} from "./data"
 const tag="mou-private-demo"
