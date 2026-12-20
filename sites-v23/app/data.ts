@@ -37,15 +37,15 @@ export function school(date:string,all:Task[]){
 export function recurring(t:Task){return !t.section&&[1,2].includes(t.kind)&&!seed.some(x=>x.id===t.id&&x.status===2)}
 export function restore(log:EventRow[],date=tokyo()){
  // Cache the seed index on the function object; it only changes on installProfile.
- const cache=restore as unknown as {seedSource?:Task[],seedIndex?:Map<string,Task>,seedPaid?:Set<string>}
- if(cache.seedSource!==seed){cache.seedSource=seed;cache.seedIndex=new Map(seed.map(t=>[t.id,t]));cache.seedPaid=new Set(seed.filter(t=>!t.section&&t.status===2).map(t=>t.id))}
+ const cache=restore as unknown as {seedSource?:Task[],seedIndex?:Map<string,Task>,seedPaid?:Set<string>,seedCompleted?:Set<string>}
+ if(cache.seedSource!==seed){cache.seedSource=seed;cache.seedIndex=new Map(seed.map(t=>[t.id,t]));cache.seedPaid=new Set(seed.filter(t=>!t.section&&t.status===2).map(t=>t.id));cache.seedCompleted=new Set(seed.filter(t=>t.status===2).map(t=>t.id))}
  const map=new Map(cache.seedIndex),paid=new Set(cache.seedPaid)
  let exp=privateInfo().initialXp
  const periods=new Map<string,string>()
  for(const e of effective(log)){
-   const t={...blank,...map.get(e.task.id),...e.task}
-   if(recurring(t)&&t.status===2){
-     if(map.get(t.id)?.status!==2||!periods.has(t.id))periods.set(t.id,t.period||tokyo(Date.parse(e.stamp)))
+   const old=map.get(e.task.id),t={...blank,...old,...e.task}
+   if(!t.section&&(t.kind===1||t.kind===2)&&!cache.seedCompleted?.has(t.id)&&t.status===2){
+     if(old?.status!==2||!periods.has(t.id))periods.set(t.id,t.period||tokyo(Date.parse(e.stamp)))
    }else periods.delete(t.id)
    map.set(t.id,t)
    if(e.award&&e.award>0&&!paid.has(t.id)){exp+=e.award;paid.add(t.id)}
@@ -59,7 +59,8 @@ export function restore(log:EventRow[],date=tokyo()){
  return {all:[...map.values()],paid,exp,lv,progress,sp:lv-1}
 }
 export function lastAward(log:EventRow[]){
- const a=effective(log),e=[...a].reverse().find(x=>x.award&&x.award>0)
+ const a=effective(log);let e:EventRow|undefined
+ for(let i=a.length-1;i>=0;i--)if(a[i].award&&a[i].award!>0){e=a[i];break}
  return e?a.filter(x=>x.stamp===e.stamp&&x.award&&x.award>0):[]
 }
 export function rewind(log:EventRow[]){
