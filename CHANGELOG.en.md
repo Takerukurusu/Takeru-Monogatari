@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-Read diagnostics, checkpoint comparisons, owner checks and snapshot readback. Platform identity mapping, build output and recovery still require review.
+The branch improves read diagnostics and revision hints. Owner checks and snapshot readback are isolated experiments pending app integration.
 
 ## Sites v24 · 2026-12-21
 

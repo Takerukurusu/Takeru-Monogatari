@@ -18,12 +18,13 @@ Expect zero exit codes, a tracked file count, no failed Node tests and Python OK
 
 ## Candidate branch · 候选分支
 
-The root Python checks above target the main documentation and lab tree. The full source snapshot includes paths excluded by the ZIP intake policy. Keep those protections enabled. On integration/v24-stability use the dedicated Node 24 checks below with synthetic data only.
+On integration/v24-stability run these checks with Node 24 from the root.
 
 ```sh
 node tools/test_stability.mjs
-node tools/test_privacy_recovery.mjs
-node tools/review_privacy.mjs
+node --test labs/tests/privacy.test.mjs
 ```
 
-候选测试不调用正式接口。完整源码分支含需要隔离的指定路径，根目录 ZIP 和辅助树规则保持原样。身份映射的预检属于发布前独立检查，缺少受信证据时必须暂停。检查结果不代表真机、完整构建或正式恢复通过。
+[Isolated checks](https://github.com/Takerukurusu/Takeru-Monogatari/tree/59705059cf969cf3d202cde810256ed533461b64/labs/modules/privacy) use synthetic identities and an in-memory adapter. They do not verify platform access or production recovery. The main branch Python checks apply only to the auxiliary tree. Keep ZIP restrictions enabled.
+
+本轮 GitHub 交付仅含权限与回读实验。应用层接入未提交。正式更新前仍需验证平台映射、构建产物、缓存与恢复流程。
