@@ -14,13 +14,12 @@
 
 | リンク | 内容 |
 |---|---|
-| [プロジェクト資料](https://github.com/Takerukurusu/Takeru-Monogatari/tree/chore/handover-hud-intake/docs/product) | 制作の背景、沿革、デザイン原則 |
-| [開発モジュール](https://github.com/Takerukurusu/Takeru-Monogatari/tree/chore/handover-hud-intake/modules) | M00 基盤、M01 コンポーネント、M01.1 濃紺と金の HUD |
-| [ソースコードの受け入れ準備](https://github.com/Takerukurusu/Takeru-Monogatari/tree/chore/handover-hud-intake/docs/development) | 引き継ぎ、機密ファイルの確認、バックアップの検証 |
+| [プロジェクト資料](docs/product) | 制作の背景、沿革、デザイン原則 |
+| [開発モジュール](labs/README.md) | M00 基盤、M01 コンポーネント、M01.1 濃紺と金の HUD |
+| [ソースコードの受け入れ準備](docs/development/SOURCE_IMPORT.md) | 引き継ぎ、機密ファイルの確認、バックアップの検証 |
 
-リンク先は開発ブランチです。現時点では詳細資料の多くが中国語で書かれています。
+[引き継ぎ](START_HERE.md) · [安全指針](SECURITY.md) · [クレジット](COPYRIGHT.md) · [課題管理](docs/management/ISSUES.md)（中国語）
 
 ## ◆ 開発上の制約
 
 テストには架空のデータのみを使い、成果物はこの非公開リポジトリに保存します。代替サイトの作成・公開、本番データベースへの接続・変更、唯一の本番セーブデータ SAVE SLOT 001 の読み書きは禁止です。技術構成、データベース構造、MCP インターフェースはソースコードで確認します。本番への統合には、許可の取得、ソースコードの入手、インターフェースの確認、人によるレビューが必要です。
-

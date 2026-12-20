@@ -4,6 +4,10 @@
 
 以下编号仅用于辅助仓库，未发布至正式站点。
 
+## 2026-12-21 · 辅助仓库整合
+
+辅助模块移至 labs，增加交接、安全、素材来源、事项模板与离线检查。
+
 ## 文档整理 · 2026-12-21
 
 统一三语入口与更新记录，内部文档按用途选择语言。归档交接报告，校准五项 HUD 配色并整理源码接收清单。
@@ -20,4 +24,4 @@
 
 建立模块注册表、纯内存模拟数据与隔离测试。
 
-[研发明细](https://github.com/Takerukurusu/Takeru-Monogatari/blob/chore/handover-hud-intake/CHANGELOG.md) · [简体中文](./README.md)
+[研发明细](labs/CHANGELOG.md) · [简体中文](./README.md)

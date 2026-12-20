@@ -8,4 +8,4 @@
 
 成長の根拠は現実の行動です。新機能よりも、唯一の本番セーブデータの保全、GPT とアプリの記録の整合性、報酬の二重付与防止を優先します。最終判断と検収は来栖猛が担います。当面は個人版の改善に専念し、商用化とマルチプレイ対応は保留します。
 
-[原文・中国語](https://github.com/Takerukurusu/Takeru-Monogatari/blob/chore/handover-hud-intake/docs/product/PRODUCT_HANDOVER.md) · [トップ](../../README.ja.md)
+[原文・中国語](../product/PRODUCT_HANDOVER.md) · [トップ](../../README.ja.md)

@@ -8,4 +8,4 @@ Text-based tasks evolved into the MMORPG Quest System. Version 4.0 introduced a 
 
 Progress should reflect real life. Preserving the sole live save, keeping GPT and the app consistent, and avoiding duplicate rewards take priority over new features. 来栖猛 makes the final product and acceptance decisions. The personal edition comes first. Commercial and multiplayer plans are on hold.
 
-[Source · Chinese](https://github.com/Takerukurusu/Takeru-Monogatari/blob/chore/handover-hud-intake/docs/product/PRODUCT_HANDOVER.md) · [Home](../../README.en.md)
+[Source · Chinese](../product/PRODUCT_HANDOVER.md) · [Home](../../README.en.md)

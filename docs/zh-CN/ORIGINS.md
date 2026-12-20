@@ -8,4 +8,4 @@
 
 成长要有现实依据。唯一正式存档的连续性、双端记录一致和避免重复奖励，优先于新增功能。来栖猛负责产品决策与验收。当前优先完善个人版，商业化与多人系统暂缓。
 
-[交接原文](https://github.com/Takerukurusu/Takeru-Monogatari/blob/chore/handover-hud-intake/docs/product/PRODUCT_HANDOVER.md) · [主页](../../README.md)
+[交接原文](../product/PRODUCT_HANDOVER.md) · [主页](../../README.md)

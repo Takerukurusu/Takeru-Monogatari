@@ -4,6 +4,10 @@
 
 These versions track auxiliary work only. No changes were deployed to the live site.
 
+## 2026-12-21 · Repository integration
+
+Moved experiments to labs and added handover notes, safety guidance, credits, issue templates and offline checks.
+
 ## Documentation · 2026-12-21
 
 Linked three language editions and adopted a language policy by document type. Archived the handover, aligned five HUD colors and prepared a source intake checklist.
@@ -20,4 +24,4 @@ Added native DOM components and scoped styles.
 
 Introduced the module registry, in-memory fixtures and isolated tests.
 
-[Detailed notes · Chinese](https://github.com/Takerukurusu/Takeru-Monogatari/blob/chore/handover-hud-intake/CHANGELOG.md) · [English](./README.en.md)
+[Detailed notes · Chinese](labs/CHANGELOG.md) · [English](./README.en.md)

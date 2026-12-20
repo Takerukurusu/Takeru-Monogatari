@@ -1,0 +1,92 @@
+/* Use after tokens.css. No global resets or external assets. */
+.tm6-scope .tm6-panel,
+.tm6-scope .tm6-card,
+.tm6-scope .tm6-dialog {
+  box-sizing: border-box;
+  background: var(--tm6-surface);
+  color: var(--tm6-text);
+  border: 1px solid var(--tm6-line-gold);
+  border-radius: var(--tm6-radius);
+  font: 1rem/1.55 var(--tm6-font);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tm6-scope .tm6-panel,
+.tm6-scope .tm6-card { padding: var(--tm6-space); }
+.tm6-scope .tm6-heading {
+  color: var(--tm6-gold-light);
+  font-size: 1.125rem;
+  line-height: 1.4;
+  margin: 0 0 .75rem;
+  font-weight: 650;
+}
+.tm6-scope .tm6-copy { margin: 0; color: var(--tm6-muted); }
+.tm6-scope .tm6-value {
+  margin: .25rem 0 .5rem;
+  color: var(--tm6-gold-light);
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.tm6-scope .tm6-button,
+.tm6-scope .tm6-nav-button {
+  box-sizing: border-box;
+  min-height: 44px;
+  border-radius: var(--tm6-control-radius);
+  padding: .65rem 1rem;
+  border: 1px solid var(--tm6-gold);
+  font: 600 1rem/1.35 var(--tm6-font);
+  cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.tm6-scope .tm6-button--primary { background: var(--tm6-gold); color: var(--tm6-bg); }
+.tm6-scope .tm6-button--secondary,
+.tm6-scope .tm6-nav-button { background: transparent; color: var(--tm6-gold-light); }
+.tm6-scope .tm6-button--danger { background: transparent; color: var(--tm6-danger); border-color: var(--tm6-danger); }
+.tm6-scope .tm6-button--primary:hover:not(:disabled) { background: var(--tm6-gold-light); }
+.tm6-scope .tm6-button--secondary:hover:not(:disabled),
+.tm6-scope .tm6-button--danger:hover:not(:disabled),
+.tm6-scope .tm6-nav-button:hover:not(:disabled) { background: var(--tm6-hover); }
+.tm6-scope .tm6-button:disabled, .tm6-scope .tm6-nav-button:disabled {
+  opacity: .5; cursor: not-allowed;
+}
+.tm6-scope .tm6-button:focus-visible, .tm6-scope .tm6-nav-button:focus-visible {
+  outline: 3px solid var(--tm6-gold-light); outline-offset: 3px;
+}
+.tm6-scope .tm6-status {
+  display: inline-flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  border: 1px solid currentColor;
+  padding: .2rem .65rem;
+  border-radius: 999px;
+  font: 600 .875rem/1.4 var(--tm6-font);
+  overflow-wrap: anywhere;
+}
+.tm6-scope .tm6-status--neutral { color: var(--tm6-muted); }
+.tm6-scope .tm6-status--success { color: var(--tm6-success); }
+.tm6-scope .tm6-status--warning { color: var(--tm6-warning); }
+.tm6-scope .tm6-status--danger { color: var(--tm6-danger); }
+.tm6-scope .tm6-nav {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+}
+.tm6-scope .tm6-nav-button { flex: 0 1 auto; border-color: var(--tm6-line); }
+.tm6-scope .tm6-nav-button[aria-pressed="true"] {
+  background: var(--tm6-gold); color: var(--tm6-bg); border-color: var(--tm6-gold);
+}
+.tm6-scope .tm6-dialog {
+  width: min(30rem, calc(100% - 2rem)); max-width: 100%;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+}
+.tm6-scope .tm6-dialog::backdrop { background: rgb(5 10 20 / 75%); }
+.tm6-scope .tm6-actions {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; margin-top: 1.25rem;
+}
+@media (max-width: 420px) {
+  .tm6-scope .tm6-actions > .tm6-button { flex: 1 1 100%; }
+  .tm6-scope .tm6-nav-button { flex: 1 1 auto; }
+}

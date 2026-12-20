@@ -14,13 +14,12 @@
 
 | 入口 | 内容 |
 |---|---|
-| [产品档案](https://github.com/Takerukurusu/Takeru-Monogatari/tree/chore/handover-hud-intake/docs/product) | 创作背景、项目沿革、设计原则 |
-| [辅助模块](https://github.com/Takerukurusu/Takeru-Monogatari/tree/chore/handover-hud-intake/modules) | M00 基础框架、M01 组件库与 M01.1 深藏蓝金色 HUD |
-| [源码接收准备](https://github.com/Takerukurusu/Takeru-Monogatari/tree/chore/handover-hud-intake/docs/development) | 交接、敏感文件排查与备份验证 |
+| [产品档案](docs/product) | 创作背景、项目沿革、设计原则 |
+| [辅助模块](labs/README.md) | M00 基础框架、M01 组件库与 M01.1 深藏蓝金色 HUD |
+| [源码接收准备](docs/development/SOURCE_IMPORT.md) | 交接、敏感文件排查与备份验证 |
 
-以上链接指向开发分支，现有详细文档以中文为主。
+[接手指南](START_HERE.md) · [安全规范](SECURITY.md) · [作品署名](COPYRIGHT.md) · [事项管理](docs/management/ISSUES.md)
 
 ## ◆ 开发边界
 
 只用虚构数据测试，成果保存在本私有仓库。禁止创建或部署替代站点、连接或修改正式数据库、读写唯一正式存档 SAVE SLOT 001。技术栈、数据库结构与 MCP 接口以源码核实为准。正式集成须取得授权和源码，确认接口并经人工审核。
-
