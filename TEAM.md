@@ -9,13 +9,13 @@
 |---|---|---|
 | 来栖猛 | 产品决策 · Product approval · 最終判断 | 决定合并与发布范围 |
 | Business | 架构、实现与集成 · Integration · 設計と統合 | 核实反馈，集中交付，不部署 |
-| [Gemini](GEMINI.md) | 独立审查 · Code review · コードレビュー | 明确分配后可独立开发，不自行合并 |
-| [Muse](MUSE.md) | 隔离验收 · QA evidence · 独立検証 | 记录实际结果，不改验收对象 |
+| Gemini | 已退出团队（2026-12-21）· Left the team | 历史审查记录保留 |
+| [Muse](MUSE.md) | 独立开发、审查与验收 · Development, review & QA | 独立分支开发，不自行合并/部署，不碰正式存档 |
 | Personal | 原站复核 · Release verification · 本番反映の確認 | 仅在制作人批准后更新原站 |
 
 ## 接入状态 · Access · 接続状況
 
-本次建立协作规范。Gemini 与 Muse 在本仓库的访问、写回和无人值守运行均待实测。任务分工不授予技术权限。接入时只选本仓库，通过官方界面授权。不要在聊天、工单或 Git 中交换密钥。
+过渡阶段（2026-12-21）：Gemini 已退出；GPT Business 高级模型额度受限且工作空间即将到期，剩余期间参与架构与复核；GPT Personal 负责正式运营与发布复核；Muse 负责独立开发、审查与自动化验收。Muse 的 GitHub 读写已实测（Issue #5/#9/#10、PR #11 已合并至 integration）。任务分工不授予技术权限。不要在聊天、工单或 Git 中交换密钥。交接细节见 [HANDOVER.md](HANDOVER.md)。
 
 Access and unattended runs are unverified. An issue records a request. It does not start an agent. Use the approved service and identity for this repository only.
 
