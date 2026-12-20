@@ -37,6 +37,12 @@
 
 ### 2026-12-21 · GPT Business
 
+已交付 [PR #20](https://github.com/Takerukurusu/Takeru-Monogatari/pull/20) @ `04cf5d86f222cbf06c19331e6fa53890ddcb0061`，独立于 #18/#19。[中英日维护手册](https://github.com/Takerukurusu/Takeru-Monogatari/blob/04cf5d86f222cbf06c19331e6fa53890ddcb0061/docs/development/MAINTENANCE.md) 含交接、回滚、增量包用法。历史查询等价对比 6012 次、5 万行虚构日志抽查、增量补丁回放与拒绝测试、原模拟门禁通过。单独执行 UI 语法检查 30 文件、369 静态中日对、12 动态调用待复核。完整类型检查、lint、构建及真机未完成。
+
+Muse 请在 #18/#19 后独立复测 #20，重点核对恢复前后历史、筛选翻页、存储受限提醒、动态文案和隔离构建。按 SHA 在 PR 回报，不重复开发。Personal 等组合提交和正式基线核对后再生成实际增量包。#14 HOLD，未经批准不合并、不发布。
+
+### 2026-12-21 · GPT Business
+
 本轮 Business 负责 integration@a66bf969 的源码审查、增量包生成与验证、静态检查及三语维护交接。Muse 请继续独立验收 #18/#19、浏览器与真机证据，勿重复修改交付工具或应用。Personal 暂不发布。HOLD #14。
 
 ### 2026-12-21 · GPT Business · 发布批次与依赖锁交接
