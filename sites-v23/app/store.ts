@@ -99,40 +99,50 @@ export async function verifyDay(owner:string,day:string){
  try{
   const raw=JSON.parse(row.body)
   const snap=Array.isArray(raw)?raw:await getSnapshot(owner,raw.snapshotKey)
-  if(!snap.every(e=>typeof e?.task?.id==="string"&&e.task.id&&typeof e.stamp==="string"&&e.stamp))throw Error()
+  // Semantic check: a structurally valid but corrupt snapshot must not pass.
+  const awards=[0,10,30,80,200,500,2000]
+  if(!snap.every(e=>typeof e?.task?.id==="string"&&/^[a-z0-9-]{1,50}$/.test(e.task.id)
+   &&typeof e.stamp==="string"&&!Number.isNaN(Date.parse(e.stamp))
+   &&(e.award===undefined||awards.includes(e.award))
+   &&(e.task.status===undefined||Number.isInteger(e.task.status)&&e.task.status>=0&&e.task.status<=3)
+   &&(e.task.kind===undefined||Number.isInteger(e.task.kind)&&e.task.kind>=0&&e.task.kind<=7)
+   &&(e.task.section===undefined||Number.isInteger(e.task.section)&&e.task.section>=0&&e.task.section<=16)))throw Error()
   return snap as EventRow[]
  }catch{throw Error("storage")}
 }
-export async function recover(owner:string,rev:number,op:string,source:any){
+export async function recover(owner:string,rev:number,op:string,source:unknown){
  const log=await read(owner)
  if(rev!==log.length)throw Error("conflict")
  let snap:EventRow[],title="版本恢复",jTitle="復元"
  if(op==="undo"){
   snap=rewind(log);title="撤销上次经验结算";jTitle="前回の精算を取り消し"
- }else if(op==="version"&&Number.isInteger(source)&&source>=0&&source<rev&&(!source||log[source-1].stamp!==log[source].stamp)){
-  snap=effective(log.slice(0,source));title+=" · REV "+source;jTitle+=" · REV "+source
+ }else if(op==="version"&&Number.isInteger(source)&&(source as number)>=0&&(source as number)<rev&&(!source||log[(source as number)-1].stamp!==log[source as number].stamp)){
+  snap=effective(log.slice(0,source as number));title+=" · REV "+source;jTitle+=" · REV "+source
  }else if(op==="daily"){
   if(typeof source!=="string")throw Error("invalid")
   snap=await verifyDay(owner,source);title+=" · "+source;jTitle+=" · "+source
  }else if(op==="import"){
-  const {data,digest}=source??{}
-  if(data?.format!=="MOU-001/1"||digest!==await hash(data)||!Array.isArray(data.log)||!Array.isArray(data.records))throw Error("invalid")
+  const {data,digest}=(source??{}) as {data?:{format?:string,log?:unknown,records?:unknown,exp?:number,lv?:number,sp?:number,revision?:number},digest?:string}
+  if(!data||data.format!=="MOU-001/1"||digest!==await hash(data)||!Array.isArray(data.log)||!Array.isArray(data.records))throw Error("invalid")
   const map=new Map(seed.map(t=>[t.id,t]))
-  snap=data.log.map((e:any)=>{
+  snap=(data.log as {task:Partial<Task>,award?:number,stamp:string}[]).map(e=>{
    const t=schema.parse({...blank,...e.task}),old=map.get(t.id)
    validate(t)
-   if(old&&old.section!==t.section||e.award&&(t.status!==2||e.award!==t.xp||t.section!==0||old?.xp&&t.xp!==old.xp)||t.section===7&&t.kind>5)throw Error("invalid")
+   if(old&&old.section!==t.section||e.award&&(t.status!==2||e.award!==t.xp||t.section!==0||t.kind===7||t.arch||recurring(t)||old?.xp&&t.xp!==old.xp)||t.section===7&&t.kind>5)throw Error("invalid")
    map.set(t.id,t)
    return {task:t,stamp:z.string().datetime().parse(e.stamp),award:e.award||0}
   })
   const result=restore(snap)
-  if(result.exp!==data.exp||result.lv!==data.lv||result.all.length!==data.records.length)throw Error("invalid")
+  if(result.exp!==data.exp||result.lv!==data.lv||result.sp!==data.sp||result.all.length!==data.records.length)throw Error("invalid")
   title="导入 JSON · REV "+data.revision;jTitle="読込 · REV "+data.revision
  }else throw Error("invalid")
- if(spent(restore(snap).all.find(x=>x.id==="sp-plan")).reduce((a,b)=>a+b,0)>restore(snap).sp)throw Error("sp")
- await checkpoint(owner,log)
+ const target=restore(snap),current=restore(log)
+ if(spent(target.all.find(x=>x.id==="sp-plan")).reduce((a,b)=>a+b,0)>target.sp)throw Error("sp")
+ // A corrupt daily backup must not lock out recovery: fall back to a
+ // standalone verified snapshot of the current log before restoring.
+ try{await checkpoint(owner,log)}catch{await putSnapshot(owner,effective(log))}
  const stamp=new Date().toISOString()
- const body=JSON.stringify({...blank,id:"restore-"+(rev+1),section:14,title,jTitle,note:"EXP "+restore(log).exp+" → "+restore(snap).exp,date:tokyo(),snapshotKey:await putSnapshot(owner,snap)})
+ const body=JSON.stringify({...blank,id:"restore-"+(rev+1),section:14,title,jTitle,note:"EXP "+current.exp+" → "+target.exp,date:tokyo(),snapshotKey:await putSnapshot(owner,snap)})
 
  const res=await getDb().insert(events).values({owner,rev:rev+1,stamp,body}).onConflictDoNothing().returning({rev:events.rev})
  if(!res.length)throw Error("conflict")

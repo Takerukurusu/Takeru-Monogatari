@@ -1,13 +1,13 @@
 import {useState} from "react"
-import {Wallet,ChevronRight,Eye,EyeOff,Clock,Check,Plus,Star,Shield,UserRound,CalendarDays,Activity,History,BookMarked,TriangleAlert,TrendingUp} from "lucide-react"
-import {Task,EventRow,blank,accounts,banksJa,funds,maintenance,bike,school,tokyo,seed,effective,restore,recurring} from "./data"
-import {L,n,jp,stats,statsJ,dateJ} from "./language"
+import {Wallet,ChevronRight,Eye,EyeOff,Clock,Plus,CalendarDays,Activity,TriangleAlert,TrendingUp} from "lucide-react"
+import {Task,EventRow,blank,accounts,banksJa,funds,maintenance,bike,school,tokyo,seed,effective,restore} from "./data"
+import {L,n,jp,stats,statsJ} from "./language"
 export type Props={all:Task[],log:EventRow[],today:string,ja:boolean,l:L,open:(t:Task)=>void}
 export const acct=[...accounts,"收入","支出"],acctJ=[...banksJa,"収入","支出"]
 export const parts=["空气滤芯","火花塞","传动皮带","前后刹车","轮胎","电瓶","自赔责保险"],partsJ=["エアフィルター","プラグ","ベルト","前後ブレーキ","タイヤ","バッテリー","自賠責"]
 export const lessons=["休息日","上课日","待确认"],lessonsJ=["休校","登校","要確認"]
 const mm=(month:string,i:number)=>{const d=new Date(month+"-01");d.setUTCMonth(d.getUTCMonth()+i);return d.toISOString().slice(0,7)}
-export function Finance({all,log,today,ja,l,open}:Props){
+export function Finance({all,today,ja,l,open}:Props){
  const [hide,H]=useState(true),[month,M]=useState(today.slice(0,7))
  const names=ja?acctJ:acct,rows=all.filter(t=>t.section===10&&(!t.arch||t.id.startsWith("linked-")&&t.code!=="detached"))
  const {asset,debt,net,amounts,dates,cashflow}=funds(all,today)
@@ -19,7 +19,7 @@ export function Finance({all,log,today,ja,l,open}:Props){
  }
  const [inc,out]=cashflow(month)
  const datesAll=[...new Set(["2026-12-07",...rows.filter(t=>t.kind<6).map(t=>t.date)])].filter(d=>d<=today).sort().slice(-6)
- const points=datesAll.map(d=>funds(all,d).asset),min=Math.min(...points),max=Math.max(...points)
+ const points=datesAll.map(d=>funds(all,d).asset),max=Math.max(...points)
  const bars=Array.from({length:6},(_,i)=>mm(month,i-5)).map(m=>({m,v:cashflow(m)}))
  const high=Math.max(1,...bars.flatMap(a=>a.v))
  return <>
@@ -59,18 +59,18 @@ export function Contact({all,l,ja,open,today,person}:{person:Task}&Props){
  {records.map(t=><button className="line" key={t.id} onClick={()=>open(t)}><span><small>{t.date}</small>{ja?jp(t,"note"):t.note}</span></button>)}
  <button className="add" onClick={()=>open({...blank,section:12,date:today,next:person.id,title:person.title,jTitle:jp(person,"title")})}><Plus/>{l("添加互动","交流を記録")}</button></details>
 }
-export function Growth({log,l,ja,all}:Props){
+export function Growth({log,l,ja}:Props){
  const rows=[{task:seed.find(t=>t.id==="r1-1")!,stamp:"2026-11-24"},...effective(log).filter(e=>e.task.id==="r1-1")]
  const grade=(t:Task)=>t.note.split("｜").map(s=>s.trim().split(" ").pop())
  return <details className="panel"><summary><TrendingUp/>{l("属性变化","ランク履歴")}</summary><small>{l("以已保存评级为准，缺少记录不推测。","保存した評価のみ表示。")}</small>
  {rows.map((e,i)=>{const a=grade(e.task),b=i?grade(rows[i-1].task):[];return <article className="line" key={i}><span><small>{e.stamp.slice(0,10)}　{i===0&&l("初始记录","初期記録")}</small>{a.map((k,j)=>k!==b[j]?(ja?statsJ:stats)[j]+" "+(b[j]?b[j]+" → ":"")+k:"").filter(Boolean).join(" · ")||"—"}</span></article>})}</details>
 }
-export function YearView({log,year,l,ja}:Pick<Props,"log"|"l"|"ja">&{year:number}){
+export function YearView({log,year,l}:Pick<Props,"log"|"l"|"ja">&{year:number}){
  const a=effective(log).filter(e=>tokyo(Date.parse(e.stamp)).startsWith(""+year))
  const months=Array.from({length:12},(_,i)=>a.filter(e=>+tokyo(Date.parse(e.stamp)).slice(5,7)===i+1))
  const xp=months.map(m=>m.reduce((sum,e)=>sum+(e.award||0),0)),peak=Math.max(1,...xp)
  const cars=restore(effective(log).filter(e=>+tokyo(Date.parse(e.stamp)).slice(0,4)<=year)).all
- const rows=cars.filter(t=>(!t.arch||t.id.startsWith("linked-")&&t.code!=="detached")&&t.date.startsWith(String(year))),money=funds(cars,year+"-12-31")
+ const rows=cars.filter(t=>(!t.arch||t.id.startsWith("linked-")&&t.code!=="detached")&&t.date.startsWith(String(year)))
  const sums=[6,7].map(k=>rows.filter(t=>t.section===10&&t.kind===k).reduce((s,t)=>s+t.cost,0))
  const rides=cars.filter(t=>t.section===7&&t.date.startsWith(String(year))),prior=bike(cars.filter(t=>t.date<year+"-01-01")).km
  return <section><h3>{l("经验变化","経験値の推移")}</h3><div className="bars">{xp.map((x,i)=><div key={i}><div><i style={{height:Math.max(2,80*x/peak)}}/></div><small>{i+1}</small></div>)}</div>

@@ -22,7 +22,7 @@ export function installProfile(value:Profile){
 }
 export type EventRow={task:Task,stamp:string,award?:number,snap?:EventRow[]}
 export const tokyo=(stamp=Date.now())=>new Date(stamp+32400000).toISOString().slice(0,10)
-export const weekStart=(date:string)=>{let d=new Date(date);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}
+export const weekStart=(date:string)=>{const d=new Date(date);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}
 export function effective(log:EventRow[]){
  for(let i=log.length-1;i>=0;i--)if(log[i].snap)return [...log[i].snap!,...log.slice(i+1)]
  return log
@@ -36,7 +36,10 @@ export function school(date:string,all:Task[]){
 }
 export function recurring(t:Task){return !t.section&&[1,2].includes(t.kind)&&!seed.some(x=>x.id===t.id&&x.status===2)}
 export function restore(log:EventRow[],date=tokyo()){
- const map=new Map(seed.map(t=>[t.id,t])),paid=new Set(seed.filter(t=>!t.section&&t.status===2).map(t=>t.id))
+ // Cache the seed index on the function object; it only changes on installProfile.
+ const cache=restore as unknown as {seedSource?:Task[],seedIndex?:Map<string,Task>,seedPaid?:Set<string>}
+ if(cache.seedSource!==seed){cache.seedSource=seed;cache.seedIndex=new Map(seed.map(t=>[t.id,t]));cache.seedPaid=new Set(seed.filter(t=>!t.section&&t.status===2).map(t=>t.id))}
+ const map=new Map(cache.seedIndex),paid=new Set(cache.seedPaid)
  let exp=privateInfo().initialXp
  const periods=new Map<string,string>()
  for(const e of effective(log)){

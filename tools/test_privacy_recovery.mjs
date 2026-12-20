@@ -29,7 +29,7 @@ for(const p of ['profile','vehicle-photo']){
  for(const id of [null,'other','mock']){
   const get=run(route.slice(route.indexOf('const headers='))+'\nGET',{
    getChatGPTUser:async()=>id?{userId:id}:null,ownerOnly:v=>permitted(v,'mock'),
-   profile:fake,photo:'data:image/jpeg;base64,/9j/',atob,Response
+   profile:fake,env:{BUCKET:{get:async()=>({body:new Uint8Array([255,216,255])})}},Response
   })
   const r=await get()
   assert.equal(r.status,id==='mock'?200:id?403:401)
@@ -134,7 +134,7 @@ assert.equal(ready('mock','mock','other'),false)
 assert.equal(ready('mock','other','mock'),false)
 assert.equal(ready('mock','mock','mock'),true)
 const mcp=read('mcp/route.ts')
-assert.ok(mcp.indexOf('method==="tools/list"')<mcp.indexOf('ownerOnly(req'))
+assert.ok(mcp.indexOf('method==="tools/list"')>mcp.indexOf('ownerOnly(req'))
 assert.ok(mcp.includes('name:"sync_mou_save"')&&mcp.includes('name:"read_mou_save"'))
 console.log('PASS owner preflight and unchanged MCP names')
 

@@ -15,8 +15,10 @@ export function mergeRead(base:EventRow[],after:number,value:unknown):EventRow[]
  const rows=after?delta?.delta:value
  if(!Array.isArray(rows)||(!after&&rows.length<base.length))throw Error("revision")
  // Only incoming rows need checking. An empty delta preserves the memoized replay.
+ const awards=[0,10,30,80,200,500,2000]
  for(const e of rows){
-  if(typeof e?.task?.id!=="string"||!e.task.id||typeof e.stamp!=="string"||!e.stamp)throw Error("event")
+  if(typeof e?.task?.id!=="string"||!/^[a-z0-9-]{1,50}$/.test(e.task.id)||typeof e.stamp!=="string"||Number.isNaN(Date.parse(e.stamp)))throw Error("event")
+  if(e.award!==undefined&&!awards.includes(e.award))throw Error("award")
   if(e.snap!=null&&!Array.isArray(e.snap))throw Error("snapshot")
  }
  return after?(rows.length?base.concat(rows):base):rows

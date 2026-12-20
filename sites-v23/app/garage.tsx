@@ -1,7 +1,7 @@
 import {privateInfo} from "./data"
 import {Workshop} from "./Street"
 import {useState} from "react"
-import {Gauge,Droplet,Plus,ChevronRight,Camera,TriangleAlert,Check} from "lucide-react"
+import {Gauge,Droplet,Plus,ChevronRight,Camera,TriangleAlert} from "lucide-react"
 import {bike,Task,garageTypes,garageJa,expenseJa,expenseNames} from "./data"
 import {L,n,jp} from "./language"
 export function Garage({arrival,suit,motor,all,l,ja,edit,add,service:cycle,extras}:{arrival?:"left"|"right",suit:number,motor:number,extras:React.ReactNode,service:React.ReactNode,all:Task[],l:L,ja:boolean,edit:(t:Task)=>void,add:(kind:number)=>void}){
@@ -11,7 +11,7 @@ const [real,Real]=useState(false),[tab,T]=useState(0),[photo,F]=useState(false)
 const {km,date,remain,due,oil,totals,cost,entries}=bike(all)
 const active=entries.filter(t=>[true,[1,3].includes(t.kind),t.kind===4,t.cost>0,t.kind===2][tab])
 const logs=entries.filter(t=>t.kind===2).sort((a,b)=>b.km-a.km)
-function log(t:Task){let i=logs.indexOf(t),prev=logs[i+1],rate=(t.km-(prev?.km||0))/t.litres
+function log(t:Task){const i=logs.indexOf(t),prev=logs[i+1],rate=(t.km-(prev?.km||0))/t.litres
 return <button className="line" key={t.id} onClick={()=>edit(t)}><span className="grow"><small>{t.date}　{t.km?n(t.km)+" km":""}　{t.cost?"¥"+n(t.cost):""}</small>{ja?jp(t,"title"):t.title}{t.kind===2&&<small>{t.litres} L　{t.full&&prev?.full&&prev.date<=t.date&&rate>0?"≈ "+rate.toFixed(2)+" km/L":l("未计油耗","燃費未計算")}</small>}</span><ChevronRight/></button>}
 return <div className="garage">
 <div className="chips"><button className={!real?"chosen":""} onClick={()=>Real(false)}>{l("像素车库","ガレージ")}</button><button className={real?"chosen":""} onClick={()=>{Side(undefined);Real(true)}}><Camera/>{l("实车","実車")}</button></div>{!real?<Workshop arrival={side} parts={i=>{T(0);requestAnimationFrame(()=>{const group=document.getElementById("service-parts");if(i===undefined)group?.scrollIntoView({block:"center"});else group?.querySelectorAll("button")[i]?.click()})}} suit={suit} motor={motor} ja={ja} open={()=>{T(0);document.querySelector(".garage .metrics")?.scrollIntoView({block:"center"})}}/>:<div className="photo" onClick={()=>F(!photo)}><img src="/vehicle-photo" alt="Suzuki Address V125S" className={photo?"expand":""}/><div><small>SUZUKI　/　2015</small><h1>V161S</h1><small>Address V125S　·　CF4MA</small><small>161 cc　·　{l("限量灰","限定グレー")}</small></div><button aria-label={l("查看原图","写真を表示")}><Camera/></button></div>}

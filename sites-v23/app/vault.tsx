@@ -1,23 +1,23 @@
 import {coverage,validDays} from "./read-state"
 import {pack,unpack,restorePhotos} from "./portable"
 import {useState,useEffect,useRef} from "react"
-import {Archive,Download,Upload,Undo2,Lock,RefreshCw,Clock,ShieldCheck,TriangleAlert} from "lucide-react"
-import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school,effective} from "./data"
+import {Download,Upload,Undo2,Lock,Clock,ShieldCheck} from "lucide-react"
+import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school} from "./data"
 import {L,dateJ,jp,n} from "./language"
 const key="mou-offline-1"
 export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventRow[])=>void,refresh:()=>void,ja:boolean}){
- const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<{op:string,source:any,label:string,rev:number}|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
+ const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<{op:string,source:unknown,label:string,rev:number}|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
  const file=useRef<HTMLInputElement>(null)
  const rev=log.length,last=lastAward(log)
- useEffect(()=>{let live=true;H(0);B([]);fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b:unknown=await r.json();if(!validDays(b))throw Error();if(live){B(b);H(1)}}).catch(()=>{if(live)H(-1)})
- try{Z(JSON.parse(localStorage.getItem(key)||"null")?.when||"")}catch{}return()=>{live=false}},[rev])
- const ask=(op:string,source:any,label:string)=>{N("");P({op,source,label,rev})}
+ useEffect(()=>{let live=true;queueMicrotask(()=>{if(live){H(0);B([])}});fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b:unknown=await r.json();if(!validDays(b))throw Error();if(live){B(b);H(1)}}).catch(()=>{if(live)H(-1)})
+ try{const when=JSON.parse(localStorage.getItem(key)||"null")?.when||"";queueMicrotask(()=>{if(live)Z(when)})}catch{}return()=>{live=false}},[rev])
+ const ask=(op:string,source:unknown,label:string)=>{N("");P({op,source,label,rev})}
  async function confirm(){
  if(!pending||working)return
  if(pending.rev!==rev){P(null);N(l("版本已更新，请重新选择。","版が更新されました。選択し直してください。"));return}
  W(true)
  try{
- const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pending.op==="import"?{...pending,source:await restorePhotos(pending.source)}:pending)})
+ const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pending.op==="import"?{...pending,source:await restorePhotos(pending.source as Parameters<typeof restorePhotos>[0])}:pending)})
  if(r.status===409){refresh();throw Error(l("存档有新变动，已停止。请重新核对。","更新があります。もう一度確認してください。"))}
  if(r.status>=500)throw Error(l("存储服务不可用，请重新读取后核对。","保存先に接続できません。再読込してください。"))
  if(!r.ok){if(await r.text()==="sp")throw Error(l("请先收回超出原等级的 SP 再撤销。","先に余分なSPを戻してください。"));throw Error(l("恢复失败，请检查备份格式或网络。","復元できません。形式や接続をご確認ください。"))}

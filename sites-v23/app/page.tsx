@@ -6,8 +6,8 @@ import {dress,effect,Ambience,Kitty,Opening,Wardrobe,outfit,wake,RIDING_OUTFIT} 
 import {Emblem} from "./Emblem"
 import {Gate,StartTour} from "./showcase"
 import {Pathways,Photo,Memoir,GarageExtras,Sprites,Weather,useSky} from "./collection"
-import {useEffect,useState,useRef,useMemo} from "react"
-import {Swords,UserRound,Backpack,Trophy,BookMarked,Plus,X,Check,ChevronDown,ChevronRight,Archive,Eye,EyeOff,CalendarDays,Shield,MapPin,Save,Coins,Medal,Music,Users,History,Flag,Target,Bike,ChevronLeft,SlidersHorizontal,Settings,Clock,Globe,Star,Lock,Compass,NotebookPen,ScrollText,CloudCheck,RefreshCw,Volume2,TriangleAlert,Languages,House} from 'lucide-react'
+import {useEffect,useState,useRef,useMemo,useCallback} from "react"
+import {Swords,UserRound,Backpack,Trophy,BookMarked,Plus,X,Check,ChevronDown,ChevronRight,Archive,Eye,EyeOff,CalendarDays,MapPin,Save,Coins,Medal,Music,Users,History,Flag,Bike,ChevronLeft,SlidersHorizontal,Settings,Clock,Star,Lock,Compass,CloudCheck,RefreshCw,Volume2,TriangleAlert,Languages,House} from 'lucide-react'
 import {installProfile,Task,blank,seed,EventRow,restore,cats,groups,actions,states,bike,garageJa,garageTypes,spent} from "./data"
 import {stats,statsJ,dateJ,jp,n,cnPrefs,prefs} from "./language"
 import {Explore,Radar,Scene,timeSlot} from "./widgets"
@@ -20,7 +20,7 @@ const def={wear:7,amb:0,motor:0,lang:0,theme:0,weather:0,motion:true,sound:false
 const readings=["","クエスト","キャラクター","しょじひん","じっせき","きろく","ガレージ","せってい","りれき","おんがく","じんぶつ","たんさく","にってい","セーブ"]
 function Select({items,v,set,label}:{items:string[],v:number,set:(i:number)=>void,label:string}){return <span className="sel"><select aria-label={label} value={v} onChange={e=>set(+e.target.value)}>{items.map((a,i)=><option key={i} value={i}>{a}</option>)}</select><ChevronDown/></span>}
 let audio:AudioContext|undefined
-function tap(volume=55,decay=240){try{audio??=new AudioContext();let b=audio.createBuffer(1,1200,44100),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.0025*volume*Math.exp(-i/decay);const s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start()}catch{}}
+function tap(volume=55,decay=240){try{audio??=new AudioContext();const b=audio.createBuffer(1,1200,44100),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.0025*volume*Math.exp(-i/decay);const s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start()}catch{}}
 export default function Page(){return <Gate><PrivateGame/></Gate>}
 function PrivateGame(){
  const [state,setState]=useState<"loading"|"ready"|"denied"|"error">("loading")
@@ -34,7 +34,7 @@ function PrivateGame(){
    if(!r.ok)throw Error()
    const profile=await r.json()
    if(!live)return
-   installProfile(profile)
+   installProfile(profile as Parameters<typeof installProfile>[0])
    setState("ready")
   }).catch(()=>{if(live)setState("error")}).finally(()=>clearTimeout(timer))
   return()=>{live=false;clearTimeout(timer);controller.abort()}
@@ -72,7 +72,7 @@ const [discard,Discard]=useState(false)
 const [filterKind,K]=useState(0),[grade,Grade]=useState(0),[link,Link]=useState(false)
 const [hist,Hist]=useState(0),[limit,Limit]=useState(30),saving=useRef(false)
 const modal=useRef<HTMLDialogElement>(null), lock=useRef(false)
-const ja=opts.lang>0,study=opts.lang===2,l=(c:string,j:string)=>ja?j:c
+const ja=opts.lang>0,study=opts.lang===2,l=useCallback((c:string,j:string)=>ja?j:c,[ja])
 const code=useSky(opts.sky),skyFx=code===null?opts.weather:code>=51&&code<=67||code>=80&&code<=82||code>=95?2:5
 const today=now?dateJ(new Date(now)):"2026-12-19",hour=now?(new Date(now).getUTCHours()+9)%24:18
 const title=(t:Task)=>t.id==="r1-0"?"来栖　猛":ja?jp(t,"title"):t.title,txt=(t:Task,k:"note"|"next")=>ja?jp(t,k):t[k]
@@ -133,9 +133,10 @@ async function load(){
  }catch(error){if(isCurrent(token,request.current,lock.current,base,currentLog.current)){setIssue(readIssue(status,controller.signal.aborted,invalid||error instanceof SyntaxError));W(true)}}finally{clearTimeout(timer)}
 }
 useEffect(()=>{if(location.hash==="#garage")V(6);if(location.hash==="#settings")V(7);try{Opt({...def,motion:!matchMedia("(prefers-reduced-motion: reduce)").matches,...JSON.parse(localStorage.getItem("mou5")||"{}")})}catch{};if("serviceWorker"in navigator&&process.env.NODE_ENV==="production")navigator.serviceWorker.register("/mou-sw.js",{updateViaCache:"none"}).catch(()=>{});Year(+dateJ().slice(0,4))},[])
-useEffect(()=>{document.documentElement.lang=ja?"ja":"zh-CN";document.body.classList.toggle("still",!opts.motion)},[opts])
-useEffect(()=>{let t=0;function refresh(){clearTimeout(t);if(document.hidden)return;D(Date.now());if(!lock.current)load();t=window.setTimeout(refresh,60000)}refresh();window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("focus",refresh)}},[])
-useEffect(()=>{if(edit||report)modal.current?.showModal();else modal.current?.close()},[!!edit,report])
+useEffect(()=>{document.documentElement.lang=ja?"ja":"zh-CN";document.body.classList.toggle("still",!opts.motion)},[opts,ja])
+// eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only refresh loop
+useEffect(()=>{let t=0;function refresh() /* mount-only refresh loop; load reads refs */{clearTimeout(t);if(document.hidden)return;D(Date.now());if(!lock.current)load();t=window.setTimeout(refresh,60000)}refresh();window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("focus",refresh)}},[])
+const editing=!!edit;useEffect(()=>{if(editing||report)modal.current?.showModal();else modal.current?.close()},[editing,report])
 useEffect(()=>{if(toast||rewardFx){const id=setTimeout(()=>{T("");FX("")},2400);return()=>clearTimeout(id)}},[toast,rewardFx])
 useEffect(()=>{
  if(!ready||!opts.alerts||!reminders||warn||!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return
@@ -145,7 +146,7 @@ useEffect(()=>{
  await reg.showNotification("猛物語 6.0",{body:l("有近期日程或保养提醒，打开存档查看。","予定または整備のお知らせがあります。"),icon:"/takeru-180.png",tag:id})
  localStorage.setItem(id,"1")
  }).catch(()=>{})
-},[ready,reminders,today,opts.alerts,warn])
+},[ready,reminders,today,opts.alerts,warn,l])
 async function toggleAlerts(){
  if(opts.alerts){set({alerts:false});return}
  try{if("Notification" in window&&"serviceWorker" in navigator&&await Notification.requestPermission()==="granted"&&(await navigator.serviceWorker.getRegistration())?.active){set({alerts:true});return}}catch{}
@@ -242,6 +243,7 @@ function quests(){return <><Calendar {...props}/><div className="rail"><button c
 {more?<section>{agenda.map(({t,d,i})=><button className="line" key={t.id+i} onClick={()=>open(t)}><span className="grow"><small>{d} · {i?l("截止","期限"):t.code}</small>{title(t)}</span><em>{delta(d)<0?filters[4]:delta(d)?"D−"+delta(d):l("今天","本日")}</em></button>)}{!agenda.length&&l("暂无日程","予定なし")}</section>:<>
 {drawer&&<section><Select items={[l("全部类别","全種類"),...kinds]} v={filterKind} set={K} label={l("类别","種類")}/><input type="search" value={q} placeholder={l("搜索中日文或编号","日中両言語・番号で検索")} onChange={e=>Q(e.target.value)}/><div className="pair"><Select items={[l("全部主题","全分野"),...labels]} v={cat} set={C} label={l("主题","分野")}/><Select items={[l("全部状态","全状態"),...state]} v={st} set={S} label={l("状态","状態")}/></div><div className="chips">{filters.map((v,i)=><button className={f===i?"chosen":""} key={i} onClick={()=>F(i)}>{v}</button>)}</div>{[1,2].includes(f)&&<small>{l("今天至未来七天","本日から7日後まで")}</small>}<button className="add" onClick={()=>go(1)}>{l("清除筛选","リセット")}</button></section>}
 {l("今日行动 主线剧情 支线任务 等待触发 完成记录","今日 メイン サブ 発生待ち 完了履歴").split(" ").map((g,i)=>{const a=list.filter(t=>group(t)===i).sort((a,b)=>i===0?priorities.indexOf(a)-priorities.indexOf(b):Number(a.status===2)-Number(b.status===2));if(!a.length)return null;return <section className="tree" key={[i,cat,st,f,q].join(":")}><details open={i===0||!!(filterKind||f||cat||st||q)}><summary><Flag/>{g}<em>{a.filter(t=>t.status!==2).length} {l("待办","未完")} / {a.length}</em><ChevronDown/></summary>{a.map(t=>paired&&t.id==="s1"?<details key="paired" className="bundle"><summary>{l("机场工作 · 培训与排班","空港勤務 · 研修とシフト")}<ChevronDown/></summary>{row(t)}{row(at("q6"))}</details>:row(t))}</details></section>})}{!list.length&&<button className="add" onClick={()=>go(1)}>{l("无结果 · 重置","該当なし・リセット")}</button>}</>}</>}
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for upcoming journal view
 function dayShort(s:string){return s.slice(5).replace("-",".")}
 function card(t:Task){if(t.id===cash.id)return <section key={t.id}><small>{t.date} · {l("历史快照","過去の記録")}</small><p>{reveal?"¥"+n(+t.note):"¥ ••••••"}</p>{money}<small>{l("当前账本合计","現在の合計")}</small></section>;const I=icons[view];return <section key={t.id} className="record"><button className="line" onClick={()=>open(t)}><I/><strong className="grow">{title(t)}{study&&<small>{t.title}</small>}</strong><ChevronRight/></button>{t.id===cash.id?<>{money}<small>{l("日本资金快照 · 非实时余额","国内資金の記録・リアルタイム残高ではありません")}</small></>:<p>{txt(t,"note").replaceAll("｜"," · ")}</p>}{study&&t.note&&t.id!==cash.id&&<small>{t.note}</small>}{t.date&&<small>{t.date}</small>}{t.section===3&&t.code.startsWith("rank-")&&<em>RANK {t.code.split("-")[1].toUpperCase()}</em>}{t.section===5&&<Contact {...props} person={t}/>}</section>}
 function unlocks(){
@@ -264,6 +266,7 @@ function history(){const events=[...log].reverse().map((e,i)=>({...e,i})).filter
 return <details className="panel" key={stamp+i}><summary><span className="grow">{title(t)} {award?" +"+award+" EXP":""}<small>{new Date(stamp).toLocaleString(ja?"ja-JP":"zh-CN",{timeZone:"Asia/Tokyo"})}</small></span><ChevronDown/></summary>{[before,t].map((a,j)=>a&&<p key={j}>{j?l("保存后","変更後"):l("保存前","変更前")}　{title(a)} {a.arch?filters[6]:""}　{a.section?"":[state[a.status],labels[a.cat],action[a.action],a.code,kinds[a.kind]].join(" · ")}　{a.date} {a.due}<br/>{a.id===cash.id&&!reveal?"••••••":txt(a,"note")} {a.section<15&&txt(a,"next")} {a.section===10&&(reveal?"¥"+n(a.cost):"¥ ••••••")} {a.section===11&&[a.km+" km",a.cost+" km",a.due].join(" · ")} {a.section===7&&[a.km+" km","¥"+a.cost,a.litres+" L"].join(" · ")}</p>)}{(t.section<8||t.section>=10&&t.section!==14)&&at(t.id)&&<button className="add" onClick={()=>open(at(t.id))}>{l("打开最新记录","最新の記録を開く")}</button>}</details>})}{limit<events.length&&<button className="add" onClick={()=>Limit(limit+30)}>{l('查看更多','もっと見る')}</button>}{hist<2&&<section><h3>2026.12.19 · SLOT 001</h3><p>16,880 EXP</p>{seed.filter(t=>!t.section&&t.status===2).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>row(t))}</section>}</>}
 function annual(){const years=Array.from(new Set([+today.slice(0,4),2026,...log.map(e=>+dateJ(new Date(e.stamp)).slice(0,4))])).sort((a,b)=>b-a)
 const journal=effective(log),y=String(year),done=annualCompletions(log,y),gain=journal.filter(e=>dateJ(new Date(e.stamp)).startsWith(y)).reduce((a,b)=>a+(b.award||0),0)
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for upcoming journal view
 function dateJor(id:string){let prev=seed.find(a=>a.id===id)?.status,d="";for(const e of journal)if(e.task.id===id){if(e.task.status===2&&prev!==2)d=dateJ(new Date(e.stamp));prev=e.task.status}return d}
 return <><Select items={years.map(String)} v={years.indexOf(year)} set={i=>Year(years[i])} label={menu[12]}/><section><h3>{year} · {l("年度足迹","年間の歩み")}</h3><h2>{done.length} {l("项完成","件クリア")}</h2><p>{l("本站新增结算","サイトでの獲得分")}　+{n(gain)} EXP</p><small>{l("按完成时间或原始日期统计，未标日期的历史事项不计。历史经验已含在初始存档中。","完了日または元の記録日があるものを集計。過去の経験値は初期記録に含まれます。")}</small></section><YearView log={log} year={year} ja={ja} l={l}/>{labels.map((c,i)=>done.some(a=>a.cat===i)&&<details className="panel" key={i}><summary>{c}<em>{done.filter(a=>a.cat===i).length}</em><ChevronDown/></summary>{done.filter(a=>a.cat===i).map((t,j)=><p key={t.id+j}>{t.date}　{title(t)}</p>)}</details>)}</>}
 function settings(){return <><StartTour ja={ja}/><details className="panel"><summary>{l("环境与车辆音效","環境・車両音")}</summary>{(["amb","motor"] as const).map(k=><label key={k}>{k==="amb"?l("环境与墨团","環境と墨団"):l("V161S 发动机","エンジン")} · {opts[k]}%<input type="range" min="0" max="100" value={opts[k]} onChange={e=>{wake();set({[k]:+e.target.value})}} onPointerUp={()=>effect(k==="amb"?"wind":"engine",opts[k])}/></label>)}</details>{opts.sound&&<section><label>{l("按键音量","音量")} · {opts.volume}%<input type="range" min="0" max="100" value={opts.volume} onChange={e=>set({volume:+e.target.value})} onPointerUp={()=>tap(opts.volume)}/></label></section>}<section><Weather on={opts.sky} set={()=>set({sky:!opts.sky})} l={l}/>{opts.sky&&<small>{code===null?l("本地场景","標準背景"):skyFx===2?l("雨景","雨"):l("普通街景","通常の街並み")}</small>}<button className="line" onClick={()=>set({sprites:!opts.sprites})}>{l("街头角色","街のキャラ")}<em>{opts.sprites?"ON":"OFF"}</em></button></section><details className="panel"><summary><Languages/>{l("语言","言語")}<em>{["中文","日本語","日本語＋中文"][opts.lang]}</em><ChevronDown/></summary><div className="chips">{["中文","日本語","日本語＋中文"].map((s,i)=><button key={i} className={opts.lang===i?"chosen":""} onClick={()=>set({lang:i})}>{s}</button>)}</div><small>{l("新文字未翻译时显示原文，已翻译内容即时切换。","翻訳のない項目は原文を表示します。")}</small>{study&&<p>実績（じっせき）· 成就<br/>期限（きげん）· 期限<br/>要確認（ようかくにん）· 待确认<br/>走行距離（そうこうきょり）· 行驶里程</p>}</details><section><h3>{l("成田场景","成田の風景")}</h3><div className="pair"><label>{l("时间","時間帯")}<Select items={l("东京时间 黎明·住宅区 白昼·机场 黄昏·站前 夜晚·便利店 深夜·表参道","東京時間 朝·住宅街 昼·空港 夕·駅前 夜·コンビニ 深夜·表参道").split(" ")} v={opts.theme} set={theme=>set({theme})} label="JST"/></label><label>{l("环境特效","エフェクト")}<Select items={l("季节 花瓣 雨 落叶 关闭","季節 花びら 雨 落ち葉 なし").split(" ")} v={opts.weather>=4?4:opts.weather} set={weather=>set({weather:weather===4?5:weather,sky:false})} label={l("环境","天候")}/></label></div><small>{l("手动选择特效会关闭天气联动。","手動選択で天気連動を解除します。")}</small>

@@ -15,15 +15,15 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  },[motion,paused,hidden,suit,space])
  const [nap,N]=useState(-1),[roam,Roam]=useState(false)
  useEffect(()=>{
- if(!motion||ride||loading||paused||hidden){N(-1);Roam(false);return}
+ if(!motion||ride||loading||paused||hidden){queueMicrotask(()=>{N(-1);Roam(false)});return}
  let t=0,u=0
  function reset(){N(-1);Roam(false);clearTimeout(t);clearTimeout(u)
  t=window.setTimeout(()=>{Roam(true);N(5);u=window.setTimeout(()=>N(0),2500)},place===5?12000:35000)}
- reset();if(place===5){N(1);u=window.setTimeout(()=>N(-1),1600)}
+ reset();if(place===5){queueMicrotask(()=>N(1));u=window.setTimeout(()=>N(-1),1600)}
  window.addEventListener("pointerdown",reset)
  return()=>{clearTimeout(t);clearTimeout(u);window.removeEventListener("pointerdown",reset)}
  },[motion,ride,place,loading,paused,hidden])
- useEffect(()=>{if(hidden||paused)return;if(ride===2)effect("engine",motor);if(ride===3){const id=setTimeout(()=>effect("stop",motor),1100);return()=>clearTimeout(id)}},[ride,hidden,paused])
+ useEffect(()=>{if(hidden||paused)return;if(ride===2)effect("engine",motor);if(ride===3){const id=setTimeout(()=>effect("stop",motor),1100);return()=>clearTimeout(id)}},[ride,hidden,paused,motor])
  const latest=useRef(profile),clock=useRef({key:"",remaining:0})
 
  useEffect(()=>{if(!loading||!motion||hidden||paused)return
@@ -39,14 +39,14 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
    if(ride||loading)return
    let n=0
    try{n=Number(sessionStorage.getItem("mou-bay")||0)%4}catch{}
-   S((n+place)%4)
+   queueMicrotask(()=>S((n+place)%4))
  },[place,ride,loading])
  const freeze=hidden||paused||loading||roam&&!ride
  const walking=pose===3||pose===4||ride===1
  const row=walking?pose===4&&ride!==1?2:1:pose===1?7:pose===6?4:pose===2?6:0
- useEffect(()=>{if(win&&motion&&!ride&&!loading)P(6)},[win])
+ useEffect(()=>{if(win&&motion&&!ride&&!loading)queueMicrotask(()=>P(6))},[win,motion,ride,loading])
  useEffect(()=>{
-  if(!motion){if(ride||loading){R(0);Loading(false);latest.current(true)}P(0);clock.current.key="";return}
+  if(!motion){queueMicrotask(()=>{if(ride||loading){R(0);Loading(false);latest.current(true)}P(0)});clock.current.key="";return}
   if(freeze)return
   const key=pose+"-"+ride
   if(clock.current.key!==key)clock.current={key,remaining:ride?[0,1050,1560,1360][ride]:poses[pose]}
@@ -58,9 +58,9 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
    P(next[pose])
   },clock.current.remaining)
   return()=>{clearTimeout(id);if(clock.current.key===key)clock.current.remaining=Math.max(0,clock.current.remaining-(performance.now()-start))}
- },[motion,pose,ride,loading,freeze])
+ },[motion,pose,ride,loading,freeze,space])
  useEffect(()=>{
-  F(0);if(!motion||freeze||ride>=2)return
+  queueMicrotask(()=>F(0));if(!motion||freeze||ride>=2)return
   const id=setInterval(()=>F(f=>(f+1)%840),ride===2?260:walking?130:170)
   return()=>clearInterval(id)
  },[motion,walking,pose,ride,freeze])

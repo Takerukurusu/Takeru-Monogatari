@@ -54,3 +54,27 @@
 .tm6-scope.tm6-rpg .tm6-header .tm6-heading {margin:0;text-align:center;overflow-wrap:anywhere}
 .tm6-scope.tm6-rpg .tm6-header .tm6-heading::before,.tm6-scope.tm6-rpg .tm6-header .tm6-heading::after {content:"◆";font-size:.6em;margin:.6em;color:var(--tm6-gold)}
 .tm6-scope.tm6-rpg .tm6-header button {border:0;color:var(--tm6-gold);padding:.4rem}
+/* Mobile adaptation (M01.1): touch targets, narrow screens, reduced motion. */
+.tm6-scope.tm6-rpg :is(.tm6-dock,.tm6-tabs) .tm6-nav-button {min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tm6-scope.tm6-rpg .tm6-header button {min-width:44px;min-height:44px;touch-action:manipulation}
+.tm6-scope.tm6-rpg .tm6-tile {min-height:44px;touch-action:manipulation}
+.tm6-scope.tm6-rpg .tm6-tabs {scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tm6-scope.tm6-rpg .tm6-tabs::-webkit-scrollbar {display:none}
+@media (max-width:360px) {
+  .tm6-scope.tm6-rpg .tm6-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tm6-scope.tm6-rpg .tm6-profile {grid-template-columns:2.5rem minmax(0,1fr)}
+  .tm6-scope.tm6-rpg :is(.tm6-dock,.tm6-tabs) .tm6-nav-button {font-size:.8125rem}
+}
+@media (prefers-reduced-motion:reduce) {
+  .tm6-scope.tm6-rpg *, .tm6-scope.tm6-rpg *::before, .tm6-scope.tm6-rpg *::after {
+    animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important;
+  }
+}
+/* M01.1 prototypes: skeleton, offline notice, virtual list window. */
+.tm6-scope.tm6-rpg .tm6-skeleton {display:grid;gap:.6rem}
+.tm6-scope.tm6-rpg .tm6-skeleton-line {height:1rem;border:1px solid var(--tm6-line);background:linear-gradient(100deg,var(--tm6-surface),var(--tm6-hover),var(--tm6-surface));background-size:200% 100%;animation:tm6-shimmer 1.4s linear infinite}
+@keyframes tm6-shimmer {from {background-position:200% 0} to {background-position:-200% 0}}
+.tm6-scope.tm6-rpg .tm6-offline {padding:.6rem .9rem;border:1px solid var(--tm6-line-gold);color:var(--tm6-gold);text-align:center}
+.tm6-scope.tm6-rpg .tm6-virtual {overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tm6-scope.tm6-rpg .tm6-virtual-row {display:flex;align-items:center;min-height:48px;padding-inline:.9rem;border-bottom:1px solid var(--tm6-line)}

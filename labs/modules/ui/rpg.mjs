@@ -87,6 +87,34 @@ export function createRpg(doc, ui) {
     h.append(add);
     return h;
   }
-  return Object.freeze({icon,tile,experience,profile,group,header,
+  function skeleton({lines=3,label='加载中'}={}) {
+    if(!Number.isInteger(lines)||lines<1||lines>12)throw new RangeError('lines');
+    const box=node('div','skeleton');box.setAttribute('role','status');box.setAttribute('aria-label',label);
+    for(let i=0;i<lines;i++)box.append(node('div','skeleton-line'));
+    return box;
+  }
+  function offline({label='离线中，恢复连接后自动同步'}={}) {
+    const bar=node('div','offline',label);bar.setAttribute('role','status');return bar;
+  }
+  // Virtual window: renders only the visible slice of a long list.
+  function virtualList({items,rowHeight=48,height=480,render}={}) {
+    if(!Array.isArray(items)||typeof render!=='function')throw new TypeError('items/render');
+    const box=node('div','virtual');box.style.height=height+'px';
+    const spacer=node('div','virtual-spacer');spacer.style.height=items.length*rowHeight+'px';spacer.style.position='relative';
+    box.append(spacer);
+    function paint(){
+      const start=Math.max(0,Math.floor(box.scrollTop/rowHeight)-2);
+      const end=Math.min(items.length,start+Math.ceil(height/rowHeight)+4);
+      spacer.replaceChildren();
+      for(let i=start;i<end;i++){
+        const row=node('div','virtual-row');row.style.position='absolute';row.style.top=i*rowHeight+'px';
+        row.style.height=rowHeight+'px';row.style.left='0';row.style.right='0';
+        row.append(render(items[i],i));spacer.append(row);
+      }
+    }
+    box.addEventListener('scroll',paint,{passive:true});paint();
+    return Object.freeze({element:box,refresh:paint});
+  }
+  return Object.freeze({icon,tile,experience,profile,group,header,skeleton,offline,virtualList,
     dock: options=>menu(options,true),tabs: options=>menu(options,false)});
 }
