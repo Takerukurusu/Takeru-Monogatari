@@ -9,3 +9,5 @@
 |工程差异|GitHub 的交付提交与 Sites 的正式提交不在同一历史中|Personal 发布前完成三方比对与隔离构建|
 
 只记录脱敏证据。[版本索引](BASELINES.md) · [研发安排](ROADMAP.md)
+
+最新定向复测与未核实项见[接管记录](TRANSITION.md)。#5 的旧提交报告不能解除当前候选的 HOLD。

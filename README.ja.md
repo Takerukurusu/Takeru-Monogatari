@@ -17,7 +17,7 @@
 | 本番 | Personal が Sites v24 の公開を確認。製品バージョンは 6.0 のままです。 |
 | ソース | [v23 の原本](https://github.com/Takerukurusu/Takeru-Monogatari/tree/caff7adb703654c73f1ec7bd62c082d438d516ac/sites-v23) · [技術レビュー](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2137d6b6efcb25eaf5e3122cb6af68ba2c4c7cde/docs/development/V23_REVIEW.md) |
 | 開発中 | [プライバシー保護とセーブの信頼性](https://github.com/Takerukurusu/Takeru-Monogatari/tree/integration/v24-stability) · 未公開 |
-| 分担 | Business が開発と模擬テストを行い、Personal が差分を確認して元のサイトを更新します。 |
+| 分担 | Personal は技術責任者として設計・計画・統合を担当し、Muse は独立審査・検証・担当モジュールの開発を行います。 |
 
 main には資料と独立した実験をまとめています。原本と開発中の変更は上記のブランチで管理します。実際のセーブデータは GitHub に保存しません。
 
@@ -31,9 +31,9 @@ main には資料と独立した実験をまとめています。原本と開発
 
 ## ◆ 共同開発
 
-Business が変更を統合し、Gemini がコードをレビューし、Muse が架空のデータで検証します。初回の対象はプライバシー修正です。外部ツールの接続と自動実行は未検証です。
+変更担当は各タスク一名。対象 SHA を固定して再検証します。統合と公開は来栖猛が個別に承認します。公開保留、追加費用は0円です。
 
-[役割分担](TEAM.md) · [開発手順](WORKFLOW.md) · [検証項目](QA.md) · [Gemini](GEMINI.md) · [Muse](MUSE.md)
+[役割分担](TEAM.md) · [開発手順](WORKFLOW.md) · [検証項目](QA.md) · [2026-12-21](docs/management/TRANSITION.md) · [Muse](MUSE.md)
 
 ## ◆ 開発上の制約
 

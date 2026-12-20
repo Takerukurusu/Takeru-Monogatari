@@ -17,7 +17,7 @@ Based on 来栖猛’s autobiographical album of the same name, 猛物語 is a p
 | Live | Personal confirmed Sites v24. The product remains at 6.0. |
 | Source | [Original v23 snapshot](https://github.com/Takerukurusu/Takeru-Monogatari/tree/caff7adb703654c73f1ec7bd62c082d438d516ac/sites-v23) · [Technical review](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2137d6b6efcb25eaf5e3122cb6af68ba2c4c7cde/docs/development/V23_REVIEW.md) |
 | Development | [Privacy and save reliability](https://github.com/Takerukurusu/Takeru-Monogatari/tree/integration/v24-stability) · Unreleased |
-| Workflow | Business develops and tests with fixtures. Personal reviews changes and releases to the original site. |
+| Workflow | Personal leads engineering and integration. Muse reviews, tests and owns assigned modules. The producer approves merges and releases separately. |
 
 The main branch holds documentation and isolated experiments. Follow the branch links above for source and candidate changes. GitHub stores code history only. Never upload live saves.
 
@@ -31,9 +31,9 @@ The main branch holds documentation and isolated experiments. Follow the branch 
 
 ## ◆ Joint development
 
-Business integrates changes, Gemini reviews code and Muse tests synthetic scenarios. The first review covers privacy. External access and automated runs remain unverified.
+One writer per task. Retest the pinned SHA. Release on hold. Additional budget JPY 0.
 
-[Team](TEAM.md) · [Workflow](WORKFLOW.md) · [QA matrix](QA.md) · [Gemini](GEMINI.md) · [Muse](MUSE.md)
+[Team](TEAM.md) · [Workflow](WORKFLOW.md) · [QA matrix](QA.md) · [2026-12-21](docs/management/TRANSITION.md) · [Muse](MUSE.md)
 
 ## ◆ Development boundaries
 

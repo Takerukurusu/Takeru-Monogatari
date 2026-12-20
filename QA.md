@@ -2,12 +2,12 @@
 
 中文摘要：本轮核对同一份未发布补丁。先做只读接入验证，再做隔离验收。缺少环境就记录受阻，不得使用真实存档补测。
 
-## First candidate · HOLD
+## Current candidate · HOLD
 
 - Branch: integration/v24-stability
-- Target: [1d1d841b67b97771603067828ed2e0cc26c37d68](https://github.com/Takerukurusu/Takeru-Monogatari/commit/1d1d841b67b97771603067828ed2e0cc26c37d68)
-- Parent: 59705059cf969cf3d202cde810256ed533461b64
-- [Candidate notes](https://github.com/Takerukurusu/Takeru-Monogatari/blob/1d1d841b67b97771603067828ed2e0cc26c37d68/docs/development/STABILITY_02.md) · [Commands](TESTING.md) · [Open risks](docs/management/KNOWN_ISSUES.md)
+- Target: [dc27a9a72bdf076a3c7a72501d9063d14aa9a446](https://github.com/Takerukurusu/Takeru-Monogatari/commit/dc27a9a72bdf076a3c7a72501d9063d14aa9a446)
+- Previous QA target: 1d1d841b67b97771603067828ed2e0cc26c37d68
+- [Candidate notes](https://github.com/Takerukurusu/Takeru-Monogatari/blob/dc27a9a72bdf076a3c7a72501d9063d14aa9a446/docs/development/STABILITY_03.md) · [Commands](TESTING.md) · [Open risks](docs/management/KNOWN_ISSUES.md)
 
 This is a pinned review target, not a claim about the latest head. Sites v24 remains the reported release. Platform identity mapping, full build output and physical iPhone behavior are unverified. The synthetic checks alone cannot clear the release hold.
 
@@ -30,4 +30,4 @@ Use only fictional users A and B, in-memory events and disposable mock storage. 
 
 Use the [QA issue](.github/ISSUE_TEMPLATE/qa.md). One row per case. PASS requires observed evidence. FAIL means a reproduced deviation. BLOCKED means a missing prerequisite. NOT RUN means no execution. Keep static review separate. State which checks need retesting after each fix.
 
-Hold handoff for unauthorized access, owner lockout, data loss, duplicate settlement or an unverified critical gate. Business reconciles conflicting reports. Only the producer can approve a release after Personal verifies the original project.
+Hold handoff for unauthorized access, owner lockout, data loss, duplicate settlement or an unverified critical gate. Personal reconciles conflicting reports. Only the producer can approve a release after Personal verifies the original project.

@@ -17,7 +17,7 @@
 | 正式运行 | Personal 已确认 Sites v24 发布，产品版本仍为 6.0 |
 | 源码交接 | [v23 原始基线](https://github.com/Takerukurusu/Takeru-Monogatari/tree/caff7adb703654c73f1ec7bd62c082d438d516ac/sites-v23) · [技术审查](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2137d6b6efcb25eaf5e3122cb6af68ba2c4c7cde/docs/development/V23_REVIEW.md) |
 | 当前研发 | [隐私与存档可靠性](https://github.com/Takerukurusu/Takeru-Monogatari/tree/integration/v24-stability) · 未发布 |
-| 分工 | Business 集中开发与模拟验证，Personal 复核差异并负责正式更新 |
+| 分工 | Personal 负责架构、排期与集成。Muse 负责独立审查、测试与分配到的模块。来栖猛决定合并和发布。 |
 
 main 汇总资料和独立实验。正式源码与候选改动分别保存在上方分支。GitHub 用于版本管理，不保存真实存档备份。
 
@@ -31,9 +31,9 @@ main 汇总资料和独立实验。正式源码与候选改动分别保存在上
 
 ## ◆ 联合研发
 
-Business 负责集成，Gemini 独立审查，Muse 用虚构数据验收。首轮任务核对隐私补丁。外部工具接入与自动执行尚待验证。
+每项任务仅一名改动负责人。按完整 SHA 复测，发布暂停。新增费用 0 日元。
 
-[团队分工](TEAM.md) · [协作流程](WORKFLOW.md) · [验收清单](QA.md) · [Gemini](GEMINI.md) · [Muse](MUSE.md)
+[团队分工](TEAM.md) · [协作流程](WORKFLOW.md) · [验收清单](QA.md) · [2026-12-21](docs/management/TRANSITION.md) · [Muse](MUSE.md)
 
 ## ◆ 开发边界
 
