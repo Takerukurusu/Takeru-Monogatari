@@ -1,16 +1,8 @@
-# 《猛物語》6.0 接手指南
+# 《猛物語》6.0 · Takeru Monogatari
 
-来栖猛以同名自传式音乐专辑为起点，创作了这款记录现实行动与成长的个人 RPG。产品方向和验收由来栖猛决定。
+先读[产品宪章](docs/product/PROJECT_CHARTER.md)、[开发边界](AGENTS.md)和[安全指南](SECURITY.md)。来栖猛负责最终决定。
 
-## 接手第一步
-先看 [研发指引](AGENTS.md)、[项目宪章](docs/product/PROJECT_CHARTER.md)、[决策](docs/management/DECISIONS.md) 和 [安全边界](SECURITY.md)。核实当前分支及提交，再读[待办](https://github.com/Takerukurusu/Takeru-Monogatari/issues)。使用 GitHub 时先确认仓库为私有。
-
-## 当前阶段
-个人工作空间持有正式 Sites。此处仅有产品资料、品牌横幅和 [labs](labs/README.md) 辅助实验。M00、M01、M01.1 尚未与正式源码比对。未收到净化源码前暂停新业务模块，不推测规则、数据结构或 MCP 实现。禁止连接正式数据库、读写 SAVE SLOT 001、新建站点或部署。
-
-## 怎样继续
-- 先在根目录运行 python3 tools/check.py 与 python3 tools/test_check.py。浏览器渲染另行检查。
-- 收到文件后按[接收清单](docs/development/SOURCE_IMPORT.md)处理。历史版本见[提交索引](docs/management/BASELINES.md)。
-- 在独立分支操作。交接时写明提交、已测和未测范围，使用[交接单](docs/development/WORKSPACE_HANDOVER.md)。正式回传尚未验证。
-
-[贡献流程](CONTRIBUTING.md) · [测试指南](TESTING.md) · [源码比对表](docs/development/SOURCE_COMPARISON.md)
+1. [正式源码交接](https://github.com/Takerukurusu/Takeru-Monogatari/tree/caff7adb703654c73f1ec7bd62c082d438d516ac/sites-v23) 保留 v23 原件。Personal 已发布 v24 英文名称与图标兼容更新。两者之间的对应关系见[版本索引](docs/management/BASELINES.md)。
+2. [研发分支](https://github.com/Takerukurusu/Takeru-Monogatari/tree/integration/v24-stability) 基于已验收增量。目录名 sites-v23 沿用交接路径。正式 v24 树尚未独立比对，切勿把目录名当成当前发布版本。
+3. [架构](docs/architecture.md) · [研发安排](docs/management/ROADMAP.md) · [待验证事项](docs/management/KNOWN_ISSUES.md) · [测试](TESTING.md)
+4. Business 合并一批候选改动后交付[交接单](docs/development/WORKSPACE_HANDOVER.md)。Personal 核实原项目最新差异、模拟验收，经授权再发布。禁止整包覆盖或改动正式绑定。

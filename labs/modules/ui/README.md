@@ -26,7 +26,7 @@ panel.append(ui.button({ label: '确认', onClick: () => {} }));
 - 不使用 innerHTML、模板插值注入 HTML、远程字体、网络、存储或业务数据。
 - 所有样式限定于 .tm6-scope；调用方处理业务行为。
 - 组件自带可访问标签、按钮语义、可见焦点、文本状态与小屏换行。
-- 正式技术栈未知，后续以授权源码决定最终 React/Vue/原生适配方式。
+- 正式界面采用 React。此处原生 DOM 实验只供行为与视觉比对，不直接接管正式界面。
 
 ## M01.1 · v0.2.1-alpha
 依次加载 tokens.css、components.css、rpg.css，在同一容器添加 tm6-scope 和 tm6-rpg。保留旧接口。

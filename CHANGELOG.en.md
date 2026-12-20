@@ -2,7 +2,13 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
-These versions track auxiliary work only. No changes were deployed to the live site.
+## Unreleased
+
+Read diagnostics, checkpoint comparisons, owner checks and snapshot readback. Platform identity mapping, build output and recovery still require review.
+
+## Sites v24 · 2026-12-21
+
+Personal released the English name correction with both icon URL sets. Product version remains 6.0.
 
 ## lab-v0.3.0-alpha · 2026-12-21
 

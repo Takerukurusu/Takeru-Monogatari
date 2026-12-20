@@ -10,13 +10,22 @@
 
 ## ◆ 仓库导览
 
-这里是 Business 辅助研发的私有仓库。正式网页应用由个人工作空间维护。正式工程源码尚未导入。
+**《猛物語》6.0 · Takeru Monogatari** 把现实任务、角色成长、车辆养护和人生档案串在一起。网页与 GPT 通过同一套事件记录同步进度。
+
+| 工程状态 | 入口 |
+|---|---|
+| 正式运行 | Personal 已确认 Sites v24 发布，产品版本仍为 6.0 |
+| 源码交接 | [v23 原始基线](https://github.com/Takerukurusu/Takeru-Monogatari/tree/caff7adb703654c73f1ec7bd62c082d438d516ac/sites-v23) · [技术审查](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2137d6b6efcb25eaf5e3122cb6af68ba2c4c7cde/docs/development/V23_REVIEW.md) |
+| 当前研发 | [隐私与存档可靠性](https://github.com/Takerukurusu/Takeru-Monogatari/tree/integration/v24-stability) · 未发布 |
+| 分工 | Business 集中开发与模拟验证，Personal 复核差异并负责正式更新 |
+
+main 汇总资料和独立实验。正式源码与候选改动分别保存在上方分支。GitHub 用于版本管理，不保存真实存档备份。
 
 | 入口 | 内容 |
 |---|---|
 | [产品档案](docs/product) | 创作背景、项目沿革、设计原则 |
 | [辅助模块](labs/README.md) | M00 基础框架、M01 组件库与 M01.1 深藏蓝金色 HUD |
-| [源码接收准备](docs/development/SOURCE_IMPORT.md) | 交接、敏感文件排查与备份验证 |
+| [源码接收流程](docs/development/SOURCE_IMPORT.md) | 交接、敏感文件排查与备份验证 |
 
 [接手指南](START_HERE.md) · [安全规范](SECURITY.md) · [作品署名](COPYRIGHT.md) · [事项管理](docs/management/ISSUES.md)
 

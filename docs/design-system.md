@@ -1,5 +1,5 @@
 # M01.1 永久 HUD 色表
-依据[产品交接第 08 节](product/PRODUCT_HANDOVER.md)。以下变量限于辅助库 .tm6-scope.tm6-rpg，正式工程变量名待核实。
+依据[产品交接第 08 节](product/PRODUCT_HANDOVER.md)。以下变量限于辅助库 .tm6-scope.tm6-rpg，v23 的 app/globals.css 按下表顺序对应 --bg、--p、--g、--l、--br，五色一致。
 
 |用途|变量|颜色|
 |---|---|---|

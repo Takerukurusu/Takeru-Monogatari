@@ -10,7 +10,16 @@ Based on 来栖猛’s autobiographical album of the same name, 猛物語 is a p
 
 ## ◆ Repository guide
 
-This private repository supports development in the Business workspace. The personal workspace maintains the live web app. Its source has not yet been imported.
+**猛物語 6.0 · Takeru Monogatari** connects real tasks, character progression, vehicle care and a personal archive. The web app and GPT share an event history.
+
+| Project status | Reference |
+|---|---|
+| Live | Personal confirmed Sites v24. The product remains at 6.0. |
+| Source | [Original v23 snapshot](https://github.com/Takerukurusu/Takeru-Monogatari/tree/caff7adb703654c73f1ec7bd62c082d438d516ac/sites-v23) · [Technical review](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2137d6b6efcb25eaf5e3122cb6af68ba2c4c7cde/docs/development/V23_REVIEW.md) |
+| Development | [Privacy and save reliability](https://github.com/Takerukurusu/Takeru-Monogatari/tree/integration/v24-stability) · Unreleased |
+| Workflow | Business develops and tests with fixtures. Personal reviews changes and releases to the original site. |
+
+The main branch holds documentation and isolated experiments. Follow the branch links above for source and candidate changes. GitHub stores code history only. Never upload live saves.
 
 | Destination | Contents |
 |---|---|
