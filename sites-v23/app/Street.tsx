@@ -23,7 +23,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  window.addEventListener("pointerdown",reset)
  return()=>{clearTimeout(t);clearTimeout(u);window.removeEventListener("pointerdown",reset)}
  },[motion,ride,place,loading,paused,hidden])
- useEffect(()=>{if(hidden||paused)return;if(ride===2)effect("engine",motor);if(ride===3){const id=setTimeout(()=>effect("stop",motor),1100);return()=>clearTimeout(id)}},[ride,hidden,paused])
+ useEffect(()=>{if(hidden||paused)return;if(ride===2)effect("engine",motor);if(ride===3){const id=setTimeout(()=>effect("stop",motor),1100);return()=>clearTimeout(id)}},[ride,hidden,paused,motor])
  const latest=useRef(profile),clock=useRef({key:"",remaining:0})
 
  useEffect(()=>{if(!loading||!motion||hidden||paused)return
@@ -58,7 +58,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
    P(next[pose])
   },clock.current.remaining)
   return()=>{clearTimeout(id);if(clock.current.key===key)clock.current.remaining=Math.max(0,clock.current.remaining-(performance.now()-start))}
- },[motion,pose,ride,loading,freeze])
+ },[motion,pose,ride,loading,freeze,space])
  useEffect(()=>{
   queueMicrotask(()=>F(0));if(!motion||freeze||ride>=2)return
   const id=setInterval(()=>F(f=>(f+1)%840),ride===2?260:walking?130:170)
