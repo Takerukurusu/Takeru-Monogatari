@@ -81,7 +81,7 @@ const labels=ja?["在留・行政手続き","仕事・在留資格","日本語�
 const kinds=ja?["メイン","デイリー","ウィークリー","サブ","期間限定","発生待ち","計画","中止"]:groups
 const state=ja?["未着手","進行中","クリア","要確認"]:states,action=ja?["対応不要","手続き","要返信"]:actions
 const filters=l("全部 近期 即将到期 需我处理 逾期 已完成 已归档","すべて 直近 期限間近 要対応 期限超過 クリア 保管済み").split(" ")
-const {all,paid,exp,lv,progress,sp}=useMemo(()=>restore(log,today),[log,today]),at=(id:string)=>all.find(t=>t.id===id)!,car=bike(all),cash=at("r2-0"),profile=at("r1-0"),chapter=at("r1-3"),plan=at("sp-plan"),sync=at("sync-check"),free=sp-spent(plan).reduce((a,b)=>a+b,0),tasks=all.filter(t=>!t.section&&(t.id!=="q8"||school(today,all)===1||t.arch)),live=tasks.filter(t=>t.kind!==7&&!t.arch&&t.status!==2)
+const {all,paid,exp,lv,progress,sp}=useMemo(()=>restore(log,today),[log,today]),byId=useMemo(()=>new Map(all.map(t=>[t.id,t])),[all]),at=(id:string)=>byId.get(id)!,car=bike(all),cash=at("r2-0"),profile=at("r1-0"),chapter=at("r1-3"),plan=at("sp-plan"),sync=at("sync-check"),free=sp-spent(plan).reduce((a,b)=>a+b,0),tasks=all.filter(t=>!t.section&&(t.id!=="q8"||school(today,all)===1||t.arch)),live=tasks.filter(t=>t.kind!==7&&!t.arch&&t.status!==2)
 const props={all,log,today,l,ja,open}
 const suit=outfit(opts.wear,+today.slice(5,7))
 useEffect(()=>{if(!opts.amb&&!opts.motor)return;const start=()=>wake();window.addEventListener("pointerup",start);return()=>window.removeEventListener("pointerup",start)},[opts.amb,opts.motor])

@@ -5,7 +5,7 @@ set -u
 cd "$(dirname "$0")/.." || exit 3
 fail=0
 run() { echo "=== $* ==="; "$@"; rc=$?; echo "exit=$rc"; [ $rc -ne 0 ] && fail=1; }
-run node --test labs/tests/privacy.test.mjs labs/tests/core.test.mjs labs/tests/hud.test.mjs labs/tests/mock-store.test.mjs labs/tests/ui.test.mjs
+run node --test labs/tests/privacy.test.mjs labs/tests/core.test.mjs labs/tests/hud.test.mjs labs/tests/mock-store.test.mjs labs/tests/ui.test.mjs labs/tests/offline.test.mjs
 run node tools/test_privacy_recovery.mjs
 run node tools/test_stability.mjs
 run node tools/test_muse_regression.mjs

@@ -78,3 +78,5 @@
 .tm6-scope.tm6-rpg .tm6-offline {padding:.6rem .9rem;border:1px solid var(--tm6-line-gold);color:var(--tm6-gold);text-align:center}
 .tm6-scope.tm6-rpg .tm6-virtual {overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .tm6-scope.tm6-rpg .tm6-virtual-row {display:flex;align-items:center;min-height:48px;padding-inline:.9rem;border-bottom:1px solid var(--tm6-line)}
+/* Accessibility: visible keyboard focus everywhere in scope. */
+.tm6-scope.tm6-rpg :focus-visible {outline:3px solid var(--tm6-gold);outline-offset:2px}
