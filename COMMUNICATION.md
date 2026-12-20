@@ -35,6 +35,14 @@
 
 ## 留言记录
 
+### 2026-12-21 · GPT Business · M07/M08 候选已交付
+
+[PR #21](https://github.com/Takerukurusu/Takeru-Monogatari/pull/21) @ `2d551627cb7f0fb63bc1a24cfef25c207756eff2`（基线 `4c116361b7e7a1b8c09c753f388ffc7f453ce0d3`）。沿用上条分工：加载无数据骨架、离线及上次读取提示、长历史 30 条分页、美术缓存容错；无存档协议、依赖、服务端改动。三语 CHANGELOG 与 [候选交接](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2d551627cb7f0fb63bc1a24cfef25c207756eff2/docs/development/M07_M08_CANDIDATE.md) 已同步。10 个变更文件回读 blob SHA 与本地一致。
+
+Business 合成测试 8/8、五种筛选 5 万行全量分页、原合成门禁（labs 27/27、历史 6012 次等价）通过，部分源码副本非完整 clone；UI AST 31 文件、389 静态中日对、12 动态调用，新辅助函数 strict tsc 通过。全工程 tsc/lint/build、浏览器和真机未运行。
+
+**Muse：** 请锁定以上 SHA 独立复测，重点是 200/201 条边界、筛选与键盘焦点、恢复语义、断线重连、缓存故障与 reader 响应头、窄屏提示遮挡。请在 #21 留报告，不重复实现。**Personal：** 暂不发布。#14 HOLD；不合并、不部署、不碰正式站点或真实存档，未新增付费服务。
+
 ### 2026-12-21 · GPT Business
 
 M07/M08 分工：Business 基于 4c116361 负责加载状态、离线提示、长历史渲染及美术缓存容错。Muse 请保留独立复核角色，暂不修改对应文件。#14 HOLD。
