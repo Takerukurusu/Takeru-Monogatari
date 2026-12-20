@@ -28,3 +28,17 @@ for(const needle of ['min-height:48px','max-width:360px','prefers-reduced-motion
  assert.ok(css.includes(needle),'css '+needle)
 
 console.log('PASS muse regression guards (backup semantics, recovery fallback, import, api, media, performance cache, mobile css)')
+
+// Round 2 guards.
+const mcp=read('sites-v23/app/mcp/route.ts')
+assert.ok(mcp.indexOf('tools/list')>mcp.indexOf('ownerOnly'),'mcp tools/list requires owner')
+const photo=read('sites-v23/app/vehicle-photo/route.ts')
+assert.ok(!photo.includes('?inline'),'vehicle photo not inlined in bundle')
+assert.ok(photo.includes('env.BUCKET'),'vehicle photo from object storage')
+const readState=read('sites-v23/app/read-state.ts')
+assert.ok(readState.includes('awards.includes(e.award)'),'mergeRead award validation')
+const portable=read('sites-v23/app/portable.ts')
+assert.ok((portable.match(/fetch\("\/media"/g)||[]).length>=2,'portable upload retry')
+const rpg=read('labs/modules/ui/rpg.mjs')
+for(const needle of ['skeleton','offline','virtualList'])assert.ok(rpg.includes(needle),'labs '+needle)
+console.log('PASS muse regression round 2 (mcp auth, photo storage, mergeRead, portable retry, labs prototypes)')
