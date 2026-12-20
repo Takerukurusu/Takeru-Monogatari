@@ -39,3 +39,7 @@ Added native DOM components and scoped styles.
 Introduced the module registry, in-memory fixtures and isolated tests.
 
 [Detailed notes · Chinese](labs/CHANGELOG.md) · [English](./README.en.md)
+
+## 2026-12-21 · [North Island lab](labs/expedition/README.md)
+
+Fictional world, incremental memory journal, six domain modules, nine-axis year-on-year analysis and pixel scenes. Nine tests passed. Browser and device pending. Lab only, unreleased.
