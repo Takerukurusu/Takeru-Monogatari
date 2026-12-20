@@ -10,7 +10,7 @@ Based on 来栖猛’s autobiographical album of the same name, 猛物語 is a p
 
 ## ◆ Repository guide
 
-This private repository contains the received v23 source and unreleased candidate changes. Personal confirmed the v24 release. Business develops and prepares the handoff; Muse independently tests; Personal maintains and releases the original site. No additional spending.
+This private repository contains the received v23 source and unreleased candidate changes. Personal confirmed the v24 release. Transition: Muse develops, reviews and tests independently; GPT reviews architecture; Personal operates and releases the original site; the producer approves merges and releases. No additional spending.
 
 | Destination | Contents |
 |---|---|
