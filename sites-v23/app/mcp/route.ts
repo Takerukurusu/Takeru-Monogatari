@@ -7,7 +7,7 @@ const tools=[
 export async function POST(req:Request){
  const {method,id,params}=await req.json() as any
  const ok=(result:unknown)=>Response.json({jsonrpc:"2.0",id,result})
- if(method==="server/discover"||method==="initialize")return ok({supportedVersions:["2026-07-28"],protocolVersion:params?.protocolVersion||"2026-07-28",serverInfo:{name:"Takeru Gatari",version:"1.0.0"},capabilities:{tools:{}}})
+ if(method==="server/discover"||method==="initialize")return ok({supportedVersions:["2026-07-28"],protocolVersion:params?.protocolVersion||"2026-07-28",serverInfo:{name:"Takeru Monogatari",version:"1.0.0"},capabilities:{tools:{}}})
  if(method==="tools/list")return ok({tools})
  if(method?.startsWith("notifications/"))return new Response(null,{status:202})
  const owner=req.headers.get("oai-authenticated-user-id")

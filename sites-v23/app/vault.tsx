@@ -26,7 +26,7 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  W(true);N("");try{
  const data=full?null:await snapshot(log)
  const url=URL.createObjectURL(full?await pack(log):new Blob([JSON.stringify(data)],{type:"application/json"}))
- const el=document.createElement("a");el.href=url;el.download="Takeru_Gatari_SLOT001_REV"+rev+(full?".tgbackup":".json");document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),45000)
+ const el=document.createElement("a");el.href=url;el.download="Takeru_Monogatari_SLOT001_REV"+rev+(full?".tgbackup":".json");document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),45000)
  }catch{N(l("导出未完成，请检查网络和照片。","書き出しに失敗しました。"))}finally{W(false)}
  }
  async function inspect(f:File){
