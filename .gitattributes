@@ -1,0 +1,6 @@
+tools/*.py text eol=lf
+labs/**/*.mjs text eol=lf
+labs/**/*.cjs text eol=lf
+labs/**/*.css text eol=lf
+labs/package.json text eol=lf
+docs/**/*.md text eol=lf

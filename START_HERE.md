@@ -12,3 +12,5 @@
 - 先在根目录运行 python3 tools/check.py 与 python3 tools/test_check.py。浏览器渲染另行检查。
 - 收到文件后按[接收清单](docs/development/SOURCE_IMPORT.md)处理。历史版本见[提交索引](docs/management/BASELINES.md)。
 - 在独立分支操作。交接时写明提交、已测和未测范围，使用[交接单](docs/development/WORKSPACE_HANDOVER.md)。正式回传尚未验证。
+
+[贡献流程](CONTRIBUTING.md) · [测试指南](TESTING.md) · [源码比对表](docs/development/SOURCE_COMPARISON.md)

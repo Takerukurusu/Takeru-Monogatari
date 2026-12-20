@@ -4,6 +4,10 @@
 
 These versions track auxiliary work only. No changes were deployed to the live site.
 
+## lab-v0.3.0-alpha · 2026-12-21
+
+Improved ZIP screening, corrected baselines and paths, added visual asset, font, notice and source comparison templates, and documented the lab environment, contributions and tests.
+
 ## 2026-12-21 · Repository integration
 
 Moved experiments to labs and added handover notes, safety guidance, credits, issue templates and offline checks.

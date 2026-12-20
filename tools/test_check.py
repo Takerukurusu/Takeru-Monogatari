@@ -19,4 +19,30 @@ class ArchiveTests(unittest.TestCase):
                         if name=='case': z.writestr('CASE','test')
                 with self.assertRaises(ValueError): intake(file)
             self.assertEqual(list(Path(folder).iterdir()),[file])
+    def test_review(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder)/'fixture.zip'
+            with zipfile.ZipFile(file, 'w') as z:
+                for name, body in [('main.ts',''), ('font.ttf',b'\0'), ('a.png',b'\0'),
+                                   ('schema.sql','CREATE TABLE mock(id INT);'),
+                                   ('.env.example','API_KEY=\nTOKEN=""'), ('a.json','{}')]:
+                    z.writestr(name, body)
+            self.assertEqual(intake(file), {'SOURCE': 1, 'REVIEW': 5})
+
+    def test_block(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder)/'fixture.zip'
+            for name, body in [('schema.sql','CREATE TABLE mock(i INT); INSERT INTO mock VALUES(1)'),
+                               ('.env.sample','HOST=mock'), ('backup.sql','CREATE TABLE mock(i INT)'),
+                               ('a.png',b'SQLite format 3\0'), ('a.ttf',b'PK\x03\x04'),
+                               ('a.js','API_KEY=mock'), ('a.json','{"saveSlot":0}'),
+                               ('save.json','{}'), ('uploads/a.png',''), ('a.js',b'\xff'),
+                               ('saves/.env.example',''), ('a/b','')]:
+                with self.subTest(name=name):
+                    with zipfile.ZipFile(file, 'w') as z:
+                        z.writestr('a','mock')
+                        z.writestr(name, body)
+                    with self.assertRaises(ValueError):
+                        intake(file)
+
 if __name__=='__main__': unittest.main()

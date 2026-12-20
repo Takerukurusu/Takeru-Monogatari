@@ -8,11 +8,43 @@ def require(ok, reason):
     if not ok:
         raise ValueError(reason)
 
-def namecheck(name):
+def namecheck(name, archive=False):
     key = unicodedata.normalize('NFKC', name).casefold()
     require(not re.search(r'[\\:\x00-\x1f]',key) and all(x and not x.endswith((' ','.')) for x in key.split('/')), 'unsafe path')
-    require(not blocked.search(key),'restricted file category')
+    require(len(key)<=1024 and key.count('/')<=64, 'path limit')
+    candidate = key
+    if archive:
+        parent, _, leaf = key.rpartition('/')
+        if leaf in ('.env.example', '.env.sample', '.env.template') or leaf.endswith('.sql'):
+            candidate = (parent + '/' if parent else '') + (leaf[:-4] if leaf.endswith('.sql') else 'template')
+        require(not re.search(r'(^|/)(uploads|databases?|save[-_ ]?\d+|save\.json|users\.json|records\.json|[^/]*\.env)(/|$)', key), 'restricted data')
+    require(not blocked.search(candidate),'restricted file category')
     return key
+
+def classify(key, data):
+    require(not secret.search(data) and not re.search(
+        rb'(?im)^[ \t]*(?:export[ \t]+)?\w*(?:token|password|secret|api_?key)[ \t]*=[ \t]*(?!["\x27]{2}\s*$)\S+|(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?)://|["\x27](?:save_?slot|savegame|session_?id)["\x27]\s*:', data),
+        'possible sensitive content')
+    require(not data.startswith((b'SQLite format 3', b'PK\x03\x04', b'MZ', b'\x7fELF', b'\x1f\x8b')), 'unexpected format')
+    suffix = Path(key).suffix
+    if suffix in ('.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.avif',
+                  '.woff', '.woff2', '.ttf', '.otf'):
+        return 'REVIEW'
+    require(b'\0' not in data, 'binary')
+    body = data.decode('utf-8-sig')
+    if suffix == '.sql':
+        require(bool(re.search(r'\bcreate\s+(?:table|index|view)\b', body, re.I))
+                and not re.search(r'\b(insert|copy|replace|update|delete|merge|values|load|attach)\b', body, re.I),
+                'possible dump')
+        return 'REVIEW'
+    if key.split('/')[-1].startswith('.env.'):
+        require(all(re.fullmatch(r'\s*(?:#.*|[A-Za-z_]\w*\s*=\s*(?:""|\x27\x27)?)?\s*', line)
+                    for line in body.splitlines()), 'nonempty template')
+        return 'REVIEW'
+    if re.search(r'(?:example|sample|template|config)', key):
+        return 'REVIEW'
+    return 'SOURCE' if suffix in ('.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.css', '.html', '.py', '.md') else 'REVIEW'
+
 
 def intake(path):
     size=Path(path).stat().st_size
@@ -21,23 +53,31 @@ def intake(path):
         entries=z.infolist()
         require(0<len(entries)<=5000,'entry count')
         seen=set()
+        files=set()
         total=0
         for e in entries:
-            key=namecheck(e.orig_filename.removesuffix('/'))
+            key=namecheck(e.orig_filename.removesuffix('/'), archive=True)
             require(key not in seen,'duplicate name')
             seen.add(key)
+            if not e.is_dir():
+                files.add(key)
+            require(e.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED), 'compression')
             mode=stat.S_IFMT(e.external_attr>>16)
             require(mode in (0,stat.S_IFDIR if e.is_dir() else stat.S_IFREG) and not e.flag_bits&1,'special or encrypted entry')
             total+=e.file_size
             require(e.file_size<=16*1024**2 and total<=128*1024**2 and e.file_size<=max(1,e.compress_size)*200,'size or compression limit')
-        require(any(not e.is_dir() for e in entries),'no files')
+        require(files, 'no files')
+        for key in seen:
+            require(not any(str(parent) in files for parent in Path(key).parents), 'path collision')
+        counts = {'SOURCE': 0, 'REVIEW': 0}
         for e in entries:
-            if e.is_dir(): continue
-            data=z.read(e)
-            require(b'\0' not in data and not secret.search(data),'binary or possible credential')
-            data.decode('utf8')
+            if not e.is_dir():
+                key = namecheck(e.orig_filename, archive=True)
+                counts[classify(key, z.read(e))] += 1
     with open(path,'rb') as f:
-        print('Manual review required. Entries:',len(entries),'Bytes:',total,'SHA256:',hashlib.file_digest(f,'sha256').hexdigest())
+        print('Manual review required.', counts, 'Entries:',len(entries),'Bytes:',total,'SHA256:',hashlib.file_digest(f,'sha256').hexdigest())
+    return counts
+
 
 def repo():
     root=Path.cwd()
@@ -66,6 +106,6 @@ if __name__=='__main__':
         elif len(sys.argv)==1: repo()
         else: sys.exit('Usage: python3 tools/check.py [archive.zip]')
     except ValueError as err:
-        sys.exit('STOP: '+(str(err) if type(err) is ValueError and not sys.argv[1:] else 'Review archive locally. No content exported.'))
+        sys.exit('STOP: '+(str(err) if type(err) is ValueError and not sys.argv[1:] else 'BLOCK: Review archive locally. No content exported.'))
     except Exception:
-        sys.exit('STOP: check failed. Review locally.')
+        sys.exit('BLOCK: check failed. Review locally.')
