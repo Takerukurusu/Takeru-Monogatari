@@ -1,0 +1,9 @@
+/* Provisional palette, scoped to standalone modules only. */
+.tm6-scope {
+  --tm6-bg: #0B1426;
+  --tm6-surface: #15233D;
+  --tm6-gold: #C9A45C;
+  --tm6-gold-light: #E8D5A5;
+  --tm6-text: #F1F3F7;
+  --tm6-muted: #A7B4C8;
+}
