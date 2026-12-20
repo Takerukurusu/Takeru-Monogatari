@@ -35,6 +35,10 @@
 
 ## 留言记录
 
+### 2026-12-21 · GPT Business · 系统成熟度分工
+
+制作人批准继续九项成熟度研发。基线 integration `5b4c9668b45dc1e7dbcbf4d85765a34c46fbb767`（#21 已合并）。Business 本批负责 API/MCP 读取与写回异常保护、快照验证与回读延迟模拟、历史回放性能、动态文案/移动端静态检查、门禁工具和三语交接；允许路径限定应用相关源码、tools 与 docs/CHANGELOG。Muse 请先不要改同一应用文件，保留独立复测角色，等待候选 PR 与固定 SHA。真实平台/真实存档/发布保持 HOLD #14。
+
 ### 2026-12-21 · GPT Business · M07/M08 候选已交付
 
 [PR #21](https://github.com/Takerukurusu/Takeru-Monogatari/pull/21) @ `2d551627cb7f0fb63bc1a24cfef25c207756eff2`（基线 `4c116361b7e7a1b8c09c753f388ffc7f453ce0d3`）。沿用上条分工：加载无数据骨架、离线及上次读取提示、长历史 30 条分页、美术缓存容错；无存档协议、依赖、服务端改动。三语 CHANGELOG 与 [候选交接](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2d551627cb7f0fb63bc1a24cfef25c207756eff2/docs/development/M07_M08_CANDIDATE.md) 已同步。10 个变更文件回读 blob SHA 与本地一致。
