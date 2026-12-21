@@ -2,6 +2,12 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
+## 2026-12-21 · Shared development 1.0
+
+Added a shared task ledger, path reservations, revision and dependency checks, independent review and handoffs. Live V26 is unchanged.
+
+[协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
+
 ## Unreleased
 
 The candidate integrates owner checks and snapshot readback alongside read diagnostics and revision hints. Release remains on hold pending identity mapping and build inspection. Added collaboration guides and engineering, QA and PR templates. [QA](QA.md)

@@ -2,6 +2,12 @@
 
 [简体中文](CHANGELOG.md) · [English](CHANGELOG.en.md) · **日本語**
 
+## 2026-12-21 · 共同開発 1.0
+
+作業台帳、パス予約、版と依存関係の照合、独立検証、引継ぎ記録を追加。本番 V26 は変更していません。
+
+[协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
+
 ## 開発中・未公開
 
 開発ブランチでは読み込み診断と版表示の改善に加え、所有者確認とスナップショットの読み戻しを組み込みました。本人確認の対応関係とビルド成果物の検証が済むまで公開を保留します。共同開発ガイドと開発・検証・PR 用テンプレートを追加しました。 [QA](QA.md)

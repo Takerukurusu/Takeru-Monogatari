@@ -6,6 +6,8 @@
 
 <p align="center"><a href="docs/zh-CN/ORIGINS.md">创作背景</a> &nbsp;·&nbsp; <a href="CHANGELOG.md">更新日志</a> &nbsp;·&nbsp; <a href="docs/en/ENGINEERING.md">技术说明</a> &nbsp;·&nbsp; <a href="LANGUAGES.md">语言规范</a></p>
 
+[协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
+
 源自来栖猛的同名自传式音乐专辑，《猛物語》将现实行动与长期成长记录结合，构成一款个人专属的人生 RPG。
 
 ## ◆ 仓库导览
@@ -14,7 +16,7 @@
 
 | 工程状态 | 入口 |
 |---|---|
-| 正式运行 | Personal 已确认 Sites v24 发布，产品版本仍为 6.0 |
+| 正式运行 | Personal 已确认 Sites V26 发布，产品版本仍为 6.0 |
 | 源码交接 | [v23 原始基线](https://github.com/Takerukurusu/Takeru-Monogatari/tree/caff7adb703654c73f1ec7bd62c082d438d516ac/sites-v23) · [技术审查](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2137d6b6efcb25eaf5e3122cb6af68ba2c4c7cde/docs/development/V23_REVIEW.md) |
 | 当前研发 | [隐私与存档可靠性](https://github.com/Takerukurusu/Takeru-Monogatari/tree/integration/v24-stability) · 未发布 |
 | 分工 | Business 集中开发与模拟验证，Personal 复核差异并负责正式更新 |
@@ -31,9 +33,9 @@ main 汇总资料和独立实验。正式源码与候选改动分别保存在上
 
 ## ◆ 联合研发
 
-Business 负责集成，Gemini 独立审查，Muse 用虚构数据验收。首轮任务核对隐私补丁。外部工具接入与自动执行尚待验证。
+Business 负责拆分与集成，Muse 独立开发或验收，Personal 核对原站并按制作人批准发布。
 
-[团队分工](TEAM.md) · [协作流程](WORKFLOW.md) · [验收清单](QA.md) · [Gemini](GEMINI.md) · [Muse](MUSE.md)
+[团队分工](TEAM.md) · [协作流程](WORKFLOW.md) · [验收清单](QA.md) · [Muse](MUSE.md)
 
 ## ◆ 开发边界
 

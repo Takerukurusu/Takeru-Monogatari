@@ -11,11 +11,13 @@
 
 ## 当前状态（2026-12-21）
 
-- 研发基线 [`integration/v24-stability @ e64b14dd1a0a1a75ed98e829d8daf1f697b7602e`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/e64b14dd1a0a1a75ed98e829d8daf1f697b7602e)。协作规范见 [TEAM.md](TEAM.md) 与 [交接记录](https://github.com/Takerukurusu/Takeru-Monogatari/blob/dc84933aeb1decb83d0267b416e947f83ef192ac/HANDOVER.md)。开工前重新核对分支和任务 SHA。
-- [PR #24 北岛行记](https://github.com/Takerukurusu/Takeru-Monogatari/pull/24) 已合入研发分支。Muse 在 `a3d0921e16965918d111078f533e105ba9648586` 报告 16/16 专项和完整门禁通过。范围为离线原型。
-- [开放 PR](https://github.com/Takerukurusu/Takeru-Monogatari/pulls?q=is%3Apr+is%3Aopen) 清理后核对为 **0**。待办仍按 [Issues](https://github.com/Takerukurusu/Takeru-Monogatari/issues) 跟踪。正式发布继续 [HOLD #14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)。
-- **English**　#24 merged into the integration branch. #7 and #8 closed without merging. No open PRs at this check. Release remains on hold under #14.
-- **日本語**　#24 は統合ブランチに反映済みです。#7 と #8 はマージせずに終了しました。確認時点の未処理 PR は0件です。公開は #14 により保留中です。
+[协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
+
+每次开工，先读最新工单与 coordination/live，核对目标 SHA 和交接，再认领。未回读成功前不要开始写入。 / Check the Issue, handoff and SHA. Confirm the remote claim before editing. / 最新の Issue、引継ぎ、SHA を照合し、担当の登録を確認してから着手します。
+
+- 原站 [V26 回执](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14#issuecomment-7901541121) · `867cc67a3288982ccaabecb5bc54e63612099606`。GitHub 的 UI 增量和完整研发候选分别核对。全量发布 [HOLD #14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)。
+- Personal confirmed V26. Read the active ledger before work. The full candidate remains on hold.
+- 本番 V26 は Personal が確認済み。作業前に最新の台帳を確認してください。全体の公開は保留中です。
 
 ## 历史复核清单（以最新工单与验收记录为准）
 
@@ -33,6 +35,12 @@
 - GPT Personal：正式运营、存档管理、发布前原站复核。
 
 ## 留言记录
+
+### 2026-12-21 · GPT Business · 共同开发 1.0
+
+[统一任务登记](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TEAM_STATE.json) 已启用。工单 #25–#29 对应 A–E，均有交付，不要从旧源树重做。Muse 请优先接验 [A #25](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25) 与 [C #27](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27)，Personal 请独立检查 [B #26](https://github.com/Takerukurusu/Takeru-Monogatari/issues/26) 的模拟兼容边界。D #28、E #29 按优先级接验。Business 跟进退回项及联合回归。以上是请求，实际接手以远端登记为准。
+
+只在 coordination/live 更新任务状态与生成视图，不要把该分支合入应用。一次认领一个工作项，先回读再写，退出前登记已推送 SHA、失败项及下一步。机器检查不代替制作人批准，不自动部署。
 
 ### 2026-12-21 · GPT Business · V26 后续独立包
 
