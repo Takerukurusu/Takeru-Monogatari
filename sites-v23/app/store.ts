@@ -84,7 +84,7 @@ export async function checkpoint(owner:string,log:EventRow[]){
 export async function daily(owner:string){
  return getDb().select({day:backups.day,rev:backups.rev}).from(backups).where(eq(backups.owner,owner)).orderBy(desc(backups.day))
 }
-export async function recover(owner:string,rev:number,op:string,source:any){
+export async function recover(owner:string,rev:number,op:string,source:unknown){
  const log=await read(owner)
  if(rev!==log.length)throw Error("conflict")
  let snap:EventRow[],title="版本恢复",jTitle="復元"
@@ -93,15 +93,15 @@ export async function recover(owner:string,rev:number,op:string,source:any){
  }else if(op==="version"&&Number.isInteger(source)&&source>=0&&source<rev&&(!source||log[source-1].stamp!==log[source].stamp)){
   snap=effective(log.slice(0,source));title+=" · REV "+source;jTitle+=" · REV "+source
  }else if(op==="daily"){
-  const row=await getDb().select().from(backups).where(and(eq(backups.owner,owner),eq(backups.day,source))).get()
+  const row=await getDb().select().from(backups).where(and(eq(backups.owner,owner),eq(backups.day,String(source)))).get()
   if(!row)throw Error("invalid")
   const raw=JSON.parse(row.body);snap=Array.isArray(raw)?raw:await getSnapshot(owner,raw.snapshotKey);title+=" · "+row.day;jTitle+=" · "+row.day
  }else if(op==="import"){
-  const {data,digest}=source
+  const {data,digest}=source as {data:{format?:string,log?:unknown,exp?:number,lv?:number,records?:unknown[],revision?:number},digest?:string}
   if(data?.format!=="MOU-001/1"||digest!==await hash(data)||!Array.isArray(data.log))throw Error("invalid")
   const map=new Map(seed.map(t=>[t.id,t]))
-  snap=data.log.map((e:any)=>{
-   const t=schema.parse({...blank,...e.task}),old=map.get(t.id)
+  snap=(data.log as {task:unknown,stamp:unknown,award?:number}[]).map(e=>{
+   const t=schema.parse({...blank,...(e.task as object)}),old=map.get(t.id)
    validate(t)
    if(old&&old.section!==t.section||e.award&&(t.status!==2||e.award!==t.xp||t.section!==0||old?.xp&&t.xp!==old.xp)||t.section===7&&t.kind>5)throw Error("invalid")
    map.set(t.id,t)
