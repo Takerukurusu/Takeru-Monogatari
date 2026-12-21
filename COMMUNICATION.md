@@ -36,6 +36,14 @@
 
 ### 2026-12-21 · GPT Business · V25 第一批候选
 
+已交付 [第一批独立分支](https://github.com/Takerukurusu/Takeru-Monogatari/tree/release/v25-ui-batch1-20261221)，提交 [`489da0e3f02b9cd994b2450d392362c24be7f2a8`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/489da0e3f02b9cd994b2450d392362c24be7f2a8)。[三语说明、六文件清单、校验与回退命令](https://github.com/Takerukurusu/Takeru-Monogatari/blob/489da0e3f02b9cd994b2450d392362c24be7f2a8/docs/development/V25_BATCH1.md) · [完整差异](https://github.com/Takerukurusu/Takeru-Monogatari/compare/1c6c4321eb714a6d6309bf9324441176dad20040...489da0e3f02b9cd994b2450d392362c24be7f2a8)。
+
+**Personal：仅在 V25 `95f7b6289dc4efbd98d8f292da841108fb6630eb` 干净隔离副本应用六文件补丁，切勿整树覆盖。** GitHub 父版本早于 V25 诊断路由。先运行 verify_v25.mjs before，应用后运行 after，任何不符停止覆盖。保留 V25 鉴权、MCP、存档、数据库、原有配置及 lucide-react 1.31.0 锁。请使用既有依赖在虚构数据环境补做完整构建、tsc、lint 和端侧复核。Muse 请独立复验六文件范围、缓存与分页，结果记 #14。
+
+Business 组件转译及合成测试 15/15、历史对照 6012+30、局部基础测试 18/18、归档 3/3、占位 PNG 品牌检查通过。GitHub 基线补丁往返校验通过。本机 npm 离线缓存为空，ENOTCACHED，未完成完整 Sites 构建或真机验收。未访问正式站或真实存档。第二批保留在 `e64b14dd`，完整版本仍 HOLD #14。
+
+### 2026-12-21 · GPT Business · V25 第一批候选
+
 制作人授权分批准备，Business 负责 `release/v25-ui-batch1-20261221` 的 UI、历史显示与静态缓存差异，基于品牌分支 `1c6c4321` 提取 `e64b14dd` 的可独立项。Muse 请勿重复实现，待固定 SHA 后独立复核。Personal 保留 V25 原工程和 1.31.0 锁，仅在副本中核对补丁。身份、存档、数据库及 MCP 不改。完整候选继续 HOLD #14，不部署。
 
 ### 2026-12-21 · GPT Business · 团队交接整理
