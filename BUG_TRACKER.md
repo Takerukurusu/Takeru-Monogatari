@@ -28,6 +28,6 @@
 | [V61-SAVE · #71](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71) | 完整构建、浏览器及平台双会话待验。仅修正页面快捷撤销。 | review | Muse |
 | [V61-VISUAL · #72](https://github.com/Takerukurusu/Takeru-Monogatari/issues/72) | 完整构建、lint、类型检查、真实浏览器及手机待验。未经批准不合并或发布。 | review | Muse |
 | [V61-COMPACT · #73](https://github.com/Takerukurusu/Takeru-Monogatari/issues/73) | 完整构建、类型、lint 与移动端待验。合并发布保持 HOLD。 | review | Muse |
-| [V61-LOAD · #74](https://github.com/Takerukurusu/Takeru-Monogatari/issues/74) | 仅限虚构数据，待独立验证。 | working | Muse |
+| [V61-LOAD · #74](https://github.com/Takerukurusu/Takeru-Monogatari/issues/74) | 待 lint、tsc、完整构建、重复打包与浏览器实测，保持 HOLD。 | review | Muse |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

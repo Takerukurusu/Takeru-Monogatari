@@ -27,7 +27,7 @@
 | P1 | [V61-SAVE · #71](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71) | 等待后续独立复验。使用 #70 完整副本作为输入，按 #71 生成修正版。 | — |
 | P1 | [V61-VISUAL · #72](https://github.com/Takerukurusu/Takeru-Monogatari/issues/72) | 等待后续复验。#72 使用 #70 和 #71 两个冻结副本输入，禁止跳过 #71。 | — |
 | P1 | [V61-COMPACT · #73](https://github.com/Takerukurusu/Takeru-Monogatari/issues/73) | 后续独立复验从 #73 单分支开始。无需手工叠加 #70 至 #72。 | — |
-| P1 | [V61-LOAD · #74](https://github.com/Takerukurusu/Takeru-Monogatari/issues/74) | 核对 #73 启动路径、拆分低频组件、测量并回归。 | — |
+| P1 | [V61-LOAD · #74](https://github.com/Takerukurusu/Takeru-Monogatari/issues/74) | Muse 直接从 #74 单分支复验，无需叠加 #70–73。仅虚构数据。 | — |
 | P2 | [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | 仅实验室包通过。保留隔离，接入正式页面须另行取得制作人批准。 | — |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
