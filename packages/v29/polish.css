@@ -1,0 +1,12 @@
+/* V29: transitions, skeleton, achievement pop, day-night street tint */
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main,section{animation:fadeSlide .25s ease both}
+@keyframes shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+.skeleton{background:linear-gradient(90deg,#102342,#1a3468,#102342);background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:8px;min-height:44px}
+@keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.achievement-pop{animation:pop .4s ease both;border:1px solid #E6BD62}
+.street-night{filter:brightness(.75) hue-rotate(-10deg)}
+.street-day{filter:brightness(1.05)}
+@keyframes idleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.idle-bob{animation:idleBob 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
