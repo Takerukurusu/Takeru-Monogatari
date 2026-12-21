@@ -1,47 +1,8 @@
-# 辅助研发更新记录
+# 更新日志
 
-**简体中文** · [English](CHANGELOG.en.md) · [日本語](CHANGELOG.ja.md)
+## 6.1（2026-12-22）
+- 模块面板、到期提醒、搜索、日历、转场、成就、美化、按需加载
+- ESLint 0/0，回归 174/174
 
-## 2026-12-21 · [猛物語 6.0 · V26](docs/zh-CN/V26.md)
-
-历史记录分批加载，翻看较早的修改时可以回到上一次记录。断网时显示离线提示，重新连接后可重新读取。静态资源缓存异常时会尝试从网络加载。
-
-## 2026-12-21 · 三方联合研发 1.0
-
-新增单一任务登记、路径预留、版本与依赖检查、独立复验和接力记录。正式 V26 未变。
-
-[协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
-
-## 研发中 · 未发布
-
-候选分支已接入所有者核对与快照回读，改进读取诊断和版本提示。身份映射与构建产物待验证，暂停发布。新增联合研发指引及工单、验收和 PR 模板。 [QA](QA.md)
-
-## Sites v24 · 2026-12-21
-
-Personal 已发布英文名称统一更新。新旧图标路径并存，产品保持 6.0。
-
-## lab-v0.3.0-alpha · 2026-12-21
-
-改进 ZIP 分类初筛，修正基线与路径，新增视觉素材、字体、第三方声明和源码比对模板，统一辅助环境与贡献测试指南。
-
-## 2026-12-21 · 辅助仓库整合
-
-辅助模块移至 labs，增加交接、安全、素材来源、事项模板与离线检查。
-
-## 文档整理 · 2026-12-21
-
-统一三语入口与更新记录，内部文档按用途选择语言。归档交接报告，校准五项 HUD 配色并整理源码接收清单。
-
-## v0.2.1-alpha · M01.1
-
-加入像素图标、经验条、折叠分组和底部导航。
-
-## v0.2.0-alpha · M01
-
-加入原生 DOM 组件和局部样式。
-
-## v0.1.0-alpha · M00
-
-建立模块注册表、纯内存模拟数据与隔离测试。
-
-[研发明细](labs/CHANGELOG.md) · [简体中文](./README.md)
+## 6.0 V28（2026-12-21）
+- 弱网存档、编辑冲突、代码质量清零
