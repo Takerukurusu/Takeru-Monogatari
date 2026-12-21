@@ -88,3 +88,18 @@ test('blocked storage keeps the session playable',()=>{
  const {click,read}=launch(null)
  click('new');click('take');click('finish');assert.equal(read('state.exp'),30);assert.equal(read('warning'),'memory')
 })
+test('stamp visits do not write, unlock by play and survive replay in all languages',async()=>{
+ const d=disk(),{click,read,change,get}=launch(d)
+ click('new');click('tab',1);click('visit',3);assert.equal(read('destination'),0)
+ for(let n=0;n<9;n++){click('tab',0);click('take',n);click('finish',n)}
+ click('tab',2);click('ride');click('tab',1)
+ const raw=JSON.stringify(banks(d))
+ for(const lang of ['zh','ja','en']){
+  await change('lang',lang)
+  for(let i=0;i<4;i++){click('visit',i);assert.equal(read('destination'),i);assert.match(get('body').innerHTML,/4\/4/)}
+ }
+ assert.equal(JSON.stringify(banks(d)),raw)
+ const again=launch(d)
+ assert.equal(again.read('passport(state).every(Boolean)'),true)
+ again.click('new');assert.equal(again.read('destination'),0)
+})

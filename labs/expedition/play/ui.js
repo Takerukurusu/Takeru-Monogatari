@@ -23,10 +23,16 @@ const bar=(n,max)=>'<div class="track"><i style="width:'+100*n/max+'%"></i></div
 const sub=x=>'<p class="sub">'+x+'</p>'
 const signed=x=>x>0?'+'+x:String(x)
 const option=(val,text,on)=>'<option value="'+val+'" '+(on?'selected':'')+'>'+text+'</option>'
+let destination=0
+function stampBook(){
+ const words=stops[el('lang').value],seen=passport(state)
+ const buttons=words.places.map((label,i)=>seen[i]?btn('visit','★ '+label,i,destination===i?'on':''):'<button disabled>◇ '+label+'<br>'+words.clues[i]+'</button>')
+ return card(words.title+' · '+seen.filter(Boolean).length+'/4','<div class="stamps">'+buttons.join('')+'</div>',sub(words.story[destination]))
+}
 function quests(){
  const s=state
  return card(t.chapter+' '+(1+cycle(s.day))+' · '+t.day+' '+(1+s.day%7)+'/7',
-  sub(t.rate+' '+s.done.length+'/9'),bar(s.done.length,9),
+  sub(stops[el('lang').value].title+' · '+t.tabs[1]+' ★ '+passport(s).filter(Boolean).length+'/4'),sub(t.rate+' '+s.done.length+'/9'),bar(s.done.length,9),
   sub(s.done.includes(8)?'★ '+t.badge+' · '+t.ready:t.intro),
   row(btn('advance',t.tomorrow,1),btn('advance',t.week,7-s.day%7)))+
  card(t.tabs[0],t.quests.map((q,i)=>{
@@ -45,7 +51,7 @@ function timeline(){
   if(items.length<=count)items.push(sub(date+' · '+label)+(op==='take'||op==='finish'?t.quests[n]:op==='memo'?esc(n):op==='service'?'−80':n+(op==='ride'?' km':'')))
  }
  const opts=[...months].flatMap(m=>[m.slice(0,4),m])
- return card(t.note,row('<input id="memo" maxlength="120" aria-label="'+t.note+'">',btn('memo',t.add)))+
+ return stampBook()+card(t.note,row('<input id="memo" maxlength="120" aria-label="'+t.note+'">',btn('memo',t.add)))+
  card(t.recent,'<select id="filter" aria-label="'+t.year+'">'+option('',t.all,!filter)+[...new Set(opts)].map(m=>option(m,m,m===filter)).join('')+'</select>',items.slice(0,count).join('<hr style="border:1px solid #294966">')||sub(t.empty),items.length>count?btn('more',t.more):'')
 }
 function ledger(){
@@ -76,7 +82,7 @@ function render(){
  document.documentElement.lang=el('lang').value
  el('tag').textContent=t.tag;el('brand').textContent=t.brand
  const {season,time,weather}=sceneState(state)
- el('sky').textContent=[t.season[season],t.time[time],t.weather[weather]].join(' · ')
+ el('sky').textContent=[t.season[season],t.time[destination===3?3:time],t.weather[weather],stops[el('lang').value].places[destination]].join(' · ')
  el('status').className=warning||damage?'warn':''
  el('status').textContent=[warning?t[warning]:state?t.ok:'',damage?t.bad:''].filter(Boolean).join(' · ')
  document.querySelector('nav').innerHTML=state?t.tabs.map((x,i)=>btn('tab',x,i,i===tab?'on':'')).join(''):''
@@ -108,6 +114,7 @@ document.addEventListener('click',e=>{
  const {op,n}=button.dataset
  try{
   if(op==='tab'){tab=Number(n);preview=null}
+  else if(op==='visit'){if(passport(state)[Number(n)])destination=Number(n)}
   else if(op==='more')count+=25
   else if(op==='import')return el('file').click()
   else if(op==='export'){
@@ -122,7 +129,7 @@ document.addEventListener('click',e=>{
   else if(op==='restore'||op==='new'){
    if(state&&!confirm(op==='new'?t.resetAsk:t.confirm))return
    state=op==='new'?fresh(el('name').value):preview.state
-   preview=null;filter='';focusAxis=-1;count=25;tab=0;persist()
+   destination=0;preview=null;filter='';focusAxis=-1;count=25;tab=0;persist()
   }else{
    if(op==='advance'&&state.done.length<9&&cycle(state.day+Number(n))!==cycle(state.day)&&!confirm(t.warn))return
    const arg=op==='memo'?el('memo').value:op==='ride'?Number(el('km').value):['income','expense'].includes(op)?Number(el('amount').value):Number(n)

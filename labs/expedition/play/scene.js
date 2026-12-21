@@ -8,7 +8,7 @@ function sceneState(s){
  return {season,time,weather}
 }
 function paint(now){
- const {season,time,weather}=sceneState(state)
+ const {season,time:clock,weather}=sceneState(state),time=destination===3?3:clock
  const night=time===3,t=still.matches?0:now/1000
  const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
  const sky=[['#48699c','#efa585'],['#347ca1','#b5e7de'],['#704c86','#ff965c'],['#101733','#42557f']][time]
@@ -23,11 +23,36 @@ function paint(now){
  }
  box(0,77,336,49,night?'#152c46':'#286082')
  for(let i=0;i<65;i++)box((i*53+Math.sin(t+i)*4)%336,78+i*13%28,i%9+2,1,i%4?'#80c7c755':'#fccf8caa')
- const lit=state?.done.includes(8)
+ const lit=destination===3||state?.done.includes(8)
  box(270,50,15,33,'#f6d6aa');box(268,76,19,8,'#f6d6aa');box(270,59,15,7,'#bc5041');box(267,48,21,3,'#15273d');box(271,39,13,9,lit?'#ffea8c':'#40617c')
  for(let i=0;i<6;i++)box(277-i*2,33+i,2+i*4,1,'#923b36')
  if(lit)for(let i=0;i<95;i++)box(270-i,42-i*.09,1,3+i*.18,'#ffe29877')
  box(252,83,52,4,'#132b40')
+ if(destination===1){
+  const sx=95+Math.sin(t*.65)*26,sy=90+Math.sin(t*2)
+  box(sx,sy,35,3,'#743728');box(sx+3,sy+3,29,2,'#402839')
+  box(sx+18,sy-28,2,28,'#322636')
+  for(let i=1;i<23;i++){box(sx+17-i*.68,sy-25+i,Math.ceil(i*.68),1,'#ffebbc');box(sx+21,sy-25+i,Math.ceil(i*.47),1,'#db7650')}
+  box(sx+20,sy-28,8,3,'#e6bd62')
+ }
+ if(destination===2){
+  box(0,89,336,5,'#2e3047')
+  for(let i=0;i<9;i++)box(i*42,93,6,13,'#343849')
+  const x=still.matches?116:336-(t*34)%470
+  for(let k=0;k<3;k++){
+   const u=x+k*43
+   box(u,72,41,15,'#b45439');box(u+2,70,37,3,'#523747');box(u,83,41,2,'#f5d78a')
+   for(let j=0;j<5;j++)box(u+3+7*j,74,5,6,night?'#f5d78a':'#8ed4df')
+   for(const j of [5,30])box(u+j,86,6,3,'#051631')
+  }
+ }
+ if(destination===3){
+  for(let i=0;i<8;i++){
+   const u=84+i*24,v=82+(i*13)%15
+   box(u,v,12,2,'#0c192b');box(u+4,v-3,3,3,'#ffe296')
+   box(u+5+Math.sin(t+i),v+3,2,3,'#e6bd62')
+  }
+ }
  const leaf=['#b4d3dc','#ce91aa','#468367','#d98142'][season]
  for(const [x,y] of [[19,39],[46,55],[72,75],[311,63],[329,45]]){
   box(x,y,4,110-y,'#382c37')
