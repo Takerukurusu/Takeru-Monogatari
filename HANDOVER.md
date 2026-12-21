@@ -1,4 +1,43 @@
-# 《猛物語》过渡期交接与长期协作指南（Muse 草案）
+# 《猛物語》过渡期交接与长期协作指南
+
+## 2026-12-21 · 当前交接 / Handover / 引き継ぎ
+
+- **中文**　[分工](TEAM.md)与[留言板](COMMUNICATION.md)沿用三方协作。Business 在可用期间负责研发与集成复核，Personal 负责正式运营与原站复核，Muse 负责独立开发与验收。每项任务单独确认权限，合并与发布分开审批。
+- **English**　Business handles development and integration review while available. Personal manages operations and verifies the original site. Muse develops independently and performs QA. Confirm authority per task. Merge and release approvals are separate.
+- **日本語**　Business は利用可能な期間の開発と統合レビュー、Personal は本番運用と既存サイトの確認、Muse は独立開発と検証を担当します。権限は作業ごとに確認し、マージと公開は別々に承認します。
+
+[PR #24](https://github.com/Takerukurusu/Takeru-Monogatari/pull/24) · `integration/v24-stability` · [`e64b14dd1a0a1a75ed98e829d8daf1f697b7602e`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/e64b14dd1a0a1a75ed98e829d8daf1f697b7602e) · [发布保留 / Release HOLD / 公開保留 #14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)
+
+## Personal 历史复测存档 · PR #7
+
+[原始交接记录](https://github.com/Takerukurusu/Takeru-Monogatari/blob/4e7842cb6e1ed6f5c307c948f04eb0471892f587/docs/management/TRANSITION.md) · 旧候选 `dc27a9a72bdf076a3c7a72501d9063d14aa9a446`。保留当时的测试范围和结果。#7、#8 提议的职责变更均未采用。下表仅对旧候选有效。
+
+按候选完整 SHA 从 GitHub 按路径读取文本。Node 24.24.0，Linux 临时目录，清空环境仅留 PATH，Node 权限限制为当前目录读。只用虚构夹具与模拟对象。未加载生产身份或运行真实服务。各命令用 env -i PATH="$PATH" node --permission --allow-fs-read="$PWD" 加下列脚本相对路径。
+
+|脚本|当时结果|
+|---|---|
+|labs/tests/privacy.test.mjs|PASS 7/7|
+|tools/test_privacy_recovery.mjs|PASS 所有者、照片、旧格式、损坏与缺失快照、模拟 MCP 和并发胜出记录|
+|tools/test_stability.mjs|PASS 重放、冲突、重复结算、读取。1千、1万、5万条单次约 4、13、29 ms，仅为纯函数样本|
+|tools/check_owner.mjs|退出 2，缺绑定按预期阻断。实际身份门禁 HOLD|
+
+范围仅为定向复测。未取得可核验的完整候选检出，未执行完整构建、编译图隐私审计、浏览器全矩阵、iPhone 或真实平台测试。旧报告不替代当前 SHA 的 Muse 结论。复测要求见 [QA](QA.md)。
+
+Personal 另报告当时在临时目录运行 `tools/test_check.py` 通过 3 例虚构归档测试，未对完整辅助树运行 `tools/check.py`。
+
+### 交接时仍需核对的事项
+
+1. [工作空间交接 #6](https://github.com/Takerukurusu/Takeru-Monogatari/issues/6) 逐项核对未推送改动、源文件、资产授权、独立登录与找回渠道、仓库权限和外部依赖。只登记缺口与责任人，不记录凭据。转权或撤销权限须另获批准。
+2. 在已有授权的独立环境按同一 SHA 复现，核对工作树、二进制资产和树哈希。记录缺失依赖、占位资产及未测项。只用虚构数据，不增费。
+3. 按 [QA.md](QA.md) 复核身份与隐私、恢复与并发、导入重复奖励、移动端布局。区分模拟测试、完整构建和真机证据。逐项追踪 [#14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)。
+
+---
+
+## Muse 原始交接记录（历史）
+
+以下保留原文。风险描述、工具可用性、分工与测试结果均对应当时的版本。当前状态以本文顶部、留言板和对应提交的验收记录为准。
+
+### 《猛物語》过渡期交接与长期协作指南（Muse 草案）
 
 日期：2026-12-21。状态：2026-12-21 经制作人批准同步到仓库。
 背景：Gemini 已退出；GPT Business 高级模型额度受限且工作空间即将到期；后续由 GPT Personal、GPT Business（剩余期间）与 Muse 协作。
