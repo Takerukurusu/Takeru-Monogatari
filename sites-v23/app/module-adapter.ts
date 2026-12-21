@@ -43,6 +43,8 @@ import {
   type EventRow,
   type Task,
 } from "./data"
+import { achievementStats, badgeStates, RANKS } from "./achievement-logic"
+import type { AchievementInput } from "./achievement-outlook-logic"
 import type { AnnualInput } from "./annual-logic"
 import type { ExploreInput } from "./explore-logic"
 import type { FinanceInput } from "./finance-logic"
@@ -326,4 +328,43 @@ export function exploreData(
   if (!record) return undefined
   if (!record.next) return { visited: [11, 12, 13], recorded: false }
   return { visited: record.next.split(",").map(Number), recorded: true }
+}
+
+// 6.2 achievement outlook input, same real-records-only contract.
+// Records are section 3, not archived — the exact rows page.tsx
+// hands AchievementHall — and every figure comes from
+// achievement-logic's own achievementStats/badgeStates, so the
+// outlook cannot disagree with the hall below it. Settlement days
+// are the shared first-award events (restore()口径). Only counts,
+// series progress pairs and days leave this function; titles, notes
+// and badge names never do. The settled-task list achievementStats
+// also reports on is not part of the outlook, hence the empty list.
+export function achievementData(
+  all: Task[],
+  log: EventRow[],
+): AchievementInput | undefined {
+  if (!log.length) return undefined
+  const records = all.filter((t) => t.section === 3 && !t.arch)
+  const badges = badgeStates(all, restore(log).paid)
+  const stats = achievementStats(records, badges, effective(log), [])
+  const years = records
+    .filter((t) => validDay(t.date))
+    .map((t) => +t.date.slice(0, 4))
+  return {
+    total: stats.total,
+    byKind: stats.byKind,
+    byRank: RANKS.map((r) => stats.byRank[r] || 0) as AchievementInput["byRank"],
+    series: stats.series.map((x) => ({
+      done: x.progress.done,
+      total: x.progress.total,
+    })),
+    badgesUnlocked: stats.badgesUnlocked,
+    badgesTotal: stats.badgesTotal,
+    settlements: awardEvents(log)
+      .map((a) => a.day)
+      .sort(),
+    datedCount: years.length,
+    earliestYear: years.length ? Math.min(...years) : null,
+    latestYear: years.length ? Math.max(...years) : null,
+  }
 }

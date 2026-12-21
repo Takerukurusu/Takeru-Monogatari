@@ -19,7 +19,7 @@ import {Garage} from "./garage"
 import {ModulePanel} from "./modules"
 import {GlobalSearch,MonthCalendar} from "./search-calendar"
 import {AchievementHall} from "./achievements"
-import {moduleData,latestBackupDay,weeklyData,levelData,financeData,garageData,annualData,saveData,exploreData} from "./module-adapter"
+import {moduleData,latestBackupDay,weeklyData,levelData,financeData,garageData,annualData,saveData,exploreData,achievementData} from "./module-adapter"
 import {WeeklyReview} from "./weekly-review"
 import {LevelOutlook} from "./level-outlook"
 import {FinanceOutlook} from "./finance-outlook"
@@ -27,6 +27,7 @@ import {GarageOutlook} from "./garage-outlook"
 import {AnnualOutlook} from "./annual-outlook"
 import {SaveOutlook} from "./save-outlook"
 import {ExploreOutlook} from "./explore-outlook"
+import {AchievementOutlook} from "./achievement-outlook"
 const icons=[Swords,Swords,UserRound,Backpack,Trophy,BookMarked,Bike,Settings,History,Music,Users,Compass,CalendarDays,Save,BookMarked]
 function fieldLabel(key:keyof Task,ja:boolean,study:boolean){
  const labels:Record<keyof Task,[string,string]>={
@@ -122,6 +123,7 @@ const garageOutlookData=useMemo(()=>ready?garageData(all,log):undefined,[all,log
 const annualOutlookData=useMemo(()=>ready?annualData(log):undefined,[log,ready])
 const saveOutlookData=useMemo(()=>ready?saveData(log,backupDay,today):undefined,[log,ready,backupDay,today])
 const exploreOutlookData=useMemo(()=>ready?exploreData(all,log):undefined,[all,log,ready])
+const achievementOutlookData=useMemo(()=>ready?achievementData(all,log):undefined,[all,log,ready])
 const suit=outfit(opts.wear,+today.slice(5,7))
 useEffect(()=>{if(!opts.amb&&!opts.motor)return;const start=()=>wake();window.addEventListener("pointerup",start);return()=>window.removeEventListener("pointerup",start)},[opts.amb,opts.motor])
 const delta=(s:string)=>(Date.parse(s)-Date.parse(today))/86400000,soon=(d:string)=>delta(d)>=0&&delta(d)<=7
@@ -307,7 +309,7 @@ function book(){
  <details className="panel"><summary><Medal/>{l("装备副称号","サブ称号を装備")}<ChevronDown/></summary>{all.filter(t=>["r3-1","r3-0","r3-3"].includes(t.id)||t.section===3&&!t.arch&&t.kind===1).map(t=>{const v=t.title+(t.id==="r3-1"?"（SS）":"");return <button key={t.id} className="line" onClick={()=>save([{...profile,note:profile.note.split("｜")[0]+"｜"+v,jNote:jp(profile,"note").split("｜")[0]+"｜"+jp(t,"title")+(t.id==="r3-1"?"（SS）":"")}])}>{title(t)}{t.id==="r3-1"?"（SS）":""}{profile.note.includes(v)&&<Check/>}</button>})}</details>
  <Growth {...props}/><Pathways {...props}/><section><h3>{l("培养路线","育成ルート")}</h3>{spent(plan).map((v,i)=>v>0&&<details key={i}><summary>{l(stats[i],statsJ[i])} · {v} SP</summary><div className="chips">{l("听力/口语 面试/实务 预算/结余 自理/安居 构思/完成 沟通/协作 阅读/应用 耐力/力量 手续/定居","聴解/会話 面接/実務 予算/貯蓄 自立/住居 構想/完成 対話/協力 読書/応用 持久力/筋力 手続/定住").split(" ")[i].split("/").map((x,k)=>{const active=at("focus-"+i)?.kind===k;return <button key={k} className={active?"chosen":""} onClick={()=>save([{...blank,id:"focus-"+i,section:8,title:stats[i]+"方向",jTitle:statsJ[i]+"方針",kind:active?2:k,note:active?"":("听力/口语 面试/实务 预算/结余 自理/安居 构思/完成 沟通/协作 阅读/应用 耐力/力量 手续/定居").split(" ")[i].split("/")[k]}])}>{active?"✓ ":""}{x}</button>})}</div></details>)}<small>{l("按下方配点显示重点，建议自选，不追加每日任务。","下の配分に応じて表示。日課の追加なし。")}</small></section><Radar key={plan?.note||"plan"} l={l} grades={at("r1-1").note} plan={plan} total={sp} commit={note=>save([{...blank,id:"sp-plan",title:"培养方向",jTitle:"育成方針",note,section:8}])}/>{rows.map(card)}</>
  if(view===3)return <><Finance {...props}/><FinanceOutlook ja={ja} today={today} data={finance}/><button className="carLink" onClick={()=>go(6)}><span><small>SUZUKI · 161 cc</small>V161S　{menu[6]}<small>{n(car.km)} km · {car.date}</small></span><ChevronRight/></button>{rows.slice(1).filter(t=>!["r2-10","r2-11"].includes(t.id)).map(card)}<details className="panel"><summary>{l("历史预算与资金快照","過去の家計記録")}</summary>{[cash,at("r2-10"),at("r2-11")].map(card)}</details></>
- if(view===4)return <><section className="medals"><img src="/crest.svg" alt=""/><div><small>HALL OF FAME</small><h2>{txt(profile,"note").split("｜")[1]}</h2><small>{l("普通 · 系列 · 隐藏","通常・シリーズ・シークレット")}</small></div></section><AchievementHall records={rows} all={all} paid={paid} entries={effective(log)} settled={tasks.filter(t=>paid.has(t.id)&&t.xp)} equipped={txt(profile,"note").split("｜")[1]||""} ja={ja} l={l} title={title} txt={txt} fmtDate={stamp=>dateJ(new Date(stamp))} open={open} settledRow={row}/></>
+ if(view===4)return <><section className="medals"><img src="/crest.svg" alt=""/><div><small>HALL OF FAME</small><h2>{txt(profile,"note").split("｜")[1]}</h2><small>{l("普通 · 系列 · 隐藏","通常・シリーズ・シークレット")}</small></div></section><AchievementOutlook ja={ja} today={today} data={achievementOutlookData}/><AchievementHall records={rows} all={all} paid={paid} entries={effective(log)} settled={tasks.filter(t=>paid.has(t.id)&&t.xp)} equipped={txt(profile,"note").split("｜")[1]||""} ja={ja} l={l} title={title} txt={txt} fmtDate={stamp=>dateJ(new Date(stamp))} open={open} settledRow={row}/></>
  if(view===5)return <><Chronicle {...props} save={save} exp={exp}/><div className="library">{[14,8,9,10,11,12,13].map(button)}</div><h3>{l("人生履历","これまでの歩み")}</h3>{rows.map(card)}</>
  if(view===9){const count=Number(at("r6-0").note.match(/(\d+)\s*\/\s*12/)?.[1]||0);return <>{card(rows[0])}<section><h3><Music/>{title(rows[1])}<em>{count} / 12</em></h3><div className="track"><i style={{width:count/12*100+"%"}}/></div><button className="tracklist" onClick={()=>open(rows[1])}>{txt(rows[1],"note").split("｜").map((s,i)=><span key={i}><b>{String(i+1).padStart(2,"0")}</b>{s}</span>)}</button></section>{rows.slice(2).map(card)}</>}
  return rows.map(card)}
