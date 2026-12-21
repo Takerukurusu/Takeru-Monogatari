@@ -17,6 +17,10 @@
 //     of the event stamp (same convention as annualCompletions). Later
 //     edits of an already-completed quest do not extend the streak; a
 //     recurring quest completing in a new period counts again.
+//   - reminders: open quests (section 0, not archived, status !== 2,
+//     kind !== 7) with a real day: due when valid, else date (the
+//     planned day rows carry, e.g. an arrival). Window/level/cap live
+//     in modules-logic panelView; nothing is invented for undated quests.
 //   - lastBackupAt: the save itself has no backup timestamp field, so
 //     the caller passes the real latest backup day from the same
 //     /api?backups=1 list the Vault shows (latestBackupDay below).
@@ -80,11 +84,18 @@ export function moduleData(
     )
     .map((t) => ({ date: t.date, amount: t.cost }))
     .sort((a, c) => a.date.localeCompare(c.date))
+  const reminders = all.flatMap((t) => {
+    if (t.section || t.arch || t.status === 2 || t.kind === 7) return []
+    const date = validDay(t.due) ? t.due : validDay(t.date) ? t.date : null
+    if (!date || !t.title.trim()) return []
+    return [{ title: t.title, jTitle: t.jTitle || undefined, date }]
+  })
   return {
     lastKm: b.oil,
     nowKm: b.km,
     dates: completionDays(log),
     expenses,
+    reminders,
     lastBackupAt:
       lastBackupAt && validDay(lastBackupAt.slice(0, 10))
         ? lastBackupAt

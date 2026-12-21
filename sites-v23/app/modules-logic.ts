@@ -2,12 +2,14 @@
 // All "today / this month" boundaries use Asia/Tokyo, not UTC: at
 // 2026-12-31T15:30Z it is already 2027-01-01 in Tokyo, and the panel
 // must roll the month over then, not nine hours later.
+export type Reminder = { title: string; jTitle?: string; date: string }
 export type ModuleData = {
   lastKm: number
   nowKm: number
   dates: string[]
   expenses: { date: string; amount: number }[]
   lastBackupAt: string | null
+  reminders?: Reminder[]
 }
 export type PanelView = {
   month: string
@@ -17,6 +19,10 @@ export type PanelView = {
   maintenance: "ok" | "due-soon" | "overdue" | "unknown"
   backupAgeDays: number | null
   backup: "fresh" | "stale" | "unknown"
+  reminders: (Reminder & {
+    daysLeft: number
+    level: "overdue" | "today" | "soon"
+  })[]
 }
 const DAY = 864e5
 // Calendar date (YYYY-MM-DD) in Asia/Tokyo for an instant. en-CA gives
@@ -80,7 +86,28 @@ export function panelView(data: ModuleData, now: Date): PanelView {
   const todayNum = dayNum(today)
   const backupAgeDays =
     backupDay === null || todayNum === null ? null : todayNum - backupDay
+  // Due reminders: overdue, today, or within 7 Tokyo days, soonest
+  // first, at most 5. Invalid dates and empty titles never render;
+  // far-future quests stay out so the panel remains a nudge, not a list.
+  const reminders = (Array.isArray(data.reminders) ? data.reminders : [])
+    .flatMap((r) => {
+      const n = r && typeof r.title === "string" && r.title.trim() ? dayNum(r.date) : null
+      if (n === null || todayNum === null) return []
+      const daysLeft = n - todayNum
+      if (daysLeft > 7) return []
+      return [{
+        title: r.title,
+        jTitle: typeof r.jTitle === "string" && r.jTitle.trim() ? r.jTitle : undefined,
+        date: r.date.slice(0, 10),
+        daysLeft,
+        level: (daysLeft < 0 ? "overdue" : daysLeft === 0 ? "today" : "soon") as
+          "overdue" | "today" | "soon",
+      }]
+    })
+    .sort((a, b) => a.daysLeft - b.daysLeft || a.title.localeCompare(b.title))
+    .slice(0, 5)
   return {
+    reminders,
     month,
     monthExpense,
     streakDays: streakDays(data.dates, today),

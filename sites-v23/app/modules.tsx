@@ -69,6 +69,23 @@ export function ModulePanel({
         {t("本月支出", "今月の支出")} {privacy ? "•••" : "¥" + v.monthExpense}
       </div>
       <div>{backup}</div>
+      {v.reminders.length > 0 && (
+        <div>
+          <div>{t("到期提醒", "期限リマインダー")}</div>
+          <ul>
+            {v.reminders.map((r, i) => (
+              <li key={r.date + "-" + i}>
+                {privacy ? "•••" : ja && r.jTitle ? r.jTitle : r.title} · {r.date}
+                {r.level === "overdue"
+                  ? t(`（已逾期 ${-r.daysLeft} 天）`, `（${-r.daysLeft} 日超過）`)
+                  : r.level === "today"
+                    ? t("（今天）", "（今日）")
+                    : t(`（还有 ${r.daysLeft} 天）`, `（あと ${r.daysLeft} 日）`)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
         {t("关闭", "閉じる")}
       </button>
