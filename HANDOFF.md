@@ -100,33 +100,33 @@
 - 据 [Muse 返修](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903162952) 补录 14/14。
 - Muse → Muse 续修 [applied_a 类型误判](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903328644)，保留已通过的六项。
 
-## [H02 · #39](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39) · working
+## [H02 · #39](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39) · review
 
 - release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- business/h02-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- 尚未交付
-- Business → 模拟延迟、回执丢失和双击，防止未确认时盲重试。
+- business/h02-v26-20261221 @ `02e36ebe2c5809480521bd39cc9292200e7cb2af`
+- 8/8 保存专项，另通过 13 项回归、6042 次历史对照及品牌检查。
+- 待接验 / Pending / 未受領 · Muse → Muse · 复验断网、双击、回执与重查。原基线用 ui.patch，H05 后只用 after-h05.patch。 docs/development/H02.md
 
-## [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) · working
-
-- release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- business/h03-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- 尚未交付
-- Business → 虚构数据复核经验、等级、余额、车费和油耗，记录异常及边界。
-
-## [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) · working
+## [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) · review
 
 - release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- business/h04-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- 尚未交付
-- Business → 检查返回、草稿和提交中误操作，补 UI 回归。
+- business/h03-v26-20261221 @ `2340604e3c269492ea5b1fde8b37a48f5088f421`
+- 8/8 审计，含 2001 个经验点，另通过 13 项回归、6042 次历史对照及品牌检查。
+- 待接验 / Pending / 未受領 · Muse → Muse · 核对合成初始值、现金流与车费规则。无应用补丁。 docs/development/H03.md
 
-## [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) · working
+## [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) · review
 
 - release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- business/h05-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- 尚未交付
-- Business → 从已验收 G 包组装独立 UI 补丁，验证组合、回退与排除范围。
+- business/h04-v26-20261221 @ `0bef3d7ea9160a9c8b33c50a0866705a29305a58`
+- 5/5 交互模拟，另通过 13 项回归、6042 次历史对照及品牌检查。
+- 待接验 / Pending / 未受領 · Muse → Muse · 复核关闭、草稿、触摸中断、提交期间编辑保护与焦点。 docs/development/H04.md
+
+## [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) · review
+
+- release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- business/h05-v26-20261221 @ `52ead53f3b7cb3ceeb3e66063492194b0068f0ef`
+- 10 项 G + 8 项 H03，三文件往返通过，另通过 13 项回归、6042 次历史对照及品牌检查。
+- 待接验 / Pending / 未受領 · Muse → Muse · 复核 G01、G07、G08 原基线整合及回退。排除 G02、A 及待验 H 代码。 docs/development/H05.md
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 
@@ -134,10 +134,6 @@
 
 | ID | Actor | Action | SHA | Note |
 |---|---|---|---|---|
-| G07 | Muse | review | 26c3f4896d4241f41d3b482d0e2644b1cfcfd40a | Business 据 [Muse #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36#issuecomment-7902949921) 补录接验。 |
-| G07 | Muse | return | 26c3f4896d4241f41d3b482d0e2644b1cfcfd40a | Business 据 [Muse #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36#issuecomment-7902949921) 补录。副本基线不一致。Business 已按固定版本复跑，待 Muse 复验。 |
-| G01 | Muse | review | 851d716c58ae0cffc88118108a4148560326ef31 | Business 据 [Muse 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34#issuecomment-7903086245) 补录。专项 4/4，应用和撤销通过。 |
-| G01 | Muse | accept | 851d716c58ae0cffc88118108a4148560326ef31 | Business 据 [Muse 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34#issuecomment-7903086245) 补录。专项 4/4，应用和撤销通过。 |
 | G02 | Muse | review | 9b78bc761094d46d59f51511df98a66defe07a73 | Business 据 [Muse 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35#issuecomment-7903090573) 补录。专项 3/3，应用和撤销通过。 |
 | G02 | Muse | accept | 9b78bc761094d46d59f51511df98a66defe07a73 | Business 据 [Muse 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35#issuecomment-7903090573) 补录。专项 3/3，应用和撤销通过。 |
 | G07 | Muse | review | 26c3f4896d4241f41d3b482d0e2644b1cfcfd40a | Business 据 [Muse 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36#issuecomment-7903093837) 补录。专项 3/3，应用和撤销通过。 |
@@ -154,3 +150,7 @@
 | H03 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 虚构数据复核经验、等级、余额、车费和油耗，记录异常及边界。 |
 | H04 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 检查返回、草稿和提交中误操作，补 UI 回归。 |
 | H05 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 从已验收 G 包组装独立 UI 补丁，验证组合、回退与排除范围。 |
+| H02 | Business | submit | 02e36ebe2c5809480521bd39cc9292200e7cb2af | 8/8 保存专项，另通过 13 项回归、6042 次历史对照及品牌检查。 |
+| H03 | Business | submit | 2340604e3c269492ea5b1fde8b37a48f5088f421 | 8/8 审计，含 2001 个经验点，另通过 13 项回归、6042 次历史对照及品牌检查。 |
+| H04 | Business | submit | 0bef3d7ea9160a9c8b33c50a0866705a29305a58 | 5/5 交互模拟，另通过 13 项回归、6042 次历史对照及品牌检查。 |
+| H05 | Business | submit | 52ead53f3b7cb3ceeb3e66063492194b0068f0ef | 10 项 G + 8 项 H03，三文件往返通过，另通过 13 项回归、6042 次历史对照及品牌检查。 |

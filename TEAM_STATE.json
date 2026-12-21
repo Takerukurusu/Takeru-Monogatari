@@ -420,7 +420,7 @@
     "H02": {
       "issue": 39,
       "title": "弱网保存 / Save uncertainty / 保存応答",
-      "next": "模拟延迟、回执丢失和双击，防止未确认时盲重试。",
+      "next": "Muse · 复验断网、双击、回执与重查。原基线用 ui.patch，H05 后只用 after-h05.patch。 docs/development/H02.md",
       "branch": "business/h02-v26-20261221",
       "files": [
         "packages/h02",
@@ -428,20 +428,23 @@
       ],
       "base": "release/v25-ui-batch1-20261221",
       "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
-      "head": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "head": "02e36ebe2c5809480521bd39cc9292200e7cb2af",
       "owner": "Business",
       "reviewer": "Muse",
       "work": "h02-v26",
       "priority": "P1",
-      "phase": "working",
+      "phase": "review",
       "needs": {},
-      "proof": "尚未交付",
-      "risk": "仅限隔离验证。"
+      "proof": "8/8 保存专项，另通过 13 项回归、6042 次历史对照及品牌检查。",
+      "risk": "仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。",
+      "impact": [
+        "app/page.tsx"
+      ]
     },
     "H03": {
       "issue": 40,
       "title": "数值核对 / Calculation audit / 数値照合",
-      "next": "虚构数据复核经验、等级、余额、车费和油耗，记录异常及边界。",
+      "next": "Muse · 核对合成初始值、现金流与车费规则。无应用补丁。 docs/development/H03.md",
       "branch": "business/h03-v26-20261221",
       "files": [
         "packages/h03",
@@ -449,20 +452,21 @@
       ],
       "base": "release/v25-ui-batch1-20261221",
       "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
-      "head": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "head": "2340604e3c269492ea5b1fde8b37a48f5088f421",
       "owner": "Business",
       "reviewer": "Muse",
       "work": "h03-v26",
       "priority": "P1",
-      "phase": "working",
+      "phase": "review",
       "needs": {},
-      "proof": "尚未交付",
-      "risk": "仅限隔离验证。"
+      "proof": "8/8 审计，含 2001 个经验点，另通过 13 项回归、6042 次历史对照及品牌检查。",
+      "risk": "仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。",
+      "impact": []
     },
     "H04": {
       "issue": 41,
       "title": "交互检查 / Interaction audit / 操作検証",
-      "next": "检查返回、草稿和提交中误操作，补 UI 回归。",
+      "next": "Muse · 复核关闭、草稿、触摸中断、提交期间编辑保护与焦点。 docs/development/H04.md",
       "branch": "business/h04-v26-20261221",
       "files": [
         "packages/h04",
@@ -470,20 +474,23 @@
       ],
       "base": "release/v25-ui-batch1-20261221",
       "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
-      "head": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "head": "0bef3d7ea9160a9c8b33c50a0866705a29305a58",
       "owner": "Business",
       "reviewer": "Muse",
       "work": "h04-v26",
       "priority": "P1",
-      "phase": "working",
+      "phase": "review",
       "needs": {},
-      "proof": "尚未交付",
-      "risk": "仅限隔离验证。"
+      "proof": "5/5 交互模拟，另通过 13 项回归、6042 次历史对照及品牌检查。",
+      "risk": "仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。",
+      "impact": [
+        "app/page.tsx"
+      ]
     },
     "H05": {
       "issue": 42,
       "title": "发布候选 / Release rehearsal / 公開候補",
-      "next": "从已验收 G 包组装独立 UI 补丁，验证组合、回退与排除范围。",
+      "next": "Muse · 复核 G01、G07、G08 原基线整合及回退。排除 G02、A 及待验 H 代码。 docs/development/H05.md",
       "branch": "business/h05-v26-20261221",
       "files": [
         "packages/h05",
@@ -491,15 +498,20 @@
       ],
       "base": "release/v25-ui-batch1-20261221",
       "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
-      "head": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "head": "52ead53f3b7cb3ceeb3e66063492194b0068f0ef",
       "owner": "Business",
       "reviewer": "Muse",
       "work": "h05-v26",
       "priority": "P1",
-      "phase": "working",
+      "phase": "review",
       "needs": {},
-      "proof": "尚未交付",
-      "risk": "仅限隔离验证。"
+      "proof": "10 项 G + 8 项 H03，三文件往返通过，另通过 13 项回归、6042 次历史对照及品牌检查。",
+      "risk": "仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。",
+      "impact": [
+        "app/page.tsx",
+        "app/garage.tsx",
+        "app/Street.tsx"
+      ]
     }
   },
   "history": [
@@ -908,6 +920,34 @@
       "claim",
       "489da0e3f02b9cd994b2450d392362c24be7f2a8",
       "从已验收 G 包组装独立 UI 补丁，验证组合、回退与排除范围。"
+    ],
+    [
+      "H02",
+      "Business",
+      "submit",
+      "02e36ebe2c5809480521bd39cc9292200e7cb2af",
+      "8/8 保存专项，另通过 13 项回归、6042 次历史对照及品牌检查。"
+    ],
+    [
+      "H03",
+      "Business",
+      "submit",
+      "2340604e3c269492ea5b1fde8b37a48f5088f421",
+      "8/8 审计，含 2001 个经验点，另通过 13 项回归、6042 次历史对照及品牌检查。"
+    ],
+    [
+      "H04",
+      "Business",
+      "submit",
+      "0bef3d7ea9160a9c8b33c50a0866705a29305a58",
+      "5/5 交互模拟，另通过 13 项回归、6042 次历史对照及品牌检查。"
+    ],
+    [
+      "H05",
+      "Business",
+      "submit",
+      "52ead53f3b7cb3ceeb3e66063492194b0068f0ef",
+      "10 项 G + 8 项 H03，三文件往返通过，另通过 13 项回归、6042 次历史对照及品牌检查。"
     ]
   ]
 }

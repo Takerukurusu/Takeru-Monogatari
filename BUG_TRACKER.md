@@ -18,9 +18,9 @@
 | [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | Muse 仅验未叠加 A 的 ui.patch。 | accepted | Muse |
 | [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | 专项 3/3 通过。读屏器未测。 | accepted | Muse |
 | [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) | 14/14 及原六例通过。字符串 false 会误判为已叠加 A。 | paused | Business |
-| [H02 · #39](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39) | 仅限隔离验证。 | working | Muse |
-| [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) | 仅限隔离验证。 | working | Muse |
-| [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) | 仅限隔离验证。 | working | Muse |
-| [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | 仅限隔离验证。 | working | Muse |
+| [H02 · #39](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39) | 仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。 | review | Muse |
+| [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) | 仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。 | review | Muse |
+| [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) | 仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。 | review | Muse |
+| [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | 仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。 | review | Muse |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
