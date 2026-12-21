@@ -4,7 +4,7 @@
 
 <p align="center"><strong>把今天做过的事，写进自己的冒险。</strong></p>
 
-<p align="center"><a href="docs/zh-CN/V26.md"><strong>6.0 · V28 已发布 · 6.1 研发中</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
+<p align="center"><a href="docs/zh-CN/V26.md"><strong>6.0 · 6.1 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
 
 《猛物語》从来栖猛的同名自传式音乐专辑走到手机屏幕上。在这款个人生活 RPG 里，完成一项委托、给车加一次油、写下一段回忆，都会成为以后能查到的记录。
 
@@ -58,7 +58,7 @@
 
 ## 版本与开发
 
-正式站已发布 6.0 V28（2026-12-21），6.1 研发中：模块面板、搜索提醒、日历记账、转场动画。GitHub 提供发布记录、开发资料和独立实验。源码归档不能直接覆盖正式站。
+正式站已发布 6.1（2026-12-22）：模块面板、到期提醒、搜索、日历、转场、成就、美化、按需加载。GitHub 提供发布记录、开发资料和独立实验。源码归档不能直接覆盖正式站。
 
 [6.0 · V26](docs/zh-CN/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [产品档案](docs/product) · [实验模块](labs/README.md)
 

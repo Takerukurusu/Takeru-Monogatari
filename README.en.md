@@ -4,7 +4,7 @@
 
 <p align="center"><strong>Turn the things you do today into a story you can revisit.</strong></p>
 
-<p align="center"><a href="docs/en/V28.md"><strong>6.0 · V28 published · 6.1 in development</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
+<p align="center"><a href="docs/en/V28.md"><strong>6.0 · 6.1 published</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
 
 Takeru Monogatari began as an autobiographical album by Takeru Kurusu. In this personal life RPG, a finished quest, a fuel stop and a journal entry each leave a record you can find later.
 
