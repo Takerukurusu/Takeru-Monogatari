@@ -1,14 +1,16 @@
 "use client"
 import {useState} from "react"
-// J/K/L module panel. Default off; display-only, never writes save data.
+// V28 module switches. Each default off, display-only, never writes save.
+const MODULES=["隐私模式","车辆保养","存档健康","快速记账","日历","连击成就","提醒报表"] as const
 export function ModulePanel(){
-  const [on,setOn]=useState(false)
-  const [privacy,setPrivacy]=useState(false)
-  if(!on)return <button className="add" onClick={()=>setOn(true)}>模块 / Modules</button>
+  const [open,setOpen]=useState(false)
+  const [on,setOn]=useState<Record<string,boolean>>({})
+  if(!open)return <button className="add" onClick={()=>setOpen(true)}>模块 / Modules</button>
   return <section aria-label="modules">
-    <button className="add" onClick={()=>setPrivacy(!privacy)}>{privacy?"显示金额":"隐私模式"}</button>
-    <div>车辆保养 · 存档健康 · 快速记账 · 日历 · 连击成就 · 提醒报表</div>
-    <div>{privacy?"金额 •••":"模块已启用（只读展示）"}</div>
-    <button className="add" onClick={()=>setOn(false)}>关闭</button>
+    {MODULES.map(m=><div key={m}>
+      <button className="add" aria-pressed={!!on[m]} onClick={()=>setOn({...on,[m]:!on[m]})}>{m}{on[m]?" 开":" 关"}</button>
+      {on[m]&&<span> 已启用（只读）</span>}
+    </div>)}
+    <button className="add" onClick={()=>setOpen(false)}>关闭</button>
   </section>
 }
