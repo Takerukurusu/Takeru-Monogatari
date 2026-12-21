@@ -28,7 +28,11 @@ async function getSnapshot(owner:string,key:string){
  return snap
 }
 export async function read(owner:string,after=0):Promise<EventRow[]>{
- const rows=await getDb().select().from(events).where(and(eq(events.owner,owner),gt(events.rev,after))).orderBy(events.rev)
+ try{
+ const db=getDb()
+ const rows=await db.select().from(events).where(and(eq(events.owner,owner),gt(events.rev,after))).orderBy(events.rev)
+ // An empty delta is only valid if the requested revision exists.
+ if(after>0&&!rows.length&&!await db.select({rev:events.rev}).from(events).where(and(eq(events.owner,owner),eq(events.rev,after))).get())throw Error("storage")
  const log:EventRow[]=[]
  const cache=new Map<string,EventRow[]>()
  for(const e of rows){
@@ -39,18 +43,22 @@ export async function read(owner:string,after=0):Promise<EventRow[]>{
  log.push({task,stamp:e.stamp,award,...(state?{snap:state}:{}),...(task.section===14&&typeof beforeSnapshotKey==="string"?{protected:true}:{})})
  }
  return log
+ }catch{throw Error("storage")}
 }
 export async function write(owner:string,rev:number,changes:Partial<Task>[],settle:boolean){
  const log=await read(owner);if(log.length!==rev)throw Error("conflict")
- if(!Array.isArray(changes)||!changes.length||changes.length>60)throw Error("invalid")
+ if(!Array.isArray(changes)||!changes.length||changes.length>60||changes.some(p=>!p||typeof p!=="object"||Array.isArray(p)))throw Error("invalid")
+ // Keep caller-owned inputs immutable; generated linked entries are local.
+ changes=[...changes]
  const {all,paid,sp}=restore(log),seen=new Set<string>(),stamp=new Date().toISOString()
+ const byId=new Map(all.map(t=>[t.id,t]))
  for(const patch of [...changes]){
- const old=all.find(t=>t.id===patch.id)
- if(old?.section===7&&all.some(t=>t.id==="linked-"+old.id&&t.code!=="detached")&&!changes.some(t=>t.id==="linked-"+old.id)){
+ const old=patch.id?byId.get(patch.id):undefined
+ if(old?.section===7&&byId.has("linked-"+old.id)&&byId.get("linked-"+old.id)?.code!=="detached"&&!changes.some(t=>t.id==="linked-"+old.id)){
  const v={...old,...patch};changes.push({id:"linked-"+old.id,date:v.date,cost:v.cost,arch:!v.cost,note:v.title})
  }}
  const values=changes.map((patch,i)=>{
- const old=all.find(t=>t.id===patch.id)
+ const old=patch.id?byId.get(patch.id):undefined
  const task=schema.parse({...blank,...old,...patch,id:patch.id||crypto.randomUUID()})
  if(old) for(const [src,j] of [["title","jTitle"],["next","jNext"],["note","jNote"]] as const)if(old[src]!==task[src]&&task[j]===old[j])task[j]=""
  if(task.id==="r2-0")throw Error("historical")
@@ -60,7 +68,7 @@ export async function write(owner:string,rev:number,changes:Partial<Task>[],sett
  if(seen.has(task.id)||old&&old.section!==task.section||task.id==="r2-0"&&(!/^\d{1,9}$/.test(task.note)||!task.date))throw Error("invalid")
  if(old?.xp)task.xp=old.xp; if(old?.code&&!old.section)task.code=old.code
  if(!task.section&&task.code&&all.some(t=>!t.section&&t.id!==task.id&&t.code&&t.code.split(" / ").some(c=>task.code.split(" / ").includes(c))))throw Error("duplicate")
- if(!old)all.push(task)
+ if(!old){all.push(task);byId.set(task.id,task)}
  seen.add(task.id)
  if(recurring(task)){task.period=task.status===2?old?.status===2&&old.period?old.period:tokyo():"";if(task.id==="q8"&&task.status===2&&old?.status!==2&&school(tokyo(),all)!==1)throw Error("calendar")}
  validate(task)
@@ -101,7 +109,7 @@ export async function verifyDay(owner:string,day:string){
   const snap=Array.isArray(raw)?raw:await getSnapshot(owner,raw.snapshotKey)
   // Semantic check: a structurally valid but corrupt snapshot must not pass.
   const awards=[0,10,30,80,200,500,2000]
-  if(!snap.every(e=>typeof e?.task?.id==="string"&&/^[a-z0-9-]{1,50}$/.test(e.task.id)
+  if(!snap.every(e=>e?.snap===undefined&&typeof e?.task?.id==="string"&&/^[a-z0-9-]{1,50}$/.test(e.task.id)
    &&typeof e.stamp==="string"&&!Number.isNaN(Date.parse(e.stamp))
    &&(e.award===undefined||awards.includes(e.award))
    &&(e.task.status===undefined||Number.isInteger(e.task.status)&&e.task.status>=0&&e.task.status<=3)
@@ -130,17 +138,22 @@ export async function recover(owner:string,rev:number,op:string,source:unknown){
   snap=await verifyDay(owner,source);title+=" · "+source;jTitle+=" · "+source
  }else if(op==="import"){
   const {data,digest}=(source??{}) as {data?:{format?:string,log?:unknown,records?:unknown,exp?:number,lv?:number,sp?:number,revision?:number},digest?:string}
-  if(!data||data.format!=="MOU-001/1"||digest!==await hash(data)||!Array.isArray(data.log)||!Array.isArray(data.records))throw Error("invalid")
-  const map=new Map(seed.map(t=>[t.id,t]))
-  snap=(data.log as {task:Partial<Task>,award?:number,stamp:string}[]).map(e=>{
+  if(!data||data.format!=="MOU-001/1"||digest!==await hash(data)||!Array.isArray(data.log)||!Array.isArray(data.records)||typeof data.revision!=="number"||!Number.isSafeInteger(data.revision)||data.revision<0)throw Error("invalid")
+  const map=new Map(seed.map(t=>[t.id,t])),paid=new Set(seed.filter(t=>!t.section&&t.status===2).map(t=>t.id))
+  snap=(data.log as {task:Partial<Task>,award?:number,stamp:string,snap?:unknown}[]).map(e=>{
+   if(!e||typeof e!=="object"||!e.task||typeof e.task!=="object"||Array.isArray(e.task)||e.snap!==undefined||e.award!==undefined&&![0,10,30,80,200,500,2000].includes(e.award))throw Error("invalid")
    const t=schema.parse({...blank,...e.task}),old=map.get(t.id)
    validate(t)
    if(old&&old.section!==t.section||e.award&&(t.status!==2||e.award!==t.xp||t.section!==0||t.kind===7||t.arch||recurring(t)||old?.xp&&t.xp!==old.xp)||t.section===7&&t.kind>5)throw Error("invalid")
+   if(e.award){if(paid.has(t.id))throw Error("invalid");paid.add(t.id)}
    map.set(t.id,t)
    return {task:t,stamp:z.string().datetime().parse(e.stamp),award:e.award||0}
   })
   const result=restore(snap)
   if(result.exp!==data.exp||result.lv!==data.lv||result.sp!==data.sp||result.all.length!==data.records.length)throw Error("invalid")
+  // Records are a day-dependent display projection; IDs must still match the log.
+  const ids=new Set(data.records.map(t=>t?.id))
+  if(ids.size!==data.records.length||result.all.some(t=>!ids.has(t.id)))throw Error("invalid")
   title="导入 JSON · REV "+data.revision;jTitle="読込 · REV "+data.revision
  }else throw Error("invalid")
  const target=restore(snap),current=restore(log)
@@ -152,7 +165,8 @@ export async function recover(owner:string,rev:number,op:string,source:unknown){
  const stamp=new Date().toISOString()
  const body=JSON.stringify({...blank,id:"restore-"+(rev+1),section:14,title,jTitle,note:"EXP "+current.exp+" → "+target.exp,date:tokyo(),snapshotKey:await putSnapshot(owner,snap),beforeSnapshotKey})
 
- const res=await getDb().insert(events).values({owner,rev:rev+1,stamp,body}).onConflictDoNothing().returning({rev:events.rev})
- if(!res.length)throw Error("conflict")
+ let inserted=false
+ try{inserted=(await getDb().insert(events).values({owner,rev:rev+1,stamp,body}).onConflictDoNothing().returning({rev:events.rev})).length>0}catch{throw Error("storage")}
+ if(!inserted)throw Error("conflict")
  const a=await read(owner);await checkpoint(owner,a).catch(()=>{});return a
 }

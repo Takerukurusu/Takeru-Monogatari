@@ -38,6 +38,7 @@ function LoadingSkeleton(){return <div className="readSkeleton" aria-hidden="tru
 function PrivateGame(){
  const offline=useOffline()
  const [state,setState]=useState<"loading"|"ready"|"denied"|"error">("loading")
+ const deny=useCallback(()=>setState("denied"),[])
  useEffect(()=>{
   const controller=new AbortController()
   let live=true
@@ -53,7 +54,7 @@ function PrivateGame(){
   }).catch(()=>{if(live)setState("error")}).finally(()=>clearTimeout(timer))
   return()=>{live=false;clearTimeout(timer);controller.abort()}
  },[])
- if(state==="ready")return <><Opening/><Game onDenied={()=>setState("denied")}/></>
+ if(state==="ready")return <><Opening/><Game onDenied={deny}/></>
  return <main className="deck"><section role="status" aria-busy={state==="loading"}><h3>猛物語 6.0</h3>
  <p>{state==="denied"?"请确认所有者身份及权限 / 所有者の権限をご確認ください":offline?"当前离线，无法核对权限 / オフライン・アクセス確認不可":state==="loading"?"核对访问权限… / アクセス確認中…":"资料暂时无法读取 / 読み込みに失敗しました"}</p>
  {state==="loading"&&!offline&&<LoadingSkeleton/>}{state!=="loading"&&<button className="gold" onClick={()=>location.reload()}>重试 / 再試行</button>}</section></main>
@@ -125,7 +126,8 @@ const reason={
  format:l("存档响应格式或版本异常","データ形式または版が一致しません"),
  network:l("网络连接中断","通信できません")
 }[issue]
-function acceptWrite(a:EventRow[]){
+function acceptWrite(value:unknown){
+ const a=mergeRead(currentLog.current,0,value)
  request.current++
  currentLog.current=a
  L(a)
@@ -147,12 +149,12 @@ async function load(){
  const a=mergeRead(base,after,data)
  lastDay.current=day
  L(old=>old.length>a.length?old:a);R(true);W(false);Read(new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Tokyo"}))
- }catch(error){if(isCurrent(token,request.current,lock.current,base,currentLog.current)){setIssue(readIssue(status,controller.signal.aborted,invalid||error instanceof SyntaxError));W(true)}}finally{clearTimeout(timer)}
+ }catch(error){if(isCurrent(token,request.current,lock.current,base,currentLog.current)){lastDay.current="";setIssue(readIssue(status,controller.signal.aborted,invalid||error instanceof SyntaxError));W(true)}}finally{clearTimeout(timer)}
 }
 useEffect(()=>{if(location.hash==="#garage")V(6);if(location.hash==="#settings")V(7);try{Opt({...def,motion:!matchMedia("(prefers-reduced-motion: reduce)").matches,...JSON.parse(localStorage.getItem("mou5")||"{}")})}catch{};if("serviceWorker"in navigator&&process.env.NODE_ENV==="production")navigator.serviceWorker.register("/mou-sw.js",{updateViaCache:"none"}).catch(()=>{});Year(+dateJ().slice(0,4))},[])
 useEffect(()=>{document.documentElement.lang=ja?"ja":"zh-CN";document.body.classList.toggle("still",!opts.motion)},[opts,ja])
 // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only refresh loop
-useEffect(()=>{let t=0;function disconnected(){setIssue("network");W(true)}function refresh() /* mount-only refresh loop; load reads refs */{clearTimeout(t);if(document.hidden)return;D(Date.now());if(!lock.current)load();t=window.setTimeout(refresh,60000)}refresh();window.addEventListener("focus",refresh);window.addEventListener("online",refresh);window.addEventListener("offline",disconnected);document.addEventListener("visibilitychange",refresh);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("focus",refresh);window.removeEventListener("online",refresh);window.removeEventListener("offline",disconnected)}},[])
+useEffect(()=>{let t=0;function disconnected(){request.current++;lastDay.current="";setIssue("network");W(true)}function refresh() /* mount-only refresh loop; load reads refs */{clearTimeout(t);if(document.hidden)return;D(Date.now());if(!lock.current)load();t=window.setTimeout(refresh,60000)}refresh();window.addEventListener("focus",refresh);window.addEventListener("online",refresh);window.addEventListener("offline",disconnected);document.addEventListener("visibilitychange",refresh);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("focus",refresh);window.removeEventListener("online",refresh);window.removeEventListener("offline",disconnected)}},[])
 const editing=!!edit;useEffect(()=>{if(editing||report)modal.current?.showModal();else modal.current?.close()},[editing,report])
 useEffect(()=>{if(toast||rewardFx){const id=setTimeout(()=>{T("");FX("")},2400);return()=>clearTimeout(id)}},[toast,rewardFx])
 useEffect(()=>{
@@ -192,7 +194,7 @@ async function recheck(){
  const r=await fetch("/api",{cache:"no-store"})
  if(r.status===401||r.status===403){onDenied();return}
  if(!r.ok)throw Error()
- const a=await r.json() as EventRow[]
+ const a=mergeRead(currentLog.current,0,await r.json())
  const latest=restore(a),remote=latest.all.find(t=>t.id===edit.id),base=at(edit.id)
  if(a.length<log.length||a.slice(log.length).some(e=>e.snap)||(!base&&remote)||(base&&!remote))throw Error()
  if(base&&remote){
@@ -223,7 +225,7 @@ async function save(input:Task[]){
  const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rev:log.length,changes,settle:true})})
  if(r.status===401||r.status===403){onDenied();return}
  if(!r.ok)throw Error(r.status===409?"conflict":r.status>=500?"storage":"invalid")
- const a=await r.json() as EventRow[],saved=restore(a),gain=saved.exp-exp
+ const a=mergeRead(currentLog.current,0,await r.json()),saved=restore(a),gain=saved.exp-exp
  Undo(a.length>log.length&&a.slice(log.length).every(e=>e.stamp===a[log.length].stamp)?{rev:a.length,source:log.length}:null)
  W(false);acceptWrite(a);E(null);Y(false);P([]);lock.current=false
  if(opts.sound)tap(opts.volume,gain?750:410);const rank=Math.max(0,...a.slice(log.length).map(e=>e.award||0));Grade(rank)
@@ -288,7 +290,7 @@ function dateJor(id:string){let prev=seed.find(a=>a.id===id)?.status,d="";for(co
 return <><Select items={years.map(String)} v={years.indexOf(year)} set={i=>Year(years[i])} label={menu[12]}/><section><h3>{year} · {l("年度足迹","年間の歩み")}</h3><h2>{done.length} {l("项完成","件クリア")}</h2><p>{l("本站新增结算","サイトでの獲得分")}　+{n(gain)} EXP</p><small>{l("按完成时间或原始日期统计，未标日期的历史事项不计。历史经验已含在初始存档中。","完了日または元の記録日があるものを集計。過去の経験値は初期記録に含まれます。")}</small></section><YearView log={log} year={year} ja={ja} l={l}/>{labels.map((c,i)=>done.some(a=>a.cat===i)&&<details className="panel" key={i}><summary>{c}<em>{done.filter(a=>a.cat===i).length}</em><ChevronDown/></summary>{done.filter(a=>a.cat===i).map((t,j)=><p key={t.id+j}>{t.date}　{title(t)}</p>)}</details>)}</>}
 function settings(){return <><StartTour ja={ja}/><details className="panel"><summary>{l("环境与车辆音效","環境・車両音")}</summary>{(["amb","motor"] as const).map(k=><label key={k}>{k==="amb"?l("环境与墨团","環境と墨団"):l("V161S 发动机","エンジン")} · {opts[k]}%<input type="range" min="0" max="100" value={opts[k]} onChange={e=>{wake();set({[k]:+e.target.value})}} onPointerUp={()=>effect(k==="amb"?"wind":"engine",opts[k])}/></label>)}</details>{opts.sound&&<section><label>{l("按键音量","音量")} · {opts.volume}%<input type="range" min="0" max="100" value={opts.volume} onChange={e=>set({volume:+e.target.value})} onPointerUp={()=>tap(opts.volume)}/></label></section>}<section><Weather on={opts.sky} set={()=>set({sky:!opts.sky})} l={l}/>{opts.sky&&<small>{code===null?l("本地场景","標準背景"):skyFx===2?l("雨景","雨"):l("普通街景","通常の街並み")}</small>}<button className="line" onClick={()=>set({sprites:!opts.sprites})}>{l("街头角色","街のキャラ")}<em>{opts.sprites?"ON":"OFF"}</em></button></section><details className="panel"><summary><Languages/>{l("语言","言語")}<em>{["中文","日本語","日本語＋中文"][opts.lang]}</em><ChevronDown/></summary><div className="chips">{["中文","日本語","日本語＋中文"].map((s,i)=><button key={i} className={opts.lang===i?"chosen":""} onClick={()=>set({lang:i})}>{s}</button>)}</div><small>{l("新文字未翻译时显示原文，已翻译内容即时切换。","翻訳のない項目は原文を表示します。")}</small>{study&&<p>実績（じっせき）· 成就<br/>期限（きげん）· 期限<br/>要確認（ようかくにん）· 待确认<br/>走行距離（そうこうきょり）· 行驶里程</p>}</details><section><h3>{l("成田场景","成田の風景")}</h3><div className="pair"><label>{l("时间","時間帯")}<Select items={l("东京时间 黎明·住宅区 白昼·机场 黄昏·站前 夜晚·便利店 深夜·表参道","東京時間 朝·住宅街 昼·空港 夕·駅前 夜·コンビニ 深夜·表参道").split(" ")} v={opts.theme} set={theme=>set({theme})} label="JST"/></label><label>{l("环境特效","エフェクト")}<Select items={l("季节 花瓣 雨 落叶 关闭","季節 花びら 雨 落ち葉 なし").split(" ")} v={opts.weather>=4?4:opts.weather} set={weather=>set({weather:weather===4?5:weather,sky:false})} label={l("环境","天候")}/></label></div><small>{l("手动选择特效会关闭天气联动。","手動選択で天気連動を解除します。")}</small>
 {(["motion","sound"] as const).map((k,i)=><button key={k} className="line" onClick={()=>{set({[k]:!opts[k]});if(i&&!opts.sound)tap(opts.volume)}}>{i?<Volume2/>:<Star/>}{i?l("按键音","操作音"):l("场景动画","アニメーション")}<em>{opts[k]?"ON":"OFF"}</em></button>)}</section><section><button className="line" onClick={toggleAlerts}><Clock/>{l("本机提醒","端末通知")}<em>{opts.alerts?"ON":"OFF"}</em></button><small>{l("仅在应用打开检查时、存在明天前的日程或保养提醒时触发，每天最多一次。关闭应用后不推送。","起動中に翌日までの予定や整備があれば1日1回まで通知。終了中の配信はありません。")}</small></section></>}
-function slot(){return <><section><h3><Save/>SAVE SLOT 001<em>REV {log.length}</em></h3><p>Lv. {lv}　·　{n(exp)} EXP　·　{free} SP</p><small>{l("站内读取","読込時刻")}　{lastRead||"—"} JST</small><button className="add" onClick={()=>load()}><RefreshCw/>{l("重新读取","再読込")}</button></section><Vault log={log} done={a=>{acceptWrite(a);P([]);Z(false)}} l={l} ja={ja} refresh={load}/><section><h3><CloudCheck/>GPT · 10:00 JST</h3>{sync&&<small>{title(sync)}　</small>}<strong>{receipt}</strong>{check.checkedAt&&<p>{new Date(check.checkedAt).toLocaleString(ja?"ja-JP":"zh-CN",{timeZone:"Asia/Tokyo"})} JST</p>}{check.reset?<small>{l("恢复前的回执已失效","復元前の照合は無効です")}</small>:sync?<><p>{sync.date} · {txt(sync,"note")}</p><small>{l("上一次写入的核对记录，后续修改以下方历史为准。","前回の照合記録です。以降の変更は履歴を参照してください。")}</small></>:<p>{l("尚未收到每日任务的核对记录。","定期照合の記録はまだありません。")}</p>}<button className="line" onClick={()=>go(8)}><History/>{menu[8]}<ChevronRight/></button></section></>}
+function slot(){return <><section><h3><Save/>SAVE SLOT 001<em>REV {log.length}</em></h3><p>Lv. {lv}　·　{n(exp)} EXP　·　{free} SP</p><small>{l("站内读取","読込時刻")}　{lastRead||"—"} JST</small><button className="add" onClick={()=>load()}><RefreshCw/>{l("重新读取","再読込")}</button></section><Vault onDenied={onDenied} log={log} done={a=>{acceptWrite(a);P([]);Z(false)}} l={l} ja={ja} refresh={load}/><section><h3><CloudCheck/>GPT · 10:00 JST</h3>{sync&&<small>{title(sync)}　</small>}<strong>{receipt}</strong>{check.checkedAt&&<p>{new Date(check.checkedAt).toLocaleString(ja?"ja-JP":"zh-CN",{timeZone:"Asia/Tokyo"})} JST</p>}{check.reset?<small>{l("恢复前的回执已失效","復元前の照合は無効です")}</small>:sync?<><p>{sync.date} · {txt(sync,"note")}</p><small>{l("上一次写入的核对记录，后续修改以下方历史为准。","前回の照合記録です。以降の変更は履歴を参照してください。")}</small></>:<p>{l("尚未收到每日任务的核对记录。","定期照合の記録はまだありません。")}</p>}<button className="line" onClick={()=>go(8)}><History/>{menu[8]}<ChevronRight/></button></section></>}
 function add(kind=0){open({...blank,kind,section:sub,cat:Math.max(0,cat-1),date:sub?today:"",...(sub===7?{title:garageTypes[kind],jTitle:garageJa[kind],km:car.km,cat:5}:{})})}
 function form(t:Task){
  const financial=t.section===10,maint=t.section===11,cal=t.section===13,contact=t.section===12,garage=t.section===7,isMoney=t.id===cash.id

@@ -6,8 +6,9 @@ const visited=new Set(), issues=new Set()
 function walk(path){
  if(visited.has(path))return
  visited.add(path)
+ if(/(?:^|\/)server-profile\.ts$|\/ja\.ts$/.test(path)){issues.add('private module in client graph');return}
  const text=readFileSync(path,'utf8')
- if(/(?:^|\/)server-profile\.ts$|\/ja\.ts$/.test(path)||text.includes('/v161s.jpg'))issues.add('private module or photo reference in client graph')
+ if(text.includes('/v161s.jpg'))issues.add('private photo reference in client graph')
  for(const [,name] of text.matchAll(/^import\s+(?!type\b)[^\n]*?["'](\.[^"']+)["']/gm)){
   for(const ext of ['','.ts','.tsx']){
    const file=resolve(dirname(path),name+ext)
@@ -34,7 +35,10 @@ else console.log('PASS known markers only. Manually review other constants and c
 
 const page=readFileSync(resolve(app,'page.tsx'),'utf8')
 const requests=page.match(/const r=await fetch\((?:after\?|"\/api")[^\n]*\n[^\n]*/g)??[]
-if(requests.length<4||requests.some(line=>!line.includes('if(r.status===401||r.status===403){onDenied();return}'))||!page.includes('onDenied={()=>setState("denied")}')){
+if(requests.length<4||requests.some(line=>!line.includes('if(r.status===401||r.status===403){onDenied();return}'))||!page.includes('const deny=useCallback(()=>setState("denied"),[])')||!page.includes('onDenied={deny}')){
  console.error('Review denied access handling on the main screen')
  process.exitCode=1
 }
+
+const vault=readFileSync(resolve(app,'vault.tsx'),'utf8')
+if(!vault.includes('if(r.status===401||r.status===403){if(live)onDenied();return}')||!vault.includes('if(r.status===401||r.status===403){onDenied();return}')){console.error('Review denied access handling in vault');process.exitCode=1}
