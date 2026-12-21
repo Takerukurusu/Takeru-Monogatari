@@ -83,7 +83,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  <div className={"actors pose"+(ride||loading?0:pose)}>
  {pose===5&&!ride&&!loading&&!roam?<button className={suit===7?"stroke":"stroke pat"} aria-label={ja?"墨団をなでる":"摸摸墨团"} style={suit!==7?dress(suit,"crouch"):{backgroundPosition:stroke%2*100+"% "+Math.floor(stroke/2)*100+"%"}} onClick={()=>P(6)}/>:<>
  <button disabled={!!ride||loading||!motion} className="walker" aria-label={ja?"動きを変える":"切换角色动作"} onClick={()=>P((pose+1)%6)}><span className={"heroSprite"+(k>=0||wear!==7?" extraPose":"")} style={hero}/></button>
- <button disabled={!!ride||loading} className="motuan" aria-label="墨团" onClick={()=>{effect("cat",ambient);if(!motion)return;F(0);P(5);N(-1)}}>{nap>=0&&!ride?<Kitty index={nap}/>:<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</button></>}
+ <button disabled={!!ride||loading} className="motuan" aria-label={ja?"墨団":"墨团"} onClick={()=>{effect("cat",ambient);if(!motion)return;F(0);P(5);N(-1)}}>{nap>=0&&!ride?<Kitty index={nap}/>:<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</button></>}
  </div></div>
 }
 export function Workshop({arrival,open,ja,parts,suit=7,motor=0}:{arrival?:"left"|"right",suit?:number,motor?:number,parts?:(index?:number)=>void,open:()=>void,ja:boolean}){

@@ -16,14 +16,25 @@ const service=[
 ["09-02","≈12,625","机油、前刹车片，补充刹车油","オイル・フロントパッド交換、ブレーキ液補充",6000]] as const
 const mods=[["动力","エンジン","KN 企画 61 mm 陶瓷铝缸、活塞，行程 55.2 mm。加大喷油嘴，原厂喷油地图。","KN企画 61 mmアルミシリンダー・ピストン、ストローク55.2 mm。大容量インジェクター、純正マップ。"],["传动","駆動系","KOSO × KN Power Kit · NCY 运动开闭盘 · Power Grip 强化离合器","KOSO × KN Power Kit・NCYトルクカム・Power Grip強化クラッチ"],["底盘","足回り","DUNLOP D307 前 90/90-10、后 100/90-10 · 新轮毂 · YSS 后减震","DUNLOP D307 前90/90-10、後100/90-10・新品ホイール・YSSリアサス"],["外装","外装","MLTUN MAKAN 高风挡、左右手挡、前篮、尾箱、后视镜、握把、刹车拉杆、手机支架、电压表。","MLTUN MAKANロングスクリーン、ハンドガード、前かご、リアボックス、ミラー、グリップ、レバー、スマホホルダー、電圧計。"]]
 const fuel=[["12-15","14,302","≈5.16","924","≈22.47"],["12-01","14,186","4.49","781","24.72"],["11-24","14,075","4.89","851","23.52"],["11-16","13,960","—","—","—"],["10-21","—","4.88","849","—"],["09-23","≈13,031","2.87","468","≈38.3"],["09-20","—","—","685","—"],["09-12","12,755","4.72","769","—"],["09-02","≈12,612","≈5.00","815","—"]]
+function fuelRates(logs:Task[]){
+ const rates=new Map<Task,number>()
+ for(let i=0;i+1<logs.length;i++){
+ const row=logs[i],prev=logs[i+1]
+ if(!row.full||!prev.full||prev.date>row.date||!(row.litres>0))continue
+ const rate=(row.km-prev.km)/row.litres
+ if(rate>0&&Number.isFinite(rate))rates.set(row,rate)
+ }
+ return rates
+}
 export function Garage({arrival,suit,motor,all,l,ja,edit,add,service:cycle,extras}:{arrival?:"left"|"right",suit:number,motor:number,extras:React.ReactNode,service:React.ReactNode,all:Task[],l:L,ja:boolean,edit:(t:Task)=>void,add:(kind:number)=>void}){
 const [side,Side]=useState(arrival)
 const [real,Real]=useState(false),[tab,T]=useState(0),[photo,F]=useState(false)
 const {km,date,remain,due,oil,totals,cost,entries}=bike(all)
 const active=entries.filter(t=>[true,[1,3].includes(t.kind),t.kind===4,t.cost>0,t.kind===2][tab])
 const logs=entries.filter(t=>t.kind===2).sort((a,b)=>b.km-a.km)
-function log(t:Task){let i=logs.indexOf(t),prev=logs[i+1],rate=(t.km-(prev?.km||0))/t.litres
-return <button className="line" key={t.id} onClick={()=>edit(t)}><span className="grow"><small>{t.date}　{t.km?n(t.km)+" km":""}　{t.cost?"¥"+n(t.cost):""}</small>{ja?jp(t,"title"):t.title}{t.kind===2&&<small>{t.litres} L　{t.full&&prev?.full&&prev.date<=t.date&&rate>0?"≈ "+rate.toFixed(2)+" km/L":l("未计油耗","燃費未計算")}</small>}</span><ChevronRight/></button>}
+const rates=fuelRates(logs)
+function log(t:Task){const rate=rates.get(t)
+return <button className="line" key={t.id} onClick={()=>edit(t)}><span className="grow"><small>{t.date}　{t.km?n(t.km)+" km":""}　{t.cost?"¥"+n(t.cost):""}</small>{ja?jp(t,"title"):t.title}{t.kind===2&&<small>{t.litres} L　{rate!==undefined?"≈ "+rate.toFixed(2)+" km/L":l("未计油耗","燃費未計算")}</small>}</span><ChevronRight/></button>}
 return <div className="garage">
 <div className="chips"><button className={!real?"chosen":""} onClick={()=>Real(false)}>{l("像素车库","ガレージ")}</button><button className={real?"chosen":""} onClick={()=>{Side(undefined);Real(true)}}><Camera/>{l("实车","実車")}</button></div>{!real?<Workshop arrival={side} parts={i=>{T(0);requestAnimationFrame(()=>{const group=document.getElementById("service-parts");if(i===undefined)group?.scrollIntoView({block:"center"});else group?.querySelectorAll("button")[i]?.click()})}} suit={suit} motor={motor} ja={ja} open={()=>{T(0);document.querySelector(".garage .metrics")?.scrollIntoView({block:"center"})}}/>:<div className="photo" onClick={()=>F(!photo)}><img src="/v161s.jpg" alt="Suzuki Address V125S" className={photo?"expand":""}/><div><small>SUZUKI　/　2015</small><h1>V161S</h1><small>Address V125S　·　CF4MA</small><small>161 cc　·　{l("限量灰","限定グレー")}</small></div><button aria-label={l("查看原图","写真を表示")}><Camera/></button></div>}
 <div className="metrics"><button onClick={()=>add(0)}><small><Gauge/>{l("表显","走行距離")} · {date.slice(5)}</small><b>{n(km)}</b> km</button><button onClick={()=>T(3)}><small>{l("累计支出 · 约","累計支出・約")}</small><b>¥{n(cost)}</b></button></div>
