@@ -149,13 +149,19 @@
 - [126/126 · 9 singles · 9 omissions](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70#issuecomment-7912037915)
 - 待接验 / Pending / 未受領 · Muse → Muse 按 #70 复验增量包。请勿直接叠加 #68 同名文件。保持 HOLD。
 
+## [V61-SAVE · #71](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71) · working
+
+- muse/v61-achievements @ `cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7`
+- business/v61-save-check-20261221 @ `cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7`
+- 尚未提交。
+- Business → 隔离验证批量保存、失败回执和跨端撤销边界。
+
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 
 ## 最近交接 / Recent handoffs / 最近の引継ぎ
 
 | ID | Actor | Action | SHA | Note |
 |---|---|---|---|---|
-| H04 | Business | submit | 0bef3d7ea9160a9c8b33c50a0866705a29305a58 | 5/5 交互模拟，另通过 13 项回归、6042 次历史对照及品牌检查。 |
 | H05 | Business | submit | 52ead53f3b7cb3ceeb3e66063492194b0068f0ef | 10 项 G + 8 项 H03，三文件往返通过，另通过 13 项回归、6042 次历史对照及品牌检查。 |
 | H01 | Muse | claim | 9d65b4c20c0abe19979c28576e8d74bb8f8eeee9 | Business 据 [#38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903575905) 补录续修。 |
 | H01 | Muse | submit | 72f0cf53425c5c594948ea90c3efabbbd6558652 | Business 据 [Muse 返修](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903575905) 补录严格布尔检查。 |
@@ -175,3 +181,4 @@
 | V61-ACH | Business | submit | ec3cdc6cc4ec010798d74ea9bd3c3b96ece94a22 | [56/56 · combined 62/62](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68#issuecomment-7911642173) |
 | V61-NEXT | Business | claim | cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7 | 独立可选包，隔离副本验证 #67/#68/#69 和 Muse 成就大厅的兼容性。 |
 | V61-NEXT | Business | submit | 4f7d51d0168cefd49eb7d98722ae7f00766a7257 | [126/126 · 9 singles · 9 omissions](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70#issuecomment-7912037915) |
+| V61-SAVE | Business | claim | cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7 | 隔离验证批量保存、失败回执和跨端撤销边界。 |

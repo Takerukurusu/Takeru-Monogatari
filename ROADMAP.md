@@ -24,6 +24,7 @@
 | P1 | [V61-ACH · #68](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68) | Muse 独立复验，核对 Issue 证据，未经批准不合并不发布。 | — |
 | P1 | [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) | Muse 独立复验，核对 Issue 证据，未经批准不合并不发布。 | — |
 | P1 | [V61-NEXT · #70](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70) | Muse 按 #70 复验增量包。请勿直接叠加 #68 同名文件。保持 HOLD。 | — |
+| P1 | [V61-SAVE · #71](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71) | 隔离验证批量保存、失败回执和跨端撤销边界。 | — |
 | P2 | [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | 仅实验室包通过。保留隔离，接入正式页面须另行取得制作人批准。 | — |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

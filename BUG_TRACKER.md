@@ -25,5 +25,6 @@
 | [V61-ACH · #68](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68) | 虚构数据专项通过，完整 lint、tsc、build 和浏览器验收待做。 | review | Muse |
 | [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) | 虚构数据专项通过，完整 lint、tsc、build 和浏览器验收待做。 | review | Muse |
 | [V61-NEXT · #70](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70) | 完整 lint、tsc、build、移动浏览器与模拟 API 并发验收待做。 | review | Muse |
+| [V61-SAVE · #71](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71) | 仅限虚构数据，待独立验证。 | working | Muse |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

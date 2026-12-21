@@ -603,6 +603,26 @@
       "proof": "[126/126 · 9 singles · 9 omissions](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70#issuecomment-7912037915)",
       "risk": "完整 lint、tsc、build、移动浏览器与模拟 API 并发验收待做。",
       "issue": 70
+    },
+    "V61-SAVE": {
+      "work": "v61-save-check",
+      "title": "双端并发与撤销验证 / Concurrent saves and undo / 同時保存と取消検証",
+      "files": [
+        "packages/v61-save-check"
+      ],
+      "branch": "business/v61-save-check-20261221",
+      "base": "muse/v61-achievements",
+      "start": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "head": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "needs": {},
+      "next": "隔离验证批量保存、失败回执和跨端撤销边界。",
+      "proof": "尚未提交。",
+      "risk": "仅限虚构数据，待独立验证。",
+      "issue": 71
     }
   },
   "history": [
@@ -1165,6 +1185,13 @@
       "submit",
       "4f7d51d0168cefd49eb7d98722ae7f00766a7257",
       "[126/126 · 9 singles · 9 omissions](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70#issuecomment-7912037915)"
+    ],
+    [
+      "V61-SAVE",
+      "Business",
+      "claim",
+      "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "隔离验证批量保存、失败回执和跨端撤销边界。"
     ]
   ]
 }

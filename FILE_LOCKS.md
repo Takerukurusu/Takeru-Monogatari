@@ -27,6 +27,7 @@
 | [V61-ACH · #68](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68) | review | Business | `sites-v23/app/page.tsx` · `sites-v23/app/achievement-logic.ts` · `sites-v23/app/achievements.tsx` · `tools/test_v61_achievements.mjs` · `docs/development/V61_ACHIEVEMENTS.md` |
 | [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) | review | Business | `sites-v23/app/globals.css` · `tools/test_v61_polish.mjs` · `docs/development/V61_POLISH.md` |
 | [V61-NEXT · #70](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70) | review | Business | `packages/v61-next` |
+| [V61-SAVE · #71](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71) | working | Business | `packages/v61-save-check` |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 
