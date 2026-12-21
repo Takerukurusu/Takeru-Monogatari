@@ -8,7 +8,7 @@ import {Emblem} from "./Emblem"
 import {Gate,StartTour} from "./showcase"
 import {Pathways,Photo,Memoir,GarageExtras,Sprites,Weather,useSky} from "./collection"
 import {useEffect,useState,useRef,useMemo,useCallback} from "react"
-import {Swords,UserRound,Backpack,Trophy,BookMarked,Plus,X,Check,ChevronDown,ChevronRight,Archive,Eye,EyeOff,CalendarDays,Shield,MapPin,Save,Coins,Medal,Music,Users,History,Flag,Target,Bike,ChevronLeft,SlidersHorizontal,Settings,Clock,Globe,Star,Lock,Compass,NotebookPen,ScrollText,CloudCheck,RefreshCw,Volume2,TriangleAlert,Languages,House} from 'lucide-react'
+import {Swords,UserRound,Backpack,Trophy,BookMarked,Plus,X,Check,ChevronDown,ChevronRight,Archive,Eye,EyeOff,CalendarDays,Shield,MapPin,Save,Coins,Medal,Music,Users,History,Flag,Target,Bike,ChevronLeft,SlidersHorizontal,Settings,Clock,Globe,Star,Lock,Compass,NotebookPen,ScrollText,CloudCheck,RefreshCw,Volume2,TriangleAlert,Languages,House,Search} from 'lucide-react'
 import {Task,blank,seed,EventRow,restore,cats,groups,actions,states,bike,garageJa,garageTypes,spent} from "./data"
 import {stats,statsJ,dateJ,jp,n,cnPrefs,prefs} from "./language"
 import {Explore,Radar,Scene,timeSlot} from "./widgets"
@@ -17,6 +17,7 @@ import {Finance,Calendar,Service,Contact,Growth,YearView,parts,partsJ,lessons,le
 import {annualCompletions,funds,dailyPlan,audit,school,effective,maintenance,recurring} from "./data"
 import {Garage} from "./garage"
 import {ModulePanel} from "./modules"
+import {GlobalSearch,MonthCalendar} from "./search-calendar"
 import {moduleData,latestBackupDay} from "./module-adapter"
 const icons=[Swords,Swords,UserRound,Backpack,Trophy,BookMarked,Bike,Settings,History,Music,Users,Compass,CalendarDays,Save,BookMarked]
 function fieldLabel(key:keyof Task,ja:boolean,study:boolean){
@@ -67,7 +68,7 @@ const offline=useOffline()
 const [collision,Collision]=useState<{local:Task,fields:(keyof Task)[]}|null>(null)
 const request=useRef(0)
 
-const [quick,Quick]=useState(false),[undo,Undo]=useState<{rev:number,source:number}|null>(null)
+const [quick,Quick]=useState(false),[search,SearchOpen]=useState(false),[dir,Dir]=useState(0),[undo,Undo]=useState<{rev:number,source:number}|null>(null)
 useEffect(()=>{if(!undo)return;const t=setTimeout(()=>Undo(null),20000);return()=>clearTimeout(t)},[undo])
 async function reverseLatest(){
  if(!undo||log.length!==undo.rev||saving.current||busy||edit||report)return
@@ -110,6 +111,7 @@ const suit=outfit(opts.wear,+today.slice(5,7))
 useEffect(()=>{if(!opts.amb&&!opts.motor)return;const start=()=>wake();window.addEventListener("pointerup",start);return()=>window.removeEventListener("pointerup",start)},[opts.amb,opts.motor])
 const delta=(s:string)=>(Date.parse(s)-Date.parse(today))/86400000,soon=(d:string)=>delta(d)>=0&&delta(d)<=7
 const agenda=live.flatMap(t=>[t.date,t.due].map((d,i)=>({t,d,i}))).filter(e=>e.d&&(e.i||delta(e.d)>=0)).sort((a,b)=>a.d.localeCompare(b.d))
+const calItems=tasks.filter(t=>t.kind!==7).flatMap(t=>[...(t.date&&t.date!==t.due?[{t,d:t.date,due:false}]:[]),...(t.due?[{t,d:t.due,due:true}]:[])]).filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.d))
 const check=audit(log,today),planToday=dailyPlan(all,today),priorities=planToday.ids.map(at)
 const receipt=offline||warn||!ready?l("未核实","未確認"):check.reset?l("恢复后待核","復元後未確認"):check.current?l("已核对","照合済"):check.checkedAt&&check.pending?l("待核 ","未確認 ")+check.pending:l("待核对","未照合")
 const group=(t:Task)=>t.status===2?4:t.arch?3:priorities.includes(t)?0:t.kind===5||t.kind===7?3:t.kind===0?1:2
@@ -162,6 +164,7 @@ async function toggleAlerts(){
 function set(v:Partial<typeof def>){const next={...opts,...v};Opt(next);try{localStorage.setItem("mou5",JSON.stringify(next))}catch{}}
 useEffect(()=>{function leave(e:BeforeUnloadEvent){if(edit&&draftChanged(edit,initial.current,link,initialLink.current)){e.preventDefault();e.returnValue=""}}window.addEventListener("beforeunload",leave);return()=>window.removeEventListener("beforeunload",leave)},[edit,link])
 function returnPage(){
+ if(search){SearchOpen(false);return}
  if(quick){Quick(false);return}
  if(edit||report){close();return}
  const a=stack.current.pop()
@@ -177,7 +180,14 @@ useEffect(()=>{
  window.addEventListener("keydown",onEscape)
  return ()=>window.removeEventListener("keydown",onEscape)
 },[quick])
-function go(i:number,skip=false,ridden=false){K(0);
+useEffect(()=>{
+ const onKey=(e:KeyboardEvent)=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"&&ready&&!edit&&!report){e.preventDefault();SearchOpen(true)}
+ }
+ window.addEventListener("keydown",onKey)
+ return ()=>window.removeEventListener("keydown",onKey)
+},[ready,edit,report])
+function go(i:number,skip=false,ridden=false){K(0);Dir(i>view?1:i<view?-1:0);
  if(i===6){GarageRide(ridden);Arrival(undefined)}
  if(!i)stack.current=[]
  else if(!skip&&view!==i){stack.current.push({v:view,y:window.scrollY,f,st,q,cat,filterKind,drawer,more});if(stack.current.length>15)stack.current.shift()}
@@ -259,9 +269,9 @@ function home(){
  const kind=i===2?2:0
  open({...blank,section:7,cat:5,kind,title:garageTypes[kind],jTitle:garageJa[kind],km:car.km,date:today})
  }
- return <div className={"home handheld"+(wide?" admire":"")}><Scene theme={opts.theme} weather={skyFx} month={+today.slice(5,7)} hour={hour} motion={opts.motion}/><Ambience motion={opts.motion} rain={skyFx===2} volume={opts.amb}/>
+ return <div className={"home handheld"+(wide?" admire":"")+(opts.motion&&dir<0?" slideBack":"")}><Scene theme={opts.theme} weather={skyFx} month={+today.slice(5,7)} hour={hour} motion={opts.motion}/><Ambience motion={opts.motion} rain={skyFx===2} volume={opts.amb}/>
 {wide?<div className="viewer"><button onClick={()=>Wide(false)}><ChevronLeft/>{l("返回","戻る")}</button></div>:<>
-<div className="top"><div className="brand titleBrand"><img src="/takeru-title.webp" alt="猛物語"/><span>6.0</span></div><button onClick={()=>go(13)}><Save/>{receipt}</button><button aria-label={l("全屏看景","風景を見る")} onClick={()=>Wide(true)}><Eye/></button><button aria-label={menu[7]} onClick={()=>go(7)}><Settings/></button></div>
+<div className="top"><div className="brand titleBrand"><img src="/takeru-title.webp" alt="猛物語"/><span>6.0</span></div><button onClick={()=>go(13)}><Save/>{receipt}</button><button aria-label={l("全屏看景","風景を見る")} onClick={()=>Wide(true)}><Eye/></button><button aria-label={l("全局搜索","全体検索")} onClick={()=>SearchOpen(true)}><Search/></button><button aria-label={menu[7]} onClick={()=>go(7)}><Settings/></button></div>
 <button className="fastEntry" aria-label={l("快速记录与七日预告","記録と予定")} onClick={()=>Quick(true)}><Plus/><CalendarDays/></button>
 {quick&&<div className="shade" onClick={()=>Quick(false)}><section role="dialog" aria-modal="true" aria-label={l("快速记录","クイック記録")} onClick={e=>e.stopPropagation()}><h3>{l("快速记录","クイック記録")}<button aria-label={l("关闭快速记录","クイック記録を閉じる")} style={{marginLeft:"auto"}} onClick={()=>Quick(false)}><X/></button></h3><div className="library">{l("任务 支出 加油 里程 回忆 照片","任務 支出 給油 距離 思い出 写真").split(" ").map((x,i)=><button key={i} onClick={()=>create(i)}><Emblem i={[1,3,6,11,14,5][i]}/>{x}</button>)}</div><h3>{l("未来七天 · 含今天","今日から7日間")}</h3>{weekItems.map(({t,d})=><button key={t.id+d} className="line" onClick={()=>{Quick(false);open(t)}}><em>{d.slice(5)}</em>{title(t)}</button>)}{!weekItems.length&&<small>{l("暂无日程","予定なし")}</small>}</section></div>}
 <div className="scene"><div className="chapter">{chapter.code||"CHAPTER 06"}</div><h1>{txt(chapter,"note")}</h1><small><MapPin/>{l("成田 住宅区 机场外周 成田站前 便利店 表参道","成田 住宅街 空港外周 成田駅前 コンビニ 表参道").split(" ")[timeSlot(opts.theme,hour)]}　{today.replaceAll("-",".")}</small></div>
@@ -271,7 +281,7 @@ function home(){
 <button className="quest" onClick={()=>go(1)}><Emblem i={1}/>{menu[1]}</button><div className="pad">{[2,3,4,5].map(button)}</div></div></>}</div>}
 function row(t:Task){return <div className="row" key={t.id}>{!t.arch&&t.kind!==7&&t.status!==2&&<button className="box" aria-pressed={pick.includes(t.id)} aria-label={l("勾选","選択")+title(t)} onClick={()=>P(pick.includes(t.id)?pick.filter(id=>id!==t.id):[...pick,t.id])}>{pick.includes(t.id)&&<Check/>}</button>}<button className="fill" onClick={()=>open(t)}><span className="grow"><strong>{title(t)}</strong>{study&&<small>{t.title}</small>}<small>{[t.code,kinds[t.kind],t.id==="s9"?n(car.due)+" km":t.id==="s8"?l("每月","毎月"):"",labels[t.cat],t.status!==2&&t.action?action[t.action]:"",t.date,t.due&&t.due+l(" 截止"," 期限"),t.xp?(paid.has(t.id)?l("已结算 ","精算済 "):"+")+t.xp+" EXP":""].filter(Boolean).join(" · ")}</small></span><em className={"s"+t.status}>{t.kind===7?kinds[7]:state[t.status]}</em></button></div>}
 function quests(){return <><ModulePanel ja={ja} data={panelData}/><Calendar {...props}/><div className="rail"><button className={!drawer&&!more?"on":""} onClick={()=>{G(false);More(false)}}>{l("任务树","一覧")}</button><button className={more?"on":""} onClick={()=>{go(1);More(true)}}>{l("日程","予定")}</button><button className={drawer||f||cat||st||q?"on":""} onClick={()=>{G(!drawer);More(false)}}><SlidersHorizontal/>{l("筛选","絞り込み")}</button></div>
-{more?<section>{agenda.map(({t,d,i})=><button className="line" key={t.id+i} onClick={()=>open(t)}><span className="grow"><small>{d} · {i?l("截止","期限"):t.code}</small>{title(t)}</span><em>{delta(d)<0?filters[4]:delta(d)?"D−"+delta(d):l("今天","本日")}</em></button>)}{!agenda.length&&l("暂无日程","予定なし")}</section>:<>
+{more?<><MonthCalendar items={calItems} today={today} l={l} title={title} open={open}/><section>{agenda.map(({t,d,i})=><button className="line" key={t.id+i} onClick={()=>open(t)}><span className="grow"><small>{d} · {i?l("截止","期限"):t.code}</small>{title(t)}</span><em>{delta(d)<0?filters[4]:delta(d)?"D−"+delta(d):l("今天","本日")}</em></button>)}{!agenda.length&&l("暂无日程","予定なし")}</section></>:<>
 {drawer&&<section><Select items={[l("全部类别","全種類"),...kinds]} v={filterKind} set={K} label={l("类别","種類")}/><input type="search" value={q} placeholder={l("搜索中日文或编号","日中両言語・番号で検索")} onChange={e=>Q(e.target.value)}/><div className="pair"><Select items={[l("全部主题","全分野"),...labels]} v={cat} set={C} label={l("主题","分野")}/><Select items={[l("全部状态","全状態"),...state]} v={st} set={S} label={l("状态","状態")}/></div><div className="chips">{filters.map((v,i)=><button className={f===i?"chosen":""} key={i} onClick={()=>F(i)}>{v}</button>)}</div>{[1,2].includes(f)&&<small>{l("今天至未来七天","本日から7日後まで")}</small>}<button className="add" onClick={()=>go(1)}>{l("清除筛选","リセット")}</button></section>}
 {l("今日行动 主线剧情 支线任务 等待触发 完成记录","今日 メイン サブ 発生待ち 完了履歴").split(" ").map((g,i)=>{const a=list.filter(t=>group(t)===i).sort((a,b)=>i===0?priorities.indexOf(a)-priorities.indexOf(b):Number(a.status===2)-Number(b.status===2));if(!a.length)return null;return <section className="tree" key={[i,cat,st,f,q].join(":")}><details open={i===0||!!(filterKind||f||cat||st||q)}><summary><Flag/>{g}<em>{a.filter(t=>t.status!==2).length} {l("待办","未完")} / {a.length}</em><ChevronDown/></summary>{a.map(t=>paired&&t.id==="s1"?<details key="paired" className="bundle"><summary>{l("机场工作 · 培训与排班","空港勤務 · 研修とシフト")}<ChevronDown/></summary>{row(t)}{row(at("q6"))}</details>:row(t))}</details></section>})}{!list.length&&<button className="add" onClick={()=>go(1)}>{l("无结果 · 重置","該当なし・リセット")}</button>}</>}</>}
 function dayShort(s:string){return s.slice(5).replace("-",".")}
@@ -332,16 +342,18 @@ function form(t:Task){
  <div className="buttons">{at(t.id)&&(!t.section||garage||financial||contact||cal||t.section>=15)&&<button type="button" disabled={busy||uncertain} onClick={()=>save([{...t,arch:!t.arch,kind:!t.section&&t.arch&&t.kind===7?3:t.kind}])}><Archive/>{t.arch?l("恢复","復元"):l("归档","保管")}</button>}<button className="gold" disabled={busy||uncertain||!title(t).trim()}><Check/>{!t.section&&t.status===2&&reward(t)?l("完成并结算","クリア・精算"):l("保存","保存")}</button></div></form>}
 if(!ready)return <main className="deck"><section role="status" aria-busy={!warn&&!offline}><h3>猛物語 6.0</h3><p>{offline?l("当前离线，未读取存档。","オフライン・セーブ未読込。"):warn?l("存档暂时无法读取，未显示初始数据。","セーブを読み込めません。"):l("正在读取存档…","セーブ読込中…")}</p>{!warn&&!offline&&<LoadingSkeleton/>}{(warn||offline)&&<button className="gold" onClick={()=>{W(false);load()}}>{l("重新连接","再試行")}</button>}</section></main>
 const back=view===6||view===7||view===13||view<=5?0:5
-return <div onTouchCancel={()=>{gesture.current=null}} onTouchStart={e=>{gesture.current=null;if(quick||busy||e.touches.length!==1||(e.target as HTMLElement).closest("input,textarea,select"))return;const {clientX:x,clientY:y}=e.touches[0];const dlg=!!(edit||report);if(dlg&&(!(e.target as HTMLElement).closest("dialog h3")||modal.current?.scrollTop))return;if(dlg||x<36)gesture.current={x,y,dialog:dlg}}} onTouchEnd={e=>{const start=gesture.current;gesture.current=null;if(!start||e.touches.length||!e.changedTouches.length||busy||quick)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(start.dialog&&dy>80&&dy>Math.abs(dx)*1.4)close();else if(!start.dialog&&view&&dx>88&&dx>Math.abs(dy)*1.6)returnPage()}} onClickCapture={e=>{if(opts.amb||opts.motor)wake();if(opts.sound&&(e.target as Element).closest("button,summary"))tap(opts.volume,(e.target as Element).closest("summary")?450:180)}}>
-{!view?home():<main key={view} className={"deck deck"+view}><div className="bar"><button onClick={returnPage}><ChevronLeft/>{back?menu[5]:l("返回","戻る")}</button><strong>{view===3&&<Kitty index={2}/>}{view===8&&<Kitty index={3}/>}{menu[view]}{study&&<small>{readings[view]}</small>}</strong><button aria-label={sub>=0?l("新增","追加"):menu[0]} onClick={()=>sub>=0?add():go(0)}>{sub>=0?<Plus/>:<House/>}</button></div>
+return <div onTouchCancel={()=>{gesture.current=null}} onTouchStart={e=>{gesture.current=null;if(quick||search||busy||e.touches.length!==1||(e.target as HTMLElement).closest("input,textarea,select"))return;const {clientX:x,clientY:y}=e.touches[0];const dlg=!!(edit||report);if(dlg&&(!(e.target as HTMLElement).closest("dialog h3")||modal.current?.scrollTop))return;if(dlg||x<36)gesture.current={x,y,dialog:dlg}}} onTouchEnd={e=>{const start=gesture.current;gesture.current=null;if(!start||e.touches.length||!e.changedTouches.length||busy||quick||search)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(start.dialog&&dy>80&&dy>Math.abs(dx)*1.4)close();else if(!start.dialog&&view&&dx>88&&dx>Math.abs(dy)*1.6)returnPage()}} onClickCapture={e=>{if(opts.amb||opts.motor)wake();if(opts.sound&&(e.target as Element).closest("button,summary"))tap(opts.volume,(e.target as Element).closest("summary")?450:180)}}>
+{!view?home():<main key={view} className={"deck deck"+view+(opts.motion?(dir>0?" slideFwd":dir<0?" slideBack":""):"")}><div className="bar"><button onClick={returnPage}><ChevronLeft/>{back?menu[5]:l("返回","戻る")}</button><strong>{view===3&&<Kitty index={2}/>}{view===8&&<Kitty index={3}/>}{menu[view]}{study&&<small>{readings[view]}</small>}</strong><button className="barSearch" aria-label={l("全局搜索","全体検索")} onClick={()=>SearchOpen(true)}><Search/></button><button aria-label={sub>=0?l("新增","追加"):menu[0]} onClick={()=>sub>=0?add():go(0)}>{sub>=0?<Plus/>:<House/>}</button></div>
 {view===14?<><Chronicle {...props} save={save} exp={exp} initial={4}/><Memoir {...props}/></>:view===1?quests():view===6?<Garage arrival={arrival} suit={garageRide?RIDING_OUTFIT:suit} motor={opts.motor} all={all} l={l} ja={ja} edit={open} add={add} service={<Service {...props}/>} extras={<GarageExtras {...props}/>}/>:view===7?settings():view===8?history():view===11?<Explore key={at("r2-8").next} l={l} record={at("r2-8")} save={ids=>{const note="中国大陆、台湾、澳大利亚维州。日本 "+ids.length+" / 47 · "+ids.map(i=>cnPrefs[i]).join("、"),jNote="中国本土・台湾・豪州ビクトリア州。日本 "+ids.length+" / 47 · "+ids.map(i=>prefs[i]).join("、");save([{...at("r2-8"),next:ids.join(),note,jNote},{...at("r3-4"),note,jNote}])}}/>:view===12?annual():view===13?slot():book()}
 {!selected.length&&<nav>{[0,1,6,2,5].map(i=><button className={view===i?"on":""} key={i} onClick={()=>go(i)}><Emblem i={i}/>{l(["主界面","任务","角色","","","档案","车库"][i],["ホーム","クエスト","キャラ","","","記録","バイク"][i])}</button>)}</nav>}</main>}
 {selected.length>0&&<div className="batch"><button onClick={()=>P([])}>{l("取消","取消")}</button><button className="gold" onClick={()=>{H("");lock.current=true;Y(true)}}>{l("确认完成","クリア確認")} · {selected.length}</button></div>}
 {undo&&log.length===undo.rev&&!edit&&!report&&!toast&&!rewardFx&&<button className="reverseNow" onClick={reverseLatest}>{l("撤销本次保存","直前の保存を取消")}</button>}
 {toast&&<div className="toast">{toast}</div>}{rewardFx&&<div className={"fxbox "+(grade>=500&&opts.motion?"rare":grade>=200?"major":"")}><img src="/crest.svg" alt=""/><Kitty index={4}/><strong>{rewardFx}</strong>{grade>=200&&<small>{l("里程碑达成","節目を達成")}</small>}<div className="track" style={{width:"60%"}}><i style={{width:progress/lv+"%"}}/></div><small>Lv. {lv}　·　{n(exp)} EXP</small></div>}
 {(warn||offline)&&<aside className="readNotice"><span role="status">{offline?l("当前离线","オフライン"):l("未同步","未同期")} · {l("上次读取","前回の読込")} {lastRead&&lastRead+" JST"}</span><button onClick={load}>{l("重新连接","再試行")}</button></aside>}
-<dialog ref={modal} onCancel={e=>{e.preventDefault();close()}}><h3><Save/>{report?l("任务结算","精算"):edit?.section?menu[view]:l("任务详情","クエスト詳細")}<button aria-label={l("关闭","閉じる")} onClick={()=>close()}><X/></button></h3>
+{search&&ready&&<GlobalSearch records={all} ja={ja} l={l} title={title} sectionLabel={t=>menu[[1,2,3,4,5,10,9,6,2,13,3,6,10,1,13,14,6][t.section]??1]} open={open} close={()=>SearchOpen(false)}/>}
+ <dialog ref={modal} onCancel={e=>{e.preventDefault();close()}}><h3><Save/>{report?l("任务结算","精算"):edit?.section?menu[[1,2,3,4,5,10,9,6,2,13,3,6,10,1,13,14,6][edit.section]??view]:l("任务详情","クエスト詳細")}<button aria-label={l("关闭","閉じる")} onClick={()=>close()}><X/></button></h3>
 {uncertain&&<section role="alert"><p>{checkMessage||l("请先检查版本。若有新增记录，请保留草稿内容，关闭后核对历史，勿重复新增。","版を確認してください。更新があれば下書きを控え、閉じて履歴を確認し、重複登録を避けてください。")}</p><button type="button" disabled={busy} className="line" onClick={checkReceipt}>{l("检查版本（不会提交）","版を確認（送信なし）")}</button></section>}
 {report&&<>{selected.map(t=><p key={t.id}>{title(t)}　+{reward(t)} EXP</p>)}<button className="gold" disabled={busy||uncertain} onClick={()=>save(selected.map(t=>({...t,status:2,action:0,priority:false})))}>{l("实际完成并结算","クリア・精算")} +{selected.reduce((s,t)=>s+reward(t),0)} EXP</button></>}
 {collision&&edit&&!discard?<div className="warning"><p>{l("两端改了相同字段。其他改动已合并，选择冲突字段的来源后再保存。","同じ項目に変更があります。採用する内容を選択してください。")}</p><small>{collision.fields.map(key=>fieldLabel(key,ja,study)).join(" · ")}</small><button className="line" onClick={()=>{const merged={...edit};for(const key of collision.fields)Object.assign(merged,{[key]:collision.local[key]});E(merged);Collision(null)}}>{l("冲突处用我的草稿","下書きを採用")}</button><button className="line" onClick={()=>Collision(null)}>{l("冲突处用最新存档","最新を採用")}</button></div>:edit&&discard?<div className="warning"><p>{l("还有未保存的修改，放弃这次编辑？","未保存の変更を破棄しますか？")}</p><div className="between"><button onClick={()=>close(true)}>{l("放弃","破棄")}</button><button className="gold" onClick={()=>Discard(false)}>{l("继续编辑","編集に戻る")}</button></div></div>:edit&&form(edit)}{err==="conflict"&&edit?<button type="button" disabled={busy} className="line" onClick={recheck}>{l("存档有变化 · 重新核对并保留草稿","更新を確認し下書きを維持")}</button>:err==="review"?<p>{l("请核对合并后的内容，再保存。","内容を確認して保存してください。")}</p>:err&&<p className="danger">{err==="storage"?l("存储服务暂不可用，草稿保留。","保存先に接続できません。"):err==="network"?l("网络中断，保存结果未确认，请先核对。","通信中断。保存結果をご確認ください。"):err==="conflict"?l("存档已变化，请关闭并重新核对。","更新があります。閉じて再確認してください。"):l("保存失败，请检查输入、重复编号或网络。","保存失敗。入力・番号の重複・接続を確認してください。")}</p>}</dialog></div>}
+
 

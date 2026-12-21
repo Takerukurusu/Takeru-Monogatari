@@ -271,3 +271,25 @@ nav .on{box-shadow:inset 0 2px #e6bd62,inset 0 4px #805f27}.deck .rail .on{backg
 .readNotice{bottom:calc(118px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
 .readNotice button,.historyPager button{min-height:48px}
 @media(max-width:360px){.readNotice{width:calc(100% - 20px);font-size:.78rem;gap:4px}.historyPager{gap:4px}.historyPager button{padding-inline:8px}}
+
+/* 6.1 suite: global search, month calendar, directional page transition */
+.searchShade{position:fixed;inset:0;z-index:11;background:#020918bd;backdrop-filter:blur(5px);display:flex;align-items:flex-start;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 12px 18px}
+.searchBox{width:min(100%,640px);max-height:88dvh;overflow:auto;border:1px solid var(--br);border-radius:14px;background:#102342;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 18px 50px #0009;animation:up .22s ease-out}
+.searchBox h3{color:var(--l);letter-spacing:.05em}
+.searchHit{width:100%;padding:8px 10px;border-radius:8px;border-bottom:1px solid #80633744}
+.searchHit.on{background:#284369;box-shadow:inset 3px 0 var(--g)}
+.bar .barSearch{min-width:44px;justify-content:center}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.calHead span{text-align:center;color:var(--dim);font-size:.8rem;padding:4px 0}
+.calDay{flex-direction:column;justify-content:center;align-items:center;gap:0;min-height:52px;border-radius:8px;border:1px solid transparent;text-align:center}
+.calDay small{font-size:.55rem;line-height:1;color:var(--g);letter-spacing:2px}
+.calDay.out{opacity:.35}
+.calDay.today{border-color:var(--g);color:var(--l)}
+.calDay.on{background:#284369;box-shadow:inset 0 -2px var(--g)}
+.calDay.overdue small{color:#ff9d8a}
+.monthCal .between strong{font-family:var(--ser);color:var(--l);letter-spacing:.06em}
+@keyframes pageFwd{from{opacity:.35;translate:26px 0}}
+@keyframes pageBack{from{opacity:.35;translate:-26px 0}}
+main.slideFwd{animation:pageFwd .26s ease-out}
+main.slideBack,.home.slideBack{animation:pageBack .26s ease-out}
+@media(prefers-reduced-motion:reduce){main.slideFwd,main.slideBack,.home.slideBack,.searchBox{animation:none}}
