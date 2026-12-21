@@ -1,16 +1,17 @@
 {
   "schema": 1,
   "production": {
-    "version": "V26",
-    "sha": "867cc67a3288982ccaabecb5bc54e63612099606",
-    "receipt": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/14#issuecomment-7901541121"
+    "version": "V28",
+    "sha": "222315d5879096387476f25af6d834cb252db698",
+    "receipt": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/14#issuecomment-7907662524"
   },
   "bases": {
     "release/v25-ui-batch1-20261221": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
     "integration/v24-stability": "e64b14dd1a0a1a75ed98e829d8daf1f697b7602e",
     "baseline/coord-1": "1ea6209cd13ee154adb35579691dfd70819f24fa",
     "baseline/v26-c-accepted": "9bd12f2f48eca1dd871968f672ed5323684be292",
-    "baseline/v26-e-accepted": "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a"
+    "baseline/v26-e-accepted": "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
+    "muse/v61-search-calendar-transition": "6d9439c1e8501139e8b760a8d3623e72bd823dff"
   },
   "release": {
     "hold": true,
@@ -535,6 +536,52 @@
       "qa": "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42#issuecomment-7903570835) 三文件正反向校验通过，撤销干净。",
       "recorded_by": "Business",
       "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/42#issuecomment-7903570835"
+    },
+    "V61-ACH": {
+      "issue": 68,
+      "work": "v61-achievements",
+      "title": "成就图鉴 / Achievements / 実績図鑑",
+      "files": [
+        "sites-v23/app/page.tsx",
+        "sites-v23/app/achievement-logic.ts",
+        "sites-v23/app/achievements.tsx",
+        "tools/test_v61_achievements.mjs",
+        "docs/development/V61_ACHIEVEMENTS.md"
+      ],
+      "branch": "business/v61-achievements-20261221",
+      "base": "muse/v61-search-calendar-transition",
+      "start": "6d9439c1e8501139e8b760a8d3623e72bd823dff",
+      "head": "6d9439c1e8501139e8b760a8d3623e72bd823dff",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "needs": {},
+      "next": "在原成就页接入只读图鉴、筛选和下一步进度。保留原记录及结算规则。",
+      "proof": "尚未提交。",
+      "risk": "仅限虚构数据，待独立验证。"
+    },
+    "V61-UI": {
+      "issue": 69,
+      "work": "v61-polish",
+      "title": "界面美化 / Visual polish / 画面調整",
+      "files": [
+        "sites-v23/app/globals.css",
+        "tools/test_v61_polish.mjs",
+        "docs/development/V61_POLISH.md"
+      ],
+      "branch": "business/v61-polish-20261221",
+      "base": "muse/v61-search-calendar-transition",
+      "start": "6d9439c1e8501139e8b760a8d3623e72bd823dff",
+      "head": "6d9439c1e8501139e8b760a8d3623e72bd823dff",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "needs": {},
+      "next": "深蓝金色视觉细化，搜索、月历、任务大厅、成就和小屏适配，保留转场与动效开关。",
+      "proof": "尚未提交。",
+      "risk": "仅限虚构数据，待独立验证。"
     }
   },
   "history": [
@@ -1055,6 +1102,20 @@
       "accept",
       "52ead53f3b7cb3ceeb3e66063492194b0068f0ef",
       "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42#issuecomment-7903570835) 三文件正反向校验通过，撤销干净。"
+    ],
+    [
+      "V61-ACH",
+      "Business",
+      "claim",
+      "6d9439c1e8501139e8b760a8d3623e72bd823dff",
+      "在原成就页接入只读图鉴、筛选和下一步进度。保留原记录及结算规则。"
+    ],
+    [
+      "V61-UI",
+      "Business",
+      "claim",
+      "6d9439c1e8501139e8b760a8d3623e72bd823dff",
+      "深蓝金色视觉细化，搜索、月历、任务大厅、成就和小屏适配，保留转场与动效开关。"
     ]
   ]
 }

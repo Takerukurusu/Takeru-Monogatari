@@ -24,6 +24,8 @@
 | [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) | accepted | Business | `packages/h03` · `docs/development/H03.md` |
 | [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) | accepted | Business | `packages/h04` · `docs/development/H04.md` |
 | [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | accepted | Business | `packages/h05` · `docs/development/H05.md` |
+| [V61-ACH · #68](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68) | working | Business | `sites-v23/app/page.tsx` · `sites-v23/app/achievement-logic.ts` · `sites-v23/app/achievements.tsx` · `tools/test_v61_achievements.mjs` · `docs/development/V61_ACHIEVEMENTS.md` |
+| [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) | working | Business | `sites-v23/app/globals.css` · `tools/test_v61_polish.mjs` · `docs/development/V61_POLISH.md` |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 

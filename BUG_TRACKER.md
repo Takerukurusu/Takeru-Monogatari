@@ -22,5 +22,7 @@
 | [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) | 仅合成数据，无应用补丁。 | accepted | Muse |
 | [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) | 设备焦点与触摸仍待实测。 | accepted | Muse |
 | [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | 仅 G01/G07/G08。完整构建和真机待验。 | accepted | Muse |
+| [V61-ACH · #68](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68) | 仅限虚构数据，待独立验证。 | working | Muse |
+| [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) | 仅限虚构数据，待独立验证。 | working | Muse |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

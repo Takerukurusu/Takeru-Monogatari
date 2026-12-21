@@ -128,14 +128,26 @@
 - 10 项 G + 8 项 H03，三文件往返通过，另通过 13 项回归、6042 次历史对照及品牌检查。 Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42#issuecomment-7903570835) 三文件正反向校验通过，撤销干净。
 - 制作人 / Producer / 制作責任者 → 仅按已测范围验收。保持 #14，未批准合并或发布。
 
+## [V61-ACH · #68](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68) · working
+
+- muse/v61-search-calendar-transition @ `6d9439c1e8501139e8b760a8d3623e72bd823dff`
+- business/v61-achievements-20261221 @ `6d9439c1e8501139e8b760a8d3623e72bd823dff`
+- 尚未提交。
+- Business → 在原成就页接入只读图鉴、筛选和下一步进度。保留原记录及结算规则。
+
+## [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) · working
+
+- muse/v61-search-calendar-transition @ `6d9439c1e8501139e8b760a8d3623e72bd823dff`
+- business/v61-polish-20261221 @ `6d9439c1e8501139e8b760a8d3623e72bd823dff`
+- 尚未提交。
+- Business → 深蓝金色视觉细化，搜索、月历、任务大厅、成就和小屏适配，保留转场与动效开关。
+
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 
 ## 最近交接 / Recent handoffs / 最近の引継ぎ
 
 | ID | Actor | Action | SHA | Note |
 |---|---|---|---|---|
-| H02 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 模拟延迟、回执丢失和双击，防止未确认时盲重试。 |
-| H03 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 虚构数据复核经验、等级、余额、车费和油耗，记录异常及边界。 |
 | H04 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 检查返回、草稿和提交中误操作，补 UI 回归。 |
 | H05 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 从已验收 G 包组装独立 UI 补丁，验证组合、回退与排除范围。 |
 | H02 | Business | submit | 02e36ebe2c5809480521bd39cc9292200e7cb2af | 8/8 保存专项，另通过 13 项回归、6042 次历史对照及品牌检查。 |
@@ -154,3 +166,5 @@
 | H04 | Muse | accept | 0bef3d7ea9160a9c8b33c50a0866705a29305a58 | Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41#issuecomment-7903567226) 交互模拟 5/5，撤销干净。 |
 | H05 | Muse | review | 52ead53f3b7cb3ceeb3e66063492194b0068f0ef | Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42#issuecomment-7903570835) 三文件正反向校验通过，撤销干净。 |
 | H05 | Muse | accept | 52ead53f3b7cb3ceeb3e66063492194b0068f0ef | Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42#issuecomment-7903570835) 三文件正反向校验通过，撤销干净。 |
+| V61-ACH | Business | claim | 6d9439c1e8501139e8b760a8d3623e72bd823dff | 在原成就页接入只读图鉴、筛选和下一步进度。保留原记录及结算规则。 |
+| V61-UI | Business | claim | 6d9439c1e8501139e8b760a8d3623e72bd823dff | 深蓝金色视觉细化，搜索、月历、任务大厅、成就和小屏适配，保留转场与动效开关。 |

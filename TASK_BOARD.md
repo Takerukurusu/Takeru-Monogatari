@@ -22,5 +22,7 @@
 | [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) | P1 | 数值核对 / Calculation audit / 数値照合 | accepted | Business | 制作人 / Producer / 制作責任者 | [`2340604e3c`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/2340604e3c269492ea5b1fde8b37a48f5088f421) |
 | [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) | P1 | 交互检查 / Interaction audit / 操作検証 | accepted | Business | 制作人 / Producer / 制作責任者 | [`0bef3d7ea9`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/0bef3d7ea9160a9c8b33c50a0866705a29305a58) |
 | [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | P1 | 发布候选 / Release rehearsal / 公開候補 | accepted | Business | 制作人 / Producer / 制作責任者 | [`52ead53f3b`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/52ead53f3b7cb3ceeb3e66063492194b0068f0ef) |
+| [V61-ACH · #68](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68) | P1 | 成就图鉴 / Achievements / 実績図鑑 | working | Business | Business | [`6d9439c1e8`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/6d9439c1e8501139e8b760a8d3623e72bd823dff) |
+| [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) | P1 | 界面美化 / Visual polish / 画面調整 | working | Business | Business | [`6d9439c1e8`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/6d9439c1e8501139e8b760a8d3623e72bd823dff) |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
