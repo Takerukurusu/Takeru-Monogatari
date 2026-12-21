@@ -33,6 +33,7 @@
 import {
   bike,
   effective,
+  maintenance,
   recurring,
   restore,
   seed,
@@ -41,6 +42,7 @@ import {
   type Task,
 } from "./data"
 import type { FinanceInput } from "./finance-logic"
+import type { GarageInput } from "./garage-logic"
 import type { LevelInput } from "./level-logic"
 import type { WeeklyInput } from "./weekly-logic"
 import type { ModuleData } from "./modules"
@@ -172,6 +174,42 @@ export function financeData(
     }))
     .sort((a, c) => a.date.localeCompare(c.date))
   return { flows }
+}
+
+// 6.2 garage outlook input, same real-records-only contract.
+// Odometer/oil figures come from bike() itself and the maintenance
+// summary from maintenance(), never recomputed differently here;
+// entries are bike().entries (section 7, not archived) reduced to
+// the numeric fields only, titles/notes never leave this function.
+export function garageData(
+  all: Task[],
+  log: EventRow[],
+): GarageInput | undefined {
+  if (!log.length) return undefined
+  const b = bike(all)
+  const checks = maintenance(all)
+  const lefts = checks
+    .map((c) => c.left)
+    .filter((v): v is number => v !== null && Number.isFinite(v))
+  const dues = checks
+    .map((c) => c.days)
+    .filter((v): v is number => v !== null && Number.isFinite(v))
+  return {
+    km: b.km,
+    oilKm: b.oil,
+    oilDueKm: b.due,
+    entries: b.entries.map((t) => ({
+      date: t.date,
+      kind: t.kind,
+      km: t.km,
+      cost: t.cost,
+      litres: t.litres,
+      full: t.full,
+    })),
+    maintAlerts: checks.filter((c) => c.alert).length,
+    maintNearestLeftKm: lefts.length ? Math.min(...lefts) : null,
+    maintNearestDueDays: dues.length ? Math.min(...dues) : null,
+  }
 }
 
 // Latest real backup day from GET /api?backups=1 ([{day, rev}], the

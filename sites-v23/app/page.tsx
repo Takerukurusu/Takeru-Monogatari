@@ -19,10 +19,11 @@ import {Garage} from "./garage"
 import {ModulePanel} from "./modules"
 import {GlobalSearch,MonthCalendar} from "./search-calendar"
 import {AchievementHall} from "./achievements"
-import {moduleData,latestBackupDay,weeklyData,levelData,financeData} from "./module-adapter"
+import {moduleData,latestBackupDay,weeklyData,levelData,financeData,garageData} from "./module-adapter"
 import {WeeklyReview} from "./weekly-review"
 import {LevelOutlook} from "./level-outlook"
 import {FinanceOutlook} from "./finance-outlook"
+import {GarageOutlook} from "./garage-outlook"
 const icons=[Swords,Swords,UserRound,Backpack,Trophy,BookMarked,Bike,Settings,History,Music,Users,Compass,CalendarDays,Save,BookMarked]
 function fieldLabel(key:keyof Task,ja:boolean,study:boolean){
  const labels:Record<keyof Task,[string,string]>={
@@ -114,6 +115,7 @@ const panelData=useMemo(()=>ready?moduleData(all,log,backupDay):undefined,[all,l
 const weekly=useMemo(()=>ready?weeklyData(all,log):undefined,[all,log,ready])
 const level=useMemo(()=>ready?levelData(all,log):undefined,[all,log,ready])
 const finance=useMemo(()=>ready?financeData(all,log):undefined,[all,log,ready])
+const garageOutlookData=useMemo(()=>ready?garageData(all,log):undefined,[all,log,ready])
 const suit=outfit(opts.wear,+today.slice(5,7))
 useEffect(()=>{if(!opts.amb&&!opts.motor)return;const start=()=>wake();window.addEventListener("pointerup",start);return()=>window.removeEventListener("pointerup",start)},[opts.amb,opts.motor])
 const delta=(s:string)=>(Date.parse(s)-Date.parse(today))/86400000,soon=(d:string)=>delta(d)>=0&&delta(d)<=7
@@ -345,7 +347,7 @@ if(!ready)return <main className="deck"><section role="status" aria-busy={!warn&
 const back=view===6||view===7||view===13||view<=5?0:5
 return <div onTouchCancel={()=>{gesture.current=null}} onTouchStart={e=>{gesture.current=null;if(quick||search||busy||e.touches.length!==1||(e.target as HTMLElement).closest("input,textarea,select"))return;const {clientX:x,clientY:y}=e.touches[0];const dlg=!!(edit||report);if(dlg&&(!(e.target as HTMLElement).closest("dialog h3")||modal.current?.scrollTop))return;if(dlg||x<36)gesture.current={x,y,dialog:dlg}}} onTouchEnd={e=>{const start=gesture.current;gesture.current=null;if(!start||e.touches.length||!e.changedTouches.length||busy||quick||search)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(start.dialog&&dy>80&&dy>Math.abs(dx)*1.4)close();else if(!start.dialog&&view&&dx>88&&dx>Math.abs(dy)*1.6)returnPage()}} onClickCapture={e=>{if(opts.amb||opts.motor)wake();if(opts.sound&&(e.target as Element).closest("button,summary"))tap(opts.volume,(e.target as Element).closest("summary")?450:180)}}>
 {!view?home():<main key={view} className={"deck deck"+view+(opts.motion?(dir>0?" slideFwd":dir<0?" slideBack":""):"")}><div className="bar"><button onClick={returnPage}><ChevronLeft/>{back?menu[5]:l("返回","戻る")}</button><strong>{view===3&&<Kitty index={2}/>}{view===8&&<Kitty index={3}/>}{menu[view]}{study&&<small>{readings[view]}</small>}</strong><button className="barSearch" aria-label={l("全局搜索","全体検索")} onClick={()=>SearchOpen(true)}><Search/></button><button aria-label={sub>=0?l("新增","追加"):menu[0]} onClick={()=>sub>=0?add():go(0)}>{sub>=0?<Plus/>:<House/>}</button></div>
-{view===14?<><Chronicle {...props} save={save} exp={exp} initial={4}/><Memoir {...props}/></>:view===1?quests():view===6?<Garage arrival={arrival} suit={garageRide?RIDING_OUTFIT:suit} motor={opts.motor} all={all} l={l} ja={ja} edit={open} add={add} service={<Service {...props}/>} extras={<GarageExtras {...props}/>}/>:view===7?settings():view===8?history():view===11?<Explore key={at("r2-8").next} l={l} record={at("r2-8")} save={ids=>{const note="中国大陆、台湾、澳大利亚维州。日本 "+ids.length+" / 47 · "+ids.map(i=>cnPrefs[i]).join("、"),jNote="中国本土・台湾・豪州ビクトリア州。日本 "+ids.length+" / 47 · "+ids.map(i=>prefs[i]).join("、");save([{...at("r2-8"),next:ids.join(),note,jNote},{...at("r3-4"),note,jNote}])}}/>:view===12?annual():view===13?slot():book()}
+{view===14?<><Chronicle {...props} save={save} exp={exp} initial={4}/><Memoir {...props}/></>:view===1?quests():view===6?<><GarageOutlook ja={ja} today={today} data={garageOutlookData}/><Garage arrival={arrival} suit={garageRide?RIDING_OUTFIT:suit} motor={opts.motor} all={all} l={l} ja={ja} edit={open} add={add} service={<Service {...props}/>} extras={<GarageExtras {...props}/>}/></>:view===7?settings():view===8?history():view===11?<Explore key={at("r2-8").next} l={l} record={at("r2-8")} save={ids=>{const note="中国大陆、台湾、澳大利亚维州。日本 "+ids.length+" / 47 · "+ids.map(i=>cnPrefs[i]).join("、"),jNote="中国本土・台湾・豪州ビクトリア州。日本 "+ids.length+" / 47 · "+ids.map(i=>prefs[i]).join("、");save([{...at("r2-8"),next:ids.join(),note,jNote},{...at("r3-4"),note,jNote}])}}/>:view===12?annual():view===13?slot():book()}
 {!selected.length&&<nav>{[0,1,6,2,5].map(i=><button className={view===i?"on":""} key={i} onClick={()=>go(i)}><Emblem i={i}/>{l(["主界面","任务","角色","","","档案","车库"][i],["ホーム","クエスト","キャラ","","","記録","バイク"][i])}</button>)}</nav>}</main>}
 {selected.length>0&&<div className="batch"><button onClick={()=>P([])}>{l("取消","取消")}</button><button className="gold" onClick={()=>{H("");lock.current=true;Y(true)}}>{l("确认完成","クリア確認")} · {selected.length}</button></div>}
 {undo&&log.length===undo.rev&&!edit&&!report&&!toast&&!rewardFx&&<button className="reverseNow" onClick={reverseLatest}>{l("撤销本次保存","直前の保存を取消")}</button>}
