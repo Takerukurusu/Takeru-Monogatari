@@ -47,3 +47,33 @@ const log=[{task:{id:'mock-a',status:2,kind:0,section:0},stamp:'2000-01-01T12:00
  const [a,b]=await Promise.all([api.checkpoint('owner',log),api.checkpoint('owner',log)])
  assert.equal(a,'2000-01-01');assert.equal(b,'2000-01-01');assert.equal(rows.size,1)}
 console.log('PASS store mock (checkpoint, verifyDay corrupt/missing, concurrency)')
+// Independently readable v1 objects and inline rows remain supported.
+{
+ const {api,rows,objects}=makeWorld(),day='2000-01-01'
+ await api.checkpoint('owner',log)
+ const row=rows.values().next().value,original=row.body
+ const {snapshotKey,check}=JSON.parse(original)
+ assert.ok(check)
+ const verify=()=>api.verifyDay('owner',day)
+ for(const broken of [{snapshotKey,version:2},{snapshotKey,check},{snapshotKey,version:3,check},{snapshotKey,version:2,check:'wrong'}]){
+  row.body=JSON.stringify(broken);await assert.rejects(verify,/storage/)
+ }
+ row.body=original
+ for(const field of ['day','rev','owner']){
+  const value=row[field];row[field]=field==='rev'?2:'other'
+  await assert.rejects(verify,/storage/);row[field]=value
+ }
+ row.body=JSON.stringify({snapshotKey});assert.equal((await verify()).length,1)
+ row.body=JSON.stringify(log);assert.equal((await verify()).length,1)
+ row.body=JSON.stringify([...log,...log]);await assert.rejects(verify,/storage/)
+ row.body=original;objects.set(snapshotKey,'[]');await assert.rejects(verify,/storage/)
+}
+{
+ const {api,rows}=makeWorld()
+ const candidates=Array.from({length:16},(_,i)=>[{...log[0],task:{...log[0].task,id:'mock-'+i}}])
+ const days=await Promise.all(candidates.map(x=>api.checkpoint('owner',x)))
+ assert.equal(rows.size,1);assert.equal(new Set(days).size,1)
+ const winner=await api.verifyDay('owner',days[0])
+ assert.ok(candidates.some(x=>JSON.stringify(x)===JSON.stringify(winner)))
+}
+console.log('PASS v2 metadata, legacy rows, immutable object, duplicate award, 16 competing checkpoints')

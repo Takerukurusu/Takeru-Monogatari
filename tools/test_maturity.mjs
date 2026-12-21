@@ -25,7 +25,7 @@ function world(initial=[],seed=[]){
  const eq=(k,v)=>r=>r[k]===v,gt=(k,v)=>r=>r[k]>v,and=(...p)=>r=>p.every(f=>f(r))
  let failBatch=false,loseResponse=false
  const db={select:()=>({from(table){const source=table===columns?rows:[...backups.values()];return {where:filter=>({orderBy:async()=>source.filter(filter).sort((a,b)=>a.rev-b.rev),get:async()=>source.find(filter)})}}}),
-  insert(table){return {values:value=>({value,onConflictDoNothing:()=>({returning:async()=>{if(rows.some(r=>r.owner===value.owner&&r.rev===value.rev))return [];rows.push(value);return [{rev:value.rev}]}})})}},
+  insert(table){return {values:value=>({value,onConflictDoNothing:()=>({returning:async()=>{if(rows.some(r=>r.owner===value.owner&&r.rev===value.rev))return [];rows.push(value);return [{...value}]}})})}},
   async batch(batch){if(failBatch)throw Error("fixture failure");if(batch.some(x=>rows.some(r=>r.owner===x.value.owner&&r.rev===x.value.rev)))throw Error("unique");rows.push(...batch.map(x=>x.value));if(loseResponse)throw Error("lost response")}}
  const ctx={blank,seed,privateInfo:()=>({initialXp:0}),crypto,events:columns,backups:{...columns},eq,gt,and,getDb:()=>db,
   schema:{parse:t=>{if(!/^[a-z0-9-]{1,50}$/.test(t.id))throw Error("invalid");return t}},

@@ -92,7 +92,9 @@ export async function checkpoint(owner:string,log:EventRow[]){
  const db=getDb(),day=tokyo(),rev=log.length
  const last=await db.select({rev:backups.rev}).from(backups).where(and(eq(backups.owner,owner),eq(backups.day,day))).get()
  if(last){await verifyDay(owner,day);return day}
- const body=JSON.stringify({snapshotKey:await putSnapshot(owner,effective(log))})
+ const snapshotKey=await putSnapshot(owner,effective(log))
+ // Backward readable. Binds the row to its immutable object against accidental swaps.
+ const body=JSON.stringify({snapshotKey,version:2,check:await hash([owner,day,rev,snapshotKey])})
  await db.insert(backups).values({owner,day,rev,body}).onConflictDoNothing()
  // Verify the actual daily winner, including a concurrent insert.
  await verifyDay(owner,day)
@@ -105,7 +107,14 @@ export async function verifyDay(owner:string,day:string){
  const row=await getDb().select().from(backups).where(and(eq(backups.owner,owner),eq(backups.day,day))).get()
  if(!row)throw Error("storage")
  try{
+  if(row.owner!==owner||row.day!==day||!Number.isSafeInteger(row.rev)||row.rev<0)throw Error()
   const raw=JSON.parse(row.body)
+  if(!Array.isArray(raw)){
+   if(!raw||typeof raw.snapshotKey!=="string")throw Error()
+   if("version" in raw||"check" in raw){
+    if(raw.version!==2||raw.check!==await hash([owner,day,row.rev,raw.snapshotKey]))throw Error()
+   }
+  }
   const snap=Array.isArray(raw)?raw:await getSnapshot(owner,raw.snapshotKey)
   // Semantic check: a structurally valid but corrupt snapshot must not pass.
   const awards=[0,10,30,80,200,500,2000]
@@ -115,6 +124,11 @@ export async function verifyDay(owner:string,day:string){
    &&(e.task.status===undefined||Number.isInteger(e.task.status)&&e.task.status>=0&&e.task.status<=3)
    &&(e.task.kind===undefined||Number.isInteger(e.task.kind)&&e.task.kind>=0&&e.task.kind<=7)
    &&(e.task.section===undefined||Number.isInteger(e.task.section)&&e.task.section>=0&&e.task.section<=16)))throw Error()
+  const paid=new Set<string>()
+  for(const e of snap)if(e.award){
+   if(paid.has(e.task.id))throw Error()
+   paid.add(e.task.id)
+  }
   return snap as EventRow[]
  }catch{throw Error("storage")}
 }
@@ -165,8 +179,16 @@ export async function recover(owner:string,rev:number,op:string,source:unknown){
  const stamp=new Date().toISOString()
  const body=JSON.stringify({...blank,id:"restore-"+(rev+1),section:14,title,jTitle,note:"EXP "+current.exp+" → "+target.exp,date:tokyo(),snapshotKey:await putSnapshot(owner,snap),beforeSnapshotKey})
 
- let inserted=false
- try{inserted=(await getDb().insert(events).values({owner,rev:rev+1,stamp,body}).onConflictDoNothing().returning({rev:events.rev})).length>0}catch{throw Error("storage")}
- if(!inserted)throw Error("conflict")
- const a=await read(owner);await checkpoint(owner,a).catch(()=>{});return a
+ // RETURNING verifies our own row without a second D1 query or a latest-row race.
+ let committed
+ try{
+  const rows=await getDb().insert(events).values({owner,rev:rev+1,stamp,body}).onConflictDoNothing()
+   .returning({rev:events.rev,owner:events.owner,stamp:events.stamp,body:events.body})
+  committed=rows[0]
+ }catch{throw Error("storage")}
+ if(!committed)throw Error("conflict")
+ if(committed.owner!==owner||committed.rev!==rev+1||committed.stamp!==stamp||committed.body!==body)throw Error("storage")
+ const a=await read(owner)
+ if(a.length<=rev||!a[rev]?.protected||a[rev].stamp!==stamp)throw Error("storage")
+ await checkpoint(owner,a).catch(()=>{});return a
 }

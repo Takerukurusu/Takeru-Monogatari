@@ -30,9 +30,9 @@ corruptRead=true;assert.equal((await post()).status,503)
 console.log('PASS vehicle handler: auth, absent/invalid/mismatched length, streamed limit, JPEG markers, readback')
 const store=source('store.ts'),recover=store.slice(store.indexOf('export async function recover'))
 const current=[{task:{id:'mock-a'},stamp:'2000-01-01T00:00:00Z'},{task:{id:'mock-b'},stamp:'2000-01-02T00:00:00Z'}]
-let rows=[],objects=new Map(),failWrite=false,conflict=false,reads=0
+let rows=[],objects=new Map(),failWrite=false,conflict=false,badReturn=false,reads=0
 const replay=async()=>reads++?current.concat(rows.map(r=>({task:{section:14},stamp:r.stamp,protected:true}))):current
-const mockDb={select:()=>({from:()=>({where:()=>({get:async()=>rows.at(-1)})})}),insert:()=>({values:r=>({onConflictDoNothing:()=>({returning:async()=>{if(conflict)return [];rows.push(r);return [{rev:r.rev}]}})})})}
+const mockDb={select:()=>({from:()=>({where:()=>({get:async()=>rows.at(-1)})})}),insert:()=>({values:r=>({onConflictDoNothing:()=>({returning:async()=>{if(conflict)return [];rows.push(r);return [badReturn?{...r,body:"inconsistent"}:r]}})})})}
 const restore=()=>({all:[],exp:0,sp:0})
 const restoreFn=run(recover,{read:replay,restore,spent:()=>[],effective:a=>a,tokyo:()=>'2000-01-02',blank:{},checkpoint:async()=>{throw Error('storage')},
  putSnapshot:async(owner,snap)=>{if(failWrite)throw Error('storage');const key=owner+'/'+JSON.stringify(snap);objects.set(key,snap);return key},
@@ -63,3 +63,12 @@ assert.equal(response.status,200)
 const list=await response.json()
 assert.equal(list[0].state,'unavailable');assert.equal(list[1].state,'verified');assert.equal(list[7].state,'unchecked');assert.equal(verified,7)
 console.log('PASS partial daily list: broken newest, valid older, bounded verification')
+// A successful insert followed by inconsistent readback must not report success.
+conflict=false
+const previous=rows.length
+badReturn=true
+await assert.rejects(restoreFn('mock',4,'version',1),/storage/)
+assert.equal(rows.length,previous+1)
+await assert.rejects(restoreFn('mock',4,'version',1),/conflict/)
+assert.equal(rows.length,previous+1)
+console.log('PASS ambiguous restore outcome and stale retry')
