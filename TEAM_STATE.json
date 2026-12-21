@@ -254,6 +254,104 @@
       "proof": "13/13 Node 含 5 项图鉴测试，Chromium 缺失，浏览器待验",
       "next": "Muse · 复验 E 接口，运行 smoke.py 验证三语及键盘。 docs/development/F04.md",
       "risk": "仅隔离研发，未独立验收，禁止发布。"
+    },
+    "G01": {
+      "work": "g01-v26",
+      "title": "关联支出未保存提醒 / Unsaved link / 未保存の連携",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "base": "release/v25-ui-batch1-20261221",
+      "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "branch": "business/g01-v26-20261221",
+      "head": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "needs": {},
+      "files": [
+        "packages/g01",
+        "docs/development/G01.md"
+      ],
+      "impact": [
+        "app/page.tsx"
+      ],
+      "proof": "尚未交付",
+      "next": "核对仅切换车辆关联后的关闭、离开和重新核对状态。",
+      "risk": "仅限隔离测试",
+      "issue": 34
+    },
+    "G02": {
+      "work": "g02-v26",
+      "title": "移动编辑框 / Mobile editor / モバイル編集",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "base": "release/v25-ui-batch1-20261221",
+      "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "branch": "business/g02-v26-20261221",
+      "head": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "needs": {},
+      "files": [
+        "packages/g02",
+        "docs/development/G02.md"
+      ],
+      "impact": [
+        "app/page.tsx",
+        "app/globals.css"
+      ],
+      "proof": "尚未交付",
+      "next": "键盘遮挡、焦点回滚、缩放和卸载测试。",
+      "risk": "仅限隔离测试",
+      "issue": 35
+    },
+    "G07": {
+      "work": "g07-v26",
+      "title": "车库列表性能 / Garage lookup / 給油履歴の高速化",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "base": "release/v25-ui-batch1-20261221",
+      "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "branch": "business/g07-v26-20261221",
+      "head": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "needs": {},
+      "files": [
+        "packages/g07",
+        "docs/development/G07.md"
+      ],
+      "impact": [
+        "app/garage.tsx"
+      ],
+      "proof": "尚未交付",
+      "next": "消除逐行线性定位，保持列表顺序和油耗结果。",
+      "risk": "仅限隔离测试",
+      "issue": 36
+    },
+    "G08": {
+      "work": "g08-v26",
+      "title": "界面语言一致性 / UI labels / 表示言語",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "base": "release/v25-ui-batch1-20261221",
+      "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "branch": "business/g08-v26-20261221",
+      "head": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "needs": {},
+      "files": [
+        "packages/g08",
+        "docs/development/G08.md"
+      ],
+      "impact": [
+        "app/page.tsx",
+        "app/Street.tsx"
+      ],
+      "proof": "尚未交付",
+      "next": "核对中文、日语、日中模式的按钮与辅助标签。",
+      "risk": "仅限隔离测试",
+      "issue": 37
     }
   },
   "history": [
@@ -368,6 +466,34 @@
       "submit",
       "36c5dd4e5a52a820bcf525ebfb3f83b3a24c353d",
       "13/13 Node 含 5 项图鉴测试，Chromium 缺失，浏览器待验"
+    ],
+    [
+      "G01",
+      "Business",
+      "claim",
+      "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "核对仅切换车辆关联后的关闭、离开和重新核对状态。"
+    ],
+    [
+      "G02",
+      "Business",
+      "claim",
+      "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "键盘遮挡、焦点回滚、缩放和卸载测试。"
+    ],
+    [
+      "G07",
+      "Business",
+      "claim",
+      "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "消除逐行线性定位，保持列表顺序和油耗结果。"
+    ],
+    [
+      "G08",
+      "Business",
+      "claim",
+      "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "核对中文、日语、日中模式的按钮与辅助标签。"
     ]
   ]
 }

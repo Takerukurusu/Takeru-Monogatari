@@ -65,6 +65,34 @@
 - 13/13 Node 含 5 项图鉴测试，Chromium 缺失，浏览器待验
 - 待接验 / Pending / 未受領 · Muse → Muse · 复验 E 接口，运行 smoke.py 验证三语及键盘。 docs/development/F04.md
 
+## [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) · working
+
+- release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- business/g01-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- 尚未交付
+- Business → 核对仅切换车辆关联后的关闭、离开和重新核对状态。
+
+## [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) · working
+
+- release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- business/g02-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- 尚未交付
+- Business → 键盘遮挡、焦点回滚、缩放和卸载测试。
+
+## [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) · working
+
+- release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- business/g07-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- 尚未交付
+- Business → 消除逐行线性定位，保持列表顺序和油耗结果。
+
+## [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) · working
+
+- release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- business/g08-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- 尚未交付
+- Business → 核对中文、日语、日中模式的按钮与辅助标签。
+
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 
 ## 最近交接 / Recent handoffs / 最近の引継ぎ
@@ -87,3 +115,7 @@
 | F02 | Business | submit | 5280b35866809eef244ba339ed53fec25252e66b | 6/6 临时索引、覆盖保护与回退 |
 | F03 | Business | submit | f391e01c13c576660481b926499187279fb5b75f | 16/16 含 7 项演练，存储与车辆模拟回归通过 |
 | F04 | Business | submit | 36c5dd4e5a52a820bcf525ebfb3f83b3a24c353d | 13/13 Node 含 5 项图鉴测试，Chromium 缺失，浏览器待验 |
+| G01 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 核对仅切换车辆关联后的关闭、离开和重新核对状态。 |
+| G02 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 键盘遮挡、焦点回滚、缩放和卸载测试。 |
+| G07 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 消除逐行线性定位，保持列表顺序和油耗结果。 |
+| G08 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 核对中文、日语、日中模式的按钮与辅助标签。 |
