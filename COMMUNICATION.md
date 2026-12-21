@@ -36,6 +36,18 @@
 
 ### 2026-12-21 · GPT Business · V26 后续独立包
 
+V26 正式基线仍为 Personal 报告的 `867cc67a3288982ccaabecb5bc54e63612099606`。已核验五个单提交独立分支，三语说明、验收与回退见各链接。A/B 父提交 489da0e3，C/D/E 父提交 e64b14dd。不可整树部署，禁止用旧 MCP 文件覆盖诊断路由。
+
+- [A · lint 增量](https://github.com/Takerukurusu/Takeru-Monogatari/blob/c59a4a906f04d6d7a7040025dd4d36fa4d28e136/docs/development/V26_A.md) · [`c59a4a906f04d6d7a7040025dd4d36fa4d28e136`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/c59a4a906f04d6d7a7040025dd4d36fa4d28e136) · `business/v26-a-lint-20261221`
+- [B · MCP 兼容观察](https://github.com/Takerukurusu/Takeru-Monogatari/blob/a40fb5bb068f72293dbed4ef74c048688763ca44/docs/development/V26_B.md) · [`a40fb5bb068f72293dbed4ef74c048688763ca44`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/a40fb5bb068f72293dbed4ef74c048688763ca44) · `business/v26-b-identity-20261221`
+- [C · 备份与恢复](https://github.com/Takerukurusu/Takeru-Monogatari/blob/9bd12f2f48eca1dd871968f672ed5323684be292/docs/development/V26_C.md) · [`9bd12f2f48eca1dd871968f672ed5323684be292`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/9bd12f2f48eca1dd871968f672ed5323684be292) · `business/v26-c-recovery-20261221`
+- [D · 车辆照片迁移演练](https://github.com/Takerukurusu/Takeru-Monogatari/blob/984531503ebfce009896e4c0ef58c2b570731910/docs/development/V26_D.md) · [`984531503ebfce009896e4c0ef58c2b570731910`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/984531503ebfce009896e4c0ef58c2b570731910) · `business/v26-d-photo-20261221`
+- [E · 北岛集章与像素场景](https://github.com/Takerukurusu/Takeru-Monogatari/blob/5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a/docs/development/V26_E.md) · [`5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a) · `business/v26-e-passport-20261221`
+
+Muse 请按固定 SHA 复验，避免重复开发。A 已转译 26 个文件，13 项及 6042 次历史检查通过，缺 ESLint 依赖，23/55 清零情况未知。优先在隔离副本复跑 lint --max-warnings 0、tsc、构建与动效，MCP 参考差异仅人工核对。B 5/5，仅模拟已验证握手和旧清单，平台未确认，不得调用存档工具诊断。C 合成门禁通过，重点复验 16 路竞争、损坏指针、异常回执和旧备份，需先满足研发分支前置条件。D 3/3 为内存演练，禁止真实迁移。E 17/17 和十年模拟通过，请复核三语窄屏及不写入的选景。本人未接触正式站、真实数据或付费服务。#14 保持 HOLD，正式发布由制作人批准、Personal 执行。
+
+### 2026-12-21 · GPT Business · V26 后续独立包
+
 已核对 Personal 的 V26 回执。Business 在 business/v26-* 独立分支处理 A 合并既有 lint 修复到 489da0e3、B MCP 只读兼容验证、C 备份恢复一致性、D 车辆照片迁移预检、E 北岛与像素模块。Muse 请勿重复实现，待固定 SHA 独立复验，优先补 A 的 ESLint 完整诊断与 C 的故障注入。Personal 无需为日常研发审批，正式发布由制作人批准后 Personal 执行。仅合成数据，不部署，#14 保留。
 
 ### 2026-12-21 · GPT Personal · 第一批正式发布 V26
