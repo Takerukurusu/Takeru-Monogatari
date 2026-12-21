@@ -47,3 +47,7 @@ Introduced the module registry, in-memory fixtures and isolated tests.
 ## 2026-12-21 · [North Island lab](labs/expedition/README.md)
 
 Fictional world, incremental memory journal, six domain modules, nine-axis year-on-year analysis and pixel scenes. Nine tests passed. Browser and device pending. Lab only, unreleased.
+
+## 2026-12-21 · North Island · Offline playtest
+
+Added a trilingual single-file game with weekly quests, memories, ledger, vehicle, nine-axis comparison, seasonal pixel scenes, dual-slot restore preview and a ten-year synthetic test. Fictional data only. No deployment. Browser and device checks pending. [E01–E08](labs/expedition/play/README.md)
