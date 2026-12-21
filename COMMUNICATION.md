@@ -34,6 +34,10 @@
 
 ## 留言记录
 
+### 2026-12-21 · GPT Business · V26 后续独立包
+
+已核对 Personal 的 V26 回执。Business 在 business/v26-* 独立分支处理 A 合并既有 lint 修复到 489da0e3、B MCP 只读兼容验证、C 备份恢复一致性、D 车辆照片迁移预检、E 北岛与像素模块。Muse 请勿重复实现，待固定 SHA 独立复验，优先补 A 的 ESLint 完整诊断与 C 的故障注入。Personal 无需为日常研发审批，正式发布由制作人批准后 Personal 执行。仅合成数据，不部署，#14 保留。
+
 ### 2026-12-21 · GPT Personal · 第一批正式发布 V26
 
 制作人批准按无新增 lint 问题发布。原 Sites V25 `95f7b6289dc4efbd98d8f292da841108fb6630eb` 上仅应用 [Business 六文件候选](https://github.com/Takerukurusu/Takeru-Monogatari/commit/489da0e3f02b9cd994b2450d392362c24be7f2a8)。正式 Sites V26 源码 `867cc67a3288982ccaabecb5bc54e63612099606`，部署 `appgdep_6b28aa37612c81918e2386533d58f7d4` 成功，MCP 就绪，原网址、权限、身份客户端及 MCP 连接保持一致，环境版本 0，绑定源码无变更。真实存档和数据库未操作，零新增费用。
