@@ -30,16 +30,20 @@
 // Returns undefined when the log is empty (not loaded yet / no real
 // events), so the panel stays hidden instead of showing seed-only figures.
 // Caller contract: pass `all`/`log` only after a successful real load.
-import { bike, effective, tokyo, type EventRow, type Task } from "./data"
+import { bike, effective, seed, tokyo, type EventRow, type Task } from "./data"
+import type { WeeklyInput } from "./weekly-logic"
 import type { ModuleData } from "./modules"
 
 const validDay = (d: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(d) &&
   new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d
 
-export function completionDays(log: EventRow[]): string[] {
+// Each transition into 已完成 (section 0, kind !== 7), one entry per
+// completion; a recurring quest completing in a new period counts again,
+// later edits of an already-completed quest do not.
+export function completionEvents(log: EventRow[]): { day: string }[] {
   const prev = new Map<string, Task>()
-  const days = new Set<string>()
+  const out: { day: string }[] = []
   for (const e of effective(log)) {
     const t = e.task
     const old = prev.get(t.id)
@@ -48,9 +52,50 @@ export function completionDays(log: EventRow[]): string[] {
     const day = t.period || tokyo(Date.parse(e.stamp))
     if (!validDay(day)) continue
     if (old?.status === 2 && (old.period || "") === (t.period || "")) continue
-    days.add(day)
+    out.push({ day })
   }
-  return [...days].sort()
+  return out
+}
+
+export function completionDays(log: EventRow[]): string[] {
+  return [...new Set(completionEvents(log).map((c) => c.day))].sort()
+}
+
+// Expense rows shared by the module panel and the weekly review:
+// section 10, kind 7, archived excluded except still-linked garage rows.
+function expenseRows(all: Task[]): { date: string; amount: number }[] {
+  return all
+    .filter(
+      (t) =>
+        t.section === 10 &&
+        t.kind === 7 &&
+        (!t.arch || (t.id.startsWith("linked-") && t.code !== "detached")) &&
+        validDay(t.date) &&
+        Number.isFinite(t.cost),
+    )
+    .map((t) => ({ date: t.date, amount: t.cost }))
+    .sort((a, c) => a.date.localeCompare(c.date))
+}
+
+// 6.2 weekly review input, same real-records-only contract as moduleData.
+// EXP mirrors restore(): seed-completed quests are pre-paid and only the
+// first award per quest counts, attributed to that award's Tokyo day.
+export function weeklyData(
+  all: Task[],
+  log: EventRow[],
+): WeeklyInput | undefined {
+  if (!log.length) return undefined
+  const paid = new Set(
+    seed.filter((t) => !t.section && t.status === 2).map((t) => t.id),
+  )
+  const exp: { day: string; amount: number }[] = []
+  for (const e of effective(log)) {
+    if (!e.award || e.award <= 0 || paid.has(e.task.id)) continue
+    paid.add(e.task.id)
+    const day = tokyo(Date.parse(e.stamp))
+    if (validDay(day)) exp.push({ day, amount: e.award })
+  }
+  return { completions: completionEvents(log), exp, expenses: expenseRows(all) }
 }
 
 // Latest real backup day from GET /api?backups=1 ([{day, rev}], the
@@ -73,17 +118,7 @@ export function moduleData(
 ): ModuleData | undefined {
   if (!log.length) return undefined
   const b = bike(all)
-  const expenses = all
-    .filter(
-      (t) =>
-        t.section === 10 &&
-        t.kind === 7 &&
-        (!t.arch || (t.id.startsWith("linked-") && t.code !== "detached")) &&
-        validDay(t.date) &&
-        Number.isFinite(t.cost),
-    )
-    .map((t) => ({ date: t.date, amount: t.cost }))
-    .sort((a, c) => a.date.localeCompare(c.date))
+  const expenses = expenseRows(all)
   const reminders = all.flatMap((t) => {
     if (t.section || t.arch || t.status === 2 || t.kind === 7) return []
     const date = validDay(t.due) ? t.due : validDay(t.date) ? t.date : null
@@ -102,3 +137,4 @@ export function moduleData(
         : null,
   }
 }
+
