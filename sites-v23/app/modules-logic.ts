@@ -23,6 +23,10 @@ export type PanelView = {
     daysLeft: number
     level: "overdue" | "today" | "soon"
   })[]
+  // Urgent counts for the collapsed panel button: a reminder hidden
+  // behind a default-closed panel reminds nobody. Counted before the
+  // 5-item display cap, so 8 overdue quests badge as 8, not 5.
+  alerts: { overdue: number; today: number; total: number }
 }
 const DAY = 864e5
 // Calendar date (YYYY-MM-DD) in Asia/Tokyo for an instant. en-CA gives
@@ -89,7 +93,7 @@ export function panelView(data: ModuleData, now: Date): PanelView {
   // Due reminders: overdue, today, or within 7 Tokyo days, soonest
   // first, at most 5. Invalid dates and empty titles never render;
   // far-future quests stay out so the panel remains a nudge, not a list.
-  const reminders = (Array.isArray(data.reminders) ? data.reminders : [])
+  const due = (Array.isArray(data.reminders) ? data.reminders : [])
     .flatMap((r) => {
       const n = r && typeof r.title === "string" && r.title.trim() ? dayNum(r.date) : null
       if (n === null || todayNum === null) return []
@@ -105,27 +109,41 @@ export function panelView(data: ModuleData, now: Date): PanelView {
       }]
     })
     .sort((a, b) => a.daysLeft - b.daysLeft || a.title.localeCompare(b.title))
-    .slice(0, 5)
+  const maintenance: PanelView["maintenance"] =
+    kmLeft === null
+      ? "unknown"
+      : kmLeft < 0
+        ? "overdue"
+        : kmLeft <= 200
+          ? "due-soon"
+          : "ok"
+  const backup: PanelView["backup"] =
+    backupAgeDays === null || backupAgeDays < 0
+      ? "unknown"
+      : backupAgeDays > 7
+        ? "stale"
+        : "fresh"
+  const overdue = due.filter((r) => r.level === "overdue").length
+  const dueToday = due.filter((r) => r.level === "today").length
   return {
-    reminders,
+    reminders: due.slice(0, 5),
+    // "soon" (1-7 days) does not badge: only things already late or
+    // due today, plus overdue maintenance and a stale backup.
+    alerts: {
+      overdue,
+      today: dueToday,
+      total:
+        overdue +
+        dueToday +
+        (maintenance === "overdue" ? 1 : 0) +
+        (backup === "stale" ? 1 : 0),
+    },
     month,
     monthExpense,
     streakDays: streakDays(data.dates, today),
     kmLeft,
-    maintenance:
-      kmLeft === null
-        ? "unknown"
-        : kmLeft < 0
-          ? "overdue"
-          : kmLeft <= 200
-            ? "due-soon"
-            : "ok",
+    maintenance,
     backupAgeDays,
-    backup:
-      backupAgeDays === null || backupAgeDays < 0
-        ? "unknown"
-        : backupAgeDays > 7
-          ? "stale"
-          : "fresh",
+    backup,
   }
 }

@@ -18,13 +18,27 @@ export function ModulePanel({
   const [privacy, setPrivacy] = useState(false)
   if (!data) return null
   const t = (c: string, j: string) => (ja ? j : c)
+  const v = panelView(data, new Date())
   if (!open)
     return (
-      <button className="add" aria-expanded={false} onClick={() => setOpen(true)}>
+      <button
+        className="add"
+        aria-expanded={false}
+        aria-label={
+          v.alerts.total > 0
+            ? t(
+                `模块，${v.alerts.total} 项待处理提醒`,
+                `モジュール、要対応 ${v.alerts.total} 件`,
+              )
+            : undefined
+        }
+        onClick={() => setOpen(true)}
+      >
         {t("模块 / Modules", "モジュール / Modules")}
+        {v.alerts.total > 0 &&
+          t(` · 提醒 ${v.alerts.total}`, ` · リマインダー ${v.alerts.total}`)}
       </button>
     )
-  const v = panelView(data, new Date())
   const maintenance =
     v.kmLeft === null
       ? t("车辆保养 未记录", "車両整備 未記録")
