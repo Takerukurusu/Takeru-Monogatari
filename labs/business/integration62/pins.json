@@ -1,0 +1,39 @@
+{
+  "assembled": {
+    "sites-v23/app/layout.tsx": "7ff3a523420309feeb8a96b3fa22c7262f26c6eda1b877d6ee50c30dc462b25b",
+    "sites-v23/app/module-adapter.ts": "fcbd1fbe26da2ccf800e746c6801820a343284249991bf3ee6a8a810d9fd7a5e",
+    "sites-v23/app/page.tsx": "a4a4e35bc3c25fe8b3c95bbdc10cc5cafaeed3298a100abc15b9224887b79396",
+    "tools/test_panel_wire.mjs": "04ef39fe71612c6e397e6af79ef276348c66cbb8722d8914c8defd2a045c7595"
+  },
+  "donor": {
+    "sites-v23/app/achievement-outlook-logic.ts": "067dad792c8e56760df3d49efd161fac0d36a9add33d04a927ff48d0196bfe74",
+    "sites-v23/app/achievement-outlook.tsx": "567e844a6b639d5791ae88137026648794927ad65954f7848590274bd2006b1f",
+    "sites-v23/app/annual-logic.ts": "86a29f9181a2de2d53200d4b3af81d3c7a854a6f74a770b9161f599628202533",
+    "sites-v23/app/annual-outlook.tsx": "5dbe8c74007a6ca7b6dfaafd39c86ef5b82e04c13d4bed3faf2b08c9130d1298",
+    "sites-v23/app/explore-logic.ts": "db57d83565228cf20782a4255474f58e21c4431540c1926320276b2127f42cda",
+    "sites-v23/app/explore-outlook.tsx": "e5fcf5d142dfaf48eeafdba2f404a13a8bab81e217bd1514b10b60eeefdbe465",
+    "sites-v23/app/finance-logic.ts": "31fa1df2c77bc7916c931ca5680f97c6d109f68afcd768f7afc425676bd98d7a",
+    "sites-v23/app/finance-outlook.tsx": "76cd5877dd87cc7d776caf96aec830cbd4462ec25ff98218a1cdb730b4ff9653",
+    "sites-v23/app/garage-logic.ts": "c38a75d6d2e87435306ca7f84953963f490a765f6e87ba3a3f0b59f81369e739",
+    "sites-v23/app/garage-outlook.tsx": "010a4a4f3235666edbdd9e10f7db566a8eb59ff3e61aadce19fefa3f3e4c4085",
+    "sites-v23/app/layout.tsx": "23f344ac850041267e82b6b5ebeb4bdf56ff79aed5994c8a102bf9badd3f73b0",
+    "sites-v23/app/level-logic.ts": "8cd476928fa6c237ff50ba87f3a93355fbe6cd916588f96bc995f9fe03c746ae",
+    "sites-v23/app/level-outlook.tsx": "866de552dd897d5f0688f1cfe5ae079e65baa39d53136835885aae97f04631d4",
+    "sites-v23/app/module-adapter.ts": "b25cbfce5afbcc4822103d365347072c97227767b3281d8317df3ab485658b22",
+    "sites-v23/app/page.tsx": "da35894b1adfff2b5e5aba57a2555c0d367541063628b03ec07669c1c9e54fae",
+    "sites-v23/app/save-logic.ts": "1d52d5559e30f1f5bbdfed1928a6caabad7cfb1c4187cd108ef4d2584d7ebe4f",
+    "sites-v23/app/save-outlook.tsx": "8981f5364150842a5ddf324c231f886936dbf2587ec3351a3f5319be7faeae15",
+    "sites-v23/app/weekly-logic.ts": "4dbd463a7f5f748953fafc3871d9de3ffad9e33f2f1fe285d7ffe9d5c5cccab5",
+    "sites-v23/app/weekly-review.tsx": "30010fdf0c6e90ad9d31ea92262948240063b8ba4223323c73acfaaf3c9ea2cf",
+    "tools/run_v61_gate.mjs": "628d5259b0ad54800870f25ad25a85508ef8c415649f3968547e313b9b038817",
+    "tools/test_run_v61_gate.mjs": "dbaa82cbfb28676e845699f54b70b32b2f59d718d7376309234462cb36160390",
+    "tools/test_v62_achievement_outlook.mjs": "063ed5df1d5d78110705868fd31b60ed6f87fc7b346c2c5c8bb429d0bec72fc7",
+    "tools/test_v62_annual_outlook.mjs": "24132d8ec98da8f14e6273e76ddc89eef730d4cdf475697d7fcb5c690260624c",
+    "tools/test_v62_explore_outlook.mjs": "f2bafb340cc154f30f139e06207b06c72251c6fa6e31193bdad07ea4f7a2f956",
+    "tools/test_v62_finance_outlook.mjs": "6920dd51f2eb3f74478a2da72c55f966e3559533db16c184dd1052c26f61dd74",
+    "tools/test_v62_garage_outlook.mjs": "d99eef7721f3241aa62d8f57e4fa700c82a9cc5cc9395e4b59a1a5f6f2ea3935",
+    "tools/test_v62_level_outlook.mjs": "091222416bbb1c6521f138549e68a345d827ac00890ba92c627dbef2d01b6d08",
+    "tools/test_v62_save_outlook.mjs": "8f381b4f3fc01c35a3488a536405cede5b2965722850f808a56dcc1733479005",
+    "tools/test_v62_weekly_review.mjs": "00f2ebb2544af759c448bb1b881c64bac1e5f9303908b3ccaab35c2a4d87772d"
+  }
+}

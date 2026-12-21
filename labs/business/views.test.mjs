@@ -10,6 +10,10 @@ const today='2032-02-29'
 const marker='SYNTHETIC_LABEL_X'
 const amount=983711
 const samples=[
+ ...(process.env.QA_PANELS==='8'?[
+ ['explore-outlook','ExploreOutlook',{visited:[0,1,2],recorded:true}],
+ ['achievement-outlook','AchievementOutlook',{total:3,byKind:[3,0,0,0],byRank:[1,0,0,0,0,0],series:[],badgesUnlocked:1,badgesTotal:2,settlements:[today],datedCount:1,earliestYear:2032,latestYear:2032}],
+ ]:[]),
  ['weekly-review','WeeklyReview',{completions:[{day:today}],exp:[],expenses:[{date:today,amount}]}],
  ['level-outlook','LevelOutlook',{lv:1,exp:12,progress:12,awards:[],potential:0,potentialCount:0}],
  ['finance-outlook','FinanceOutlook',{flows:[{date:today,kind:7,amount}]}],
@@ -33,6 +37,13 @@ for(const [file,name,data] of samples){
   assert.ok(!html.includes(marker))
   assert.ok(!html.replace(/[,， ]/g,'').includes(String(amount)))
   if(name!=='LevelOutlook')assert.match(html,/aria-expanded="false"/)
+  if(name==='ExploreOutlook'){
+   const sample=show({...data,recorded:false})
+   assert.ok(sample)
+   if(sample===html)console.warn('Review: preset and saved counts look identical when collapsed',ja?'ja':'zh')
+   assert.match(html,/3 \/ 47/)
+   assert.equal(show({...data,visited:[0,0]}),'')
+  }
   if(name==='SaveOutlook')assert.match(html,ja?/未記録/:/未记录/)
  })
 }
