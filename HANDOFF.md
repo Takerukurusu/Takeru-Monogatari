@@ -37,33 +37,33 @@
 - 17 项模拟和十年回放通过，真机待验。 [Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) · 北岛与远征实验室复测通过，选景不写档。真机和窄屏待验。
 - 制作人 / Producer / 制作責任者 → 仅实验室包通过。保留隔离，接入正式页面须另行取得制作人批准。
 
-## [F01 · #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) · working
+## [F01 · #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) · review
 
 - baseline/coord-1 @ `1ea6209cd13ee154adb35579691dfd70819f24fa`
-- business/f01-connector-20261221 @ `1ea6209cd13ee154adb35579691dfd70819f24fa`
-- 已核对起点，尚未交付。
-- Business → 按 GitHub 实际 refs、差异及评论验证，生成可回读的登记提案并防止过期写入。
+- business/f01-connector-20261221 @ `f3ea13be63048ec9776bd4ebeca483eb84088cc3`
+- 3/3 登记提案与冲突测试
+- 待接验 / Pending / 未受領 · Muse → Muse · 核对真实 refs、评论、提案及竞争写入，禁止自验。 docs/development/F01.md
 
-## [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) · working
+## [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) · review
 
 - integration/v24-stability @ `e64b14dd1a0a1a75ed98e829d8daf1f697b7602e`
-- business/f02-integrator-20261221 @ `e64b14dd1a0a1a75ed98e829d8daf1f697b7602e`
-- 已核对起点，尚未交付。
-- Business → 验证基线、依赖与路径，生成可逆补丁，在临时工作树验证，冲突时停止。
+- business/f02-integrator-20261221 @ `5280b35866809eef244ba339ed53fec25252e66b`
+- 6/6 临时索引、覆盖保护与回退
+- 待接验 / Pending / 未受領 · Muse → Muse · 复验依赖、旧修复保护和反向恢复。 docs/development/F02.md
 
-## [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) · working
+## [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) · review
 
 - baseline/v26-c-accepted @ `9bd12f2f48eca1dd871968f672ed5323684be292`
-- business/f03-recovery-20261221 @ `9bd12f2f48eca1dd871968f672ed5323684be292`
-- 已核对起点，尚未交付。
-- Business → 基于 C 的存储函数模拟损坏、丢失回执、并发、误操作和长历史。
+- business/f03-recovery-20261221 @ `f391e01c13c576660481b926499187279fb5b75f`
+- 16/16 含 7 项演练，存储与车辆模拟回归通过
+- 待接验 / Pending / 未受領 · Muse → Muse · 复验断线、保护恢复及五万条虚构历史。 docs/development/F03.md
 
-## [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) · working
+## [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) · review
 
 - baseline/v26-e-accepted @ `5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a`
-- business/f04-gallery-20261221 @ `5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a`
-- 已核对起点，尚未交付。
-- Business → 沿用 E 的集章结果，仅允许四个布尔值，默认关闭，三语与卸载回归。
+- business/f04-gallery-20261221 @ `36c5dd4e5a52a820bcf525ebfb3f83b3a24c353d`
+- 13/13 Node 含 5 项图鉴测试，Chromium 缺失，浏览器待验
+- 待接验 / Pending / 未受領 · Muse → Muse · 复验 E 接口，运行 smoke.py 验证三语及键盘。 docs/development/F04.md
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 
@@ -83,3 +83,7 @@
 | F02 | Business | claim | e64b14dd1a0a1a75ed98e829d8daf1f697b7602e | 验证基线、依赖与路径，生成可逆补丁，在临时工作树验证，冲突时停止。 |
 | F03 | Business | claim | 9bd12f2f48eca1dd871968f672ed5323684be292 | 基于 C 的存储函数模拟损坏、丢失回执、并发、误操作和长历史。 |
 | F04 | Business | claim | 5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a | 沿用 E 的集章结果，仅允许四个布尔值，默认关闭，三语与卸载回归。 |
+| F01 | Business | submit | f3ea13be63048ec9776bd4ebeca483eb84088cc3 | 3/3 登记提案与冲突测试 |
+| F02 | Business | submit | 5280b35866809eef244ba339ed53fec25252e66b | 6/6 临时索引、覆盖保护与回退 |
+| F03 | Business | submit | f391e01c13c576660481b926499187279fb5b75f | 16/16 含 7 项演练，存储与车辆模拟回归通过 |
+| F04 | Business | submit | 36c5dd4e5a52a820bcf525ebfb3f83b3a24c353d | 13/13 Node 含 5 项图鉴测试，Chromium 缺失，浏览器待验 |

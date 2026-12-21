@@ -9,9 +9,9 @@
 | [V26-C · #27](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27) | 真实平台并发未验。 | accepted | Muse |
 | [V26-D · #28](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28) | 未验证实际解码、私有存储和旧缓存清除。 | accepted | Muse |
 | [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | 真机和窄屏待验。 | accepted | Muse |
-| [F01 · #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) | 仅限隔离研发，未验收。 | working | Muse |
-| [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) | 仅限隔离研发，未验收。 | working | Muse |
-| [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) | 仅限隔离研发，未验收。 | working | Muse |
-| [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | 仅限隔离研发，未验收。 | working | Muse |
+| [F01 · #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) | 仅隔离研发，未独立验收，禁止发布。 | review | Muse |
+| [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) | 仅隔离研发，未独立验收，禁止发布。 | review | Muse |
+| [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) | 仅隔离研发，未独立验收，禁止发布。 | review | Muse |
+| [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | 仅隔离研发，未独立验收，禁止发布。 | review | Muse |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

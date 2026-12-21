@@ -173,87 +173,87 @@
       "issue": 30,
       "work": "connector-v26-f",
       "title": "连接器自主登记 / Connector handoff / 連携台帳",
-      "phase": "working",
+      "phase": "review",
       "owner": "Business",
       "reviewer": "Muse",
       "priority": "P0",
       "base": "baseline/coord-1",
       "start": "1ea6209cd13ee154adb35579691dfd70819f24fa",
       "branch": "business/f01-connector-20261221",
-      "head": "1ea6209cd13ee154adb35579691dfd70819f24fa",
+      "head": "f3ea13be63048ec9776bd4ebeca483eb84088cc3",
       "needs": {},
       "files": [
         "tools/connector_review.py",
         "tools/test_connector_review.py",
         "docs/development/F01.md"
       ],
-      "proof": "已核对起点，尚未交付。",
-      "next": "按 GitHub 实际 refs、差异及评论验证，生成可回读的登记提案并防止过期写入。",
-      "risk": "仅限隔离研发，未验收。"
+      "proof": "3/3 登记提案与冲突测试",
+      "next": "Muse · 核对真实 refs、评论、提案及竞争写入，禁止自验。 docs/development/F01.md",
+      "risk": "仅隔离研发，未独立验收，禁止发布。"
     },
     "F02": {
       "issue": 31,
       "work": "integrator-v26-f",
       "title": "增量整合器 / Incremental integration / 差分統合",
-      "phase": "working",
+      "phase": "review",
       "owner": "Business",
       "reviewer": "Muse",
       "priority": "P1",
       "base": "integration/v24-stability",
       "start": "e64b14dd1a0a1a75ed98e829d8daf1f697b7602e",
       "branch": "business/f02-integrator-20261221",
-      "head": "e64b14dd1a0a1a75ed98e829d8daf1f697b7602e",
+      "head": "5280b35866809eef244ba339ed53fec25252e66b",
       "needs": {},
       "files": [
         "tools/incremental.py",
         "tools/test_incremental.py",
         "docs/development/F02.md"
       ],
-      "proof": "已核对起点，尚未交付。",
-      "next": "验证基线、依赖与路径，生成可逆补丁，在临时工作树验证，冲突时停止。",
-      "risk": "仅限隔离研发，未验收。"
+      "proof": "6/6 临时索引、覆盖保护与回退",
+      "next": "Muse · 复验依赖、旧修复保护和反向恢复。 docs/development/F02.md",
+      "risk": "仅隔离研发，未独立验收，禁止发布。"
     },
     "F03": {
       "issue": 32,
       "work": "recovery-v26-f",
       "title": "存档灾难演练 / Recovery drills / 復旧演習",
-      "phase": "working",
+      "phase": "review",
       "owner": "Business",
       "reviewer": "Muse",
       "priority": "P1",
       "base": "baseline/v26-c-accepted",
       "start": "9bd12f2f48eca1dd871968f672ed5323684be292",
       "branch": "business/f03-recovery-20261221",
-      "head": "9bd12f2f48eca1dd871968f672ed5323684be292",
+      "head": "f391e01c13c576660481b926499187279fb5b75f",
       "needs": {},
       "files": [
         "tools/disaster.mjs",
         "docs/development/F03.md"
       ],
-      "proof": "已核对起点，尚未交付。",
-      "next": "基于 C 的存储函数模拟损坏、丢失回执、并发、误操作和长历史。",
-      "risk": "仅限隔离研发，未验收。"
+      "proof": "16/16 含 7 项演练，存储与车辆模拟回归通过",
+      "next": "Muse · 复验断线、保护恢复及五万条虚构历史。 docs/development/F03.md",
+      "risk": "仅隔离研发，未独立验收，禁止发布。"
     },
     "F04": {
       "issue": 33,
       "work": "gallery-v26-f",
       "title": "像素 RPG 只读接入框架 / Read-only pixel gallery / 読取専用ギャラリー",
-      "phase": "working",
+      "phase": "review",
       "owner": "Business",
       "reviewer": "Muse",
       "priority": "P1",
       "base": "baseline/v26-e-accepted",
       "start": "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
       "branch": "business/f04-gallery-20261221",
-      "head": "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
+      "head": "36c5dd4e5a52a820bcf525ebfb3f83b3a24c353d",
       "needs": {},
       "files": [
         "labs/island-bridge",
         "docs/development/F04.md"
       ],
-      "proof": "已核对起点，尚未交付。",
-      "next": "沿用 E 的集章结果，仅允许四个布尔值，默认关闭，三语与卸载回归。",
-      "risk": "仅限隔离研发，未验收。"
+      "proof": "13/13 Node 含 5 项图鉴测试，Chromium 缺失，浏览器待验",
+      "next": "Muse · 复验 E 接口，运行 smoke.py 验证三语及键盘。 docs/development/F04.md",
+      "risk": "仅隔离研发，未独立验收，禁止发布。"
     }
   },
   "history": [
@@ -340,6 +340,34 @@
       "claim",
       "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
       "沿用 E 的集章结果，仅允许四个布尔值，默认关闭，三语与卸载回归。"
+    ],
+    [
+      "F01",
+      "Business",
+      "submit",
+      "f3ea13be63048ec9776bd4ebeca483eb84088cc3",
+      "3/3 登记提案与冲突测试"
+    ],
+    [
+      "F02",
+      "Business",
+      "submit",
+      "5280b35866809eef244ba339ed53fec25252e66b",
+      "6/6 临时索引、覆盖保护与回退"
+    ],
+    [
+      "F03",
+      "Business",
+      "submit",
+      "f391e01c13c576660481b926499187279fb5b75f",
+      "16/16 含 7 项演练，存储与车辆模拟回归通过"
+    ],
+    [
+      "F04",
+      "Business",
+      "submit",
+      "36c5dd4e5a52a820bcf525ebfb3f83b3a24c353d",
+      "13/13 Node 含 5 项图鉴测试，Chromium 缺失，浏览器待验"
     ]
   ]
 }
