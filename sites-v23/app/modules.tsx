@@ -39,32 +39,58 @@ export function ModulePanel({
           t(` · 提醒 ${v.alerts.total}`, ` · リマインダー ${v.alerts.total}`)}
       </button>
     )
+  // Privacy mode masks exact figures, not urgency: expense and reminder
+  // titles were already masked, but exact km, backup day/age and reminder
+  // dates/days stayed readable, so a screenshot still leaked them.
+  // Status words (overdue / due-soon / stale) and counts stay visible.
+  const km = (n: number) => (privacy ? "•••" : String(n))
   const maintenance =
     v.kmLeft === null
       ? t("车辆保养 未记录", "車両整備 未記録")
       : v.maintenance === "overdue"
-        ? t(`车辆保养 已超期 ${-v.kmLeft} km`, `車両整備 ${-v.kmLeft} km 超過`)
+        ? t(`车辆保养 已超期 ${km(-v.kmLeft)} km`, `車両整備 ${km(-v.kmLeft)} km 超過`)
         : v.maintenance === "due-soon"
           ? t(
-              `车辆保养还剩 ${v.kmLeft} km（即将到期）`,
-              `車両整備まで残り ${v.kmLeft} km（まもなく期限）`,
+              `车辆保养还剩 ${km(v.kmLeft)} km（即将到期）`,
+              `車両整備まで残り ${km(v.kmLeft)} km（まもなく期限）`,
             )
-          : t(`车辆保养还剩 ${v.kmLeft} km`, `車両整備まで残り ${v.kmLeft} km`)
+          : t(`车辆保养还剩 ${km(v.kmLeft)} km`, `車両整備まで残り ${km(v.kmLeft)} km`)
   const backup =
-    v.backup === "unknown"
+    privacy && data.lastBackupAt
       ? t(
-          `存档备份 ${data.lastBackupAt ?? "未记录"}`,
-          `セーブのバックアップ ${data.lastBackupAt ?? "未記録"}`,
+          v.backup === "stale"
+            ? "存档备份 •••（建议重新备份）"
+            : "存档备份 •••",
+          v.backup === "stale"
+            ? "セーブのバックアップ •••（再バックアップ推奨）"
+            : "セーブのバックアップ •••",
         )
-      : v.backup === "stale"
+      : v.backup === "unknown"
         ? t(
-            `存档备份 ${data.lastBackupAt}（${v.backupAgeDays} 天前，建议重新备份）`,
-            `セーブのバックアップ ${data.lastBackupAt}（${v.backupAgeDays} 日前、再バックアップ推奨）`,
+            `存档备份 ${data.lastBackupAt ?? "未记录"}`,
+            `セーブのバックアップ ${data.lastBackupAt ?? "未記録"}`,
           )
-        : t(
-            `存档备份 ${data.lastBackupAt}（${v.backupAgeDays} 天前）`,
-            `セーブのバックアップ ${data.lastBackupAt}（${v.backupAgeDays} 日前）`,
-          )
+        : v.backup === "stale"
+          ? t(
+              `存档备份 ${data.lastBackupAt}（${v.backupAgeDays} 天前，建议重新备份）`,
+              `セーブのバックアップ ${data.lastBackupAt}（${v.backupAgeDays} 日前、再バックアップ推奨）`,
+            )
+          : t(
+              `存档备份 ${data.lastBackupAt}（${v.backupAgeDays} 天前）`,
+              `セーブのバックアップ ${data.lastBackupAt}（${v.backupAgeDays} 日前）`,
+            )
+  const reminderWhen = (r: (typeof v.reminders)[number]) =>
+    privacy
+      ? r.level === "overdue"
+        ? t("（已逾期）", "（超過）")
+        : r.level === "today"
+          ? t("（今天）", "（今日）")
+          : t("（7 天内）", "（7 日以内）")
+      : r.level === "overdue"
+        ? t(`（已逾期 ${-r.daysLeft} 天）`, `（${-r.daysLeft} 日超過）`)
+        : r.level === "today"
+          ? t("（今天）", "（今日）")
+          : t(`（还有 ${r.daysLeft} 天）`, `（あと ${r.daysLeft} 日）`)
   return (
     <section aria-label="modules">
       <button
@@ -89,12 +115,9 @@ export function ModulePanel({
           <ul>
             {v.reminders.map((r, i) => (
               <li key={r.date + "-" + i}>
-                {privacy ? "•••" : ja && r.jTitle ? r.jTitle : r.title} · {r.date}
-                {r.level === "overdue"
-                  ? t(`（已逾期 ${-r.daysLeft} 天）`, `（${-r.daysLeft} 日超過）`)
-                  : r.level === "today"
-                    ? t("（今天）", "（今日）")
-                    : t(`（还有 ${r.daysLeft} 天）`, `（あと ${r.daysLeft} 日）`)}
+                {privacy ? "•••" : ja && r.jTitle ? r.jTitle : r.title} ·{" "}
+                {privacy ? "•••" : r.date}
+                {reminderWhen(r)}
               </li>
             ))}
           </ul>
