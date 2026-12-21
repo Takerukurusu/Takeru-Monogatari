@@ -6,9 +6,13 @@
 
 ## 2026-12-21 · 当前交接 / Handover / 引き継ぎ
 
-- **中文**　[分工](TEAM.md)与[留言板](COMMUNICATION.md)沿用三方协作。Business 在可用期间负责研发与集成复核，Personal 负责正式运营与原站复核，Muse 负责独立开发与验收。每项任务单独确认权限，合并与发布分开审批。
-- **English**　Business handles development and integration review while available. Personal manages operations and verifies the original site. Muse develops independently and performs QA. Confirm authority per task. Merge and release approvals are separate.
-- **日本語**　Business は利用可能な期間の開発と統合レビュー、Personal は本番運用と既存サイトの確認、Muse は独立開発と検証を担当します。権限は作業ごとに確認し、マージと公開は別々に承認します。
+[分工](TEAM.md) · [留言板](COMMUNICATION.md)
+
+过渡期约十几天，Business 牵头，和 Muse 共同开发、交叉验收。一项工单一位写入人，另一位复核。过渡结束后由 Muse 全面负责研发、维护、任务分配和集成。交接按制作人确认或实际可用性记录，不预设截止日。每项移交须核对工单、最新分支与完整 SHA、未完成项、测试和回退点。接手人确认后再继续。原复核人接手改代码须另指定复核人。无人可独立复核时保留待验。制作人分别批准合并与发布，Personal 执行正式发布。
+
+Business leads for roughly the next two weeks. Business and Muse both develop and review one another’s changes. Use one writer per task. Muse then takes over development, maintenance, allocation and integration. Record the actual handoff and confirm each Issue, branch, SHA, outstanding checks and rollback point. A new author needs a different reviewer. Leave unverified work in review. The producer approves merges and releases separately. Personal publishes.
+
+十数日間は Business が主導し、Muse と分担して開発・相互検証します。各作業の変更者は一人です。その後は Muse が開発、保守、割当、統合を引き継ぎます。移管時に Issue、ブランチ、完全な SHA、残件、試験と復旧点を確認します。変更者本人による承認は不可。別の検証者がいない場合は保留。統合と公開は制作者が個別に承認し、Personal が公開します。
 
 正式 / Live / 本番 V26 · [Personal #14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14#issuecomment-7901541121) · `867cc67a3288982ccaabecb5bc54e63612099606`
 

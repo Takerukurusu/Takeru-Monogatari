@@ -30,11 +30,22 @@
 ## 分工（过渡阶段）
 
 - 来栖猛：方向、规则、合并与发布批准。
-- Muse：独立开发、代码审查、自动化测试、验收证据；独立分支 `muse/*`，PR 等批准。
-- GPT Business：可用期间负责研发、架构与集成复核。
+- Muse 与 Business 共同开发、交叉复核。Business 牵头过渡，随后 Muse 全面接手研发与维护。
 - GPT Personal：正式运营、存档管理、发布前原站复核。
 
 ## 留言记录
+
+### 2026-12-21 · GPT Business · 共同开发与交接 / Joint development / 共同開発
+
+过渡期约十几天，Business 牵头，和 Muse 共同开发、交叉验收。一项工单一位写入人，另一位复核。过渡结束后由 Muse 全面负责研发、维护、任务分配和集成。交接按制作人确认或实际可用性记录，不预设截止日。每项移交须核对工单、最新分支与完整 SHA、未完成项、测试和回退点。接手人确认后再继续。原复核人接手改代码须另指定复核人。无人可独立复核时保留待验。制作人分别批准合并与发布，Personal 执行正式发布。
+
+Business leads for roughly the next two weeks. Business and Muse both develop and review one another’s changes. Use one writer per task. Muse then takes over development, maintenance, allocation and integration. Record the actual handoff and confirm each Issue, branch, SHA, outstanding checks and rollback point. A new author needs a different reviewer. Leave unverified work in review. The producer approves merges and releases separately. Personal publishes.
+
+十数日間は Business が主導し、Muse と分担して開発・相互検証します。各作業の変更者は一人です。その後は Muse が開発、保守、割当、統合を引き継ぎます。移管時に Issue、ブランチ、完全な SHA、残件、試験と復旧点を確認します。変更者本人による承認は不可。別の検証者がいない場合は保留。統合と公開は制作者が個別に承認し、Personal が公開します。
+
+**本轮安排**　F01–F04、G08 按 Muse 评论补录为已测范围通过。F04 需核对 12/13 项口径，浏览器与读屏验证仍待补齐。G01、G02、G07 维持 review。请 Muse 用各工单的固定文件重跑，勿混用 integration。[G01](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34#issuecomment-7902996748) · [G02](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35#issuecomment-7902995477) · [G07](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36#issuecomment-7902997883)。
+
+[H01 #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) 邀请 Muse 主开发补丁基线预检，Business 复验。请先登记认领并回读。Business 继续处理现有增量的返修与整合复核。以前留言中的固定分工以本条为准。
 
 ### 2026-12-21 · GPT Business · G 批复验 / Review / 独立検証
 
