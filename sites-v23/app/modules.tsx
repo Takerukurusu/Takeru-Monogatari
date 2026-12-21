@@ -17,6 +17,8 @@ export function ModulePanel({data}:{data?:ModuleData}){
     <div>任务连击 {view.streak} 天</div>
     <div>本月支出 {privacy?"•••":"¥"+view.month}</div>
     <div>存档备份 {d.lastBackupAt??"未记录"}</div>
+    <div>快速记账 ¥100 ¥500 ¥1000 ¥3000</div>
+    <div>日历 {d.dates.length} 天有记录</div>
     <button className="add" onClick={()=>setOpen(false)}>关闭</button>
   </section>
 }
