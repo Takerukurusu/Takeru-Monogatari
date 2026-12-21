@@ -4,10 +4,6 @@
 
 These versions track auxiliary work only. No changes were deployed to the live site.
 
-## 2026-12-21 · North Island · Offline playtest
-
-Added a trilingual single-file game with weekly quests, memories, ledger, vehicle, nine-axis comparison, seasonal pixel scenes, dual-slot restore preview and a ten-year synthetic test. Fictional data only. No deployment. Browser and device checks pending. [E01–E08](labs/expedition/play/README.md)
-
 ## 2026-12-21 · M07/M08 candidate (not released)
 
 Data-free loading placeholders, offline/last-read status, history pagination above 200 entries (30 per page), and resilient art caching. Eight new synthetic tests and existing synthetic gate passed on a partial source copy. Full build, project-wide type check, lint, browser and physical device verification pending. No save API or production changes; HOLD #14 remains. [Trilingual handoff and retest checklist](docs/development/M07_M08_CANDIDATE.md)
@@ -47,3 +43,7 @@ Introduced the module registry, in-memory fixtures and isolated tests.
 ## 2026-12-21 · [North Island lab](labs/expedition/README.md)
 
 Fictional world, incremental memory journal, six domain modules, nine-axis year-on-year analysis and pixel scenes. Nine tests passed. Browser and device pending. Lab only, unreleased.
+
+## 2026-12-21 · North Island · Offline playtest
+
+Added a trilingual single-file game with weekly quests, memories, ledger, vehicle, nine-axis comparison, seasonal pixel scenes, dual-slot restore preview and a ten-year synthetic test. Fictional data only. No deployment. Browser and device checks pending. [E01–E08](labs/expedition/play/README.md)
