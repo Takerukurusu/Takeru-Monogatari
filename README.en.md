@@ -4,7 +4,7 @@
 
 <p align="center"><strong>Turn the things you do today into a story you can revisit.</strong></p>
 
-<p align="center"><a href="docs/en/V26.md"><strong>6.0 · V26 Release notes</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
+<p align="center"><a href="docs/en/V28.md"><strong>6.0 · V28 published · 6.1 in development</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
 
 Takeru Monogatari began as an autobiographical album by Takeru Kurusu. In this personal life RPG, a finished quest, a fuel stop and a journal entry each leave a record you can find later.
 
@@ -38,9 +38,9 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 
 ## Versions and development
 
-6.0 V26 is live. GitHub contains release records, development materials and separate experiments. Do not deploy the repository archive over the live site.
+6.0 V28 is live. GitHub contains release records, development materials and separate experiments. Do not deploy the repository archive over the live site.
 
-[6.0 · V26](docs/en/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
+[6.0 · V28](docs/en/V28.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
 
 <details>
 <summary>Contributor guide</summary>
