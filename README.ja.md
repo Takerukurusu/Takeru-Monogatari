@@ -1,12 +1,14 @@
-<h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 6.0 · Takeru Monogatari"></h1>
+<h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
+
+**現在の公開版は 6.1（Sites V29）です。V26 と V28 は 6.0 の過去のビルドです。**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<a href="./README.en.md">English</a>　 · 　<strong>◆ 日本語</strong></p>
 
 <p align="center"><strong>今日やったことが、あとで読み返せる冒険になる。</strong></p>
 
-<p align="center"><a href="docs/ja/V28.md"><strong>6.0 · V28 リリースノート</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
+<p align="center"><a href="CHANGELOG.ja.md"><strong>6.1 公開済み</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
 
-来栖猛の自伝的な同名アルバムから生まれた、日々の暮らしを記録する個人用 RPG です。依頼を終えた日も、給油した場所での出来事も、思い出と一緒に振り返れます。
+自伝的な同名アルバムから生まれた、日々の暮らしを記録する個人用 RPG です。依頼を終えた日も、給油した場所での出来事も、思い出と一緒に振り返れます。
 
 ## 街から出発
 
@@ -18,7 +20,7 @@
 
 ## 予定を立て、記録を残す
 
-<p align="center"><a href="./assets/screens/tasks.webp"><img width="32%" src="./assets/screens/tasks.webp" alt="クエスト"></a> <a href="./assets/screens/archive.webp"><img width="32%" src="./assets/screens/archive.webp" alt="アーカイブ"></a> <a href="./assets/screens/settings.webp"><img width="32%" src="./assets/screens/settings.webp" alt="設定"></a></p>
+<p align="center"><a href="./assets/screens/tasks.webp"><img width="32%" src="./assets/screens/tasks.webp" alt="クエスト"></a> <a href="./assets/screens/archive.webp"><img width="32%" src="./assets/screens/archive.webp" alt="アーカイブ"></a> <a href="./assets/screens/settings.svg"><img width="32%" src="./assets/screens/settings.svg" alt="設定"></a></p>
 
 **クエスト**　メイン、サブ、発生待ちの依頼をツリーで整理。日程を決め、完了後に報酬を精算します。
 
@@ -26,7 +28,7 @@
 
 **設定**　中国語、日本語、日中併記を選択。環境音とエンジン音を調整し、天気の連動も切り替えられます。
 
-<sub>提供された中国語画面の実機画像を切り抜き、個人情報を隠しています。撮影時のバージョンは未確認です。</sub>
+<sub>撮影時の版が不明な過去の画面例です。設定画面は個人情報を含まない模式図です。</sub>
 
 ## 週末のツーリングなら
 
@@ -36,19 +38,32 @@
 - **収支と残高**　毎月の収入と支出を確認。車両費は支出に連携でき、口座残高は明細と照合できるよう別に記録します。
 - **履歴と思い出**　変更内容は履歴に、その日の気持ちは回想録に。ウェブと GPT は同じイベント履歴を使います。
 
+## 6.1 で公開した機能
+
+- [x] モジュールパネルと期限リマインダー
+- [x] 検索、カレンダー、支出のクイック入力
+- [x] 画面遷移、実績、表示改善と遅延読み込み
+
+### 今後の確認
+
+- [ ] パネルは記録と連携済み。本番環境でのデータ表示は確認待ち
+- [ ] 実機とスクリーンリーダーでの確認
+
 ## バージョンと開発
 
-本番は 6.0 V28 です。GitHub では公開記録、開発資料、独立した実験を管理します。アーカイブで本番を上書きしないでください。
+6.1（V29）を公開しました。GitHub には公開記録、開発資料、独立した実験を収録しています。アーカイブで本番を上書きしないでください。
 
-[6.0 · V28](docs/ja/V28.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [製品資料](docs/product) · [実験](labs/README.md)
+[過去の記録 · 6.0 · V26](docs/ja/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [製品資料](docs/product) · [実験](labs/README.md)
+
+[個人の創作物です。展示と許可された共同作業に限り、すべての権利を留保します。](COPYRIGHT.md) · [共同作業ガイド](docs/governance/README.md)
 
 <details>
 <summary>開発者向け</summary>
 
 検証は隔離コピーと架空データのみ。Business と Muse が共同で開発・相互検証し、その後 Muse が開発を引き継ぎます。制作者の承認後に Personal が公開します。
 
-[引き継ぎ](HANDOVER.md) · [役割分担](TEAM.md) · [検証](QA.md) · [セキュリティ](SECURITY.md) · [クレジット](COPYRIGHT.md) · [作業一覧](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
+[引き継ぎ](docs/governance/HANDOVER.md) · [役割分担](docs/governance/TEAM.md) · [検証](docs/governance/QA.md) · [セキュリティ](SECURITY.md) · [クレジット](COPYRIGHT.md) · [作業一覧](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
 
-[START HERE](START_HERE.md) · [Workflow](WORKFLOW.md) · [Muse](MUSE.md) · [Engineering](docs/en/ENGINEERING.md) · [Languages](LANGUAGES.md) · [Source intake](docs/development/SOURCE_IMPORT.md)
+[START HERE](docs/governance/START_HERE.md) · [Workflow](docs/governance/WORKFLOW.md) · [Muse](MUSE.md) · [Engineering](docs/en/ENGINEERING.md) · [Languages](docs/governance/LANGUAGES.md) · [Source intake](docs/development/SOURCE_IMPORT.md)
 
 </details>

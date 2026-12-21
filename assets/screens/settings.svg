@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 706 936" role="img" aria-labelledby="heading">
+<title id="heading">设置示意图 · Settings illustration · 設定の模式図</title>
+<rect width="706" height="936" fill="#07152E"/>
+<path d="M34 60h638M34 875h638" stroke="#806337" stroke-width="2"/>
+<g font-family="sans-serif" text-anchor="middle" fill="#E6BD62">
+<text x="353" y="154" font-size="38" font-weight="bold">◆　设置　◆</text>
+<text x="353" y="210" font-size="22" letter-spacing="6">SETTINGS</text>
+<g transform="translate(44 284)"><rect width="618" height="98" rx="12" fill="#102342" stroke="#806337" stroke-width="2"/><text x="38" y="60" text-anchor="start" font-size="30" fill="#F5D78A">隐私展示模式</text><path d="M557 41l12 12 12-12" stroke="#E6BD62" stroke-width="4" fill="none"/></g>
+<g transform="translate(44 406)"><rect width="618" height="98" rx="12" fill="#102342" stroke="#806337" stroke-width="2"/><text x="38" y="60" text-anchor="start" font-size="30" fill="#F5D78A">环境与车辆音效</text><path d="M557 41l12 12 12-12" stroke="#E6BD62" stroke-width="4" fill="none"/></g>
+<g transform="translate(44 528)"><rect width="618" height="98" rx="12" fill="#102342" stroke="#806337" stroke-width="2"/><text x="38" y="60" text-anchor="start" font-size="30" fill="#F5D78A">街头角色</text><path d="M557 41l12 12 12-12" stroke="#E6BD62" stroke-width="4" fill="none"/></g>
+<g transform="translate(44 650)"><rect width="618" height="98" rx="12" fill="#102342" stroke="#806337" stroke-width="2"/><text x="38" y="60" text-anchor="start" font-size="30" fill="#F5D78A">语言</text><path d="M557 41l12 12 12-12" stroke="#E6BD62" stroke-width="4" fill="none"/></g>
+<text x="353" y="827" font-size="21">示意图 · Illustration · 模式図</text></g></svg>

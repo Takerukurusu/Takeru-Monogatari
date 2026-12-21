@@ -1,12 +1,14 @@
-<h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 6.0 · Takeru Monogatari"></h1>
+<h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
+
+**当前公开版 6.1 对应 Sites V29。V26 和 V28 是 6.0 的历史构建。**
 
 <p align="center"><strong>◆ 简体中文</strong>　 · 　<a href="./README.en.md">English</a>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>把今天做过的事，写进自己的冒险。</strong></p>
 
-<p align="center"><a href="docs/zh-CN/V26.md"><strong>6.0 · 6.1 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
+<p align="center"><a href="CHANGELOG.md"><strong>6.1 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
 
-《猛物語》从来栖猛的同名自传式音乐专辑走到手机屏幕上。在这款个人生活 RPG 里，完成一项委托、给车加一次油、写下一段回忆，都会成为以后能查到的记录。
+《猛物語》从同名自传式音乐专辑走到手机屏幕上。在这款个人生活 RPG 里，完成一项委托、给车加一次油、写下一段回忆，都会成为以后能查到的记录。
 
 ## 从街头出发
 
@@ -18,7 +20,7 @@
 
 ## 一件事，从计划到回顾
 
-<p align="center"><a href="./assets/screens/tasks.webp"><img width="32%" src="./assets/screens/tasks.webp" alt="任务大厅"></a> <a href="./assets/screens/archive.webp"><img width="32%" src="./assets/screens/archive.webp" alt="档案"></a> <a href="./assets/screens/settings.webp"><img width="32%" src="./assets/screens/settings.webp" alt="设置"></a></p>
+<p align="center"><a href="./assets/screens/tasks.webp"><img width="32%" src="./assets/screens/tasks.webp" alt="任务大厅"></a> <a href="./assets/screens/archive.webp"><img width="32%" src="./assets/screens/archive.webp" alt="档案"></a> <a href="./assets/screens/settings.svg"><img width="32%" src="./assets/screens/settings.svg" alt="设置"></a></p>
 
 **任务大厅**　用任务树区分主线、支线和等待触发的事项。切到日程安排日期，完成后再结算。
 
@@ -26,7 +28,7 @@
 
 **设置**　选择中文、日语或日中对照，调整环境与车辆音效，也可以关闭天气联动。
 
-<sub>以上为用户提供的中文界面实机截图节选，已裁切并遮盖个人数据。截图拍摄版本未经核实。</sub>
+<sub>历史界面示例，拍摄版本未核实。设置页为不含个人资料的示意图。</sub>
 
 ## 比如，一次周末骑行
 
@@ -36,7 +38,6 @@
 - **收支与余额**　按月查看收入和支出。车费可以关联流水，账户余额另行记录，方便和实际账面核对。
 - **历史与回忆**　历史记录保留修改轨迹，回忆录用来写下当时的感受。网页和 GPT 通过同一套事件记录衔接。
 
-
 ## ✨ 功能亮点
 
 | 模块 | 说明 |
@@ -45,30 +46,34 @@
 | 像素车库 | 里程油耗、保养提醒、车辆档案 |
 | 财务 | 收支流水、账户余额、月度报表 |
 | 回忆录 | 历史轨迹、年度回顾、故事记录 |
-| 三语 | 中文 / 日本語 / 日中对照 |
+| 界面显示 | 中文 / 日本語 / 日中对照（两种语言，三种显示模式） |
 
-## 🗺️ 6.1 路线图
+## 6.1 发布范围
 
-- [x] 模块面板（保养/连击/支出/备份）
-- [ ] 全站搜索与到期提醒（模块完成，待接入）
-- [ ] 日历视图与快速记账（模块完成，待接入）
-- [ ] 转场动画与成就特效（样式完成，待接入）
-- [ ] 面板接入真实存档数据
+- [x] 模块面板与到期提醒
+- [x] 搜索、日历和快速新增支出
+- [x] 转场、成就、界面优化和按需加载
+
+### 后续验收
+
+- [ ] 面板已接入记录，真实环境的数据显示仍待验收
 - [ ] 真机与读屏验收
 
 ## 版本与开发
 
-正式站已发布 6.1（2026-12-22）：模块面板、到期提醒、搜索、日历、转场、成就、美化、按需加载。GitHub 提供发布记录、开发资料和独立实验。源码归档不能直接覆盖正式站。
+6.1（V29）已发布。GitHub 保留版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
 
-[6.0 · V26](docs/zh-CN/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [产品档案](docs/product) · [实验模块](labs/README.md)
+[历史记录 · 6.0 · V26](docs/zh-CN/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [产品档案](docs/product) · [实验模块](labs/README.md)
+
+[个人原创作品，仅供展示与授权协作。保留所有权利。](COPYRIGHT.md) · [协作索引](docs/governance/README.md)
 
 <details>
 <summary>开发协作</summary>
 
 仅在隔离副本使用虚构数据。Business 与 Muse 共同开发、交叉验收，随后由 Muse 接管研发。制作人批准后由 Personal 发布。
 
-[交接指南](HANDOVER.md) · [团队分工](TEAM.md) · [验收清单](QA.md) · [安全规范](SECURITY.md) · [作品署名](COPYRIGHT.md) · [协作看板](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
+[交接指南](docs/governance/HANDOVER.md) · [团队分工](docs/governance/TEAM.md) · [验收清单](docs/governance/QA.md) · [安全规范](SECURITY.md) · [作品署名](COPYRIGHT.md) · [协作看板](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
 
-[START HERE](START_HERE.md) · [Workflow](WORKFLOW.md) · [Muse](MUSE.md) · [Engineering](docs/en/ENGINEERING.md) · [Languages](LANGUAGES.md) · [Source intake](docs/development/SOURCE_IMPORT.md)
+[START HERE](docs/governance/START_HERE.md) · [Workflow](docs/governance/WORKFLOW.md) · [Muse](MUSE.md) · [Engineering](docs/en/ENGINEERING.md) · [Languages](docs/governance/LANGUAGES.md) · [Source intake](docs/development/SOURCE_IMPORT.md)
 
 </details>

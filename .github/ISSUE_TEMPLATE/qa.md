@@ -11,7 +11,7 @@ title: "[QA] "
 - Mode (static / synthetic / emulated / physical device)
 
 ## Results · 结果
-Use QA.md case IDs. Add rows as needed. Remove personal values, credentials and raw logs.
+Use the case IDs in docs/governance/QA.md. Add rows as needed. Remove personal values, credentials and raw logs.
 
 | Case | Fixture and steps | Expected | Observed | Status | Evidence |
 |---|---|---|---|---|---|

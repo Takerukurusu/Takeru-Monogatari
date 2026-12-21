@@ -1,8 +1,10 @@
 # Takeru Monogatari 6.0 engineering
 
+> 历史资料 / Historical reference / 過去の資料 · [6.1 · V29](../../CHANGELOG.md)
+
 中文摘要见[工程架构](../architecture.md)。原始源码、正式运行状态和未发布候选须分别核对。
 
-[Source snapshot](https://github.com/Takerukurusu/Takeru-Monogatari/tree/caff7adb703654c73f1ec7bd62c082d438d516ac/sites-v23) · [Development](https://github.com/Takerukurusu/Takeru-Monogatari/tree/integration/v24-stability)
+[Verification guide](../governance/TESTING.md) · [Handover](../governance/HANDOVER.md)
 
 React 19 and TypeScript use Next-compatible APIs through vinext and Vite on Workers. The browser API and MCP handlers share an owner-scoped append-only event log. D1 stores revisions and daily checkpoint references. R2 holds snapshots and images. A full read may trigger a checkpoint. Never run live requests for verification.
 

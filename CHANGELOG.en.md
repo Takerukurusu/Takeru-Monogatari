@@ -1,6 +1,17 @@
-# Development changelog
+# Changelog
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
+
+## 6.1 · Sites V29 · Release note date 2026-12-22
+
+- Module panel and due reminders
+- Search, calendar and quick expense entry
+- Transitions, achievements, visual polish and on-demand loading
+- Isolated regression tests passed 174/174. ESLint reported zero errors and zero warnings. Physical device and screen reader checks are pending.
+
+## 6.0 · Sites V28 · 2026-12-21
+
+- Improved saving on weak connections and edit conflict handling. Completed code quality fixes.
 
 ## 2026-12-21 · [猛物語 6.0 · V26](docs/en/V26.md)
 
@@ -12,9 +23,9 @@ Added a shared task ledger, path reservations, revision and dependency checks, i
 
 [协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
 
-## Unreleased
+## Historical candidate · unreleased at the time
 
-The candidate integrates owner checks and snapshot readback alongside read diagnostics and revision hints. Release remains on hold pending identity mapping and build inspection. Added collaboration guides and engineering, QA and PR templates. [QA](QA.md)
+The candidate integrates owner checks and snapshot readback alongside read diagnostics and revision hints. Release remains on hold pending identity mapping and build inspection. Added collaboration guides and engineering, QA and PR templates. [QA](docs/governance/QA.md)
 
 ## Sites v24 · 2026-12-21
 
