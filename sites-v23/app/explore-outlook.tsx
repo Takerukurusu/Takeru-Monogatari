@@ -1,6 +1,10 @@
 "use client"
 import { useState } from "react"
-import { exploreOutlook, type ExploreInput } from "./explore-logic"
+import {
+  exploreOutlook,
+  exploreSummary,
+  type ExploreInput,
+} from "./explore-logic"
 // 6.2 explore outlook for the explore page: read-only, derived only
 // from the real explore record via module-adapter exploreData, so
 // the count agrees with the 日本探索 x / 47 card below it. Renders
@@ -29,10 +33,9 @@ export function ExploreOutlook({
   const v = exploreOutlook(data)
   if (!v) return null
   const t = (c: string, j: string) => (ja ? j : c)
-  const summary = t(
-    `探索展望 · 日本 ${v.visited} / ${v.total} · 还差 ${v.remaining} 个`,
-    `探索見通し · 日本 ${v.visited} / ${v.total} · 残り ${v.remaining}`,
-  )
+  // Collapsed row already distinguishes the unsaved preset from a
+  // saved record; the expanded note below explains it in full.
+  const summary = exploreSummary(v, ja)
   if (!open)
     return (
       <button

@@ -50,6 +50,7 @@ import type { ExploreInput } from "./explore-logic"
 import type { FinanceInput } from "./finance-logic"
 import type { GarageInput } from "./garage-logic"
 import type { LevelInput } from "./level-logic"
+import type { MemoirInput } from "./memoir-logic"
 import type { SaveInput } from "./save-logic"
 import type { WeeklyInput } from "./weekly-logic"
 import type { ModuleData } from "./modules"
@@ -367,4 +368,56 @@ export function achievementData(
     earliestYear: years.length ? Math.min(...years) : null,
     latestYear: years.length ? Math.max(...years) : null,
   }
+}
+
+// 6.2 memoir outlook input, same real-records-only contract. The
+// event set mirrors collection.tsx Memoir exactly: hand-written
+// section-15 entries plus completed non-recurring quests (dated by
+// first transition into status 2, seed-completed quests keep their
+// recorded date), plus the timeline's two built-in marks when no
+// matching entry exists. Only the day and written/photo flags leave
+// this function, never titles, notes or media ids. Entries whose
+// derived day is not a real calendar day are dropped here (the
+// timeline would sort them as raw strings); the outlook then counts
+// only dated events instead of guessing.
+export function memoirData(
+  all: Task[],
+  log: EventRow[],
+): MemoirInput | undefined {
+  if (!log.length) return undefined
+  const completedIds = new Set(
+    log.filter((e) => e.task.status === 2).map((e) => e.task.id),
+  )
+  const entries = all.filter(
+    (t) =>
+      !t.arch &&
+      (t.section === 15 ||
+        (t.section === 0 &&
+          t.status === 2 &&
+          !recurring(t) &&
+          (t.date || completedIds.has(t.id)))),
+  )
+  const firstDone = new Map<string, string>()
+  for (const e of effective(log))
+    if (e.task.status === 2 && !firstDone.has(e.task.id))
+      firstDone.set(e.task.id, tokyo(Date.parse(e.stamp)))
+  const seedDone = new Set(seed.filter((a) => a.status === 2).map((a) => a.id))
+  const events = entries.map((t) => ({
+    day:
+      t.section === 15
+        ? t.date
+        : firstDone.has(t.id) && !seedDone.has(t.id)
+          ? firstDone.get(t.id)!
+          : t.date,
+    written: t.section === 15,
+    photo: t.section === 15 && !!t.next,
+  }))
+  const marks: [string, string][] = [
+    ["2026-09-02", "购入 V125S"],
+    ["2026-12-19", "猛物語 6.0 上线"],
+  ]
+  for (const [day, title] of marks)
+    if (!entries.some((t) => t.date === day && t.title === title))
+      events.push({ day, written: false, photo: false })
+  return { events: events.filter((e) => validDay(e.day)) }
 }

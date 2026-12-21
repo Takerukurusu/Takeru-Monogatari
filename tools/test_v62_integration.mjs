@@ -17,9 +17,10 @@ const outlooks = [
   ["SaveOutlook", "save-outlook", "saveData"],
   ["ExploreOutlook", "explore-outlook", "exploreData"],
   ["AchievementOutlook", "achievement-outlook", "achievementData"],
+  ["MemoirOutlook", "memoir-outlook", "memoirData"],
 ]
 
-test("all eight outlooks imported, fed by adapter, rendered once", () => {
+test("all nine outlooks imported, fed by adapter, rendered once", () => {
   for (const [name, file, data] of outlooks) {
     assert.ok(page.includes(`import {${name}} from "./${file}"`), name + " import")
     assert.ok(adapter.includes(`export function ${data}`), data + " export")
@@ -50,4 +51,15 @@ test("candidate carries 6.2 version marks", () => {
   assert.ok(page.includes("<span>6.2</span>"))
   const layout = readFileSync("sites-v23/app/layout.tsx", "utf8")
   assert.ok(layout.includes("猛物語 6.2"))
+})
+
+test("explore preset label fix and memoir coexist with music (unified candidate)", () => {
+  const logic = readFileSync("sites-v23/app/explore-logic.ts", "utf8")
+  assert.ok(logic.includes("exploreSummary"))
+  const explore = readFileSync("sites-v23/app/explore-outlook.tsx", "utf8")
+  assert.ok(explore.includes("exploreSummary(v, ja)"))
+  assert.ok(logic.includes("预置起始点亮（未保存）"))
+  assert.ok(logic.includes("初期表示（未保存）"))
+  assert.ok(page.includes("<MemoirOutlook ja={ja} today={today} data={memoirOutlookData}/><Memoir {...props}/>"))
+  assert.ok(page.includes("<MusicPlayer ja={ja}/>"))
 })

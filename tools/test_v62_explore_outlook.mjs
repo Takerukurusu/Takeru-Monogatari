@@ -4,7 +4,11 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { exploreOutlook, EXPLORE_REGIONS } from "../sites-v23/app/explore-logic.ts"
+import {
+  exploreOutlook,
+  exploreSummary,
+  EXPLORE_REGIONS,
+} from "../sites-v23/app/explore-logic.ts"
 import { exploreData } from "../sites-v23/app/module-adapter.ts"
 import { blank } from "../sites-v23/app/data.ts"
 
@@ -72,6 +76,37 @@ test("adapter mirrors Explore parsing and flags the unsaved default", () => {
   // A corrupted record flows through and the logic refuses it.
   const bad = exploreData([task({ id: "r2-8", next: "11,11" })], log)
   assert.equal(exploreOutlook(bad), null)
+})
+
+test("collapsed summary distinguishes unsaved preset from saved record", () => {
+  // Same lit set either way (the preset mirrors Chiba/Tokyo/Kanagawa);
+  // the folded row must not read identically before expanding.
+  const preset = exploreOutlook({ visited: [11, 12, 13], recorded: false })
+  const saved = exploreOutlook({ visited: [11, 12, 13], recorded: true })
+  assert.equal(
+    exploreSummary(saved),
+    "探索展望 · 日本 3 / 47 · 还差 44 个",
+  )
+  assert.equal(
+    exploreSummary(preset),
+    "探索展望 · 预置起始点亮（未保存） 日本 3 / 47 · 还差 44 个",
+  )
+  assert.equal(
+    exploreSummary(saved, true),
+    "探索見通し · 日本 3 / 47 · 残り 44",
+  )
+  assert.equal(
+    exploreSummary(preset, true),
+    "探索見通し · 初期表示（未保存） 日本 3 / 47 · 残り 44",
+  )
+  assert.notEqual(exploreSummary(preset), exploreSummary(saved))
+  assert.notEqual(exploreSummary(preset, true), exploreSummary(saved, true))
+  // The component renders the summary from this helper, not inline.
+  const tsx = readFileSync(
+    new URL("../sites-v23/app/explore-outlook.tsx", import.meta.url),
+    "utf8",
+  )
+  assert.ok(tsx.includes("const summary = exploreSummary(v, ja)"))
 })
 
 test("page wiring: explore page renders outlook with real data only", () => {

@@ -50,6 +50,23 @@ export const EXPLORE_REGIONS: number[][] = [
 const TOTAL = 47
 const MILESTONES = [10, 20, 30, 40, 47]
 
+// Collapsed-row summary. The unsaved starting set must read
+// differently from a saved record even before expanding, so the
+// preset is labelled as such (and as unsaved) right in the row
+// instead of only in the expanded explanation.
+export function exploreSummary(
+  v: Pick<ExploreOutlook, "visited" | "total" | "remaining" | "recorded">,
+  ja = false,
+): string {
+  if (ja)
+    return v.recorded
+      ? `探索見通し · 日本 ${v.visited} / ${v.total} · 残り ${v.remaining}`
+      : `探索見通し · 初期表示（未保存） 日本 ${v.visited} / ${v.total} · 残り ${v.remaining}`
+  return v.recorded
+    ? `探索展望 · 日本 ${v.visited} / ${v.total} · 还差 ${v.remaining} 个`
+    : `探索展望 · 预置起始点亮（未保存） 日本 ${v.visited} / ${v.total} · 还差 ${v.remaining} 个`
+}
+
 export function exploreOutlook(input: ExploreInput): ExploreOutlook | null {
   if (!input || !Array.isArray(input.visited)) return null
   if (typeof input.recorded !== "boolean") return null
