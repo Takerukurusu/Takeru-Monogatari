@@ -90,7 +90,7 @@ export async function recover(owner:string,rev:number,op:string,source:unknown){
  let snap:EventRow[],title="版本恢复",jTitle="復元"
  if(op==="undo"){
   snap=rewind(log);title="撤销上次经验结算";jTitle="前回の精算を取り消し"
- }else if(op==="version"&&Number.isInteger(source)&&source>=0&&source<rev&&(!source||log[source-1].stamp!==log[source].stamp)){
+ }else if(op==="version"&&typeof source==="number"&&Number.isInteger(source)&&source>=0&&source<rev&&(!source||log[source-1].stamp!==log[source].stamp)){
   snap=effective(log.slice(0,source));title+=" · REV "+source;jTitle+=" · REV "+source
  }else if(op==="daily"){
   const row=await getDb().select().from(backups).where(and(eq(backups.owner,owner),eq(backups.day,String(source)))).get()
@@ -108,7 +108,7 @@ export async function recover(owner:string,rev:number,op:string,source:unknown){
    return {task:t,stamp:z.string().datetime().parse(e.stamp),award:e.award||0}
   })
   const result=restore(snap)
-  if(result.exp!==data.exp||result.lv!==data.lv||result.all.length!==data.records.length)throw Error("invalid")
+  if(result.exp!==data.exp||result.lv!==data.lv||result.all.length!==data.records?.length)throw Error("invalid")
   title="导入 JSON · REV "+data.revision;jTitle="読込 · REV "+data.revision
  }else throw Error("invalid")
  if(spent(restore(snap).all.find(x=>x.id==="sp-plan")).reduce((a,b)=>a+b,0)>restore(snap).sp)throw Error("sp")
