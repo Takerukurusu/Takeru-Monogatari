@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>猛物語 · 北岛实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07152e;color:#f4ebcf;font:16px/1.55 system-ui}main{max-width:740px;margin:auto;padding:20px 16px 40px}h1,h2,p{margin:6px 0}h1{font-size:26px}h2{font-size:20px;color:#f5d78a}small{color:#a9bdd9}canvas{display:block;width:100%;image-rendering:pixelated;background:#102342}section{background:#102342;padding:16px;border-bottom:2px solid #806337}button,select{font:inherit;min-height:46px;background:#193559;color:#f5d78a;border:1px solid #806337;padding:6px 12px;border-radius:4px}button:disabled{opacity:.45}button:focus-visible,select:focus-visible{outline:3px solid #f5d78a}header,nav,.stat{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0}.stat{font-size:14px;display:grid;grid-template-columns:3em 1fr 4em 5em}.track{background:#294366;height:9px}.track i{display:block;background:#e6bd62;height:100%}#event{min-height:104px}#play{background:#f5d78a;color:#07152e}#stats{font-variant-numeric:tabular-nums}
+</style>
+<main><header><div><small>猛物語 6.0　/　虚构数据演示</small><h1>北岛旅行札记</h1></div><select aria-label="旅行月份" id="date"></select></header>
+<canvas width="240" height="94" aria-label="山野、星灯与旅人的像素场景"></canvas>
+<section><div id="event" aria-live="polite"><small id="counter"></small><h2 id="title"></h2><p id="detail"></p></div>
+<nav><button id="back">上一幕</button><button id="play">播放</button><button id="next">下一幕</button></nav></section>
+<header><h2>年度成长</h2><small id="level"></small></header><p id="summary"></p><small id="flow"></small>
+<section><small>练习完成率 · 同比变化（百分点）</small><div id="stats"></div><p id="advice"></p></section></main>
+<script>
+const months=/*MONTHS*/[], el=id=>document.getElementById(id)
+const ctx=document.querySelector('canvas').getContext('2d')
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+let month,index=0,timer,frame
+function draw(kind,t){
+ function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),w,h)}
+ const night=kind==='camp'
+ for(let i=0;i<6;i++)rect(0,i*13,240,13,(night?['#0c173a','#12214a','#1b305b','#314577','#435589','#585796']:['#214270','#38577e','#627995','#ab8992','#e5987c','#f6c886'])[i])
+ for(let i=0;i<40;i++)rect(i*73%240,i*31%45,1,1,'#f5d78a')
+ for(let y=-10;y<=10;y++){let w=Math.floor(Math.sqrt(100-y*y));rect(179-w,24+y,w*2+1,1,'#ffe4a4')}
+ for(let j=0;j<2;j++)for(let x=0;x<240;x++){const y=46+j*12+Math.abs((x+j*15)%59-30)*.68+5*Math.sin(x*.08);rect(x,y,1,94-y,j?'#142d44':'#334a64')}
+ rect(0,79,240,15,'#09182e');rect(0,79,240,2,'#ba945f')
+ for(let x of [12,25,207,222])for(let k=0;k<8;k++)rect(x-k,55+k*3,2*k+1,4,'#09182e')
+ const x=kind==='travel'?32+78*t:110,y=62-(kind==='level'?Math.sin(t*Math.PI)*9:0)
+ rect(x,y,8,7,'#f3c293');rect(x-2,y-2,12,4,'#241e30');rect(x+6,y+3,1,1,'#132039');rect(x-2,y+7,11,7,'#a75043');rect(x-6,y+7,5,6,'#c18b53')
+ for(let i=0;i<2;i++)rect(x+i*5,y+14,3,3-(kind==='travel'?(Math.floor(t*12)+i)%2:0),'#b7c9ce')
+ if(kind==='level'||kind==='medal')for(let i=0;i<12;i++){let a=i*Math.PI/6;rect(113+Math.cos(a)*(8+15*t),40+Math.sin(a)*(8+15*t),3,3,'#ffe47d')}
+ if(kind==='service'||night){rect(150,54,2,25,'#8c6c54');rect(146,49,10,12,'#e68942');rect(148,51,6,8,'#ffe993')}
+}
+function show(){
+ const e=month.events[index];el('title').textContent=e.title;el('detail').textContent=e.detail
+ el('counter').textContent=(index+1)+' / '+month.events.length
+ el('back').disabled=index===0;el('next').disabled=index===month.events.length-1
+ cancelAnimationFrame(frame);const start=performance.now()
+ function animate(now){const t=reduce.matches?1:Math.min(1,Math.max(0,(now-start)/1100));draw(e.kind,t);if(t<1)frame=requestAnimationFrame(animate)}
+ animate(start)
+}
+function stop(){clearInterval(timer);timer=null;el('play').textContent='播放'}
+function select(){
+ stop();month=months[+el('date').value];index=0;show()
+ const r=month.report;el('level').textContent='Lv. '+month.character.lv+' · '+month.character.exp+' EXP'
+ el('summary').textContent=r.summary;el('flow').textContent='模拟年度收支差额　¥'+month.finance.netFlow.toLocaleString()
+ el('stats').replaceChildren()
+ for(const d of r.dimensions){
+ const row=document.createElement('div');row.className='stat'
+ const track=document.createElement('div'),bar=document.createElement('i');track.className='track';bar.style.width=(d.current??0)+'%';track.append(bar)
+ row.append(d.name,track,d.current===null?'—':d.current+'%',d.change===null?'—':(d.change>0?'+':'')+d.change)
+ el('stats').append(row)}
+ el('advice').textContent=r.plans[0].advice+' · 目标 '+r.plans[0].target+'%'
+}
+if(months.length){
+ months.forEach((m,i)=>el('date').add(new Option(m.day.slice(0,7),i)))
+ el('date').value=months.length-1;el('date').onchange=select
+ el('back').onclick=()=>{stop();index--;show()};el('next').onclick=()=>{stop();index++;show()}
+ el('play').onclick=()=>{if(timer)return stop();if(index===month.events.length-1){index=0;show()}el('play').textContent='暂停';timer=setInterval(()=>{index++;show();if(index===month.events.length-1)stop()},2300)}
+ select()
+}else el('title').textContent='请使用 node demo.mjs 生成演示文件'
+</script></html>
