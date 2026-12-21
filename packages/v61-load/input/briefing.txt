@@ -1,0 +1,26 @@
+export function briefing(tasks:Task[], today:string, plan:string[]) {
+  const priority = new Set(plan), counts=[0,0,0,0]
+  const soon=shift(today,7), end=shift(today,30)
+  const rows:{t:Task,day:string,due:string,bucket:number}[]=[]
+  for(const t of tasks){
+    if(!active(t))continue
+    const due=valid(t.due)?t.due:"", date=valid(t.date)?t.date:""
+    // A past plan with an upcoming deadline is still live. Show both dates when relevant.
+    const day=date>=today&&(!due||date<due)?date:due||date
+    const bucket=day&&day<today?0:day===today?1:priority.has(t.id)?2:
+      day&&day<=soon?3:day&&day<=end?4:-1
+    if(bucket<0)continue
+    if(bucket<4)counts[bucket]++
+    rows.push({t,bucket,day,due})
+  }
+  rows.sort((a,b)=>a.bucket-b.bucket||a.day.localeCompare(b.day)||
+    Number(b.t.priority)-Number(a.t.priority)||a.t.id.localeCompare(b.t.id))
+  return {rows,counts}
+}
+
+export function countdown(day:string,today:string,l:Localize){
+  const n=(Date.parse(day)-Date.parse(today))/86400000
+  if(!n)return l("今天","今日")
+  return n<0?l("已过 "+(-n)+" 天",(-n)+"日経過"):l("还剩 "+n+" 天","あと"+n+"日")
+}
+

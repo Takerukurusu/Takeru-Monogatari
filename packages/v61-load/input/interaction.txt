@@ -1,0 +1,14 @@
+  state=[]
+  const {briefing}=require(path.join(app,"next-core.ts"))
+  const tasks=Array.from({length:16},(_,i)=>({...t,id:String(i),date:i===0?day:"2032-03-04"}))
+  const schedule=briefing(tasks,day,[])
+  const list=()=>nodes(render("brief",{data:schedule})).filter(n=>n.type==="button")
+  assert.equal(list().length,6)
+  list().at(-1).onClick()
+  assert.equal(list().length,16)
+  list().at(-1).onClick()
+  assert.equal(list().length,16)
+  nodes(render("brief",{data:schedule})).find(n=>n.type==="select").onChange({target:{value:"1"}})
+  assert.equal(list().length,1)
+  state=[]
+  const brief=render("brief",{data:briefing([t],day,[]),open:item=>calls.push(item)})

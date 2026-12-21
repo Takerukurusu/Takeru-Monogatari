@@ -1,0 +1,92 @@
+
+/* 6.1 · #69 · Quest hall, search and medals */
+.searchShade .searchBox {
+  border-top: 3px solid var(--g);
+  background: linear-gradient(160deg,#193459,#0e203c 14rem);
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+}
+.searchBox > h3 { margin-block: 0 8px; }
+.searchBox input[type="search"] { width: 100%; min-width: 0; font-size: max(1rem,16px); }
+.searchBox .searchHit { gap: 10px; min-height: 54px; }
+.searchBox .searchHit .grow strong {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.searchBox .searchHit.on {
+  color: var(--l);
+  background: linear-gradient(90deg,#324f77,#172e50);
+  box-shadow: inset 4px 0 var(--g), inset 0 -1px #e6bd6255;
+}
+.deck1 .tree { border-inline-start: 3px solid #486282; }
+.deck1 .tree details[open] > summary {
+  color: var(--l);
+  box-shadow: inset 0 -1px #e6bd6270;
+}
+.deck1 .tree summary { flex-wrap: wrap; overflow-wrap: anywhere; }
+.deck1 .monthCal .calGrid { grid-template-columns: repeat(7,minmax(0,1fr)); }
+.deck1 .monthCal .calDay {
+  min-width: 0;
+  padding: 3px 0;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.deck1 .calDay small { max-width: 100%; line-height: 1.25; overflow-wrap: anywhere; text-align: center; }
+.deck1 .calDay.out { opacity: .62; }
+.deck1 .calDay.today > span { text-decoration: underline 2px var(--g); text-underline-offset: 2px; }
+.deck1 .calDay.on {
+  color: #fff3d4;
+  background: linear-gradient(#365987,#203b64);
+  box-shadow: inset 0 -3px var(--g);
+}
+.deck1 .calDay.overdue small { color: #ffc2ad; font-weight: 700; }
+.deck1 .calDay.overdue > span::after { content: "!"; color: #ffc2ad; font-size: .75em; vertical-align: top; }
+
+.deck4 section.medals {
+  background: radial-gradient(circle at 48px 50%,#e6bd6230,transparent 74px),
+              linear-gradient(110deg,#1f3b60,#0d203e);
+  box-shadow: inset 0 2px var(--g), inset 0 -2px #806337;
+}
+.deck4 .medals > div { min-width: 0; overflow-wrap: anywhere; }
+.deck4 .medals small:first-child { color: var(--l); letter-spacing: .14em; }
+.v61Gallery .v61Next { padding: 8px 12px; border-inline-start: 3px solid var(--g); background: #091c36; }
+.v61Gallery .chips button[aria-pressed="true"] { background: var(--l); color: #07152e; }
+.v61Gallery .v61Grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr));
+  gap: 9px;
+  margin-block: 12px;
+}
+.v61Gallery .v61Badge {
+  background: #091c36;
+  border: 1px solid #425a7b;
+  padding: 12px;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.v61Gallery .v61Badge strong { display: block; margin-bottom: 6px; }
+.v61Gallery .v61Badge svg { vertical-align: middle; }
+.v61Gallery .v61Badge[data-earned="true"] {
+  border-color: var(--g);
+  color: var(--l);
+  background: linear-gradient(130deg,#423823,#172d4a 75%);
+}
+.v61Gallery progress { display: block; width: 100%; height: 8px; margin-top: 8px; accent-color: var(--g); }
+.searchBox :is(button,input):focus-visible,
+.deck1 .monthCal button:focus-visible,
+.deck1 .tree summary:focus-visible,
+.v61Gallery button:focus-visible {
+  outline: 2px solid #fff3d4;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px #07152e;
+}
+@media (max-width: 400px) {
+  .searchShade .searchBox { padding-inline: 10px; }
+  .deck1 section.monthCal { padding-inline: 7px; }
+  .deck1 .calDay small { letter-spacing: 0; }
+  .deck4 .medals img { width: 52px; }
+  .v61Gallery .chips { gap: 5px; }
+  .v61Gallery .chips button { padding-inline: 8px; }
+}

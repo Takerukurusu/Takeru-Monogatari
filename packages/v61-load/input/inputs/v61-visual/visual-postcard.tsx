@@ -1,0 +1,33 @@
+"use client"
+import {useState} from "react"
+import type {L} from "./language"
+import {paint,summary} from "./visual-card"
+import {months} from "./next-core"
+import {tokyo,type EventRow,type Task} from "./data"
+
+export function Postcard({done,events,year,ja,l}:{done:Task[],events:EventRow[],year:number,ja:boolean,l:L}){
+ const [preview,setPreview]=useState("")
+ const [failed,fail]=useState(false)
+ function draw(){
+   try{
+     const canvas=document.createElement("canvas")
+     canvas.width=1080;canvas.height=1350
+     const c=canvas.getContext("2d")
+     if(!c)throw Error("canvas")
+     const totals=months([],events,[],year,tokyo).map(m=>m.exp)
+     paint(c,summary(year,done.map(t=>t.date),totals),ja)
+     const url=canvas.toDataURL("image/png")
+     if(!url.startsWith("data:image/png"))throw Error("png")
+     setPreview(url);fail(false)
+   }catch{fail(true)}
+ }
+ return <section className="vPost">
+   <h3>{l("年度纪念卡","年間記念カード")} · {year}</h3>
+   <small>{l("仅包含年度汇总和原创风景。在本机生成，预览后可保存。","年間集計と風景のみ。端末内で作成し、確認後に保存できます。")}</small>
+   {preview?<><img className="vPreview" src={preview} alt={l("纪念卡预览","記念カードのプレビュー")}/>
+    <a href={preview} download={"Takeru-"+year+".png"}>{l("保存图片","画像を保存")} · PNG</a>
+    <button className="line" onClick={()=>setPreview("")}>{l("关闭预览","プレビューを閉じる")}</button></>:
+    <button type="button" className="add" onClick={draw}>{l("生成纪念卡","カードを作成")}</button>}
+   {failed&&<p role="alert">{l("无法生成图片，请稍后重试","画像の作成に失敗しました。再試行してください")}</p>}
+ </section>
+}

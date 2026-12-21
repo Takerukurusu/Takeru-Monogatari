@@ -1,0 +1,22 @@
+
+.v61Top { display:none; }
+@media (max-width: 600px) {
+  .v61Top {
+    display:flex; align-items:center; justify-content:center;
+    position:fixed; right:max(12px,env(safe-area-inset-right)); bottom:calc(90px + env(safe-area-inset-bottom));
+    width:46px; min-height:46px; z-index:4; border:1px solid var(--g);
+    border-radius:50%; color:var(--l); background:#102342; font-size:1.25rem;
+  }
+  dialog[open] { bottom:var(--v61-inset,0px); max-height:min(88dvh,calc(var(--v61-height,100dvh) - 12px)); }
+  .searchShade .searchBox { max-height:min(88dvh,calc(var(--v61-height,100dvh) - 48px)); }
+  .deck1 .row .box { min-width:44px; min-height:44px; justify-content:center; }
+  .deck1 .row .grow, dialog p, .deck12 td { overflow-wrap:anywhere; }
+  .deck12 table { table-layout:fixed; }
+  .deck12 th { overflow-wrap:anywhere; }
+  .batch button { min-height:48px; }
+  @supports (content-visibility:auto) {
+    .deck1 .tree .row:not(:focus-within),.deck4 .row:not(:focus-within) {
+      content-visibility:auto; contain-intrinsic-size:auto 72px;
+    }
+  }
+}
