@@ -28,6 +28,7 @@
 | [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) | [`ac3dba5f3c`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/ac3dba5f3c408c789d05197cc55cb1bd45ae3f2f) | [`6d9439c1e8`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/6d9439c1e8501139e8b760a8d3623e72bd823dff) | — |
 | [V61-NEXT · #70](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70) | [`4f7d51d016`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/4f7d51d0168cefd49eb7d98722ae7f00766a7257) | [`cf18a20d09`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7) | — |
 | [V61-SAVE · #71](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71) | [`d07fea7402`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/d07fea7402b5a70f158eed2d24240219d666cd7b) | [`cf18a20d09`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7) | — |
+| [V61-VISUAL · #72](https://github.com/Takerukurusu/Takeru-Monogatari/issues/72) | [`cf18a20d09`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7) | [`cf18a20d09`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7) | — |
 
 回退只撤销该包的代码，禁止回退数据。 / Code only. No data rewind. / コードのみ。データは戻さない。
 

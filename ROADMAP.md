@@ -25,6 +25,7 @@
 | P1 | [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) | Muse 独立复验，核对 Issue 证据，未经批准不合并不发布。 | — |
 | P1 | [V61-NEXT · #70](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70) | 保持原 SHA 作为对照，后续与 #71 一起独立复验。 | — |
 | P1 | [V61-SAVE · #71](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71) | 等待后续独立复验。使用 #70 完整副本作为输入，按 #71 生成修正版。 | — |
+| P1 | [V61-VISUAL · #72](https://github.com/Takerukurusu/Takeru-Monogatari/issues/72) | 开发十项可选增强，复用 #71 保护与既有组件。 | — |
 | P2 | [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | 仅实验室包通过。保留隔离，接入正式页面须另行取得制作人批准。 | — |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

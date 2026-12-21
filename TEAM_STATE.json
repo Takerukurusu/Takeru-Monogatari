@@ -623,6 +623,26 @@
       "proof": "[21/21 · 126/126 · original reproduced](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71#issuecomment-7912244936)",
       "risk": "完整构建、浏览器及平台双会话待验。仅修正页面快捷撤销。",
       "issue": 71
+    },
+    "V61-VISUAL": {
+      "work": "v61-visual",
+      "title": "视觉与玩法 / Visual and gameplay / 画面・遊び",
+      "files": [
+        "packages/v61-visual"
+      ],
+      "branch": "business/v61-visual-20261221",
+      "base": "muse/v61-achievements",
+      "start": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "head": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "needs": {},
+      "next": "开发十项可选增强，复用 #71 保护与既有组件。",
+      "proof": "尚未提交。",
+      "risk": "仅限虚构数据，待独立验证。",
+      "issue": 72
     }
   },
   "history": [
@@ -1199,6 +1219,13 @@
       "submit",
       "d07fea7402b5a70f158eed2d24240219d666cd7b",
       "[21/21 · 126/126 · original reproduced](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71#issuecomment-7912244936)"
+    ],
+    [
+      "V61-VISUAL",
+      "Business",
+      "claim",
+      "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "开发十项可选增强，复用 #71 保护与既有组件。"
     ]
   ]
 }
