@@ -14,9 +14,10 @@
 | baseline/v26-c-accepted | [`9bd12f2f48`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/9bd12f2f48eca1dd871968f672ed5323684be292) 9bd12f2f48eca1dd871968f672ed5323684be292 |
 | baseline/v26-e-accepted | [`5f9056ca08`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a) 5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a |
 | muse/v61-search-calendar-transition | [`6d9439c1e8`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/6d9439c1e8501139e8b760a8d3623e72bd823dff) 6d9439c1e8501139e8b760a8d3623e72bd823dff |
+| muse/v61-achievements | [`cf18a20d09`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7) cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7 |
 
 [路线 / Roadmap / 計画](ROADMAP.md) · [锁 / Reservations / 予約](FILE_LOCKS.md) · [接力 / Handoff / 引継ぎ](HANDOFF.md) · [问题 / Risks / 課題](BUG_TRACKER.md) · [留言 / Messages / 連絡](https://github.com/Takerukurusu/Takeru-Monogatari/blob/main/COMMUNICATION.md)
 
-accepted **16** · checking **0** · integrated **0** · paused **0** · ready **0** · review **4** · working **0**
+accepted **16** · checking **0** · integrated **0** · paused **0** · ready **0** · review **4** · working **1**
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

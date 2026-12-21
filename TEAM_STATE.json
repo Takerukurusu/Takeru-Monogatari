@@ -11,7 +11,8 @@
     "baseline/coord-1": "1ea6209cd13ee154adb35579691dfd70819f24fa",
     "baseline/v26-c-accepted": "9bd12f2f48eca1dd871968f672ed5323684be292",
     "baseline/v26-e-accepted": "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
-    "muse/v61-search-calendar-transition": "6d9439c1e8501139e8b760a8d3623e72bd823dff"
+    "muse/v61-search-calendar-transition": "6d9439c1e8501139e8b760a8d3623e72bd823dff",
+    "muse/v61-achievements": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7"
   },
   "release": {
     "hold": true,
@@ -582,6 +583,26 @@
       "next": "Muse 独立复验，核对 Issue 证据，未经批准不合并不发布。",
       "proof": "[54/54 · combined 62/62](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69#issuecomment-7911640153)",
       "risk": "虚构数据专项通过，完整 lint、tsc、build 和浏览器验收待做。"
+    },
+    "V61-NEXT": {
+      "work": "v61-next",
+      "title": "6.1 整体验收与七项增量 / Integration and seven add-ons / 統合検証と追加機能",
+      "files": [
+        "packages/v61-next"
+      ],
+      "branch": "business/v61-next-20261221",
+      "base": "muse/v61-achievements",
+      "start": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "head": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "needs": {},
+      "next": "独立可选包，隔离副本验证 #67/#68/#69 和 Muse 成就大厅的兼容性。",
+      "proof": "尚未提交。",
+      "risk": "仅限虚构数据，待独立验证。",
+      "issue": 70
     }
   },
   "history": [
@@ -1130,6 +1151,13 @@
       "submit",
       "ec3cdc6cc4ec010798d74ea9bd3c3b96ece94a22",
       "[56/56 · combined 62/62](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68#issuecomment-7911642173)"
+    ],
+    [
+      "V61-NEXT",
+      "Business",
+      "claim",
+      "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "独立可选包，隔离副本验证 #67/#68/#69 和 Muse 成就大厅的兼容性。"
     ]
   ]
 }

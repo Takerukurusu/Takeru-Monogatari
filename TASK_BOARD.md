@@ -24,5 +24,6 @@
 | [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | P1 | 发布候选 / Release rehearsal / 公開候補 | accepted | Business | 制作人 / Producer / 制作責任者 | [`52ead53f3b`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/52ead53f3b7cb3ceeb3e66063492194b0068f0ef) |
 | [V61-ACH · #68](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68) | P1 | 成就图鉴 / Achievements / 実績図鑑 | review | Business | 待接验 / Pending / 未受領 · Muse | [`ec3cdc6cc4`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/ec3cdc6cc4ec010798d74ea9bd3c3b96ece94a22) |
 | [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) | P1 | 界面美化 / Visual polish / 画面調整 | review | Business | 待接验 / Pending / 未受領 · Muse | [`ac3dba5f3c`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/ac3dba5f3c408c789d05197cc55cb1bd45ae3f2f) |
+| [V61-NEXT · #70](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70) | P1 | 6.1 整体验收与七项增量 / Integration and seven add-ons / 統合検証と追加機能 | working | Business | Business | [`cf18a20d09`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7) |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
