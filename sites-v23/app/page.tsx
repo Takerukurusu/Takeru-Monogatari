@@ -17,7 +17,7 @@ import {Finance,Calendar,Service,Contact,Growth,YearView,parts,partsJ,lessons,le
 import {annualCompletions,funds,dailyPlan,audit,school,effective,maintenance,recurring} from "./data"
 import {Garage} from "./garage"
 import {ModulePanel} from "./modules"
-import {moduleData} from "./module-adapter"
+import {moduleData,latestBackupDay} from "./module-adapter"
 const icons=[Swords,Swords,UserRound,Backpack,Trophy,BookMarked,Bike,Settings,History,Music,Users,Compass,CalendarDays,Save,BookMarked]
 function fieldLabel(key:keyof Task,ja:boolean,study:boolean){
  const labels:Record<keyof Task,[string,string]>={
@@ -103,7 +103,9 @@ const state=ja?["未着手","進行中","クリア","要確認"]:states,action=j
 const filters=l("全部 近期 即将到期 需我处理 逾期 已完成 已归档","すべて 直近 期限間近 要対応 期限超過 クリア 保管済み").split(" ")
 const {all,paid,exp,lv,progress,sp}=useMemo(()=>restore(log,today),[log,today]),byId=useMemo(()=>new Map(all.map(t=>[t.id,t])),[all]),at=(id:string)=>byId.get(id)!,car=bike(all),cash=at("r2-0"),profile=at("r1-0"),chapter=at("r1-3"),plan=at("sp-plan"),sync=at("sync-check"),free=sp-spent(plan).reduce((a,b)=>a+b,0),tasks=all.filter(t=>!t.section&&(t.id!=="q8"||school(today,all)===1||t.arch)),live=tasks.filter(t=>t.kind!==7&&!t.arch&&t.status!==2)
 const props={all,log,today,l,ja,open}
-const panelData=useMemo(()=>ready?moduleData(all,log):undefined,[all,log,ready])
+const [backupDay,BackupDay]=useState<string|null>(null)
+useEffect(()=>{if(!ready)return;let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const days=await r.json();if(live)BackupDay(latestBackupDay(days))}).catch(()=>{if(live)BackupDay(null)});return()=>{live=false}},[ready,log.length])
+const panelData=useMemo(()=>ready?moduleData(all,log,backupDay):undefined,[all,log,ready,backupDay])
 const suit=outfit(opts.wear,+today.slice(5,7))
 useEffect(()=>{if(!opts.amb&&!opts.motor)return;const start=()=>wake();window.addEventListener("pointerup",start);return()=>window.removeEventListener("pointerup",start)},[opts.amb,opts.motor])
 const delta=(s:string)=>(Date.parse(s)-Date.parse(today))/86400000,soon=(d:string)=>delta(d)>=0&&delta(d)<=7

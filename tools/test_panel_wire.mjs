@@ -5,7 +5,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { moduleData } from "../sites-v23/app/module-adapter.ts"
+import { moduleData, latestBackupDay } from "../sites-v23/app/module-adapter.ts"
 import { panelView } from "../sites-v23/app/modules-logic.ts"
 import { blank } from "../sites-v23/app/data.ts"
 
@@ -46,11 +46,11 @@ test("page.tsx wires the panel with real data only, memoized, language-aware", (
     "utf8",
   )
   assert.match(page, /import \{ModulePanel\} from "\.\/modules"/)
-  assert.match(page, /import \{moduleData\} from "\.\/module-adapter"/)
+  assert.match(page, /import \{moduleData,latestBackupDay\} from "\.\/module-adapter"/)
   // Only after a successful real load (ready), recomputed when records change.
   assert.match(
     page,
-    /const panelData=useMemo\(\(\)=>ready\?moduleData\(all,log\):undefined,\[all,log,ready\]\)/,
+    /const panelData=useMemo\(\(\)=>ready\?moduleData\(all,log,backupDay\):undefined,\[all,log,ready,backupDay\]\)/,
   )
   assert.match(page, /<ModulePanel ja=\{ja\} data=\{panelData\}\/>/)
   // Exactly one render site, at the top of the quests view.
@@ -71,4 +71,61 @@ test("modules.tsx stays default-closed and bilingual", () => {
   assert.match(src, /aria-expanded=\{false\}/)
   assert.match(src, /モジュール/)
   assert.match(src, /今月の支出/)
+})
+
+test("latestBackupDay takes max valid past day, never fabricates", () => {
+  const today = "2027-01-10"
+  // Same shape as GET /api?backups=1 / vault.tsx: [{day, rev}], any order.
+  assert.equal(
+    latestBackupDay(
+      [{ day: "2027-01-03", rev: 40 }, { day: "2027-01-09", rev: 55 }, { day: "2026-12-31", rev: 9 }],
+      today,
+    ),
+    "2027-01-09",
+  )
+  assert.equal(latestBackupDay([{ day: "2027-01-10", rev: 56 }], today), "2027-01-10")
+  // Future, impossible and malformed rows are ignored, not shown.
+  assert.equal(latestBackupDay([{ day: "2027-01-11", rev: 57 }], today), null)
+  assert.equal(
+    latestBackupDay(
+      [{ day: "2027-02-31" }, { day: "x" }, {}, null, { day: 20270109 }, { day: "2027-01-05" }],
+      today,
+    ),
+    "2027-01-05",
+  )
+  assert.equal(latestBackupDay([], today), null)
+  assert.equal(latestBackupDay(null, today), null)
+  assert.equal(latestBackupDay("2027-01-09", today), null)
+  assert.equal(latestBackupDay([{ day: "2027-01-09" }], "bad"), null)
+})
+
+test("backup day flows into panel freshness; absent stays unknown", () => {
+  const log = [ev(task({ id: "a", status: 2, period: "2027-01-10" }), "2027-01-10T01:00:00Z")]
+  const now = new Date("2027-01-10T03:00:00Z") // 12:00 JST
+  const fresh = panelView(moduleData([], log, latestBackupDay([{ day: "2027-01-09", rev: 55 }], "2027-01-10")), now)
+  assert.equal(fresh.backup, "fresh")
+  assert.equal(fresh.backupAgeDays, 1)
+  const stale = panelView(moduleData([], log, "2026-12-20"), now)
+  assert.equal(stale.backup, "stale")
+  assert.equal(stale.backupAgeDays, 21)
+  const unknown = panelView(moduleData([], log, latestBackupDay([], "2027-01-10")), now)
+  assert.equal(unknown.backup, "unknown")
+  assert.equal(unknown.backupAgeDays, null)
+  // Impossible date passed directly is also rejected by the adapter.
+  assert.equal(moduleData([], log, "2027-02-31").lastBackupAt, null)
+})
+
+test("page.tsx fetches real backup days only after ready, failure = unknown", () => {
+  const page = readFileSync(
+    new URL("../sites-v23/app/page.tsx", import.meta.url),
+    "utf8",
+  )
+  // Same endpoint/shape the Vault (存档中心) already uses; no new API.
+  assert.match(page, /fetch\("\/api\?backups=1",\{cache:"no-store"\}\)/)
+  assert.match(page, /if\(!ready\)return/)
+  assert.match(page, /BackupDay\(latestBackupDay\(days\)\)/)
+  // Fetch failure clears to null (未记录), never a guessed date.
+  assert.match(page, /\.catch\(\(\)=>\{if\(live\)BackupDay\(null\)\}\)/)
+  // Refetch when the save revision changes, like vault.tsx does on rev.
+  assert.match(page, /\},\[ready,log\.length\]\)/)
 })

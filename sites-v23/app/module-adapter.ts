@@ -17,9 +17,11 @@
 //     of the event stamp (same convention as annualCompletions). Later
 //     edits of an already-completed quest do not extend the streak; a
 //     recurring quest completing in a new period counts again.
-//   - lastBackupAt: the save has no backup timestamp field, so this stays
-//     null (panel shows 未记录) unless the caller passes a real snapshot
-//     time. It is never derived from the audit sync-check stamp.
+//   - lastBackupAt: the save itself has no backup timestamp field, so
+//     the caller passes the real latest backup day from the same
+//     /api?backups=1 list the Vault shows (latestBackupDay below).
+//     Absent/invalid/future values stay null (panel shows 未记录); it is
+//     never derived from the audit sync-check stamp.
 //
 // Returns undefined when the log is empty (not loaded yet / no real
 // events), so the panel stays hidden instead of showing seed-only figures.
@@ -47,6 +49,19 @@ export function completionDays(log: EventRow[]): string[] {
   return [...days].sort()
 }
 
+// Latest real backup day from GET /api?backups=1 ([{day, rev}], the
+// list vault.tsx renders). Order is not trusted: take the max valid
+// day not after Tokyo today. Anything else -> null, never fabricated.
+export function latestBackupDay(days: unknown, today: string = tokyo()): string | null {
+  if (!Array.isArray(days) || !validDay(today)) return null
+  let best: string | null = null
+  for (const row of days) {
+    const day = (row as { day?: unknown } | null)?.day
+    if (typeof day === "string" && validDay(day) && day <= today && (!best || day > best)) best = day
+  }
+  return best
+}
+
 export function moduleData(
   all: Task[],
   log: EventRow[],
@@ -71,7 +86,7 @@ export function moduleData(
     dates: completionDays(log),
     expenses,
     lastBackupAt:
-      lastBackupAt && Number.isFinite(Date.parse(lastBackupAt))
+      lastBackupAt && validDay(lastBackupAt.slice(0, 10))
         ? lastBackupAt
         : null,
   }
