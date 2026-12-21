@@ -1,6 +1,17 @@
-# 開発支援の更新履歴
+# 更新履歴
 
 [简体中文](CHANGELOG.md) · [English](CHANGELOG.en.md) · **日本語**
+
+## 6.1 · Sites V29 · 更新履歴の記載日 2026-12-22
+
+- モジュールパネルと期限リマインダー
+- 検索、カレンダー、支出のクイック入力
+- 画面遷移、実績、表示改善と遅延読み込み
+- 隔離環境で回帰試験 174/174 に合格。ESLint はエラー、警告ともに 0 件。実機とスクリーンリーダーでの確認は未完了です。
+
+## 6.0 · Sites V28 · 2026-12-21
+
+- 通信が不安定な場合の保存と編集競合の処理を改善し、コード品質の指摘に対応しました。
 
 ## 2026-12-21 · [猛物語 6.0 · V26](docs/ja/V26.md)
 
@@ -12,9 +23,9 @@
 
 [协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
 
-## 開発中・未公開
+## 過去の候補版 · 当時は未公開
 
-開発ブランチでは読み込み診断と版表示の改善に加え、所有者確認とスナップショットの読み戻しを組み込みました。本人確認の対応関係とビルド成果物の検証が済むまで公開を保留します。共同開発ガイドと開発・検証・PR 用テンプレートを追加しました。 [QA](QA.md)
+開発ブランチでは読み込み診断と版表示の改善に加え、所有者確認とスナップショットの読み戻しを組み込みました。本人確認の対応関係とビルド成果物の検証が済むまで公開を保留します。共同開発ガイドと開発・検証・PR 用テンプレートを追加しました。 [QA](docs/governance/QA.md)
 
 ## Sites v24 · 2026-12-21
 

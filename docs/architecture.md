@@ -1,6 +1,8 @@
 # 《猛物語》6.0 工程架构
 
-依据 [v23 技术审查](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2137d6b6efcb25eaf5e3122cb6af68ba2c4c7cde/docs/development/V23_REVIEW.md)。Personal 报告 v24 更新了英文名与图标。下表使用源码内相对路径。
+> 历史资料 / Historical reference / 過去の資料 · [6.1 · V29](../CHANGELOG.md)
+
+依据 v23 历史技术审查。Personal 报告 v24 更新了英文名与图标。下表使用源码内相对路径。
 
 | 入口 | 职责 |
 |---|---|

@@ -1,12 +1,14 @@
-<h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 6.0 · Takeru Monogatari"></h1>
+<h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
+
+**The current release is 6.1 on Sites V29. V26 and V28 are earlier builds of 6.0.**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<strong>◆ English</strong>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>Turn the things you do today into a story you can revisit.</strong></p>
 
-<p align="center"><a href="docs/en/V28.md"><strong>6.0 · 6.1 published</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
+<p align="center"><a href="CHANGELOG.en.md"><strong>6.1 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
 
-Takeru Monogatari began as an autobiographical album by Takeru Kurusu. In this personal life RPG, a finished quest, a fuel stop and a journal entry each leave a record you can find later.
+Takeru Monogatari began as an autobiographical album. In this personal life RPG, a finished quest, a fuel stop and a journal entry each leave a record you can find later.
 
 ## Start on the street
 
@@ -18,7 +20,7 @@ Takeru Monogatari began as an autobiographical album by Takeru Kurusu. In this p
 
 ## From a plan to a memory
 
-<p align="center"><a href="./assets/screens/tasks.webp"><img width="32%" src="./assets/screens/tasks.webp" alt="Quest hall"></a> <a href="./assets/screens/archive.webp"><img width="32%" src="./assets/screens/archive.webp" alt="Archive"></a> <a href="./assets/screens/settings.webp"><img width="32%" src="./assets/screens/settings.webp" alt="Settings"></a></p>
+<p align="center"><a href="./assets/screens/tasks.webp"><img width="32%" src="./assets/screens/tasks.webp" alt="Quest hall"></a> <a href="./assets/screens/archive.webp"><img width="32%" src="./assets/screens/archive.webp" alt="Archive"></a> <a href="./assets/screens/settings.svg"><img width="32%" src="./assets/screens/settings.svg" alt="Settings"></a></p>
 
 **Quest hall**　Separate main quests, side quests and tasks waiting for a trigger. Set a date in the schedule and settle rewards after completion.
 
@@ -26,7 +28,7 @@ Takeru Monogatari began as an autobiographical album by Takeru Kurusu. In this p
 
 **Settings**　Choose Chinese, Japanese or Japanese with Chinese support. Adjust ambient and engine audio or turn weather off.
 
-<sub>Cropped device screenshots supplied by the user. Personal details are masked. The interface shown is Chinese and the capture version is unverified.</sub>
+<sub>Historical views, capture version unknown. Settings is a privacy-safe illustration.</sub>
 
 ## A weekend ride
 
@@ -36,19 +38,32 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 - **Cash flow and balances**　Review monthly income and spending. Linked vehicle costs enter cash flow. Record account balances separately to reconcile them with your statements.
 - **History and memories**　History tracks edits. The memoir captures what the day felt like. The web interface and GPT share an event history.
 
+## Shipped in 6.1
+
+- [x] Module panel and due reminders
+- [x] Search, calendar and quick expense entry
+- [x] Transitions, achievements, visual polish and on-demand loading
+
+### Further verification
+
+- [ ] The panel reads records. Live data display still needs verification
+- [ ] Physical device and screen reader testing
+
 ## Versions and development
 
-6.0 V28 is live. GitHub contains release records, development materials and separate experiments. Do not deploy the repository archive over the live site.
+6.1 (V29) is live. GitHub contains release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
 
-[6.0 · V28](docs/en/V28.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
+[Archive · 6.0 · V26](docs/en/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
+
+[Original personal work for display and authorized collaboration. All rights reserved.](COPYRIGHT.md) · [Contributor index](docs/governance/README.md)
 
 <details>
 <summary>Contributor guide</summary>
 
 Use fictional data in isolated copies. Business and Muse develop and cross-review changes. Muse will take over development. Personal publishes with producer approval.
 
-[Handover](HANDOVER.md) · [Team](TEAM.md) · [QA](QA.md) · [Security](SECURITY.md) · [Credits](COPYRIGHT.md) · [Task board](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
+[Handover](docs/governance/HANDOVER.md) · [Team](docs/governance/TEAM.md) · [QA](docs/governance/QA.md) · [Security](SECURITY.md) · [Credits](COPYRIGHT.md) · [Task board](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
 
-[START HERE](START_HERE.md) · [Workflow](WORKFLOW.md) · [Muse](MUSE.md) · [Engineering](docs/en/ENGINEERING.md) · [Languages](LANGUAGES.md) · [Source intake](docs/development/SOURCE_IMPORT.md)
+[START HERE](docs/governance/START_HERE.md) · [Workflow](docs/governance/WORKFLOW.md) · [Muse](MUSE.md) · [Engineering](docs/en/ENGINEERING.md) · [Languages](docs/governance/LANGUAGES.md) · [Source intake](docs/development/SOURCE_IMPORT.md)
 
 </details>
