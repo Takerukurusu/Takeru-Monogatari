@@ -32,6 +32,7 @@
 // Caller contract: pass `all`/`log` only after a successful real load.
 import {
   annualCompletions,
+  audit,
   bike,
   effective,
   maintenance,
@@ -46,6 +47,7 @@ import type { AnnualInput } from "./annual-logic"
 import type { FinanceInput } from "./finance-logic"
 import type { GarageInput } from "./garage-logic"
 import type { LevelInput } from "./level-logic"
+import type { SaveInput } from "./save-logic"
 import type { WeeklyInput } from "./weekly-logic"
 import type { ModuleData } from "./modules"
 
@@ -275,3 +277,34 @@ export function moduleData(
   }
 }
 
+
+// 6.2 save outlook input, same real-records-only contract. REV is
+// the raw log length the slot card shows; event days and the record
+// count come from effective(log) (post-restore view), reduced to
+// Tokyo days and a distinct-id count only, titles/ids never leave
+// this function. The audit state is audit() itself; backupDay is
+// the real latest backup day the caller read from /api?backups=1
+// (latestBackupDay), never derived from the audit stamp.
+export function saveData(
+  log: EventRow[],
+  backupDay: string | null,
+  today: string = tokyo(),
+): SaveInput | undefined {
+  if (!log.length) return undefined
+  const entries = effective(log)
+  const check = audit(log, today)
+  const checkedMs = check.checkedAt ? Date.parse(check.checkedAt) : NaN
+  return {
+    rev: log.length,
+    events: entries.length,
+    records: new Set(entries.map((e) => e.task.id)).size,
+    days: entries.map((e) => tokyo(Date.parse(e.stamp))),
+    backupDay: backupDay && validDay(backupDay) ? backupDay : null,
+    audit: {
+      checkedDay: Number.isNaN(checkedMs) ? null : tokyo(checkedMs),
+      pending: check.pending,
+      reset: check.reset,
+      current: check.current,
+    },
+  }
+}
