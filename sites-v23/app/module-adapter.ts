@@ -44,6 +44,7 @@ import {
   type Task,
 } from "./data"
 import type { AnnualInput } from "./annual-logic"
+import type { ExploreInput } from "./explore-logic"
 import type { FinanceInput } from "./finance-logic"
 import type { GarageInput } from "./garage-logic"
 import type { LevelInput } from "./level-logic"
@@ -307,4 +308,22 @@ export function saveData(
       current: check.current,
     },
   }
+}
+
+// 6.2 explore outlook input, same real-records-only contract. The
+// visited list is the explore record's (r2-8) `next` field, parsed
+// exactly as widgets.tsx Explore parses it, so the outlook count
+// agrees with the x / 47 card on the same page. An empty `next`
+// mirrors the page's built-in starting set [11, 12, 13] and is
+// flagged recorded=false so it is never shown as a saved fact.
+// Only prefecture indices leave this function, never the note text.
+export function exploreData(
+  all: Task[],
+  log: EventRow[],
+): ExploreInput | undefined {
+  if (!log.length) return undefined
+  const record = all.find((t) => t.id === "r2-8")
+  if (!record) return undefined
+  if (!record.next) return { visited: [11, 12, 13], recorded: false }
+  return { visited: record.next.split(",").map(Number), recorded: true }
 }
