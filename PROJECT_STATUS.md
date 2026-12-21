@@ -13,6 +13,6 @@
 
 [路线 / Roadmap / 計画](ROADMAP.md) · [锁 / Reservations / 予約](FILE_LOCKS.md) · [接力 / Handoff / 引継ぎ](HANDOFF.md) · [问题 / Risks / 課題](BUG_TRACKER.md) · [留言 / Messages / 連絡](https://github.com/Takerukurusu/Takeru-Monogatari/blob/main/COMMUNICATION.md)
 
-accepted **0** · checking **0** · integrated **0** · paused **0** · ready **0** · review **5** · working **0**
+accepted **3** · checking **0** · integrated **0** · paused **0** · ready **0** · review **2** · working **0**
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

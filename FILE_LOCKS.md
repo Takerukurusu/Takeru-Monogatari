@@ -8,9 +8,9 @@
 |---|---|---|---|
 | [V26-A · #25](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25) | review | Business | `docs/development/V26_A.md` · `packages/v26-a/mcp-reference.patch` · `packages/v26-a/ui.patch` · `packages/v26-a/verify.mjs` |
 | [V26-B · #26](https://github.com/Takerukurusu/Takeru-Monogatari/issues/26) | review | Business | `docs/development/V26_B.md` · `labs/identity-review/legacy.test.mjs` · `labs/identity-review/observer.mjs` · `labs/identity-review/observer.test.mjs` |
-| [V26-C · #27](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27) | review | Business | `docs/development/V26_C.md` · `sites-v23/app/store.ts` · `tools/test_maturity.mjs` · `tools/test_recovery_vehicle.mjs` · `tools/test_store_mock.mjs` |
-| [V26-D · #28](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28) | review | Business | `docs/development/V26_D.md` · `labs/photo-migration/rehearsal.mjs` · `labs/photo-migration/rehearsal.test.mjs` |
-| [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | review | Business | `docs/development/V26_E.md` · `labs/expedition/play/build.mjs` · `labs/expedition/play/island.html` · `labs/expedition/play/passport.mjs` · `labs/expedition/play/play.test.mjs` · `labs/expedition/play/scene.js` · `labs/expedition/play/ui.js` |
+| [V26-C · #27](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27) | accepted | Business | `docs/development/V26_C.md` · `sites-v23/app/store.ts` · `tools/test_maturity.mjs` · `tools/test_recovery_vehicle.mjs` · `tools/test_store_mock.mjs` |
+| [V26-D · #28](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28) | accepted | Business | `docs/development/V26_D.md` · `labs/photo-migration/rehearsal.mjs` · `labs/photo-migration/rehearsal.test.mjs` |
+| [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | accepted | Business | `docs/development/V26_E.md` · `labs/expedition/play/build.mjs` · `labs/expedition/play/island.html` · `labs/expedition/play/passport.mjs` · `labs/expedition/play/play.test.mjs` · `labs/expedition/play/scene.js` · `labs/expedition/play/ui.js` |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 

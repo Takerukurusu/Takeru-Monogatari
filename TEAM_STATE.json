@@ -33,15 +33,17 @@
         "packages/v26-a/ui.patch",
         "packages/v26-a/verify.mjs"
       ],
-      "proof": "13 项合成回归及 6042 次历史对照通过。23/55 是否清零尚未证实。",
-      "next": "在隔离副本运行 ESLint 零警告检查、tsc、构建和动效回归。保留 V26 诊断路由，记录未通过项。",
-      "risk": "完整 lint、tsc、构建未验证。",
+      "proof": "13 项合成回归及 6042 次历史对照通过。23/55 是否清零尚未证实。 [Muse #25 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25#issuecomment-7902175220) · 未绑定 V26 完整副本和依赖缺失，不能证实 23 错误与 55 警告已清零。",
+      "next": "[Personal 补验请求](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25#issuecomment-7902230140) · 在未绑定 V26 867cc67a 副本按 V26_A.md 应用 UI 补丁，保留 MCP 诊断，回填校验、逆向检查、ESLint 零警告、tsc、构建与动效结果，再交 Muse 复核。",
+      "risk": "未绑定 V26 完整副本和依赖缺失，不能证实 23 错误与 55 警告已清零。",
       "impact": [
         "app/store.ts",
         "app/mcp/route.ts",
         "app/collection.tsx",
         "app/garage.tsx"
-      ]
+      ],
+      "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/25#issuecomment-7902175220",
+      "recorded_by": "Business"
     },
     "V26-B": {
       "issue": 26,
@@ -73,7 +75,7 @@
       "issue": 27,
       "work": "snapshot-receipt",
       "title": "备份完整性与并发恢复复验 / Recovery and concurrency / 復元と同時更新",
-      "phase": "review",
+      "phase": "accepted",
       "owner": "Business",
       "reviewer": "Muse",
       "priority": "P0",
@@ -89,18 +91,23 @@
         "tools/test_recovery_vehicle.mjs",
         "tools/test_store_mock.mjs"
       ],
-      "proof": "隔离门禁通过，缺独立复验和平台并发证据。",
-      "next": "复测 16 路竞争、旧版读取、指针损坏、异常回执和陈旧重试，记录前置依赖。",
-      "risk": "需复核旧备份及并发回执，禁止覆盖 V26 存储层。",
+      "proof": "隔离门禁通过，缺独立复验和平台并发证据。 [Muse #27 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27#issuecomment-7902176899) · 通过隔离门禁，覆盖模拟并发、恢复保护、部分备份列表和 maturity 测试。真实平台并发未验。",
+      "next": "仅隔离包通过。保留 #14，等待制作人批准。与 A 的存储层改动联合复核，禁止整树覆盖。",
+      "risk": "真实平台并发未验。",
       "impact": [
         "app/store.ts"
-      ]
+      ],
+      "tested": "9bd12f2f48eca1dd871968f672ed5323684be292",
+      "tested_by": "Muse",
+      "qa": "[Muse #27 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27#issuecomment-7902176899) · 通过隔离门禁，覆盖模拟并发、恢复保护、部分备份列表和 maturity 测试。真实平台并发未验。",
+      "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/27#issuecomment-7902176899",
+      "recorded_by": "Business"
     },
     "V26-D": {
       "issue": 28,
       "work": "vehicle-migration",
       "title": "车辆照片私有迁移演练复验 / Photo rehearsal / 写真移行演習",
-      "phase": "review",
+      "phase": "accepted",
       "owner": "Business",
       "reviewer": "Muse",
       "priority": "P1",
@@ -114,19 +121,24 @@
         "labs/photo-migration/rehearsal.mjs",
         "labs/photo-migration/rehearsal.test.mjs"
       ],
-      "proof": "3 项内存演练通过，未验证实际解码和私有存储。",
-      "next": "用虚构夹具验证拒绝访问、旧缓存、回读与回退。禁止读取或迁移真实照片。",
-      "risk": "旧资源与缓存暴露风险，禁止用真实照片演练。",
+      "proof": "3 项内存演练通过，未验证实际解码和私有存储。 [Muse #28 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28#issuecomment-7902178798) · 仅通过内存迁移演练。未验证实际解码、私有存储和旧缓存清除。",
+      "next": "等待制作人单独批准。不得自动迁移真实照片，获准后仅由 Personal 执行。",
+      "risk": "未验证实际解码、私有存储和旧缓存清除。",
       "impact": [
         "app/collection.tsx",
         "app/garage.tsx"
-      ]
+      ],
+      "tested": "984531503ebfce009896e4c0ef58c2b570731910",
+      "tested_by": "Muse",
+      "qa": "[Muse #28 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28#issuecomment-7902178798) · 仅通过内存迁移演练。未验证实际解码、私有存储和旧缓存清除。",
+      "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/28#issuecomment-7902178798",
+      "recorded_by": "Business"
     },
     "V26-E": {
       "issue": 29,
       "work": "island-passport",
       "title": "北岛集章与像素场景复验 / Island playtest / 北島試遊",
-      "phase": "review",
+      "phase": "accepted",
       "owner": "Business",
       "reviewer": "Muse",
       "priority": "P2",
@@ -144,11 +156,73 @@
         "labs/expedition/play/scene.js",
         "labs/expedition/play/ui.js"
       ],
-      "proof": "17 项模拟和十年回放通过，真机待验。",
-      "next": "用虚构角色复测中英日、窄屏、减少动态效果、选景不写入和重开。保持实验室隔离。",
-      "risk": "窄屏及真机未验，禁止写入正式存档。",
-      "impact": []
+      "proof": "17 项模拟和十年回放通过，真机待验。 [Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) · 北岛与远征实验室复测通过，选景不写档。真机和窄屏待验。",
+      "next": "仅实验室包通过。保留隔离，接入正式页面须另行取得制作人批准。",
+      "risk": "真机和窄屏待验。",
+      "impact": [],
+      "tested": "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
+      "tested_by": "Muse",
+      "qa": "[Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) · 北岛与远征实验室复测通过，选景不写档。真机和窄屏待验。",
+      "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545",
+      "recorded_by": "Business"
     }
   },
-  "history": []
+  "history": [
+    [
+      "V26-A",
+      "Muse",
+      "review",
+      "c59a4a906f04d6d7a7040025dd4d36fa4d28e136",
+      "Business 据 [Muse #25 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25#issuecomment-7902175220) 补录接验。"
+    ],
+    [
+      "V26-A",
+      "Muse",
+      "return",
+      "c59a4a906f04d6d7a7040025dd4d36fa4d28e136",
+      "Business 据 [Muse #25 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25#issuecomment-7902175220) 补录。未绑定 V26 完整副本和依赖缺失，不能证实 23 错误与 55 警告已清零。"
+    ],
+    [
+      "V26-C",
+      "Muse",
+      "review",
+      "9bd12f2f48eca1dd871968f672ed5323684be292",
+      "Business 据 [Muse #27 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27#issuecomment-7902176899) 补录接验。"
+    ],
+    [
+      "V26-C",
+      "Muse",
+      "accept",
+      "9bd12f2f48eca1dd871968f672ed5323684be292",
+      "Business 据 [Muse #27 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27#issuecomment-7902176899) 补录。通过隔离门禁，覆盖模拟并发、恢复保护、部分备份列表和 maturity 测试。真实平台并发未验。"
+    ],
+    [
+      "V26-D",
+      "Muse",
+      "review",
+      "984531503ebfce009896e4c0ef58c2b570731910",
+      "Business 据 [Muse #28 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28#issuecomment-7902178798) 补录接验。"
+    ],
+    [
+      "V26-D",
+      "Muse",
+      "accept",
+      "984531503ebfce009896e4c0ef58c2b570731910",
+      "Business 据 [Muse #28 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28#issuecomment-7902178798) 补录。仅通过内存迁移演练。未验证实际解码、私有存储和旧缓存清除。"
+    ],
+    [
+      "V26-E",
+      "Muse",
+      "review",
+      "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
+      "Business 据 [Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) 补录接验。"
+    ],
+    [
+      "V26-E",
+      "Muse",
+      "accept",
+      "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
+      "Business 据 [Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) 补录。北岛与远征实验室复测通过，选景不写档。真机和窄屏待验。"
+    ]
+  ]
 }

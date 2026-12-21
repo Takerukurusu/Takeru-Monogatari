@@ -6,8 +6,8 @@
 
 - release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
 - business/v26-a-lint-20261221 @ `c59a4a906f04d6d7a7040025dd4d36fa4d28e136`
-- 13 项合成回归及 6042 次历史对照通过。23/55 是否清零尚未证实。
-- 待接验 / Pending / 未受領 · Muse → 在隔离副本运行 ESLint 零警告检查、tsc、构建和动效回归。保留 V26 诊断路由，记录未通过项。
+- 13 项合成回归及 6042 次历史对照通过。23/55 是否清零尚未证实。 [Muse #25 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25#issuecomment-7902175220) · 未绑定 V26 完整副本和依赖缺失，不能证实 23 错误与 55 警告已清零。
+- 待接验 / Pending / 未受領 · Muse → [Personal 补验请求](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25#issuecomment-7902230140) · 在未绑定 V26 867cc67a 副本按 V26_A.md 应用 UI 补丁，保留 MCP 诊断，回填校验、逆向检查、ESLint 零警告、tsc、构建与动效结果，再交 Muse 复核。
 
 ## [V26-B · #26](https://github.com/Takerukurusu/Takeru-Monogatari/issues/26) · review
 
@@ -16,25 +16,38 @@
 - 5 项模拟通过，实际连接器身份未核验。
 - 待接验 / Pending / 未受領 · Personal → 只复验模拟握手及旧工具清单，确认无存档调用。缺独立平台凭证时保留 HOLD。
 
-## [V26-C · #27](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27) · review
+## [V26-C · #27](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27) · accepted
 
 - integration/v24-stability @ `e64b14dd1a0a1a75ed98e829d8daf1f697b7602e`
 - business/v26-c-recovery-20261221 @ `9bd12f2f48eca1dd871968f672ed5323684be292`
-- 隔离门禁通过，缺独立复验和平台并发证据。
-- 待接验 / Pending / 未受領 · Muse → 复测 16 路竞争、旧版读取、指针损坏、异常回执和陈旧重试，记录前置依赖。
+- 隔离门禁通过，缺独立复验和平台并发证据。 [Muse #27 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27#issuecomment-7902176899) · 通过隔离门禁，覆盖模拟并发、恢复保护、部分备份列表和 maturity 测试。真实平台并发未验。
+- 制作人 / Producer / 制作責任者 → 仅隔离包通过。保留 #14，等待制作人批准。与 A 的存储层改动联合复核，禁止整树覆盖。
 
-## [V26-D · #28](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28) · review
+## [V26-D · #28](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28) · accepted
 
 - integration/v24-stability @ `e64b14dd1a0a1a75ed98e829d8daf1f697b7602e`
 - business/v26-d-photo-20261221 @ `984531503ebfce009896e4c0ef58c2b570731910`
-- 3 项内存演练通过，未验证实际解码和私有存储。
-- 待接验 / Pending / 未受領 · Muse → 用虚构夹具验证拒绝访问、旧缓存、回读与回退。禁止读取或迁移真实照片。
+- 3 项内存演练通过，未验证实际解码和私有存储。 [Muse #28 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28#issuecomment-7902178798) · 仅通过内存迁移演练。未验证实际解码、私有存储和旧缓存清除。
+- 制作人 / Producer / 制作責任者 → 等待制作人单独批准。不得自动迁移真实照片，获准后仅由 Personal 执行。
 
-## [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) · review
+## [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) · accepted
 
 - integration/v24-stability @ `e64b14dd1a0a1a75ed98e829d8daf1f697b7602e`
 - business/v26-e-passport-20261221 @ `5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a`
-- 17 项模拟和十年回放通过，真机待验。
-- 待接验 / Pending / 未受領 · Muse → 用虚构角色复测中英日、窄屏、减少动态效果、选景不写入和重开。保持实验室隔离。
+- 17 项模拟和十年回放通过，真机待验。 [Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) · 北岛与远征实验室复测通过，选景不写档。真机和窄屏待验。
+- 制作人 / Producer / 制作責任者 → 仅实验室包通过。保留隔离，接入正式页面须另行取得制作人批准。
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
+
+## 最近交接 / Recent handoffs / 最近の引継ぎ
+
+| ID | Actor | Action | SHA | Note |
+|---|---|---|---|---|
+| V26-A | Muse | review | c59a4a906f04d6d7a7040025dd4d36fa4d28e136 | Business 据 [Muse #25 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25#issuecomment-7902175220) 补录接验。 |
+| V26-A | Muse | return | c59a4a906f04d6d7a7040025dd4d36fa4d28e136 | Business 据 [Muse #25 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25#issuecomment-7902175220) 补录。未绑定 V26 完整副本和依赖缺失，不能证实 23 错误与 55 警告已清零。 |
+| V26-C | Muse | review | 9bd12f2f48eca1dd871968f672ed5323684be292 | Business 据 [Muse #27 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27#issuecomment-7902176899) 补录接验。 |
+| V26-C | Muse | accept | 9bd12f2f48eca1dd871968f672ed5323684be292 | Business 据 [Muse #27 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27#issuecomment-7902176899) 补录。通过隔离门禁，覆盖模拟并发、恢复保护、部分备份列表和 maturity 测试。真实平台并发未验。 |
+| V26-D | Muse | review | 984531503ebfce009896e4c0ef58c2b570731910 | Business 据 [Muse #28 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28#issuecomment-7902178798) 补录接验。 |
+| V26-D | Muse | accept | 984531503ebfce009896e4c0ef58c2b570731910 | Business 据 [Muse #28 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28#issuecomment-7902178798) 补录。仅通过内存迁移演练。未验证实际解码、私有存储和旧缓存清除。 |
+| V26-E | Muse | review | 5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a | Business 据 [Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) 补录接验。 |
+| V26-E | Muse | accept | 5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a | Business 据 [Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) 补录。北岛与远征实验室复测通过，选景不写档。真机和窄屏待验。 |
