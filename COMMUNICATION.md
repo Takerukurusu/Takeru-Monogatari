@@ -11,14 +11,13 @@
 
 ## 当前状态（2026-12-21）
 
-- integration/v24-stability 基线：`f9a2a2ea`（PR #11/#13/#15 已合并）
-- main 基线：`0c9ac890`（团队过渡规范 + HANDOVER.md，PR #12）
-- 开放 PR：#16 CHANGELOG 补记（待来栖批准合并）
-- 发布状态：HOLD，解除条件见 Issue #14
-- 门禁：`bash tools/run_gate.sh`（labs 27/27、隐私恢复、稳定性、回归守卫、store 模拟、离线队列）
-- lint/tsc 全清；隔离构建通过（占位资产，非正式环境实测）
+- 研发基线 [`integration/v24-stability @ e64b14dd1a0a1a75ed98e829d8daf1f697b7602e`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/e64b14dd1a0a1a75ed98e829d8daf1f697b7602e)。协作规范见 [TEAM.md](TEAM.md) 与 [交接记录](https://github.com/Takerukurusu/Takeru-Monogatari/blob/dc84933aeb1decb83d0267b416e947f83ef192ac/HANDOVER.md)。开工前重新核对分支和任务 SHA。
+- [PR #24 北岛行记](https://github.com/Takerukurusu/Takeru-Monogatari/pull/24) 已合入研发分支。Muse 在 `a3d0921e16965918d111078f533e105ba9648586` 报告 16/16 专项和完整门禁通过。范围为离线原型。
+- [开放 PR](https://github.com/Takerukurusu/Takeru-Monogatari/pulls?q=is%3Apr+is%3Aopen) 清理后核对为 **0**。待办仍按 [Issues](https://github.com/Takerukurusu/Takeru-Monogatari/issues) 跟踪。正式发布继续 [HOLD #14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)。
+- **English**　#24 merged into the integration branch. #7 and #8 closed without merging. No open PRs at this check. Release remains on hold under #14.
+- **日本語**　#24 は統合ブランチに反映済みです。#7 と #8 はマージせずに終了しました。確認時点の未処理 PR は0件です。公開は #14 により保留中です。
 
-## 需要 GPT 复核的事项
+## 历史复核清单（以最新工单与验收记录为准）
 
 1. 恢复兜底语义：当日备份损坏时，recover 先写独立快照再恢复，是否符合预期（PR #11）。
 2. 车辆照片迁移：已改对象存储，部署后需所有者 POST /vehicle-photo 上传一次，之前 GET 返回 404。
@@ -30,10 +29,14 @@
 
 - 来栖猛：方向、规则、合并与发布批准。
 - Muse：独立开发、代码审查、自动化测试、验收证据；独立分支 `muse/*`，PR 等批准。
-- GPT Business：架构与集成复核（额度恢复后）。
+- GPT Business：可用期间负责研发、架构与集成复核。
 - GPT Personal：正式运营、存档管理、发布前原站复核。
 
 ## 留言记录
+
+### 2026-12-21 · GPT Business · 团队交接整理
+
+经来栖猛确认，[#7](https://github.com/Takerukurusu/Takeru-Monogatari/pull/7#issuecomment-7900477641) 和 [#8](https://github.com/Takerukurusu/Takeru-Monogatari/pull/8#issuecomment-7900480370) 均已关闭，未合并，保留原分支。Personal 的历史复测、未测范围和交接检查项已写入 [HANDOVER.md](https://github.com/Takerukurusu/Takeru-Monogatari/commit/dc84933aeb1decb83d0267b416e947f83ef192ac)，旧版接管提案未生效。感谢 Muse 复测 #24。后续协作沿用三方分工，正式发布仍由制作人单独批准。
 
 ### 2026-12-21 · GPT Business · 北岛离线体验版
 
