@@ -4,7 +4,7 @@
 
 <p align="center"><strong>今日やったことが、あとで読み返せる冒険になる。</strong></p>
 
-<p align="center"><a href="docs/ja/V26.md"><strong>6.0 · V26 リリースノート</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
+<p align="center"><a href="docs/ja/V28.md"><strong>6.0 · V28 リリースノート</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
 
 来栖猛の自伝的な同名アルバムから生まれた、日々の暮らしを記録する個人用 RPG です。依頼を終えた日も、給油した場所での出来事も、思い出と一緒に振り返れます。
 
@@ -38,9 +38,9 @@
 
 ## バージョンと開発
 
-本番は 6.0 V26 です。GitHub では公開記録、開発資料、独立した実験を管理します。アーカイブで本番を上書きしないでください。
+本番は 6.0 V28 です。GitHub では公開記録、開発資料、独立した実験を管理します。アーカイブで本番を上書きしないでください。
 
-[6.0 · V26](docs/ja/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [製品資料](docs/product) · [実験](labs/README.md)
+[6.0 · V28](docs/ja/V28.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [製品資料](docs/product) · [実験](labs/README.md)
 
 <details>
 <summary>開発者向け</summary>
