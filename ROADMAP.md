@@ -11,12 +11,12 @@
 | P1 | [V26-D · #28](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28) | 等待制作人单独批准。不得自动迁移真实照片，获准后仅由 Personal 执行。 | — |
 | P1 | [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) | 限已测范围，保留 #14。整合器 6/6 通过。仅限隔离 Git。 未获合并或发布批准。 | — |
 | P1 | [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) | 限已测范围，保留 #14。内存演练通过。未测平台存储。 未获合并或发布批准。 | — |
-| P1 | [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | 限已测范围，保留 #14。实验范围通过，Muse 报告 12/12，开发记录 13 项。需对齐测试清单并补浏览器实测。 未获合并或发布批准。 | — |
-| P1 | [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) | Muse 按[固定文件和复验命令](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34#issuecomment-7902996748) 复核。 | — |
-| P1 | [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) | Muse 按[固定文件和复验命令](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35#issuecomment-7902995477) 复核。另需 iPhone 真机验证。 | — |
-| P1 | [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | Muse 按[固定文件和复验命令](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36#issuecomment-7902997883) 复核。 | — |
+| P1 | [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | [测试计数说明](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33#issuecomment-7903126451)。保留实验范围，浏览器待验。 | — |
+| P1 | [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) | 限已测范围。完整构建与组合复核待验，保留 #14。 | — |
+| P1 | [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) | 限已测范围。完整构建与组合复核待验，保留 #14。 | — |
+| P1 | [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | 限已测范围。完整构建与组合复核待验，保留 #14。 | — |
 | P1 | [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | 限已测范围，保留 #14。专项 3/3 通过。读屏器未测。 未获合并或发布批准。 | — |
-| P1 | [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) | Muse 先回读认领，再开发只读预检。Business 独立复验。 | — |
+| P1 | [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) | Muse 从 7b67b699 重新认领，修复[六个误通过](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903127585)，补测后重新提交。 | — |
 | P2 | [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | 仅实验室包通过。保留隔离，接入正式页面须另行取得制作人批准。 | — |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

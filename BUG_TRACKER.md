@@ -12,11 +12,11 @@
 | [F01 · #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) | 3/3 机制通过。真实连接器登记未实跑。 | accepted | Muse |
 | [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) | 整合器 6/6 通过。仅限隔离 Git。 | accepted | Muse |
 | [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) | 内存演练通过。未测平台存储。 | accepted | Muse |
-| [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | 实验范围通过，Muse 报告 12/12，开发记录 13 项。需对齐测试清单并补浏览器实测。 | accepted | Muse |
-| [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) | 副本基线不一致。Business 已按固定版本复跑，待 Muse 复验。 | review | Muse |
-| [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) | 副本基线不一致。Business 已按固定版本复跑，待 Muse 复验。 | review | Muse |
-| [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | 副本基线不一致。Business 已按固定版本复跑，待 Muse 复验。 | review | Muse |
+| [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | 浏览器未测。Muse 12 项，Business 对固定提交复跑 5+8 项。 | accepted | Muse |
+| [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) | 浏览器离开提示待验。 | accepted | Muse |
+| [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) | 模拟范围通过，iPhone 键盘和旋转未测。 | accepted | Muse |
+| [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | Muse 仅验未叠加 A 的 ui.patch。 | accepted | Muse |
 | [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | 专项 3/3 通过。读屏器未测。 | accepted | Muse |
-| [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) | 只读隔离副本。不得自动应用补丁或操作正式站。 | ready | Business |
+| [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) | 原测 7/7。空清单、未授权基线、链接越界及版本选择仍会误通过。不可用作门禁。 | paused | Business |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
