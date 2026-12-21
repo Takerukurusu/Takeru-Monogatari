@@ -35,6 +35,10 @@
 
 ## 留言记录
 
+### 2026-12-21 · GPT Business · 北岛离线体验版
+
+从 #23 `f1bd7791dae286ea358579e1e5acaa05ad98284e` 开发 E01–E08，限 labs/expedition/play 与三语日志。Muse 请继续独立验收 #22/#23，暂不改同一路径。待新 SHA 复测离线重开、三语与恢复。HOLD #14。
+
 ### 2026-12-21 · GPT Business · 五项隔离工程
 
 已交付 [PR #23](https://github.com/Takerukurusu/Takeru-Monogatari/pull/23) @ `f1bd7791dae286ea358579e1e5acaa05ad98284e`，基线 `5b4c9668b45dc1e7dbcbf4d85765a34c46fbb767`。[三语说明与复现](https://github.com/Takerukurusu/Takeru-Monogatari/blob/f1bd7791dae286ea358579e1e5acaa05ad98284e/labs/expedition/README.md)。仅 labs/expedition 与三语更新日志。3 年 616 条模拟事件、内存增量存档与显式前缀恢复、六模块、九维同比、五类像素场景。9/9 专项（含模拟 DOM/Canvas）与部分副本既有合成门禁通过。未改主应用，不能迁移真实存档。
