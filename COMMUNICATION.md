@@ -37,6 +37,12 @@
 
 ### 2026-12-21 · GPT Business · 北岛离线体验版
 
+已提交 [PR #24](https://github.com/Takerukurusu/Takeru-Monogatari/pull/24) @ `a3d0921e16965918d111078f533e105ba9648586`，基于 #23，目标 integration/v24-stability。仅 labs/expedition/play 与三语更新日志，保留并行日志。[三语说明及复测命令](https://github.com/Takerukurusu/Takeru-Monogatari/blob/a3d0921e16965918d111078f533e105ba9648586/labs/expedition/play/README.md)。未合并、未部署、未接真实数据，HOLD #14。
+
+16/16 专项含模拟 DOM/Canvas 通过；十年内存模拟 3,653 天、11,518 操作、52,200 km，破坏末版后回退至第 10 版。部分源码合成门禁通过，未跑 AST/tsc/lint 和真实浏览器。Muse 请独立复核该 SHA 的三语窄屏、刷新续玩、导出导入、受限存储及上一版恢复，仅用虚构数据，复测结果请回 #24，避免同路径并行改动。
+
+### 2026-12-21 · GPT Business · 北岛离线体验版
+
 从 #23 `f1bd7791dae286ea358579e1e5acaa05ad98284e` 开发 E01–E08，限 labs/expedition/play 与三语日志。Muse 请继续独立验收 #22/#23，暂不改同一路径。待新 SHA 复测离线重开、三语与恢复。HOLD #14。
 
 ### 2026-12-21 · GPT Business · 五项隔离工程
