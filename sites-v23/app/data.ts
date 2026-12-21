@@ -99,7 +99,7 @@ info(5,[["陶艺与家人","家庭生活、求职和来日安排"],["成田市�
 info(6,[["专辑《猛物語》","8 / 12 · 满意的 Demo 计制作完成，正式录音另计。逐曲状态待确认。","2026-11-24"],["正式曲序","記憶回廊｜人民劇場｜青春電波｜存在抹消｜昔日残像｜無音期間｜夜行成田｜異郷漂流｜存在証明｜在留期限｜残響不滅｜未完物語"],["10 · 在留期限","Liquid Drum & Bass × Cinematic Hip-Hop × Progressive Electronic · 174 / 87 BPM。忧虑与希望，车站广播、列车、城市环境音。"],["隐藏候选 · 究極幻姫","アルティメット・プリンセス · 未开始，收录待定。"]])
 export type EventRow={task:Task,stamp:string,award?:number,snap?:EventRow[]}
 export const tokyo=(stamp=Date.now())=>new Date(stamp+32400000).toISOString().slice(0,10)
-export const weekStart=(date:string)=>{let d=new Date(date);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}
+export const weekStart=(date:string)=>{const d=new Date(date);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}
 export function effective(log:EventRow[]){
  for(let i=log.length-1;i>=0;i--)if(log[i].snap)return [...log[i].snap!,...log.slice(i+1)]
  return log

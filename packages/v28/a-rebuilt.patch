@@ -1,0 +1,448 @@
+diff --git a/sites-v23/app/Chronicle.tsx b/sites-v23/app/Chronicle.tsx
+index ea15c03..61d21ba 100644
+--- a/sites-v23/app/Chronicle.tsx
++++ b/sites-v23/app/Chronicle.tsx
+@@ -1,3 +1,4 @@
++import {NativeArt} from "./NativeArt"
+ import {useState} from "react"
+ import {blank,effective,seed,recurring,funds,Task} from "./data"
+ import {dateJ,jp,n} from "./language"
+@@ -25,8 +26,8 @@ export function Chronicle({all,log,today,l,ja,open,exp,save,initial=0}:{save:(ch
+  const [inc,out]=funds(all,today).cashflow(month)
+  const notes=all.filter(t=>t.section===15&&!t.arch&&t.date.startsWith(month))
+  const cards=l("取得驾照 购入V161S 结婚登记 新居钥匙 肉肉来日 大学院录取 正式工作 长期在留 初到成田","免許取得 V161S購入 婚姻届 新居の鍵 来日 入学合格 正社員 長期在留 成田到着").split(" ")
+- const unlocked=["q25","bike","q27","q30","s5","","","","q24"].map((id,i)=>id==="bike"?"2026-09-02":dates.get(id)||"")
+- const art=(i:number)=>i===4?<img src="/rourou.webp" className="memoryArt" alt="肉肉"/>:<span className="memoryArt" style={{backgroundPosition:i%3*50+"% "+Math.floor(i/3)*50+"%"}}/>
++ const unlocked=["q25","bike","q27","q30","s5","","","","q24"].map((id)=>id==="bike"?"2026-09-02":dates.get(id)||"")
++ const art=(i:number)=>i===4?<NativeArt src="/rourou.webp" className="memoryArt" alt="肉肉"/>:<span className="memoryArt" style={{backgroundPosition:i%3*50+"% "+Math.floor(i/3)*50+"%"}}/>
+  const manual=cards.map((_,i)=>all.find(t=>t.id==="memory-link-"+i)?.next||"")
+  const associated=manual.map(id=>tasks.find(t=>t.id===id&&t.status===2))
+  return <section><div className="rail">{l("搜索 月报 待确认 检查 纪念画","検索 月報 要確認 点検 記念絵").split(" ").map((x,i)=><button key={i} className={tab===i?"on":""} onClick={()=>{T(i);B(-1)}}>{x}</button>)}</div>
+diff --git a/sites-v23/app/NativeArt.tsx b/sites-v23/app/NativeArt.tsx
+new file mode 100644
+index 0000000..c5e6ff1
+--- /dev/null
++++ b/sites-v23/app/NativeArt.tsx
+@@ -0,0 +1,8 @@
++import type {ComponentPropsWithoutRef} from "react"
++
++// Keep native URLs, cookies, intrinsic dimensions and the existing pixel-art CSS.
++// A remote image optimizer cannot forward the private media session.
++export function NativeArt({alt,...props}:ComponentPropsWithoutRef<"img"> & {alt:string}){
++ // eslint-disable-next-line @next/next/no-img-element -- native sprites and authenticated media
++ return <img {...props} alt={alt}/>
++}
+diff --git a/sites-v23/app/Street.tsx b/sites-v23/app/Street.tsx
+index 4073065..da50833 100644
+--- a/sites-v23/app/Street.tsx
++++ b/sites-v23/app/Street.tsx
+@@ -15,15 +15,15 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
+  },[motion,paused,hidden,suit,space])
+  const [nap,N]=useState(-1),[roam,Roam]=useState(false)
+  useEffect(()=>{
+- if(!motion||ride||loading||paused||hidden){N(-1);Roam(false);return}
++ if(!motion||ride||loading||paused||hidden){queueMicrotask(()=>{N(-1);Roam(false)});return}
+  let t=0,u=0
+  function reset(){N(-1);Roam(false);clearTimeout(t);clearTimeout(u)
+  t=window.setTimeout(()=>{Roam(true);N(5);u=window.setTimeout(()=>N(0),2500)},place===5?12000:35000)}
+- reset();if(place===5){N(1);u=window.setTimeout(()=>N(-1),1600)}
++ reset();if(place===5){queueMicrotask(()=>N(1));u=window.setTimeout(()=>N(-1),1600)}
+  window.addEventListener("pointerdown",reset)
+  return()=>{clearTimeout(t);clearTimeout(u);window.removeEventListener("pointerdown",reset)}
+  },[motion,ride,place,loading,paused,hidden])
+- useEffect(()=>{if(hidden||paused)return;if(ride===2)effect("engine",motor);if(ride===3){const id=setTimeout(()=>effect("stop",motor),1100);return()=>clearTimeout(id)}},[ride,hidden,paused])
++ useEffect(()=>{if(hidden||paused)return;if(ride===2)effect("engine",motor);if(ride===3){const id=setTimeout(()=>effect("stop",motor),1100);return()=>clearTimeout(id)}},[ride,hidden,paused,motor])
+  const latest=useRef(profile),clock=useRef({key:"",remaining:0})
+ 
+  useEffect(()=>{if(!loading||!motion||hidden||paused)return
+@@ -39,14 +39,14 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
+    if(ride||loading)return
+    let n=0
+    try{n=Number(sessionStorage.getItem("mou-bay")||0)%4}catch{}
+-   S((n+place)%4)
++   queueMicrotask(()=>S((n+place)%4))
+  },[place,ride,loading])
+  const freeze=hidden||paused||loading||roam&&!ride
+  const walking=pose===3||pose===4||ride===1
+  const row=walking?pose===4&&ride!==1?2:1:pose===1?7:pose===6?4:pose===2?6:0
+- useEffect(()=>{if(win&&motion&&!ride&&!loading)P(6)},[win])
++ useEffect(()=>{if(win&&motion&&!ride&&!loading)queueMicrotask(()=>P(6))},[win,motion,ride,loading])
+  useEffect(()=>{
+-  if(!motion){if(ride||loading){R(0);Loading(false);latest.current(true)}P(0);clock.current.key="";return}
++  if(!motion){queueMicrotask(()=>{if(ride||loading){R(0);Loading(false);latest.current(true)}P(0)});clock.current.key="";return}
+   if(freeze)return
+   const key=pose+"-"+ride
+   if(clock.current.key!==key)clock.current={key,remaining:ride?[0,1050,1560,1360][ride]:poses[pose]}
+@@ -58,9 +58,9 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
+    P(next[pose])
+   },clock.current.remaining)
+   return()=>{clearTimeout(id);if(clock.current.key===key)clock.current.remaining=Math.max(0,clock.current.remaining-(performance.now()-start))}
+- },[motion,pose,ride,loading,freeze])
++ },[motion,pose,ride,loading,freeze,space])
+  useEffect(()=>{
+-  F(0);if(!motion||freeze||ride>=2)return
++  queueMicrotask(()=>F(0));if(!motion||freeze||ride>=2)return
+   const id=setInterval(()=>F(f=>(f+1)%840),ride===2?260:walking?130:170)
+   return()=>clearInterval(id)
+  },[motion,walking,pose,ride,freeze])
+diff --git a/sites-v23/app/World.tsx b/sites-v23/app/World.tsx
+index a36df14..afb66f7 100644
+--- a/sites-v23/app/World.tsx
++++ b/sites-v23/app/World.tsx
+@@ -1,3 +1,4 @@
++import {NativeArt} from "./NativeArt"
+ import {useEffect,useState} from "react"
+ import type {L} from "./language"
+ let ctx:AudioContext|undefined
+@@ -37,7 +38,7 @@ export function Opening(){
+  const [on,S]=useState(true)
+  useEffect(()=>{const t=setTimeout(()=>S(false),1980);return()=>clearTimeout(t)},[])
+  return on?<button className="opening" aria-label="猛物語 · Takeru Monogatari · 跳过 / スキップ" onClick={()=>S(false)}>
+- <span className="titleArt" aria-hidden><img src="/takeru-title.webp" alt=""/><img src="/takeru-title.webp" alt=""/><i/></span>
++ <span className="titleArt" aria-hidden><NativeArt src="/takeru-title.webp" alt=""/><NativeArt src="/takeru-title.webp" alt=""/><i/></span>
+  <span className="signature">Takeru Monogatari<b role="img" aria-label="来栖"/></span>
+  </button>:null
+ }
+diff --git a/sites-v23/app/api/route.ts b/sites-v23/app/api/route.ts
+index a321bbf..9b63e4d 100644
+--- a/sites-v23/app/api/route.ts
++++ b/sites-v23/app/api/route.ts
+@@ -19,6 +19,6 @@ export async function GET(req:Request){
+ export async function POST(r:Request){
+  const owner=await id()
+  if(!owner||!r.headers.get("content-type")?.startsWith("application/json"))return new Response(null,{status:403})
+- const {rev,changes,settle,op,source}=await r.json() as any
++ const {rev,changes,settle,op,source}=await r.json() as {rev:number,changes:Parameters<typeof write>[2],settle?:boolean,op?:string,source?:unknown}
+  try{return json(op?await recover(owner,rev,op,source):await write(owner,rev,changes,settle===true))}catch(e){const message=(e as Error).message;if(message==="storage")return new Response("storage",{status:503});return new Response(message==="sp"?"sp":"invalid",{status:message==="conflict"?409:400})}
+ }
+diff --git a/sites-v23/app/collection.tsx b/sites-v23/app/collection.tsx
+index 603e77b..6fabd09 100644
+--- a/sites-v23/app/collection.tsx
++++ b/sites-v23/app/collection.tsx
+@@ -1,6 +1,7 @@
++import {NativeArt} from "./NativeArt"
+ import {useState,useEffect} from "react"
+-import {Camera,Plus,BookMarked,ChevronRight,MapPin,Flag,CloudSun,Shield} from "lucide-react"
+-import {Task,EventRow,effective,seed,bike,blank,tokyo,spent,recurring} from "./data"
++import {Camera,Plus,ChevronRight,CloudSun} from "lucide-react"
++import {Task,effective,seed,bike,blank,tokyo,recurring} from "./data"
+ import {jp,L,n} from "./language"
+ import type {Props} from "./life"
+ export const logs=["故障","库存","维修商","相册"],logsJ=["不具合","在庫","整備店","写真"]
+@@ -17,11 +18,11 @@ export function Photo({t,change,l}:{t:Task,change:(v:Partial<Task>)=>void,l:L}){
+    const b=await new Promise<Blob>((res,rej)=>canvas.toBlob(v=>v?res(v):rej(),"image/jpeg",.85))
+    const r=await fetch("/media",{method:"POST",headers:{"x-mou":"photo","Content-Type":"image/jpeg"},body:b})
+    if(!r.ok)throw Error()
+-   const id=(await r.json() as any).id
++   const id=(await r.json() as {id:string}).id
+    if(form?.isConnected)change({next:id})
+    S("")
+   }catch{S(l("照片上传失败，可重选或只保存文字","写真を保存できません"))}finally{if(submit)submit.disabled=false}
+- }}/></label><small>{status||l("选择后即上传到私人空间。请先遮挡车牌和证件。备份照片请选择完整导出。","選択すると非公開領域に送信。番号等は事前に隠してください。写真付き保存を選択してください。")}</small>{t.next&&<><img className="album" src={"/media?id="+t.next} alt=""/><button type="button" onClick={()=>change({next:""})}>{l("解除关联","リンクを外す")}</button></>}</>
++ }}/></label><small>{status||l("选择后即上传到私人空间。请先遮挡车牌和证件。备份照片请选择完整导出。","選択すると非公開領域に送信。番号等は事前に隠してください。写真付き保存を選択してください。")}</small>{t.next&&<><NativeArt className="album" src={"/media?id="+t.next} alt=""/><button type="button" onClick={()=>change({next:""})}>{l("解除关联","リンクを外す")}</button></>}</>
+ }
+ export function Memoir({all,open,today,l,ja,log}:Props){
+  const completedIds=new Set(log.filter(e=>e.task.status===2).map(e=>e.task.id))
+@@ -35,7 +36,7 @@ export function Memoir({all,open,today,l,ja,log}:Props){
+  const [part,Part]=useState(0)
+  const chapter=(d:string)=>d<"2026-06-29"?1:d<"2026-10-29"?2:d<"2026-12-19"?3:4
+  const sorted=events.filter(e=>!part||chapter(e.d)===part).sort((a,b)=>b.d.localeCompare(a.d))
+- return <><button className="add" onClick={()=>open({...blank,section:15,date:today})}><Camera/>{l("写回忆 · 添加照片","思い出を記録")}</button><div className="rail">{l("全部 来日前 初到成田 成家与搬迁 猛物語上线后","すべて 来日前 成田到着 結婚と引越し 公開以降").split(" ").map((x,i)=><button className={i===part?"on":""} key={i} onClick={()=>Part(i)}>{x}</button>)}</div>{(!part||part===1)&&all.filter(t=>t.section===4&&!t.arch&&["澳洲求学","澳洲生活","职业经历"].includes(t.title)).map(t=><button className="line" key={t.id} onClick={()=>open(t)}>{ja?jp(t,"title"):t.title}<ChevronRight/></button>)}<div className="timeline">{sorted.map(({t,d},i)=><div key={t.id||d}>{d.slice(0,7)!==sorted[i-1]?.d.slice(0,7)&&<h3>{d.slice(0,7).replace("-"," / ")}</h3>}<button onClick={()=>open(t)}><span>{d.slice(8)}</span><div className="grow">{ja?jp(t,"title"):t.title}{t.section===15&&<><small>{t.code}　{ja?jp(t,"note"):t.note}</small>{t.next&&<img loading="lazy" src={"/media?id="+t.next} className="album" alt=""/>}</>}</div><ChevronRight/></button></div>)}</div></>
++ return <><button className="add" onClick={()=>open({...blank,section:15,date:today})}><Camera/>{l("写回忆 · 添加照片","思い出を記録")}</button><div className="rail">{l("全部 来日前 初到成田 成家与搬迁 猛物語上线后","すべて 来日前 成田到着 結婚と引越し 公開以降").split(" ").map((x,i)=><button className={i===part?"on":""} key={i} onClick={()=>Part(i)}>{x}</button>)}</div>{(!part||part===1)&&all.filter(t=>t.section===4&&!t.arch&&["澳洲求学","澳洲生活","职业经历"].includes(t.title)).map(t=><button className="line" key={t.id} onClick={()=>open(t)}>{ja?jp(t,"title"):t.title}<ChevronRight/></button>)}<div className="timeline">{sorted.map(({t,d},i)=><div key={t.id||d}>{d.slice(0,7)!==sorted[i-1]?.d.slice(0,7)&&<h3>{d.slice(0,7).replace("-"," / ")}</h3>}<button onClick={()=>open(t)}><span>{d.slice(8)}</span><div className="grow">{ja?jp(t,"title"):t.title}{t.section===15&&<><small>{t.code}　{ja?jp(t,"note"):t.note}</small>{t.next&&<NativeArt loading="lazy" src={"/media?id="+t.next} className="album" alt=""/>}</>}</div><ChevronRight/></button></div>)}</div></>
+ }
+ export function GarageExtras({all,today,open,l,ja}:Props){
+  const [group,G]=useState(0),b=bike(all)
+@@ -54,8 +55,8 @@ export function GarageExtras({all,today,open,l,ja}:Props){
+  <details className="panel"><summary>{l("月内已记录里程","月内の記録距離")}</summary>{Array.from(monthly).sort().reverse().map(([m,v])=><div key={m} className="line">{m}<em>{v.length>1?Math.max(...v)-Math.min(...v)+" km":"—"}</em></div>)}<small>{l("仅计算月内最大与最小表显差。","月内の最大・最小の差のみ。")}</small></details>
+  <div className="rail">{(ja?logsJ:logs).map((x,i)=><button key={i} className={i===group?"on":""} onClick={()=>G(i)}>{x}</button>)}</div>
+  <button className="add" onClick={()=>open({...blank,section:16,kind:group,date:today,km:b.km})}><Plus/>{(ja?logsJ:logs)[group]}</button>
+- {rows.map(t=><section key={t.id} onClick={()=>open(t)}><small>{t.date} · {n(t.km)} km</small><h3>{ja?jp(t,"title"):t.title}<em>{group===0?(t.status===2?l("已解决","解決"):l("跟进中","確認中")):t.code}</em></h3><p>{ja?jp(t,"note"):t.note}</p>{t.next&&<img className="album" src={"/media?id="+t.next} alt=""/>}</section>)}
+- {group===3&&<img className="album" src="/v161s.jpg" alt="V161S"/>}
++ {rows.map(t=><section key={t.id} onClick={()=>open(t)}><small>{t.date} · {n(t.km)} km</small><h3>{ja?jp(t,"title"):t.title}<em>{group===0?(t.status===2?l("已解决","解決"):l("跟进中","確認中")):t.code}</em></h3><p>{ja?jp(t,"note"):t.note}</p>{t.next&&<NativeArt className="album" src={"/media?id="+t.next} alt=""/>}</section>)}
++ {group===3&&<NativeArt className="album" src="/v161s.jpg" alt="V161S"/>}
+  {group===0&&<small>{l("历史备忘 · 怠速熄火、急加速异响，排查结果待核。","過去のメモ・エンストと加速時の異音。結果未確認。")}</small>}
+  {group===1&&<small>{l("12/05 旧记录 · R9000 约余 3 L，当前库存待盘点。","12/05時点 R9000 約3 L。要棚卸し。")}</small>}
+  {group===2&&<small>CF モーターサイクル · 161 cc / CVT<br/>元輝君 · YSS / D307</small>}</>
+diff --git a/sites-v23/app/data.ts b/sites-v23/app/data.ts
+index 6d5df2c..ae99944 100644
+--- a/sites-v23/app/data.ts
++++ b/sites-v23/app/data.ts
+@@ -99,7 +99,7 @@ info(5,[["陶艺与家人","家庭生活、求职和来日安排"],["成田市
+ info(6,[["专辑《猛物語》","8 / 12 · 满意的 Demo 计制作完成，正式录音另计。逐曲状态待确认。","2026-11-24"],["正式曲序","記憶回廊｜人民劇場｜青春電波｜存在抹消｜昔日残像｜無音期間｜夜行成田｜異郷漂流｜存在証明｜在留期限｜残響不滅｜未完物語"],["10 · 在留期限","Liquid Drum & Bass × Cinematic Hip-Hop × Progressive Electronic · 174 / 87 BPM。忧虑与希望，车站广播、列车、城市环境音。"],["隐藏候选 · 究極幻姫","アルティメット・プリンセス · 未开始，收录待定。"]])
+ export type EventRow={task:Task,stamp:string,award?:number,snap?:EventRow[]}
+ export const tokyo=(stamp=Date.now())=>new Date(stamp+32400000).toISOString().slice(0,10)
+-export const weekStart=(date:string)=>{let d=new Date(date);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}
++export const weekStart=(date:string)=>{const d=new Date(date);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}
+ export function effective(log:EventRow[]){
+  for(let i=log.length-1;i>=0;i--)if(log[i].snap)return [...log[i].snap!,...log.slice(i+1)]
+  return log
+diff --git a/sites-v23/app/garage.tsx b/sites-v23/app/garage.tsx
+index 1e9dfe9..2a81646 100644
+--- a/sites-v23/app/garage.tsx
++++ b/sites-v23/app/garage.tsx
+@@ -1,6 +1,7 @@
++import {NativeArt} from "./NativeArt"
+ import {Workshop} from "./Street"
+ import {useState} from "react"
+-import {Gauge,Droplet,Plus,ChevronRight,Camera,TriangleAlert,Check} from "lucide-react"
++import {Gauge,Droplet,Plus,ChevronRight,Camera,TriangleAlert} from "lucide-react"
+ import {bike,Task,garageTypes,garageJa,expenseJa,expenseNames} from "./data"
+ import {L,n,jp} from "./language"
+ const service=[
+diff --git a/sites-v23/app/life.tsx b/sites-v23/app/life.tsx
+index 221d21b..4281e85 100644
+--- a/sites-v23/app/life.tsx
++++ b/sites-v23/app/life.tsx
+@@ -1,13 +1,13 @@
+ import {useState} from "react"
+-import {Wallet,ChevronRight,Eye,EyeOff,Clock,Check,Plus,Star,Shield,UserRound,CalendarDays,Activity,History,BookMarked,TriangleAlert,TrendingUp} from "lucide-react"
+-import {Task,EventRow,blank,accounts,banksJa,funds,maintenance,bike,school,tokyo,seed,effective,restore,recurring} from "./data"
+-import {L,n,jp,stats,statsJ,dateJ} from "./language"
++import {Wallet,ChevronRight,Eye,EyeOff,Clock,Plus,CalendarDays,Activity,TriangleAlert,TrendingUp} from "lucide-react"
++import {Task,EventRow,blank,accounts,banksJa,funds,maintenance,bike,school,tokyo,seed,effective,restore} from "./data"
++import {L,n,jp,stats,statsJ} from "./language"
+ export type Props={all:Task[],log:EventRow[],today:string,ja:boolean,l:L,open:(t:Task)=>void}
+ export const acct=[...accounts,"收入","支出"],acctJ=[...banksJa,"収入","支出"]
+ export const parts=["空气滤芯","火花塞","传动皮带","前后刹车","轮胎","电瓶","自赔责保险"],partsJ=["エアフィルター","プラグ","ベルト","前後ブレーキ","タイヤ","バッテリー","自賠責"]
+ export const lessons=["休息日","上课日","待确认"],lessonsJ=["休校","登校","要確認"]
+ const mm=(month:string,i:number)=>{const d=new Date(month+"-01");d.setUTCMonth(d.getUTCMonth()+i);return d.toISOString().slice(0,7)}
+-export function Finance({all,log,today,ja,l,open}:Props){
++export function Finance({all,today,ja,l,open}:Props){
+  const [hide,H]=useState(true),[month,M]=useState(today.slice(0,7))
+  const names=ja?acctJ:acct,rows=all.filter(t=>t.section===10&&(!t.arch||t.id.startsWith("linked-")&&t.code!=="detached"))
+  const {asset,debt,net,amounts,dates,cashflow}=funds(all,today)
+@@ -19,7 +19,7 @@ export function Finance({all,log,today,ja,l,open}:Props){
+  }
+  const [inc,out]=cashflow(month)
+  const datesAll=[...new Set(["2026-12-07",...rows.filter(t=>t.kind<6).map(t=>t.date)])].filter(d=>d<=today).sort().slice(-6)
+- const points=datesAll.map(d=>funds(all,d).asset),min=Math.min(...points),max=Math.max(...points)
++ const points=datesAll.map(d=>funds(all,d).asset),max=Math.max(...points)
+  const bars=Array.from({length:6},(_,i)=>mm(month,i-5)).map(m=>({m,v:cashflow(m)}))
+  const high=Math.max(1,...bars.flatMap(a=>a.v))
+  return <>
+@@ -59,18 +59,18 @@ export function Contact({all,l,ja,open,today,person}:{person:Task}&Props){
+  {records.map(t=><button className="line" key={t.id} onClick={()=>open(t)}><span><small>{t.date}</small>{ja?jp(t,"note"):t.note}</span></button>)}
+  <button className="add" onClick={()=>open({...blank,section:12,date:today,next:person.id,title:person.title,jTitle:jp(person,"title")})}><Plus/>{l("添加互动","交流を記録")}</button></details>
+ }
+-export function Growth({log,l,ja,all}:Props){
++export function Growth({log,l,ja}:Props){
+  const rows=[{task:seed.find(t=>t.id==="r1-1")!,stamp:"2026-11-24"},...effective(log).filter(e=>e.task.id==="r1-1")]
+  const grade=(t:Task)=>t.note.split("｜").map(s=>s.trim().split(" ").pop())
+  return <details className="panel"><summary><TrendingUp/>{l("属性变化","ランク履歴")}</summary><small>{l("以已保存评级为准，缺少记录不推测。","保存した評価のみ表示。")}</small>
+  {rows.map((e,i)=>{const a=grade(e.task),b=i?grade(rows[i-1].task):[];return <article className="line" key={i}><span><small>{e.stamp.slice(0,10)}　{i===0&&l("初始记录","初期記録")}</small>{a.map((k,j)=>k!==b[j]?(ja?statsJ:stats)[j]+" "+(b[j]?b[j]+" → ":"")+k:"").filter(Boolean).join(" · ")||"—"}</span></article>})}</details>
+ }
+-export function YearView({log,year,l,ja}:Pick<Props,"log"|"l"|"ja">&{year:number}){
++export function YearView({log,year,l}:Pick<Props,"log"|"l"|"ja">&{year:number}){
+  const a=effective(log).filter(e=>tokyo(Date.parse(e.stamp)).startsWith(""+year))
+  const months=Array.from({length:12},(_,i)=>a.filter(e=>+tokyo(Date.parse(e.stamp)).slice(5,7)===i+1))
+  const xp=months.map(m=>m.reduce((sum,e)=>sum+(e.award||0),0)),peak=Math.max(1,...xp)
+  const cars=restore(effective(log).filter(e=>+tokyo(Date.parse(e.stamp)).slice(0,4)<=year)).all
+- const rows=cars.filter(t=>(!t.arch||t.id.startsWith("linked-")&&t.code!=="detached")&&t.date.startsWith(String(year))),money=funds(cars,year+"-12-31")
++ const rows=cars.filter(t=>(!t.arch||t.id.startsWith("linked-")&&t.code!=="detached")&&t.date.startsWith(String(year)))
+  const sums=[6,7].map(k=>rows.filter(t=>t.section===10&&t.kind===k).reduce((s,t)=>s+t.cost,0))
+  const rides=cars.filter(t=>t.section===7&&t.date.startsWith(String(year))),prior=bike(cars.filter(t=>t.date<year+"-01-01")).km
+  return <section><h3>{l("经验变化","経験値の推移")}</h3><div className="bars">{xp.map((x,i)=><div key={i}><div><i style={{height:Math.max(2,80*x/peak)}}/></div><small>{i+1}</small></div>)}</div>
+diff --git a/sites-v23/app/page.tsx b/sites-v23/app/page.tsx
+index 4765297..ff5aa34 100644
+--- a/sites-v23/app/page.tsx
++++ b/sites-v23/app/page.tsx
+@@ -1,4 +1,5 @@
+ "use client"
++import {NativeArt} from "./NativeArt"
+ import {historyIndices,historyPage} from "./history-page"
+ import {historyBefore} from "./history-before"
+ import {reconcile} from "./reconcile"
+@@ -8,7 +9,7 @@ import {Emblem} from "./Emblem"
+ import {Gate,StartTour} from "./showcase"
+ import {Pathways,Photo,Memoir,GarageExtras,Sprites,Weather,useSky} from "./collection"
+ import {useEffect,useState,useRef,useMemo,useCallback} from "react"
+-import {Swords,UserRound,Backpack,Trophy,BookMarked,Plus,X,Check,ChevronDown,ChevronRight,Archive,Eye,EyeOff,CalendarDays,Shield,MapPin,Save,Coins,Medal,Music,Users,History,Flag,Target,Bike,ChevronLeft,SlidersHorizontal,Settings,Clock,Globe,Star,Lock,Compass,NotebookPen,ScrollText,CloudCheck,RefreshCw,Volume2,TriangleAlert,Languages,House} from 'lucide-react'
++import {Swords,UserRound,Backpack,Trophy,BookMarked,Plus,X,Check,ChevronDown,ChevronRight,Archive,Eye,EyeOff,CalendarDays,MapPin,Save,Coins,Medal,Music,Users,History,Flag,Bike,ChevronLeft,SlidersHorizontal,Settings,Clock,Star,Lock,Compass,CloudCheck,RefreshCw,Volume2,TriangleAlert,Languages,House} from 'lucide-react'
+ import {Task,blank,seed,EventRow,restore,cats,groups,actions,states,bike,garageJa,garageTypes,spent} from "./data"
+ import {stats,statsJ,dateJ,jp,n,cnPrefs,prefs} from "./language"
+ import {Explore,Radar,Scene,timeSlot} from "./widgets"
+@@ -119,7 +120,7 @@ const sub=[0,0,1,2,3,4,7,-1,-1,6,5,-1,-1,-1,15][view]
+ const currentLog=useRef(log)
+ currentLog.current=log
+ const lastDay=useRef("")
+-async function load(){
++const load=useCallback(async function load(){
+  const token=++request.current,base=currentLog.current,day=dateJ()
+  const after=lastDay.current===day?base.length:0
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000)
+@@ -134,11 +135,11 @@ async function load(){
+  lastDay.current=day
+  L(old=>old.length>a.length?old:a);R(true);W(false);Read(new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Tokyo"}))
+  }catch{if(request.current===token&&!lock.current)W(true)}finally{clearTimeout(timer)}
+-}
+-useEffect(()=>{if(location.hash==="#garage")V(6);if(location.hash==="#settings")V(7);try{Opt({...def,motion:!matchMedia("(prefers-reduced-motion: reduce)").matches,...JSON.parse(localStorage.getItem("mou5")||"{}")})}catch{};if("serviceWorker"in navigator&&process.env.NODE_ENV==="production")navigator.serviceWorker.register("/mou-sw.js",{updateViaCache:"none"}).catch(()=>{});Year(+dateJ().slice(0,4))},[])
+-useEffect(()=>{document.documentElement.lang=ja?"ja":"zh-CN";document.body.classList.toggle("still",!opts.motion)},[opts])
+-useEffect(()=>{let t=0;function refresh(){clearTimeout(t);if(document.hidden)return;D(Date.now());if(!lock.current)load();t=window.setTimeout(refresh,60000)}refresh();window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("focus",refresh)}},[])
+-useEffect(()=>{if(edit||report)modal.current?.showModal();else modal.current?.close()},[!!edit,report])
++},[])
++useEffect(()=>{let active=true;queueMicrotask(()=>{if(!active)return;if(location.hash==="#garage")V(6);if(location.hash==="#settings")V(7);try{Opt({...def,motion:!matchMedia("(prefers-reduced-motion: reduce)").matches,...JSON.parse(localStorage.getItem("mou5")||"{}")})}catch{};if("serviceWorker"in navigator&&process.env.NODE_ENV==="production")navigator.serviceWorker.register("/mou-sw.js",{updateViaCache:"none"}).catch(()=>{});Year(+dateJ().slice(0,4))});return()=>{active=false}},[])
++useEffect(()=>{document.documentElement.lang=ja?"ja":"zh-CN";document.body.classList.toggle("still",!opts.motion)},[opts.motion,ja])
++useEffect(()=>{let t=0;function refresh(){clearTimeout(t);if(document.hidden)return;D(Date.now());if(!lock.current)load();t=window.setTimeout(refresh,60000)}refresh();window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("focus",refresh)}},[load])
++const editing=!!edit;useEffect(()=>{if(editing||report)modal.current?.showModal();else modal.current?.close()},[editing,report])
+ useEffect(()=>{if(toast||rewardFx){const id=setTimeout(()=>{T("");FX("")},2400);return()=>clearTimeout(id)}},[toast,rewardFx])
+ useEffect(()=>{
+  if(offline||!ready||!opts.alerts||!reminders||warn||!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return
+@@ -269,21 +270,20 @@ function quests(){return <><Calendar {...props}/><div className="rail"><button c
+ {more?<section>{agenda.map(({t,d,i})=><button className="line" key={t.id+i} onClick={()=>open(t)}><span className="grow"><small>{d} · {i?l("截止","期限"):t.code}</small>{title(t)}</span><em>{delta(d)<0?filters[4]:delta(d)?"D−"+delta(d):l("今天","本日")}</em></button>)}{!agenda.length&&l("暂无日程","予定なし")}</section>:<>
+ {drawer&&<section><Select items={[l("全部类别","全種類"),...kinds]} v={filterKind} set={K} label={l("类别","種類")}/><input type="search" value={q} placeholder={l("搜索中日文或编号","日中両言語・番号で検索")} onChange={e=>Q(e.target.value)}/><div className="pair"><Select items={[l("全部主题","全分野"),...labels]} v={cat} set={C} label={l("主题","分野")}/><Select items={[l("全部状态","全状態"),...state]} v={st} set={S} label={l("状态","状態")}/></div><div className="chips">{filters.map((v,i)=><button className={f===i?"chosen":""} key={i} onClick={()=>F(i)}>{v}</button>)}</div>{[1,2].includes(f)&&<small>{l("今天至未来七天","本日から7日後まで")}</small>}<button className="add" onClick={()=>go(1)}>{l("清除筛选","リセット")}</button></section>}
+ {l("今日行动 主线剧情 支线任务 等待触发 完成记录","今日 メイン サブ 発生待ち 完了履歴").split(" ").map((g,i)=>{const a=list.filter(t=>group(t)===i).sort((a,b)=>i===0?priorities.indexOf(a)-priorities.indexOf(b):Number(a.status===2)-Number(b.status===2));if(!a.length)return null;return <section className="tree" key={[i,cat,st,f,q].join(":")}><details open={i===0||!!(filterKind||f||cat||st||q)}><summary><Flag/>{g}<em>{a.filter(t=>t.status!==2).length} {l("待办","未完")} / {a.length}</em><ChevronDown/></summary>{a.map(t=>paired&&t.id==="s1"?<details key="paired" className="bundle"><summary>{l("机场工作 · 培训与排班","空港勤務 · 研修とシフト")}<ChevronDown/></summary>{row(t)}{row(at("q6"))}</details>:row(t))}</details></section>})}{!list.length&&<button className="add" onClick={()=>go(1)}>{l("无结果 · 重置","該当なし・リセット")}</button>}</>}</>}
+-function dayShort(s:string){return s.slice(5).replace("-",".")}
+ function card(t:Task){if(t.id===cash.id)return <section key={t.id}><small>{t.date} · {l("历史快照","過去の記録")}</small><p>{reveal?"¥"+n(+t.note):"¥ ••••••"}</p>{money}<small>{l("当前账本合计","現在の合計")}</small></section>;const I=icons[view];return <section key={t.id} className="record"><button className="line" onClick={()=>open(t)}><I/><strong className="grow">{title(t)}{study&&<small>{t.title}</small>}</strong><ChevronRight/></button>{t.id===cash.id?<>{money}<small>{l("日本资金快照 · 非实时余额","国内資金の記録・リアルタイム残高ではありません")}</small></>:<p>{txt(t,"note").replaceAll("｜"," · ")}</p>}{study&&t.note&&t.id!==cash.id&&<small>{t.note}</small>}{t.date&&<small>{t.date}</small>}{t.section===3&&t.code.startsWith("rank-")&&<em>RANK {t.code.split("-")[1].toUpperCase()}</em>}{t.section===5&&<Contact {...props} person={t}/>}</section>}
+ function unlocks(){
+  const badges=[
+  ["s5","同行者","旅の仲間","肉肉抵达成田","肉肉の成田到着"],
+  ["s6","光之据点","光の拠点","NURO 光正式开通","NURO 光の開通"],
+  ["s13","新学程","新たな学び","升学准备完成","進学準備完了"]]
+- return <section><h3><Lock/>{l("隐藏成就","隠し実績")}</h3>{badges.map(([id,c,j,desc,dj])=>{const ok=paid.has(id)||at(id).status===2;return <div className="line" key={id}>{id==="s5"?<img src="/rourou.webp" alt="肉肉" width="48" height="48"/>:ok?<Trophy/>:<Lock/>}<span>{ok?l(c,j):"？？？"}<small>{l(desc,dj)}</small></span><em>{ok?l("已解锁","解放済み"):l("未解锁","未解放")}</em></div>})}<small>{l("纪念徽章，随实际任务进度解锁，不另发经验。","記念バッジ。対応するクエストの完了で解放。追加EXPなし。")}</small></section>}
++ return <section><h3><Lock/>{l("隐藏成就","隠し実績")}</h3>{badges.map(([id,c,j,desc,dj])=>{const ok=paid.has(id)||at(id).status===2;return <div className="line" key={id}>{id==="s5"?<NativeArt src="/rourou.webp" alt="肉肉" width="48" height="48"/>:ok?<Trophy/>:<Lock/>}<span>{ok?l(c,j):"？？？"}<small>{l(desc,dj)}</small></span><em>{ok?l("已解锁","解放済み"):l("未解锁","未解放")}</em></div>})}<small>{l("纪念徽章，随实际任务进度解锁，不另发经验。","記念バッジ。対応するクエストの完了で解放。追加EXPなし。")}</small></section>}
+ function book(){
+  const rows=all.filter(a=>a.section===sub&&!a.arch&&(a.id!=="r1-2"||!/[?？未—]/.test(a.note)))
+  if(view===2)return <><Wardrobe l={l} choice={opts.wear} set={wear=>set({wear})}/><section>{portrait()}<div className="between"><span>{age}{l(" 岁"," 歳")}</span><span>{n(exp)} EXP</span><em>{sp} SP</em></div></section>
+  <details className="panel"><summary><Medal/>{l("装备副称号","サブ称号を装備")}<ChevronDown/></summary>{all.filter(t=>["r3-1","r3-0","r3-3"].includes(t.id)||t.section===3&&!t.arch&&t.kind===1).map(t=>{const v=t.title+(t.id==="r3-1"?"（SS）":"");return <button key={t.id} className="line" onClick={()=>save([{...profile,note:profile.note.split("｜")[0]+"｜"+v,jNote:jp(profile,"note").split("｜")[0]+"｜"+jp(t,"title")+(t.id==="r3-1"?"（SS）":"")}])}>{title(t)}{t.id==="r3-1"?"（SS）":""}{profile.note.includes(v)&&<Check/>}</button>})}</details>
+  <Growth {...props}/><Pathways {...props}/><section><h3>{l("培养路线","育成ルート")}</h3>{spent(plan).map((v,i)=>v>0&&<details key={i}><summary>{l(stats[i],statsJ[i])} · {v} SP</summary><div className="chips">{l("听力/口语 面试/实务 预算/结余 自理/安居 构思/完成 沟通/协作 阅读/应用 耐力/力量 手续/定居","聴解/会話 面接/実務 予算/貯蓄 自立/住居 構想/完成 対話/協力 読書/応用 持久力/筋力 手続/定住").split(" ")[i].split("/").map((x,k)=>{const active=at("focus-"+i)?.kind===k;return <button key={k} className={active?"chosen":""} onClick={()=>save([{...blank,id:"focus-"+i,section:8,title:stats[i]+"方向",jTitle:statsJ[i]+"方針",kind:active?2:k,note:active?"":("听力/口语 面试/实务 预算/结余 自理/安居 构思/完成 沟通/协作 阅读/应用 耐力/力量 手续/定居").split(" ")[i].split("/")[k]}])}>{active?"✓ ":""}{x}</button>})}</div></details>)}<small>{l("按下方配点显示重点，建议自选，不追加每日任务。","下の配分に応じて表示。日課の追加なし。")}</small></section><Radar key={plan?.note||"plan"} l={l} grades={at("r1-1").note} plan={plan} total={sp} commit={note=>save([{...blank,id:"sp-plan",title:"培养方向",jTitle:"育成方針",note,section:8}])}/>{rows.map(card)}</>
+  if(view===3)return <><Finance {...props}/><button className="carLink" onClick={()=>go(6)}><span><small>SUZUKI · 161 cc</small>V161S　{menu[6]}<small>{n(car.km)} km · {car.date}</small></span><ChevronRight/></button>{rows.slice(1).filter(t=>!["r2-10","r2-11"].includes(t.id)).map(card)}<details className="panel"><summary>{l("历史预算与资金快照","過去の家計記録")}</summary>{[cash,at("r2-10"),at("r2-11")].map(card)}</details></>
+- if(view===4)return <><section className="medals"><img src="/crest.svg" alt=""/><div><small>HALL OF FAME</small><h2>{txt(profile,"note").split("｜")[1]}</h2><small>{l("普通 · 系列 · 隐藏","通常・シリーズ・シークレット")}</small></div></section>{effective(log).filter(e=>(e.award||0)>=500).map(e=><section key={e.task.id}><h3>{e.award===2000?"SS":"S"} · {title(e.task)}</h3>{dateJ(new Date(e.stamp))}　+{e.award} EXP</section>)}{unlocks()}{rows.map(card)}<h3>{l("已结算任务","精算済みクエスト")}</h3>{tasks.filter(t=>paid.has(t.id)&&t.xp).map(row)}</>
++ if(view===4)return <><section className="medals"><NativeArt src="/crest.svg" alt=""/><div><small>HALL OF FAME</small><h2>{txt(profile,"note").split("｜")[1]}</h2><small>{l("普通 · 系列 · 隐藏","通常・シリーズ・シークレット")}</small></div></section>{effective(log).filter(e=>(e.award||0)>=500).map(e=><section key={e.task.id}><h3>{e.award===2000?"SS":"S"} · {title(e.task)}</h3>{dateJ(new Date(e.stamp))}　+{e.award} EXP</section>)}{unlocks()}{rows.map(card)}<h3>{l("已结算任务","精算済みクエスト")}</h3>{tasks.filter(t=>paid.has(t.id)&&t.xp).map(row)}</>
+  if(view===5)return <><Chronicle {...props} save={save} exp={exp}/><div className="library">{[14,8,9,10,11,12,13].map(button)}</div><h3>{l("人生履历","これまでの歩み")}</h3>{rows.map(card)}</>
+  if(view===9){const count=Number(at("r6-0").note.match(/(\d+)\s*\/\s*12/)?.[1]||0);return <>{card(rows[0])}<section><h3><Music/>{title(rows[1])}<em>{count} / 12</em></h3><div className="track"><i style={{width:count/12*100+"%"}}/></div><button className="tracklist" onClick={()=>open(rows[1])}>{txt(rows[1],"note").split("｜").map((s,i)=><span key={i}><b>{String(i+1).padStart(2,"0")}</b>{s}</span>)}</button></section>{rows.slice(2).map(card)}</>}
+  return rows.map(card)}
+@@ -291,7 +291,6 @@ function history(){const page=historyPage(indices,historyPageNo,limit),events=pa
+ return <details className="panel" key={stamp+":"+(log.length-i-1)}><summary><span className="grow">{title(t)} {award?" +"+award+" EXP":""}<small>{new Date(stamp).toLocaleString(ja?"ja-JP":"zh-CN",{timeZone:"Asia/Tokyo"})}</small></span><ChevronDown/></summary>{[before,t].map((a,j)=>a&&<p key={j}>{j?l("保存后","変更後"):l("保存前","変更前")}　{title(a)} {a.arch?filters[6]:""}　{a.section?"":[state[a.status],labels[a.cat],action[a.action],a.code,kinds[a.kind]].join(" · ")}　{a.date} {a.due}<br/>{a.id===cash.id&&!reveal?"••••••":txt(a,"note")} {a.section<15&&txt(a,"next")} {a.section===10&&(reveal?"¥"+n(a.cost):"¥ ••••••")} {a.section===11&&[a.km+" km",a.cost+" km",a.due].join(" · ")} {a.section===7&&[a.km+" km","¥"+a.cost,a.litres+" L"].join(" · ")}</p>)}{(t.section<8||t.section>=10&&t.section!==14)&&at(t.id)&&<button className="add" onClick={()=>open(at(t.id))}>{l("打开最新记录","最新の記録を開く")}</button>}</details>})}{!page.paged&&limit<indices.length&&<button className="add" onClick={()=>Limit(limit+30)}>{l('查看更多','もっと見る')}</button>}{hist<2&&<section><h3>2026.12.19 · SLOT 001</h3><p>16,880 EXP</p>{seed.filter(t=>!t.section&&t.status===2).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>row(t))}</section>}</>}
+ function annual(){const years=Array.from(new Set([+today.slice(0,4),2026,...log.map(e=>+dateJ(new Date(e.stamp)).slice(0,4))])).sort((a,b)=>b-a)
+ const journal=effective(log),y=String(year),done=annualCompletions(log,y),gain=journal.filter(e=>dateJ(new Date(e.stamp)).startsWith(y)).reduce((a,b)=>a+(b.award||0),0)
+-function dateJor(id:string){let prev=seed.find(a=>a.id===id)?.status,d="";for(const e of journal)if(e.task.id===id){if(e.task.status===2&&prev!==2)d=dateJ(new Date(e.stamp));prev=e.task.status}return d}
+ return <><Select items={years.map(String)} v={years.indexOf(year)} set={i=>Year(years[i])} label={menu[12]}/><section><h3>{year} · {l("年度足迹","年間の歩み")}</h3><h2>{done.length} {l("项完成","件クリア")}</h2><p>{l("本站新增结算","サイトでの獲得分")}　+{n(gain)} EXP</p><small>{l("按完成时间或原始日期统计，未标日期的历史事项不计。历史经验已含在初始存档中。","完了日または元の記録日があるものを集計。過去の経験値は初期記録に含まれます。")}</small></section><YearView log={log} year={year} ja={ja} l={l}/>{labels.map((c,i)=>done.some(a=>a.cat===i)&&<details className="panel" key={i}><summary>{c}<em>{done.filter(a=>a.cat===i).length}</em><ChevronDown/></summary>{done.filter(a=>a.cat===i).map((t,j)=><p key={t.id+j}>{t.date}　{title(t)}</p>)}</details>)}</>}
+ function settings(){return <><StartTour ja={ja}/><details className="panel"><summary>{l("环境与车辆音效","環境・車両音")}</summary>{(["amb","motor"] as const).map(k=><label key={k}>{k==="amb"?l("环境与墨团","環境と墨団"):l("V161S 发动机","エンジン")} · {opts[k]}%<input type="range" min="0" max="100" value={opts[k]} onChange={e=>{wake();set({[k]:+e.target.value})}} onPointerUp={()=>effect(k==="amb"?"wind":"engine",opts[k])}/></label>)}</details>{opts.sound&&<section><label>{l("按键音量","音量")} · {opts.volume}%<input type="range" min="0" max="100" value={opts.volume} onChange={e=>set({volume:+e.target.value})} onPointerUp={()=>tap(opts.volume)}/></label></section>}<section><Weather on={opts.sky} set={()=>set({sky:!opts.sky})} l={l}/>{opts.sky&&<small>{code===null?l("本地场景","標準背景"):skyFx===2?l("雨景","雨"):l("普通街景","通常の街並み")}</small>}<button className="line" onClick={()=>set({sprites:!opts.sprites})}>{l("街头角色","街のキャラ")}<em>{opts.sprites?"ON":"OFF"}</em></button></section><details className="panel"><summary><Languages/>{l("语言","言語")}<em>{["中文","日本語","日本語＋中文"][opts.lang]}</em><ChevronDown/></summary><div className="chips">{["中文","日本語","日本語＋中文"].map((s,i)=><button key={i} className={opts.lang===i?"chosen":""} onClick={()=>set({lang:i})}>{s}</button>)}</div><small>{l("新文字未翻译时显示原文，已翻译内容即时切换。","翻訳のない項目は原文を表示します。")}</small>{study&&<p>実績（じっせき）· 成就<br/>期限（きげん）· 期限<br/>要確認（ようかくにん）· 待确认<br/>走行距離（そうこうきょり）· 行驶里程</p>}</details><section><h3>{l("成田场景","成田の風景")}</h3><div className="pair"><label>{l("时间","時間帯")}<Select items={l("东京时间 黎明·住宅区 白昼·机场 黄昏·站前 夜晚·便利店 深夜·表参道","東京時間 朝·住宅街 昼·空港 夕·駅前 夜·コンビニ 深夜·表参道").split(" ")} v={opts.theme} set={theme=>set({theme})} label="JST"/></label><label>{l("环境特效","エフェクト")}<Select items={l("季节 花瓣 雨 落叶 关闭","季節 花びら 雨 落ち葉 なし").split(" ")} v={opts.weather>=4?4:opts.weather} set={weather=>set({weather:weather===4?5:weather,sky:false})} label={l("环境","天候")}/></label></div><small>{l("手动选择特效会关闭天气联动。","手動選択で天気連動を解除します。")}</small>
+ {(["motion","sound"] as const).map((k,i)=><button key={k} className="line" onClick={()=>{set({[k]:!opts[k]});if(i&&!opts.sound)tap(opts.volume)}}>{i?<Volume2/>:<Star/>}{i?l("按键音","操作音"):l("场景动画","アニメーション")}<em>{opts[k]?"ON":"OFF"}</em></button>)}</section><section><button className="line" onClick={toggleAlerts}><Clock/>{l("本机提醒","端末通知")}<em>{opts.alerts?"ON":"OFF"}</em></button><small>{l("仅在应用打开检查时、存在明天前的日程或保养提醒时触发，每天最多一次。关闭应用后不推送。","起動中に翌日までの予定や整備があれば1日1回まで通知。終了中の配信はありません。")}</small></section></>}
+diff --git a/sites-v23/app/portable.ts b/sites-v23/app/portable.ts
+index 2e4bd13..57d6632 100644
+--- a/sites-v23/app/portable.ts
++++ b/sites-v23/app/portable.ts
+@@ -33,7 +33,7 @@ export async function unpack(f:File){
+  if(pos!==f.size)throw Error()
+  return {...backup,files}
+ }
+-export async function restorePhotos(source:any){
++export async function restorePhotos(source:{files?:{id:string,b:Blob,sha:string}[],data:{records:{section:number,next:string}[],log:EventRow[]}}){
+  if(!source.files)return source
+  const data=structuredClone(source.data)
+  for(const {id,b,sha} of source.files){
+diff --git a/sites-v23/app/showcase.tsx b/sites-v23/app/showcase.tsx
+index b3ec992..918c7e7 100644
+--- a/sites-v23/app/showcase.tsx
++++ b/sites-v23/app/showcase.tsx
+@@ -1,16 +1,17 @@
+ "use client"
++import {NativeArt} from "./NativeArt"
+ import {Sprites,Workshop} from "./Street"
+ import {Emblem} from "./Emblem"
+ import {useEffect,useState} from "react"
+-import {Camera,Lock,Shield,MonitorPlay,ChevronLeft,Check,Sun,Medal,BookMarked,Gauge,Bike} from "lucide-react"
++import {Camera,Lock,MonitorPlay,ChevronLeft,Check,Sun,Medal,BookMarked,Bike} from "lucide-react"
+ import {Scene} from "./widgets"
+ import {hash} from "./data"
+ const tag="mou-private-demo"
+ export function Gate({children}:{children:React.ReactNode}){
+  const [mode,M]=useState(""),[jp,J]=useState(false)
+  function sync(){try{M(localStorage.getItem(tag)||"play");J(document.documentElement.lang==="ja")}catch{M("play")}}
+- useEffect(()=>{sync();window.addEventListener("storage",sync);window.addEventListener("pageshow",sync);window.addEventListener("mou-demo",sync);return()=>{window.removeEventListener("storage",sync);window.removeEventListener("pageshow",sync);window.removeEventListener("mou-demo",sync)}},[])
+- if(!mode)return <div className="splash"><img src="/takeru-title.webp" width="226" alt="猛物語"/></div>
++ useEffect(()=>{queueMicrotask(sync);window.addEventListener("storage",sync);window.addEventListener("pageshow",sync);window.addEventListener("mou-demo",sync);return()=>{window.removeEventListener("storage",sync);window.removeEventListener("pageshow",sync);window.removeEventListener("mou-demo",sync)}},[])
++ if(!mode)return <div className="splash"><NativeArt src="/takeru-title.webp" width="226" alt="猛物語"/></div>
+  return mode==="play"?children:<Tour pass={mode} jp={jp}/>
+ }
+ export function StartTour({ja}:{ja:boolean}){
+@@ -24,7 +25,7 @@ function Tour({pass,jp}:{pass:string,jp:boolean}){
+  const l=(a:string,b:string)=>jp?b:a
+  const menus=l("体验任务 角色 车库 回忆录","クエスト キャラ ガレージ 思い出").split(" ")
+  const missions=l("拍摄一组夜景 挑选三张作品 完成摄影集封面","夜景を撮影 作品を3枚選ぶ 表紙を仕上げる").split(" ")
+- return <div className="home handheld tour"><Scene hour={19} month={4} theme={sun} motion={true} weather={1}/><div className="top"><div className="brand titleBrand"><img src="/takeru-title.webp" alt="猛物語"/><span>6.0</span></div><button onClick={()=>V(5)}><Lock/>DEMO</button></div>
++ return <div className="home handheld tour"><Scene hour={19} month={4} theme={sun} motion={true} weather={1}/><div className="top"><div className="brand titleBrand"><NativeArt src="/takeru-title.webp" alt="猛物語"/><span>6.0</span></div><button onClick={()=>V(5)}><Lock/>DEMO</button></div>
+  <div className="scene"><div className="chapter">DEMO • 01</div><h1>{l("第一章 · 夜色收集者","第一章・夜景の記憶")}</h1><button onClick={()=>S(sun%5+1)}><Sun/>{l("切换时段","時間帯")}</button></div>
+  <div className="controls castBase moving">{!page&&<Sprites motion={true} ja={jp} profile={()=>V(3)}/>}<section><div className="between"><b>PLAYER 01　 Lv. 8</b><em>{320+80*done.length} / 800 EXP</em></div><div className="track"><i style={{width:(40+10*done.length)+"%"}}/></div><small>{l("展示模式 · 仅示例，退出即清空","展示用・保存されません")}</small>
+  {page>0&&<button onClick={()=>{V(0);P("");H(false)}}><ChevronLeft/>{l("返回","戻る")}</button>}
+diff --git a/sites-v23/app/sky/route.ts b/sites-v23/app/sky/route.ts
+index 93820a3..3d88dc6 100644
+--- a/sites-v23/app/sky/route.ts
++++ b/sites-v23/app/sky/route.ts
+@@ -2,7 +2,7 @@ export const dynamic="force-dynamic"
+ export async function GET(){
+  try{
+  const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=35.78&longitude=140.32&current=weather_code&timezone=Asia%2FTokyo",{signal:AbortSignal.timeout(5000)})
+- const a=(await r.json() as any).current
++ const a=(await r.json() as {current:{weather_code:unknown,time:unknown}}).current
+  if(!Number.isInteger(a?.weather_code))throw Error()
+  return Response.json({code:a.weather_code,time:a.time},{headers:{"Cache-Control":"max-age=900"}})
+  }catch{return Response.json({code:null})}
+diff --git a/sites-v23/app/store.ts b/sites-v23/app/store.ts
+index 0347e4c..718e14e 100644
+--- a/sites-v23/app/store.ts
++++ b/sites-v23/app/store.ts
+@@ -84,23 +84,23 @@ export async function checkpoint(owner:string,log:EventRow[]){
+ export async function daily(owner:string){
+  return getDb().select({day:backups.day,rev:backups.rev}).from(backups).where(eq(backups.owner,owner)).orderBy(desc(backups.day))
+ }
+-export async function recover(owner:string,rev:number,op:string,source:any){
++export async function recover(owner:string,rev:number,op:string,source:unknown){
+  const log=await read(owner)
+  if(rev!==log.length)throw Error("conflict")
+  let snap:EventRow[],title="版本恢复",jTitle="復元"
+  if(op==="undo"){
+   snap=rewind(log);title="撤销上次经验结算";jTitle="前回の精算を取り消し"
+- }else if(op==="version"&&Number.isInteger(source)&&source>=0&&source<rev&&(!source||log[source-1].stamp!==log[source].stamp)){
+-  snap=effective(log.slice(0,source));title+=" · REV "+source;jTitle+=" · REV "+source
++ }else if(op==="version"&&Number.isInteger(source)&&(source as number)>=0&&(source as number)<rev&&(!source||log[(source as number)-1].stamp!==log[source as number].stamp)){
++  snap=effective(log.slice(0,source as number));title+=" · REV "+source;jTitle+=" · REV "+source
+  }else if(op==="daily"){
+-  const row=await getDb().select().from(backups).where(and(eq(backups.owner,owner),eq(backups.day,source))).get()
++  const row=await getDb().select().from(backups).where(and(eq(backups.owner,owner),eq(backups.day,source as string))).get()
+   if(!row)throw Error("invalid")
+   const raw=JSON.parse(row.body);snap=Array.isArray(raw)?raw:await getSnapshot(owner,raw.snapshotKey);title+=" · "+row.day;jTitle+=" · "+row.day
+  }else if(op==="import"){
+-  const {data,digest}=source
++  const {data,digest}=source as {data:{format:string,log:EventRow[],exp:number,lv:number,records:unknown[],revision:number},digest:string}
+   if(data?.format!=="MOU-001/1"||digest!==await hash(data)||!Array.isArray(data.log))throw Error("invalid")
+   const map=new Map(seed.map(t=>[t.id,t]))
+-  snap=data.log.map((e:any)=>{
++  snap=data.log.map((e:EventRow)=>{
+    const t=schema.parse({...blank,...e.task}),old=map.get(t.id)
+    validate(t)
+    if(old&&old.section!==t.section||e.award&&(t.status!==2||e.award!==t.xp||t.section!==0||old?.xp&&t.xp!==old.xp)||t.section===7&&t.kind>5)throw Error("invalid")
+diff --git a/sites-v23/app/vault.tsx b/sites-v23/app/vault.tsx
+index 61aa7d8..985c17b 100644
+--- a/sites-v23/app/vault.tsx
++++ b/sites-v23/app/vault.tsx
+@@ -1,21 +1,21 @@
+ import {pack,unpack,restorePhotos} from "./portable"
+ import {useState,useEffect,useRef} from "react"
+-import {Archive,Download,Upload,Undo2,Lock,RefreshCw,Clock,ShieldCheck,TriangleAlert} from "lucide-react"
+-import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school,effective} from "./data"
++import {Download,Upload,Undo2,Lock,Clock,ShieldCheck} from "lucide-react"
++import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school} from "./data"
+ import {L,dateJ,jp,n} from "./language"
+ const key="mou-offline-1"
+ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventRow[])=>void,refresh:()=>void,ja:boolean}){
+- const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<{op:string,source:any,label:string,rev:number}|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
++ const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<{op:string,source:unknown,label:string,rev:number}|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
+  const file=useRef<HTMLInputElement>(null)
+  const rev=log.length,last=lastAward(log)
+- useEffect(()=>{let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();let b=await r.json() as typeof days;if(live){B(b);H(1)}}).catch(()=>H(-1))
+- try{Z(JSON.parse(localStorage.getItem(key)||"null")?.when||"")}catch{}return()=>{live=false}},[rev])
+- const ask=(op:string,source:any,label:string)=>{N("");P({op,source,label,rev})}
++ useEffect(()=>{let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b=await r.json() as typeof days;if(live){B(b);H(1)}}).catch(()=>H(-1))
++ try{const when=JSON.parse(localStorage.getItem(key)||"null")?.when||"";queueMicrotask(()=>{if(live)Z(when)})}catch{}return()=>{live=false}},[rev])
++ const ask=(op:string,source:unknown,label:string)=>{N("");P({op,source,label,rev})}
+  async function confirm(){
+  if(!pending||working)return
+  W(true)
+  try{
+- const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pending.op==="import"?{...pending,source:await restorePhotos(pending.source)}:pending)})
++ const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pending.op==="import"?{...pending,source:await restorePhotos(pending.source as Parameters<typeof restorePhotos>[0])}:pending)})
+  if(r.status===409){refresh();throw Error(l("存档有新变动，已停止。请重新核对。","更新があります。もう一度確認してください。"))}
+  if(r.status>=500)throw Error(l("存储服务不可用，请重新读取后核对。","保存先に接続できません。再読込してください。"))
+  if(!r.ok){if(await r.text()==="sp")throw Error(l("请先收回超出原等级的 SP 再撤销。","先に余分なSPを戻してください。"));throw Error(l("恢复失败，请检查备份格式或网络。","復元できません。形式や接続をご確認ください。"))}
