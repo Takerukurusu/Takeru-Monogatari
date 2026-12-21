@@ -30,6 +30,7 @@
 | [V61-SAVE · #71](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71) | review | Business | `packages/v61-save-check` |
 | [V61-VISUAL · #72](https://github.com/Takerukurusu/Takeru-Monogatari/issues/72) | review | Business | `packages/v61-visual` |
 | [V61-COMPACT · #73](https://github.com/Takerukurusu/Takeru-Monogatari/issues/73) | review | Business | `packages/v61-compact` |
+| [V61-LOAD · #74](https://github.com/Takerukurusu/Takeru-Monogatari/issues/74) | working | Business | `packages/v61-load` |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 

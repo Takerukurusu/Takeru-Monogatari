@@ -663,6 +663,26 @@
       "proof": "[174/174 · one checkout](https://github.com/Takerukurusu/Takeru-Monogatari/issues/73#issuecomment-7913346748)",
       "risk": "完整构建、类型、lint 与移动端待验。合并发布保持 HOLD。",
       "issue": 73
+    },
+    "V61-LOAD": {
+      "work": "v61-load",
+      "title": "依赖与首页 / Dependency audit / 依存関係監査",
+      "files": [
+        "packages/v61-load"
+      ],
+      "branch": "business/v61-load-20261221",
+      "base": "muse/v61-achievements",
+      "start": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "head": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "needs": {},
+      "next": "核对 #73 启动路径、拆分低频组件、测量并回归。",
+      "proof": "尚未提交。",
+      "risk": "仅限虚构数据，待独立验证。",
+      "issue": 74
     }
   },
   "history": [
@@ -1267,6 +1287,13 @@
       "submit",
       "8fc4997c9ec45e2e7275f86f03c615fbab7955a5",
       "[174/174 · one checkout](https://github.com/Takerukurusu/Takeru-Monogatari/issues/73#issuecomment-7913346748)"
+    ],
+    [
+      "V61-LOAD",
+      "Business",
+      "claim",
+      "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "核对 #73 启动路径、拆分低频组件、测量并回归。"
     ]
   ]
 }

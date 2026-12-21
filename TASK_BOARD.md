@@ -28,5 +28,6 @@
 | [V61-SAVE · #71](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71) | P1 | 双端并发与撤销验证 / Concurrent saves and undo / 同時保存と取消検証 | review | Business | 待接验 / Pending / 未受領 · Muse | [`d07fea7402`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/d07fea7402b5a70f158eed2d24240219d666cd7b) |
 | [V61-VISUAL · #72](https://github.com/Takerukurusu/Takeru-Monogatari/issues/72) | P1 | 视觉与玩法 / Visual and gameplay / 画面・遊び | review | Business | 待接验 / Pending / 未受領 · Muse | [`ad86a6ee87`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/ad86a6ee87b96d168637c6f6e7bacf870173c21d) |
 | [V61-COMPACT · #73](https://github.com/Takerukurusu/Takeru-Monogatari/issues/73) | P1 | 精简日程与统一候选 / Compact agenda / 予定の整理 | review | Business | 待接验 / Pending / 未受領 · Muse | [`8fc4997c9e`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/8fc4997c9ec45e2e7275f86f03c615fbab7955a5) |
+| [V61-LOAD · #74](https://github.com/Takerukurusu/Takeru-Monogatari/issues/74) | P1 | 依赖与首页 / Dependency audit / 依存関係監査 | working | Business | Business | [`cf18a20d09`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7) |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
