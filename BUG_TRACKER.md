@@ -27,5 +27,6 @@
 | [V61-NEXT · #70](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70) | HOLD：#71 已复现并提供跨端快捷撤销修正。#70 原组合不可直接上线。 | review | Muse |
 | [V61-SAVE · #71](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71) | 完整构建、浏览器及平台双会话待验。仅修正页面快捷撤销。 | review | Muse |
 | [V61-VISUAL · #72](https://github.com/Takerukurusu/Takeru-Monogatari/issues/72) | 完整构建、lint、类型检查、真实浏览器及手机待验。未经批准不合并或发布。 | review | Muse |
+| [V61-COMPACT · #73](https://github.com/Takerukurusu/Takeru-Monogatari/issues/73) | 仅限虚构数据，待独立验证。 | working | Muse |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

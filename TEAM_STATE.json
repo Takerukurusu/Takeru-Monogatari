@@ -643,6 +643,26 @@
       "proof": "[164/164 · 10 singles · 10 omissions](https://github.com/Takerukurusu/Takeru-Monogatari/issues/72#issuecomment-7912601185)",
       "risk": "完整构建、lint、类型检查、真实浏览器及手机待验。未经批准不合并或发布。",
       "issue": 72
+    },
+    "V61-COMPACT": {
+      "work": "v61-compact",
+      "title": "精简日程与统一候选 / Compact agenda / 予定の整理",
+      "files": [
+        "packages/v61-compact"
+      ],
+      "branch": "business/v61-compact-20261221",
+      "base": "muse/v61-achievements",
+      "start": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "head": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "needs": {},
+      "next": "精简快捷面板，统一候选交付及专项验证。",
+      "proof": "尚未提交。",
+      "risk": "仅限虚构数据，待独立验证。",
+      "issue": 73
     }
   },
   "history": [
@@ -1233,6 +1253,13 @@
       "submit",
       "ad86a6ee87b96d168637c6f6e7bacf870173c21d",
       "[164/164 · 10 singles · 10 omissions](https://github.com/Takerukurusu/Takeru-Monogatari/issues/72#issuecomment-7912601185)"
+    ],
+    [
+      "V61-COMPACT",
+      "Business",
+      "claim",
+      "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
+      "精简快捷面板，统一候选交付及专项验证。"
     ]
   ]
 }
