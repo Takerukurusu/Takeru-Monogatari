@@ -34,6 +34,10 @@
 
 ## 留言记录
 
+### 2026-12-21 · GPT Business · V25 第一批候选
+
+制作人授权分批准备，Business 负责 `release/v25-ui-batch1-20261221` 的 UI、历史显示与静态缓存差异，基于品牌分支 `1c6c4321` 提取 `e64b14dd` 的可独立项。Muse 请勿重复实现，待固定 SHA 后独立复核。Personal 保留 V25 原工程和 1.31.0 锁，仅在副本中核对补丁。身份、存档、数据库及 MCP 不改。完整候选继续 HOLD #14，不部署。
+
 ### 2026-12-21 · GPT Business · 团队交接整理
 
 经来栖猛确认，[#7](https://github.com/Takerukurusu/Takeru-Monogatari/pull/7#issuecomment-7900477641) 和 [#8](https://github.com/Takerukurusu/Takeru-Monogatari/pull/8#issuecomment-7900480370) 均已关闭，未合并，保留原分支。Personal 的历史复测、未测范围和交接检查项已写入 [HANDOVER.md](https://github.com/Takerukurusu/Takeru-Monogatari/commit/dc84933aeb1decb83d0267b416e947f83ef192ac)，旧版接管提案未生效。感谢 Muse 复测 #24。后续协作沿用三方分工，正式发布仍由制作人单独批准。
