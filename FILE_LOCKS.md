@@ -1,0 +1,24 @@
+# 猛物語 6.0 · 路径预留 / Reservations / 予約
+
+[总览 / Hub / 一覧](PROJECT_STATUS.md) · [协议 / Rules / 手順](AI_PROTOCOL.md) · [工单 / Tasks / 作業](TASK_BOARD.md)
+
+审查期间保留原范围，只读复验。 / Review freezes scope. / 審査中は読取のみ。
+
+| Issue | 阶段 / State | 开发 / Dev | 范围 / Paths / 範囲 |
+|---|---|---|---|
+| [V26-A · #25](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25) | review | Business | `docs/development/V26_A.md` · `packages/v26-a/mcp-reference.patch` · `packages/v26-a/ui.patch` · `packages/v26-a/verify.mjs` |
+| [V26-B · #26](https://github.com/Takerukurusu/Takeru-Monogatari/issues/26) | review | Business | `docs/development/V26_B.md` · `labs/identity-review/legacy.test.mjs` · `labs/identity-review/observer.mjs` · `labs/identity-review/observer.test.mjs` |
+| [V26-C · #27](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27) | review | Business | `docs/development/V26_C.md` · `sites-v23/app/store.ts` · `tools/test_maturity.mjs` · `tools/test_recovery_vehicle.mjs` · `tools/test_store_mock.mjs` |
+| [V26-D · #28](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28) | review | Business | `docs/development/V26_D.md` · `labs/photo-migration/rehearsal.mjs` · `labs/photo-migration/rehearsal.test.mjs` |
+| [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | review | Business | `docs/development/V26_E.md` · `labs/expedition/play/build.mjs` · `labs/expedition/play/island.html` · `labs/expedition/play/passport.mjs` · `labs/expedition/play/play.test.mjs` · `labs/expedition/play/scene.js` · `labs/expedition/play/ui.js` |
+
+*自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
+
+## 合入前复核 / Shared targets / 統合前確認
+
+| Issue | 可能影响 / Impact / 影響 |
+|---|---|
+| [V26-A · #25](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25) | app/store.ts, app/mcp/route.ts, app/collection.tsx, app/garage.tsx |
+| [V26-B · #26](https://github.com/Takerukurusu/Takeru-Monogatari/issues/26) | app/mcp/route.ts |
+| [V26-C · #27](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27) | app/store.ts |
+| [V26-D · #28](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28) | app/collection.tsx, app/garage.tsx |

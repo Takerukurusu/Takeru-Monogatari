@@ -1,5 +1,9 @@
 # 《猛物語》6.0 辅助开发指引
 
+[协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
+
+每次开工，先读最新工单与 coordination/live，核对目标 SHA 和交接，再认领。未回读成功前不要开始写入。 / Check the Issue, handoff and SHA. Confirm the remote claim before editing. / 最新の Issue、引継ぎ、SHA を照合し、担当の登録を確認してから着手します。
+
 先读 [项目宪章](docs/product/PROJECT_CHARTER.md)、[当前决策](docs/management/DECISIONS.md) 和 [开发规范](DEVELOPMENT_RULES.md)。交接报告是历史资料，按用户最新授权执行。
 
 - 来栖猛决定产品方向、规则和验收。保留同名专辑的艺术脉络和[永久 HUD 配色](docs/design-system.md)。
@@ -13,7 +17,7 @@ Follow the [repository language policy](LANGUAGES.md). Keep the three homepages,
 
 ## 联合研发 · Shared review
 
-从 main 读取[团队分工](TEAM.md)、[协作流程](WORKFLOW.md)及[验收标准](QA.md)。[Gemini](GEMINI.md) 和 [Muse](MUSE.md) 分别读取自己的指引。记录规范版本和待测提交，不把两个分支混用。若连接器无法读取指定版本，明确报告缺口。
+从 main 读取[团队分工](TEAM.md)、[协作流程](WORKFLOW.md)及[验收标准](QA.md)。[Muse](MUSE.md) 读取验收指引。Gemini 已退出。记录规范版本和待测提交，不把两个分支混用。若连接器无法读取指定版本，明确报告缺口。
 
 - 每项任务记录负责人、允许路径、完整 SHA、测试与回退依据。仅在明确授权范围内写入，禁止自行合并、改权限或启动后台任务。
 - 已有私有工程内容只在获准的环境中处理。工单与评论只留脱敏证据。禁止访问正式对象存储、调用真实存档工具或把线上身份用于测试。

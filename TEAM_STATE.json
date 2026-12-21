@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "production": {
+    "version": "V26",
+    "sha": "867cc67a3288982ccaabecb5bc54e63612099606",
+    "receipt": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/14#issuecomment-7901541121"
+  },
+  "bases": {
+    "release/v25-ui-batch1-20261221": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+    "integration/v24-stability": "e64b14dd1a0a1a75ed98e829d8daf1f697b7602e"
+  },
+  "release": {
+    "hold": true,
+    "reason": "#14 未解除，逐包审批，Personal 执行。 / Per-package approval. Personal publishes. / 個別承認後に Personal が公開。"
+  },
+  "tasks": {
+    "V26-A": {
+      "issue": 25,
+      "work": "lint-v26",
+      "title": "Lint 清理与 V26 兼容复验 / Lint and motion / 静的検査と動作",
+      "phase": "review",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P0",
+      "base": "release/v25-ui-batch1-20261221",
+      "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "branch": "business/v26-a-lint-20261221",
+      "head": "c59a4a906f04d6d7a7040025dd4d36fa4d28e136",
+      "needs": {},
+      "files": [
+        "docs/development/V26_A.md",
+        "packages/v26-a/mcp-reference.patch",
+        "packages/v26-a/ui.patch",
+        "packages/v26-a/verify.mjs"
+      ],
+      "proof": "13 项合成回归及 6042 次历史对照通过。23/55 是否清零尚未证实。",
+      "next": "在隔离副本运行 ESLint 零警告检查、tsc、构建和动效回归。保留 V26 诊断路由，记录未通过项。",
+      "risk": "完整 lint、tsc、构建未验证。",
+      "impact": [
+        "app/store.ts",
+        "app/mcp/route.ts",
+        "app/collection.tsx",
+        "app/garage.tsx"
+      ]
+    },
+    "V26-B": {
+      "issue": 26,
+      "work": "mcp-legacy",
+      "title": "MCP 旧连接器兼容复验 / MCP compatibility / MCP 互換性",
+      "phase": "review",
+      "owner": "Business",
+      "reviewer": "Personal",
+      "priority": "P1",
+      "base": "release/v25-ui-batch1-20261221",
+      "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "branch": "business/v26-b-identity-20261221",
+      "head": "a40fb5bb068f72293dbed4ef74c048688763ca44",
+      "needs": {},
+      "files": [
+        "docs/development/V26_B.md",
+        "labs/identity-review/legacy.test.mjs",
+        "labs/identity-review/observer.mjs",
+        "labs/identity-review/observer.test.mjs"
+      ],
+      "proof": "5 项模拟通过，实际连接器身份未核验。",
+      "next": "只复验模拟握手及旧工具清单，确认无存档调用。缺独立平台凭证时保留 HOLD。",
+      "risk": "既有连接器尚无独立身份凭证。",
+      "impact": [
+        "app/mcp/route.ts"
+      ]
+    },
+    "V26-C": {
+      "issue": 27,
+      "work": "snapshot-receipt",
+      "title": "备份完整性与并发恢复复验 / Recovery and concurrency / 復元と同時更新",
+      "phase": "review",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P0",
+      "base": "integration/v24-stability",
+      "start": "e64b14dd1a0a1a75ed98e829d8daf1f697b7602e",
+      "branch": "business/v26-c-recovery-20261221",
+      "head": "9bd12f2f48eca1dd871968f672ed5323684be292",
+      "needs": {},
+      "files": [
+        "docs/development/V26_C.md",
+        "sites-v23/app/store.ts",
+        "tools/test_maturity.mjs",
+        "tools/test_recovery_vehicle.mjs",
+        "tools/test_store_mock.mjs"
+      ],
+      "proof": "隔离门禁通过，缺独立复验和平台并发证据。",
+      "next": "复测 16 路竞争、旧版读取、指针损坏、异常回执和陈旧重试，记录前置依赖。",
+      "risk": "需复核旧备份及并发回执，禁止覆盖 V26 存储层。",
+      "impact": [
+        "app/store.ts"
+      ]
+    },
+    "V26-D": {
+      "issue": 28,
+      "work": "vehicle-migration",
+      "title": "车辆照片私有迁移演练复验 / Photo rehearsal / 写真移行演習",
+      "phase": "review",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "base": "integration/v24-stability",
+      "start": "e64b14dd1a0a1a75ed98e829d8daf1f697b7602e",
+      "branch": "business/v26-d-photo-20261221",
+      "head": "984531503ebfce009896e4c0ef58c2b570731910",
+      "needs": {},
+      "files": [
+        "docs/development/V26_D.md",
+        "labs/photo-migration/rehearsal.mjs",
+        "labs/photo-migration/rehearsal.test.mjs"
+      ],
+      "proof": "3 项内存演练通过，未验证实际解码和私有存储。",
+      "next": "用虚构夹具验证拒绝访问、旧缓存、回读与回退。禁止读取或迁移真实照片。",
+      "risk": "旧资源与缓存暴露风险，禁止用真实照片演练。",
+      "impact": [
+        "app/collection.tsx",
+        "app/garage.tsx"
+      ]
+    },
+    "V26-E": {
+      "issue": 29,
+      "work": "island-passport",
+      "title": "北岛集章与像素场景复验 / Island playtest / 北島試遊",
+      "phase": "review",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P2",
+      "base": "integration/v24-stability",
+      "start": "e64b14dd1a0a1a75ed98e829d8daf1f697b7602e",
+      "branch": "business/v26-e-passport-20261221",
+      "head": "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
+      "needs": {},
+      "files": [
+        "docs/development/V26_E.md",
+        "labs/expedition/play/build.mjs",
+        "labs/expedition/play/island.html",
+        "labs/expedition/play/passport.mjs",
+        "labs/expedition/play/play.test.mjs",
+        "labs/expedition/play/scene.js",
+        "labs/expedition/play/ui.js"
+      ],
+      "proof": "17 项模拟和十年回放通过，真机待验。",
+      "next": "用虚构角色复测中英日、窄屏、减少动态效果、选景不写入和重开。保持实验室隔离。",
+      "risk": "窄屏及真机未验，禁止写入正式存档。",
+      "impact": []
+    }
+  },
+  "history": []
+}

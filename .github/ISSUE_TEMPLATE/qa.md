@@ -22,3 +22,11 @@ Use QA.md case IDs. Add rows as needed. Remove personal values, credentials and 
 - Responsible person, fix SHA and retest outcome
 - Hold or ready for isolated review, with reason
 - [ ] No live systems, real saves or deployment involved
+
+## 协作 / Coordination / 共同作業
+
+[协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
+
+- Task ID, owner, reviewer, coordination SHA and pinned candidate SHA
+- Prior handoff, required fixes, reserved paths and actual integration targets
+- Results, remaining risks, next action and rollback reference

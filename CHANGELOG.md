@@ -2,6 +2,12 @@
 
 **简体中文** · [English](CHANGELOG.en.md) · [日本語](CHANGELOG.ja.md)
 
+## 2026-12-21 · 三方联合研发 1.0
+
+新增单一任务登记、路径预留、版本与依赖检查、独立复验和接力记录。正式 V26 未变。
+
+[协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
+
 ## 研发中 · 未发布
 
 候选分支已接入所有者核对与快照回读，改进读取诊断和版本提示。身份映射与构建产物待验证，暂停发布。新增联合研发指引及工单、验收和 PR 模板。 [QA](QA.md)

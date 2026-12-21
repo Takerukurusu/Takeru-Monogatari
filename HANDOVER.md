@@ -1,10 +1,16 @@
 # 《猛物語》过渡期交接与长期协作指南
 
+[协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
+
+每次开工，先读最新工单与 coordination/live，核对目标 SHA 和交接，再认领。未回读成功前不要开始写入。 / Check the Issue, handoff and SHA. Confirm the remote claim before editing. / 最新の Issue、引継ぎ、SHA を照合し、担当の登録を確認してから着手します。
+
 ## 2026-12-21 · 当前交接 / Handover / 引き継ぎ
 
 - **中文**　[分工](TEAM.md)与[留言板](COMMUNICATION.md)沿用三方协作。Business 在可用期间负责研发与集成复核，Personal 负责正式运营与原站复核，Muse 负责独立开发与验收。每项任务单独确认权限，合并与发布分开审批。
 - **English**　Business handles development and integration review while available. Personal manages operations and verifies the original site. Muse develops independently and performs QA. Confirm authority per task. Merge and release approvals are separate.
 - **日本語**　Business は利用可能な期間の開発と統合レビュー、Personal は本番運用と既存サイトの確認、Muse は独立開発と検証を担当します。権限は作業ごとに確認し、マージと公開は別々に承認します。
+
+正式 / Live / 本番 V26 · [Personal #14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14#issuecomment-7901541121) · `867cc67a3288982ccaabecb5bc54e63612099606`
 
 [PR #24](https://github.com/Takerukurusu/Takeru-Monogatari/pull/24) · `integration/v24-stability` · [`e64b14dd1a0a1a75ed98e829d8daf1f697b7602e`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/e64b14dd1a0a1a75ed98e829d8daf1f697b7602e) · [发布保留 / Release HOLD / 公開保留 #14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)
 

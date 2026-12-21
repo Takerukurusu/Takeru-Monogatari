@@ -6,6 +6,8 @@
 
 <p align="center"><a href="docs/en/ORIGINS.md">Origins</a> &nbsp;·&nbsp; <a href="CHANGELOG.en.md">Changelog</a> &nbsp;·&nbsp; <a href="docs/en/ENGINEERING.md">Engineering</a> &nbsp;·&nbsp; <a href="LANGUAGES.md">Languages</a></p>
 
+[协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
+
 Based on 来栖猛’s autobiographical album of the same name, 猛物語 is a personal RPG that connects real-world actions with a lasting record of growth.
 
 ## ◆ Repository guide
@@ -14,7 +16,7 @@ Based on 来栖猛’s autobiographical album of the same name, 猛物語 is a p
 
 | Project status | Reference |
 |---|---|
-| Live | Personal confirmed Sites v24. The product remains at 6.0. |
+| Live | Personal confirmed Sites V26. The product remains at 6.0. |
 | Source | [Original v23 snapshot](https://github.com/Takerukurusu/Takeru-Monogatari/tree/caff7adb703654c73f1ec7bd62c082d438d516ac/sites-v23) · [Technical review](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2137d6b6efcb25eaf5e3122cb6af68ba2c4c7cde/docs/development/V23_REVIEW.md) |
 | Development | [Privacy and save reliability](https://github.com/Takerukurusu/Takeru-Monogatari/tree/integration/v24-stability) · Unreleased |
 | Workflow | Business develops and tests with fixtures. Personal reviews changes and releases to the original site. |
@@ -31,9 +33,9 @@ The main branch holds documentation and isolated experiments. Follow the branch 
 
 ## ◆ Joint development
 
-Business integrates changes, Gemini reviews code and Muse tests synthetic scenarios. The first review covers privacy. External access and automated runs remain unverified.
+Business coordinates integration. Muse develops or verifies independently. Personal checks and publishes the original site with producer approval.
 
-[Team](TEAM.md) · [Workflow](WORKFLOW.md) · [QA matrix](QA.md) · [Gemini](GEMINI.md) · [Muse](MUSE.md)
+[Team](TEAM.md) · [Workflow](WORKFLOW.md) · [QA matrix](QA.md) · [Muse](MUSE.md)
 
 ## ◆ Development boundaries
 
