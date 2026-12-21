@@ -30,7 +30,17 @@
 // Returns undefined when the log is empty (not loaded yet / no real
 // events), so the panel stays hidden instead of showing seed-only figures.
 // Caller contract: pass `all`/`log` only after a successful real load.
-import { bike, effective, seed, tokyo, type EventRow, type Task } from "./data"
+import {
+  bike,
+  effective,
+  recurring,
+  restore,
+  seed,
+  tokyo,
+  type EventRow,
+  type Task,
+} from "./data"
+import type { LevelInput } from "./level-logic"
 import type { WeeklyInput } from "./weekly-logic"
 import type { ModuleData } from "./modules"
 
@@ -77,14 +87,11 @@ function expenseRows(all: Task[]): { date: string; amount: number }[] {
     .sort((a, c) => a.date.localeCompare(c.date))
 }
 
-// 6.2 weekly review input, same real-records-only contract as moduleData.
-// EXP mirrors restore(): seed-completed quests are pre-paid and only the
-// first award per quest counts, attributed to that award's Tokyo day.
-export function weeklyData(
-  all: Task[],
-  log: EventRow[],
-): WeeklyInput | undefined {
-  if (!log.length) return undefined
+// First-award EXP events, mirroring restore(): seed-completed quests
+// are pre-paid and only the first award per quest counts, attributed
+// to that award's Tokyo day. Shared by the weekly review and the
+// level outlook so both pace figures agree with the settled total.
+function awardEvents(log: EventRow[]): { day: string; amount: number }[] {
   const paid = new Set(
     seed.filter((t) => !t.section && t.status === 2).map((t) => t.id),
   )
@@ -95,7 +102,43 @@ export function weeklyData(
     const day = tokyo(Date.parse(e.stamp))
     if (validDay(day)) exp.push({ day, amount: e.award })
   }
-  return { completions: completionEvents(log), exp, expenses: expenseRows(all) }
+  return exp
+}
+
+// 6.2 weekly review input, same real-records-only contract as moduleData.
+export function weeklyData(
+  all: Task[],
+  log: EventRow[],
+): WeeklyInput | undefined {
+  if (!log.length) return undefined
+  return {
+    completions: completionEvents(log),
+    exp: awardEvents(log),
+    expenses: expenseRows(all),
+  }
+}
+
+// 6.2 level outlook input, same contract. Level state comes from
+// restore() itself (never recomputed differently here); potential is
+// the preset XP of quests that can still settle exactly once: section
+// 0, not archived, not cancelled (kind 7), not already paid, and not
+// recurring (page reward() pays recurring quests 0). Titles never
+// leave this function, only the count and total.
+export function levelData(
+  all: Task[],
+  log: EventRow[],
+): LevelInput | undefined {
+  if (!log.length) return undefined
+  const { exp, lv, progress, paid } = restore(log)
+  let potential = 0
+  let potentialCount = 0
+  for (const t of all) {
+    if (t.section || t.arch || t.kind === 7 || paid.has(t.id)) continue
+    if (recurring(t) || !Number.isFinite(t.xp) || t.xp <= 0) continue
+    potential += t.xp
+    potentialCount++
+  }
+  return { lv, exp, progress, awards: awardEvents(log), potential, potentialCount }
 }
 
 // Latest real backup day from GET /api?backups=1 ([{day, rev}], the

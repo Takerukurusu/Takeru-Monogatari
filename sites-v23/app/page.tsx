@@ -19,8 +19,9 @@ import {Garage} from "./garage"
 import {ModulePanel} from "./modules"
 import {GlobalSearch,MonthCalendar} from "./search-calendar"
 import {AchievementHall} from "./achievements"
-import {moduleData,latestBackupDay,weeklyData} from "./module-adapter"
+import {moduleData,latestBackupDay,weeklyData,levelData} from "./module-adapter"
 import {WeeklyReview} from "./weekly-review"
+import {LevelOutlook} from "./level-outlook"
 const icons=[Swords,Swords,UserRound,Backpack,Trophy,BookMarked,Bike,Settings,History,Music,Users,Compass,CalendarDays,Save,BookMarked]
 function fieldLabel(key:keyof Task,ja:boolean,study:boolean){
  const labels:Record<keyof Task,[string,string]>={
@@ -110,6 +111,7 @@ const [backupDay,BackupDay]=useState<string|null>(null)
 useEffect(()=>{if(!ready)return;let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const days=await r.json();if(live)BackupDay(latestBackupDay(days))}).catch(()=>{if(live)BackupDay(null)});return()=>{live=false}},[ready,log.length])
 const panelData=useMemo(()=>ready?moduleData(all,log,backupDay):undefined,[all,log,ready,backupDay])
 const weekly=useMemo(()=>ready?weeklyData(all,log):undefined,[all,log,ready])
+const level=useMemo(()=>ready?levelData(all,log):undefined,[all,log,ready])
 const suit=outfit(opts.wear,+today.slice(5,7))
 useEffect(()=>{if(!opts.amb&&!opts.motor)return;const start=()=>wake();window.addEventListener("pointerup",start);return()=>window.removeEventListener("pointerup",start)},[opts.amb,opts.motor])
 const delta=(s:string)=>(Date.parse(s)-Date.parse(today))/86400000,soon=(d:string)=>delta(d)>=0&&delta(d)<=7
@@ -291,7 +293,7 @@ function dayShort(s:string){return s.slice(5).replace("-",".")}
 function card(t:Task){if(t.id===cash.id)return <section key={t.id}><small>{t.date} · {l("历史快照","過去の記録")}</small><p>{reveal?"¥"+n(+t.note):"¥ ••••••"}</p>{money}<small>{l("当前账本合计","現在の合計")}</small></section>;const I=icons[view];return <section key={t.id} className="record"><button className="line" onClick={()=>open(t)}><I/><strong className="grow">{title(t)}{study&&<small>{t.title}</small>}</strong><ChevronRight/></button>{t.id===cash.id?<>{money}<small>{l("日本资金快照 · 非实时余额","国内資金の記録・リアルタイム残高ではありません")}</small></>:<p>{txt(t,"note").replaceAll("｜"," · ")}</p>}{study&&t.note&&t.id!==cash.id&&<small>{t.note}</small>}{t.date&&<small>{t.date}</small>}{t.section===3&&t.code.startsWith("rank-")&&<em>RANK {t.code.split("-")[1].toUpperCase()}</em>}{t.section===5&&<Contact {...props} person={t}/>}</section>}
 function book(){
  const rows=all.filter(a=>a.section===sub&&!a.arch&&(a.id!=="r1-2"||!/[?？未—]/.test(a.note)))
- if(view===2)return <><Wardrobe l={l} choice={opts.wear} set={wear=>set({wear})}/><section>{portrait()}<div className="between"><span>{age}{l(" 岁"," 歳")}</span><span>{n(exp)} EXP</span><em>{sp} SP</em></div></section>
+ if(view===2)return <><Wardrobe l={l} choice={opts.wear} set={wear=>set({wear})}/><section>{portrait()}<div className="between"><span>{age}{l(" 岁"," 歳")}</span><span>{n(exp)} EXP</span><em>{sp} SP</em></div></section><LevelOutlook ja={ja} today={today} data={level}/>
  <details className="panel"><summary><Medal/>{l("装备副称号","サブ称号を装備")}<ChevronDown/></summary>{all.filter(t=>["r3-1","r3-0","r3-3"].includes(t.id)||t.section===3&&!t.arch&&t.kind===1).map(t=>{const v=t.title+(t.id==="r3-1"?"（SS）":"");return <button key={t.id} className="line" onClick={()=>save([{...profile,note:profile.note.split("｜")[0]+"｜"+v,jNote:jp(profile,"note").split("｜")[0]+"｜"+jp(t,"title")+(t.id==="r3-1"?"（SS）":"")}])}>{title(t)}{t.id==="r3-1"?"（SS）":""}{profile.note.includes(v)&&<Check/>}</button>})}</details>
  <Growth {...props}/><Pathways {...props}/><section><h3>{l("培养路线","育成ルート")}</h3>{spent(plan).map((v,i)=>v>0&&<details key={i}><summary>{l(stats[i],statsJ[i])} · {v} SP</summary><div className="chips">{l("听力/口语 面试/实务 预算/结余 自理/安居 构思/完成 沟通/协作 阅读/应用 耐力/力量 手续/定居","聴解/会話 面接/実務 予算/貯蓄 自立/住居 構想/完成 対話/協力 読書/応用 持久力/筋力 手続/定住").split(" ")[i].split("/").map((x,k)=>{const active=at("focus-"+i)?.kind===k;return <button key={k} className={active?"chosen":""} onClick={()=>save([{...blank,id:"focus-"+i,section:8,title:stats[i]+"方向",jTitle:statsJ[i]+"方針",kind:active?2:k,note:active?"":("听力/口语 面试/实务 预算/结余 自理/安居 构思/完成 沟通/协作 阅读/应用 耐力/力量 手续/定居").split(" ")[i].split("/")[k]}])}>{active?"✓ ":""}{x}</button>})}</div></details>)}<small>{l("按下方配点显示重点，建议自选，不追加每日任务。","下の配分に応じて表示。日課の追加なし。")}</small></section><Radar key={plan?.note||"plan"} l={l} grades={at("r1-1").note} plan={plan} total={sp} commit={note=>save([{...blank,id:"sp-plan",title:"培养方向",jTitle:"育成方針",note,section:8}])}/>{rows.map(card)}</>
  if(view===3)return <><Finance {...props}/><button className="carLink" onClick={()=>go(6)}><span><small>SUZUKI · 161 cc</small>V161S　{menu[6]}<small>{n(car.km)} km · {car.date}</small></span><ChevronRight/></button>{rows.slice(1).filter(t=>!["r2-10","r2-11"].includes(t.id)).map(card)}<details className="panel"><summary>{l("历史预算与资金快照","過去の家計記録")}</summary>{[cash,at("r2-10"),at("r2-11")].map(card)}</details></>
