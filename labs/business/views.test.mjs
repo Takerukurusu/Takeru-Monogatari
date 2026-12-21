@@ -10,7 +10,11 @@ const today='2032-02-29'
 const marker='SYNTHETIC_LABEL_X'
 const amount=983711
 const samples=[
- ...(process.env.QA_PANELS==='8'?[
+ ...(process.env.QA_PANELS==='10'?[
+ ['history-outlook','HistoryOutlook',{events:[{day:today,category:2,award:false}],totalRaw:1}],
+ ['memoir-outlook','MemoirOutlook',{events:[{day:today,written:true,photo:true}]}],
+ ]:[]),
+ ...(['8','10'].includes(process.env.QA_PANELS)?[
  ['explore-outlook','ExploreOutlook',{visited:[0,1,2],recorded:true}],
  ['achievement-outlook','AchievementOutlook',{total:3,byKind:[3,0,0,0],byRank:[1,0,0,0,0,0],series:[],badgesUnlocked:1,badgesTotal:2,settlements:[today],datedCount:1,earliestYear:2032,latestYear:2032}],
  ]:[]),
@@ -40,10 +44,16 @@ for(const [file,name,data] of samples){
   if(name==='ExploreOutlook'){
    const sample=show({...data,recorded:false})
    assert.ok(sample)
-   if(sample===html)console.warn('Review: preset and saved counts look identical when collapsed',ja?'ja':'zh')
+   if(process.env.QA_PANELS==='10'){
+    assert.match(sample,ja?/初期表示（未保存）/:/预置起始点亮（未保存）/)
+    assert.doesNotMatch(html,/未保存/)
+    assert.notEqual(sample,html)
+   }else if(sample===html)console.warn('Review: preset and saved counts look identical when collapsed',ja?'ja':'zh')
    assert.match(html,/3 \/ 47/)
    assert.equal(show({...data,visited:[0,0]}),'')
   }
+  if(name==='HistoryOutlook')assert.match(html,ja?/履歴見通し/:/历史展望/)
+  if(name==='MemoirOutlook')assert.match(html,ja?/思い出見通し/:/回忆展望/)
   if(name==='SaveOutlook')assert.match(html,ja?/未記録/:/未记录/)
  })
 }

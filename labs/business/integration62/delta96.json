@@ -1,0 +1,23 @@
+{
+  "base": {
+    "sites-v23/app/page.tsx": "6ef666ac6be6ef714e678d978e38e6207bd07ad9230cf3a59ed745c0262e9e30"
+  },
+  "delta": {
+    "sites-v23/app/explore-logic.ts": "e50ed399f1da7595c6323686509d5aa4caec24e0c1bbac117b2aac452330b6c1",
+    "sites-v23/app/explore-outlook.tsx": "8675ab6c1b0fff7a9a1da1591a8e1f3dbe564e6ec63ae376c8a57c70b7b9edfd",
+    "sites-v23/app/history-outlook-logic.ts": "b5318a231c92a229710eaf40d387db87ebff3814ebc83e09173da1a5f56b4409",
+    "sites-v23/app/history-outlook.tsx": "a79336a88fb6a197fb8a1ce608473afc3a570fc153605d172d810acbcb557520",
+    "sites-v23/app/memoir-logic.ts": "87bc7641d8918d39d2974af1e48b60d135ded80fe8f7d9955b731b850fb36406",
+    "sites-v23/app/memoir-outlook.tsx": "58db5aa4e9a5104b80d00087a00f68ee2efe262072bda1e2e53f8d393ab2810a",
+    "sites-v23/app/module-adapter.ts": "f9abfe57a13fa8da2b4f0ff457ce889288bc519d4876de8bc232389722fed313",
+    "sites-v23/app/music-logic.ts": "c2da90f4bd1848dbd6444b4b5c7aa17873f3be98ea85d78b78dfa3fe412f0039",
+    "sites-v23/app/music-player.tsx": "f921086cb6204a2c8a67896f99d4083178a2946aa02603c63b73f9ea2aecbfef",
+    "sites-v23/app/page.tsx": "cf95d768e37ad3aacd3e36bf0ec99126c96b3cc90a4851f428b8fc81d4147837",
+    "tools/test_v62_explore_outlook.mjs": "013e217d5dfd3b2acb3b03cf2aa2952c4a3b88a6c15bda3ca6f26e5c790e61f3",
+    "tools/test_v62_history_outlook.mjs": "8ded902f6406cfc15be29c89bf9370f8dd504a05a51d6c619c889a03b903418c",
+    "tools/test_v62_integration.mjs": "5b26947361ed6af3d2ad4ed13a6956f603fc8ac1b2215f5a038ac699b1e292c0",
+    "tools/test_v62_memoir_outlook.mjs": "25dac2f5487003591a96757a8640e522ea82a46227228d01231c8fa5d65e5ead",
+    "tools/test_v62_music.mjs": "bb0bf010791c715927712dc0d52ee51410be301a069fb15f5f1157bdf1f3f345"
+  },
+  "result": "2223b4aac992ba456720dba7c3b87316f5926dcb8da4d80648b87857e8d6a225"
+}
