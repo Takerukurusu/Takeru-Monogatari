@@ -400,7 +400,7 @@
       "phase": "paused",
       "base": "release/v25-ui-batch1-20261221",
       "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
-      "head": "7b67b699beefd4ef078ccaa63f14d37372f26cff",
+      "head": "9d65b4c20c0abe19979c28576e8d74bb8f8eeee9",
       "branch": "muse/h01-patch-preflight",
       "priority": "P1",
       "work": "patch-preflight",
@@ -410,12 +410,96 @@
         "docs/development/H01.md"
       ],
       "needs": {},
-      "proof": "Business 据 [Muse 交付](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903100655) 补录交付，原测 7/7。",
-      "next": "Muse 从 7b67b699 重新认领，修复[六个误通过](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903127585)，补测后重新提交。",
-      "risk": "原测 7/7。空清单、未授权基线、链接越界及版本选择仍会误通过。不可用作门禁。",
+      "proof": "据 [Muse 返修](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903162952) 补录 14/14。",
+      "next": "Muse 续修 [applied_a 类型误判](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903328644)，保留已通过的六项。",
+      "risk": "14/14 及原六例通过。字符串 false 会误判为已叠加 A。",
       "issue": 38,
       "recorded_by": "Business",
-      "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903127585"
+      "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903328644"
+    },
+    "H02": {
+      "issue": 39,
+      "title": "弱网保存 / Save uncertainty / 保存応答",
+      "next": "模拟延迟、回执丢失和双击，防止未确认时盲重试。",
+      "branch": "business/h02-v26-20261221",
+      "files": [
+        "packages/h02",
+        "docs/development/H02.md"
+      ],
+      "base": "release/v25-ui-batch1-20261221",
+      "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "head": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "work": "h02-v26",
+      "priority": "P1",
+      "phase": "working",
+      "needs": {},
+      "proof": "尚未交付",
+      "risk": "仅限隔离验证。"
+    },
+    "H03": {
+      "issue": 40,
+      "title": "数值核对 / Calculation audit / 数値照合",
+      "next": "虚构数据复核经验、等级、余额、车费和油耗，记录异常及边界。",
+      "branch": "business/h03-v26-20261221",
+      "files": [
+        "packages/h03",
+        "docs/development/H03.md"
+      ],
+      "base": "release/v25-ui-batch1-20261221",
+      "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "head": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "work": "h03-v26",
+      "priority": "P1",
+      "phase": "working",
+      "needs": {},
+      "proof": "尚未交付",
+      "risk": "仅限隔离验证。"
+    },
+    "H04": {
+      "issue": 41,
+      "title": "交互检查 / Interaction audit / 操作検証",
+      "next": "检查返回、草稿和提交中误操作，补 UI 回归。",
+      "branch": "business/h04-v26-20261221",
+      "files": [
+        "packages/h04",
+        "docs/development/H04.md"
+      ],
+      "base": "release/v25-ui-batch1-20261221",
+      "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "head": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "work": "h04-v26",
+      "priority": "P1",
+      "phase": "working",
+      "needs": {},
+      "proof": "尚未交付",
+      "risk": "仅限隔离验证。"
+    },
+    "H05": {
+      "issue": 42,
+      "title": "发布候选 / Release rehearsal / 公開候補",
+      "next": "从已验收 G 包组装独立 UI 补丁，验证组合、回退与排除范围。",
+      "branch": "business/h05-v26-20261221",
+      "files": [
+        "packages/h05",
+        "docs/development/H05.md"
+      ],
+      "base": "release/v25-ui-batch1-20261221",
+      "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "head": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "work": "h05-v26",
+      "priority": "P1",
+      "phase": "working",
+      "needs": {},
+      "proof": "尚未交付",
+      "risk": "仅限隔离验证。"
     }
   },
   "history": [
@@ -768,6 +852,62 @@
       "reject",
       "7b67b699beefd4ef078ccaa63f14d37372f26cff",
       "Muse 从 7b67b699 重新认领，修复[六个误通过](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903127585)，补测后重新提交。"
+    ],
+    [
+      "H01",
+      "Muse",
+      "claim",
+      "7b67b699beefd4ef078ccaa63f14d37372f26cff",
+      "Business 据 [#38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903162952) 补录返修。"
+    ],
+    [
+      "H01",
+      "Muse",
+      "submit",
+      "9d65b4c20c0abe19979c28576e8d74bb8f8eeee9",
+      "据 [Muse 返修](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903162952) 补录 14/14。"
+    ],
+    [
+      "H01",
+      "Business",
+      "review",
+      "9d65b4c20c0abe19979c28576e8d74bb8f8eeee9",
+      "回归原六个负例及类型检查。"
+    ],
+    [
+      "H01",
+      "Business",
+      "reject",
+      "9d65b4c20c0abe19979c28576e8d74bb8f8eeee9",
+      "Muse 续修 [applied_a 类型误判](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903328644)，保留已通过的六项。"
+    ],
+    [
+      "H02",
+      "Business",
+      "claim",
+      "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "模拟延迟、回执丢失和双击，防止未确认时盲重试。"
+    ],
+    [
+      "H03",
+      "Business",
+      "claim",
+      "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "虚构数据复核经验、等级、余额、车费和油耗，记录异常及边界。"
+    ],
+    [
+      "H04",
+      "Business",
+      "claim",
+      "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "检查返回、草稿和提交中误操作，补 UI 回归。"
+    ],
+    [
+      "H05",
+      "Business",
+      "claim",
+      "489da0e3f02b9cd994b2450d392362c24be7f2a8",
+      "从已验收 G 包组装独立 UI 补丁，验证组合、回退与排除范围。"
     ]
   ]
 }

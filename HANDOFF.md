@@ -96,9 +96,37 @@
 ## [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) · paused
 
 - release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- muse/h01-patch-preflight @ `7b67b699beefd4ef078ccaa63f14d37372f26cff`
-- Business 据 [Muse 交付](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903100655) 补录交付，原测 7/7。
-- Muse → Muse 从 7b67b699 重新认领，修复[六个误通过](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903127585)，补测后重新提交。
+- muse/h01-patch-preflight @ `9d65b4c20c0abe19979c28576e8d74bb8f8eeee9`
+- 据 [Muse 返修](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903162952) 补录 14/14。
+- Muse → Muse 续修 [applied_a 类型误判](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903328644)，保留已通过的六项。
+
+## [H02 · #39](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39) · working
+
+- release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- business/h02-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- 尚未交付
+- Business → 模拟延迟、回执丢失和双击，防止未确认时盲重试。
+
+## [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) · working
+
+- release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- business/h03-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- 尚未交付
+- Business → 虚构数据复核经验、等级、余额、车费和油耗，记录异常及边界。
+
+## [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) · working
+
+- release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- business/h04-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- 尚未交付
+- Business → 检查返回、草稿和提交中误操作，补 UI 回归。
+
+## [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) · working
+
+- release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- business/h05-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- 尚未交付
+- Business → 从已验收 G 包组装独立 UI 补丁，验证组合、回退与排除范围。
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 
@@ -106,14 +134,6 @@
 
 | ID | Actor | Action | SHA | Note |
 |---|---|---|---|---|
-| G02 | Muse | review | 9b78bc761094d46d59f51511df98a66defe07a73 | Business 据 [Muse #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35#issuecomment-7902901695) 补录接验。 |
-| G02 | Muse | return | 9b78bc761094d46d59f51511df98a66defe07a73 | Business 据 [Muse #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35#issuecomment-7902901695) 补录。副本基线不一致。Business 已按固定版本复跑，待 Muse 复验。 |
-| G01 | Muse | review | 851d716c58ae0cffc88118108a4148560326ef31 | Business 据 [Muse #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34#issuecomment-7902898737) 补录接验。 |
-| G01 | Muse | return | 851d716c58ae0cffc88118108a4148560326ef31 | Business 据 [Muse #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34#issuecomment-7902898737) 补录。副本基线不一致。Business 已按固定版本复跑，待 Muse 复验。 |
-| F03 | Muse | review | f391e01c13c576660481b926499187279fb5b75f | Business 据 [Muse #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32#issuecomment-7902963486) 补录接验。 |
-| F03 | Muse | accept | f391e01c13c576660481b926499187279fb5b75f | Business 据 [Muse #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32#issuecomment-7902963486) 补录。内存演练通过。未测平台存储。 |
-| F01 | Muse | review | f3ea13be63048ec9776bd4ebeca483eb84088cc3 | Business 据 [Muse #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30#issuecomment-7902957546) 补录接验。 |
-| F01 | Muse | accept | f3ea13be63048ec9776bd4ebeca483eb84088cc3 | Business 据 [Muse #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30#issuecomment-7902957546) 补录。3/3 机制通过。真实连接器登记未实跑。 |
 | G07 | Muse | review | 26c3f4896d4241f41d3b482d0e2644b1cfcfd40a | Business 据 [Muse #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36#issuecomment-7902949921) 补录接验。 |
 | G07 | Muse | return | 26c3f4896d4241f41d3b482d0e2644b1cfcfd40a | Business 据 [Muse #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36#issuecomment-7902949921) 补录。副本基线不一致。Business 已按固定版本复跑，待 Muse 复验。 |
 | G01 | Muse | review | 851d716c58ae0cffc88118108a4148560326ef31 | Business 据 [Muse 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34#issuecomment-7903086245) 补录。专项 4/4，应用和撤销通过。 |
@@ -126,3 +146,11 @@
 | H01 | Muse | submit | 7b67b699beefd4ef078ccaa63f14d37372f26cff | Business 据 [Muse 交付](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903100655) 补录交付，原测 7/7。 |
 | H01 | Business | review | 7b67b699beefd4ef078ccaa63f14d37372f26cff | 独立复验固定提交及负例。 |
 | H01 | Business | reject | 7b67b699beefd4ef078ccaa63f14d37372f26cff | Muse 从 7b67b699 重新认领，修复[六个误通过](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903127585)，补测后重新提交。 |
+| H01 | Muse | claim | 7b67b699beefd4ef078ccaa63f14d37372f26cff | Business 据 [#38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903162952) 补录返修。 |
+| H01 | Muse | submit | 9d65b4c20c0abe19979c28576e8d74bb8f8eeee9 | 据 [Muse 返修](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903162952) 补录 14/14。 |
+| H01 | Business | review | 9d65b4c20c0abe19979c28576e8d74bb8f8eeee9 | 回归原六个负例及类型检查。 |
+| H01 | Business | reject | 9d65b4c20c0abe19979c28576e8d74bb8f8eeee9 | Muse 续修 [applied_a 类型误判](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903328644)，保留已通过的六项。 |
+| H02 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 模拟延迟、回执丢失和双击，防止未确认时盲重试。 |
+| H03 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 虚构数据复核经验、等级、余额、车费和油耗，记录异常及边界。 |
+| H04 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 检查返回、草稿和提交中误操作，补 UI 回归。 |
+| H05 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 从已验收 G 包组装独立 UI 补丁，验证组合、回退与排除范围。 |

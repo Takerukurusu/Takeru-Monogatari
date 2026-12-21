@@ -20,6 +20,10 @@
 | [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | accepted | Business | `packages/g07` · `docs/development/G07.md` |
 | [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | accepted | Business | `packages/g08` · `docs/development/G08.md` |
 | [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) | paused | Muse | `tools/patch_preflight.py` · `tools/test_patch_preflight.py` · `docs/development/H01.md` |
+| [H02 · #39](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39) | working | Business | `packages/h02` · `docs/development/H02.md` |
+| [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) | working | Business | `packages/h03` · `docs/development/H03.md` |
+| [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) | working | Business | `packages/h04` · `docs/development/H04.md` |
+| [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | working | Business | `packages/h05` · `docs/development/H05.md` |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 
