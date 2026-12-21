@@ -257,3 +257,17 @@ nav .on{box-shadow:inset 0 2px #e6bd62,inset 0 4px #805f27}.deck .rail .on{backg
 }
 .reverseBay.trip2 .standArm{display:block;left:45%;bottom:12%;animation:foldStand 1560ms linear both}
 .reverseBay.trip3 .standArm{display:block;left:45%;bottom:12%}
+
+/* Candidate M07: quiet, data-free loading placeholders and explicit read status. */
+.readSkeleton{display:grid;gap:10px;padding-block:12px}
+.readSkeleton span{display:block;height:15px;border-radius:3px;background:#33486a}
+.readSkeleton span:nth-child(2){width:76%}.readSkeleton span:nth-child(3){width:48%}
+.readNotice{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));z-index:7;width:min(94vw,520px);padding:9px 12px;display:flex;align-items:center;gap:8px;background:#102342;border:1px solid #806337;border-radius:8px;color:#f5d78a;font-size:.82rem}
+.readNotice span{flex:1;min-width:0}.readNotice button{min-height:44px;white-space:nowrap;color:inherit}
+.historyPager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.historyPager button{min-height:44px}.historyPager button:disabled{opacity:.55;cursor:default}
+
+/* Maturity: larger explicit controls and a status notice above the action rail. */
+.readNotice{bottom:calc(118px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.readNotice button,.historyPager button{min-height:48px}
+@media(max-width:360px){.readNotice{width:calc(100% - 20px);font-size:.78rem;gap:4px}.historyPager{gap:4px}.historyPager button{padding-inline:8px}}

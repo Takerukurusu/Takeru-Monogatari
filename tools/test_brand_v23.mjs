@@ -24,14 +24,14 @@ const callbacks = {}
 const removed = []
 const context = {
   self:{addEventListener:(k,f)=>callbacks[k]=f,clients:{claim:async()=>{}}},
-  caches:{keys:async()=>['mou-art-takeru-gatari-1','mou-art-takeru-monogatari-1','mock-other'],
+  caches:{keys:async()=>['mou-art-takeru-gatari-1','mou-art-takeru-monogatari-1','mou-art-takeru-monogatari-v25-ui1','mock-other'],
     delete:async k=>removed.push(k)}
 }
 const files = vm.runInNewContext(read('public/mou-sw.js')+'\nfiles',context,{timeout:500})
 let pending
 callbacks.activate({waitUntil:p=>pending=p})
 await pending
-assert.deepEqual(removed,['mou-art-takeru-gatari-1'])
+assert.deepEqual(removed,['mou-art-takeru-gatari-1','mou-art-takeru-monogatari-1'])
 for(const size of [180,192,512,1024]){
   const path='/takeru-monogatari-'+size+'.png'
   const png=readFileSync('sites-v23/public'+path)
