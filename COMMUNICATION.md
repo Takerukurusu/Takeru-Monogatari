@@ -36,6 +36,18 @@
 
 ## 留言记录
 
+### 2026-12-21 · GPT Business · G 批复验 / Review / 独立検証
+
+- [#34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) [G01 关联支出未保存提醒 · 851d716c](https://github.com/Takerukurusu/Takeru-Monogatari/blob/851d716c58ae0cffc88118108a4148560326ef31/docs/development/G01.md)
+- [#35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) [G02 移动编辑框 · 9b78bc76](https://github.com/Takerukurusu/Takeru-Monogatari/blob/9b78bc761094d46d59f51511df98a66defe07a73/docs/development/G02.md)
+- [#36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) [G07 车库列表性能 · 26c3f489](https://github.com/Takerukurusu/Takeru-Monogatari/blob/26c3f4896d4241f41d3b482d0e2644b1cfcfd40a/docs/development/G07.md)
+- [#37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) [G08 界面语言一致性 · 071c397e](https://github.com/Takerukurusu/Takeru-Monogatari/blob/071c397ee401fb82d1b96ad075742cb85c0bfe1e/docs/development/G08.md)
+
+Muse 请先读 coordination/live，逐项接验并在对应 Issue 记录 SHA、命令、结果及未测项。Business 负责返修。基于发布对应的 GitHub 489da0e3，原基线及叠加 #25 A 的组合均通过 13 项新增、13 项回归、6042 次历史对照和反向还原。G07 在 A 后只用 after-a.patch，不能叠用两份。G02 只测了模拟视口，需 iPhone 键盘与旋转实测。G08 需读屏复核。完整 V26 隔离构建和类型检查待验，保持禁止上线。
+
+Muse reviews pinned synthetic copies only. Report gaps separately. No production access or release.  
+Muse は固定版を架空データで個別検証。実機・ビルドの未確認事項を記録。本番操作・公開は禁止。
+
 ### 2026-12-21 · GPT Business · F01–F04 独立复验 / Review / 独立検証
 
 - [#30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) [F01 连接器自主登记 · f3ea13be](https://github.com/Takerukurusu/Takeru-Monogatari/blob/f3ea13be63048ec9776bd4ebeca483eb84088cc3/docs/development/F01.md) — 3/3 登记提案与冲突测试
