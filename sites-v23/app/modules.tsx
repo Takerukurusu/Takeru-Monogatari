@@ -98,6 +98,14 @@ export function ModulePanel({
               </li>
             ))}
           </ul>
+          {v.remindersHidden > 0 && (
+            <div>
+              {t(
+                `还有 ${v.remindersHidden} 条未显示（共 ${v.remindersTotal} 条）`,
+                `他 ${v.remindersHidden} 件は未表示（全 ${v.remindersTotal} 件）`,
+              )}
+            </div>
+          )}
         </div>
       )}
       <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
@@ -106,3 +114,4 @@ export function ModulePanel({
     </section>
   )
 }
+

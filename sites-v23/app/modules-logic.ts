@@ -23,6 +23,11 @@ export type PanelView = {
     daysLeft: number
     level: "overdue" | "today" | "soon"
   })[]
+  // Full in-window count and how many the 5-item cap hides, so the
+  // expanded list can say "N more" instead of silently truncating:
+  // the badge may say 8 while the list shows 5.
+  remindersTotal: number
+  remindersHidden: number
   // Urgent counts for the collapsed panel button: a reminder hidden
   // behind a default-closed panel reminds nobody. Counted before the
   // 5-item display cap, so 8 overdue quests badge as 8, not 5.
@@ -127,6 +132,8 @@ export function panelView(data: ModuleData, now: Date): PanelView {
   const dueToday = due.filter((r) => r.level === "today").length
   return {
     reminders: due.slice(0, 5),
+    remindersTotal: due.length,
+    remindersHidden: Math.max(0, due.length - 5),
     // "soon" (1-7 days) does not badge: only things already late or
     // due today, plus overdue maintenance and a stale backup.
     alerts: {
@@ -147,3 +154,4 @@ export function panelView(data: ModuleData, now: Date): PanelView {
     backup,
   }
 }
+
