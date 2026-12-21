@@ -104,6 +104,10 @@ export function ModulePanel({
       <div>{maintenance}</div>
       <div>
         {t("任务连击", "クエスト連続")} {v.streakDays} {t("天", "日")}
+        {v.streakDays > 0 &&
+          (v.streakAtRisk
+            ? t("（今天还没续上）", "（今日はまだ）")
+            : t("（今天已续上）", "（今日達成済み）"))}
       </div>
       <div>
         {t("本月支出", "今月の支出")} {privacy ? "•••" : "¥" + v.monthExpense}

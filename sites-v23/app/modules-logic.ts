@@ -15,6 +15,11 @@ export type PanelView = {
   month: string
   monthExpense: number
   streakDays: number
+  // True when the streak is anchored to yesterday: it still shows its
+  // day count, but today has no completion yet, so it breaks at Tokyo
+  // midnight unless a quest is completed today. Without this flag the
+  // count alone looks safe all day.
+  streakAtRisk: boolean
   kmLeft: number | null
   maintenance: "ok" | "due-soon" | "overdue" | "unknown"
   backupAgeDays: number | null
@@ -130,12 +135,23 @@ export function panelView(data: ModuleData, now: Date): PanelView {
         : "fresh"
   const overdue = due.filter((r) => r.level === "overdue").length
   const dueToday = due.filter((r) => r.level === "today").length
+  const streak = streakDays(data.dates, today)
+  const todayDone =
+    todayNum !== null &&
+    Array.isArray(data.dates) &&
+    data.dates.some((d) => dayNum(d) === todayNum)
+  const streakAtRisk = streak > 0 && !todayDone
+  // JST is UTC+9 with no DST, so the Tokyo hour is a fixed shift.
+  const tokyoHour = (now.getUTCHours() + 9) % 24
   return {
     reminders: due.slice(0, 5),
     remindersTotal: due.length,
     remindersHidden: Math.max(0, due.length - 5),
     // "soon" (1-7 days) does not badge: only things already late or
-    // due today, plus overdue maintenance and a stale backup.
+    // due today, plus overdue maintenance and a stale backup. An
+    // at-risk streak badges only from 18:00 Tokyo time: in the morning
+    // it would nag every single day, in the evening it is the last
+    // chance to keep the streak before midnight.
     alerts: {
       overdue,
       today: dueToday,
@@ -143,11 +159,13 @@ export function panelView(data: ModuleData, now: Date): PanelView {
         overdue +
         dueToday +
         (maintenance === "overdue" ? 1 : 0) +
-        (backup === "stale" ? 1 : 0),
+        (backup === "stale" ? 1 : 0) +
+        (streakAtRisk && tokyoHour >= 18 ? 1 : 0),
     },
     month,
     monthExpense,
-    streakDays: streakDays(data.dates, today),
+    streakDays: streak,
+    streakAtRisk,
     kmLeft,
     maintenance,
     backupAgeDays,
