@@ -7,7 +7,10 @@
   },
   "bases": {
     "release/v25-ui-batch1-20261221": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
-    "integration/v24-stability": "e64b14dd1a0a1a75ed98e829d8daf1f697b7602e"
+    "integration/v24-stability": "e64b14dd1a0a1a75ed98e829d8daf1f697b7602e",
+    "baseline/coord-1": "1ea6209cd13ee154adb35579691dfd70819f24fa",
+    "baseline/v26-c-accepted": "9bd12f2f48eca1dd871968f672ed5323684be292",
+    "baseline/v26-e-accepted": "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a"
   },
   "release": {
     "hold": true,
@@ -165,6 +168,92 @@
       "qa": "[Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) · 北岛与远征实验室复测通过，选景不写档。真机和窄屏待验。",
       "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545",
       "recorded_by": "Business"
+    },
+    "F01": {
+      "issue": 30,
+      "work": "connector-v26-f",
+      "title": "连接器自主登记 / Connector handoff / 連携台帳",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P0",
+      "base": "baseline/coord-1",
+      "start": "1ea6209cd13ee154adb35579691dfd70819f24fa",
+      "branch": "business/f01-connector-20261221",
+      "head": "1ea6209cd13ee154adb35579691dfd70819f24fa",
+      "needs": {},
+      "files": [
+        "tools/connector_review.py",
+        "tools/test_connector_review.py",
+        "docs/development/F01.md"
+      ],
+      "proof": "已核对起点，尚未交付。",
+      "next": "按 GitHub 实际 refs、差异及评论验证，生成可回读的登记提案并防止过期写入。",
+      "risk": "仅限隔离研发，未验收。"
+    },
+    "F02": {
+      "issue": 31,
+      "work": "integrator-v26-f",
+      "title": "增量整合器 / Incremental integration / 差分統合",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "base": "integration/v24-stability",
+      "start": "e64b14dd1a0a1a75ed98e829d8daf1f697b7602e",
+      "branch": "business/f02-integrator-20261221",
+      "head": "e64b14dd1a0a1a75ed98e829d8daf1f697b7602e",
+      "needs": {},
+      "files": [
+        "tools/incremental.py",
+        "tools/test_incremental.py",
+        "docs/development/F02.md"
+      ],
+      "proof": "已核对起点，尚未交付。",
+      "next": "验证基线、依赖与路径，生成可逆补丁，在临时工作树验证，冲突时停止。",
+      "risk": "仅限隔离研发，未验收。"
+    },
+    "F03": {
+      "issue": 32,
+      "work": "recovery-v26-f",
+      "title": "存档灾难演练 / Recovery drills / 復旧演習",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "base": "baseline/v26-c-accepted",
+      "start": "9bd12f2f48eca1dd871968f672ed5323684be292",
+      "branch": "business/f03-recovery-20261221",
+      "head": "9bd12f2f48eca1dd871968f672ed5323684be292",
+      "needs": {},
+      "files": [
+        "tools/disaster.mjs",
+        "docs/development/F03.md"
+      ],
+      "proof": "已核对起点，尚未交付。",
+      "next": "基于 C 的存储函数模拟损坏、丢失回执、并发、误操作和长历史。",
+      "risk": "仅限隔离研发，未验收。"
+    },
+    "F04": {
+      "issue": 33,
+      "work": "gallery-v26-f",
+      "title": "像素 RPG 只读接入框架 / Read-only pixel gallery / 読取専用ギャラリー",
+      "phase": "working",
+      "owner": "Business",
+      "reviewer": "Muse",
+      "priority": "P1",
+      "base": "baseline/v26-e-accepted",
+      "start": "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
+      "branch": "business/f04-gallery-20261221",
+      "head": "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
+      "needs": {},
+      "files": [
+        "labs/island-bridge",
+        "docs/development/F04.md"
+      ],
+      "proof": "已核对起点，尚未交付。",
+      "next": "沿用 E 的集章结果，仅允许四个布尔值，默认关闭，三语与卸载回归。",
+      "risk": "仅限隔离研发，未验收。"
     }
   },
   "history": [
@@ -223,6 +312,34 @@
       "accept",
       "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
       "Business 据 [Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) 补录。北岛与远征实验室复测通过，选景不写档。真机和窄屏待验。"
+    ],
+    [
+      "F01",
+      "Business",
+      "claim",
+      "1ea6209cd13ee154adb35579691dfd70819f24fa",
+      "按 GitHub 实际 refs、差异及评论验证，生成可回读的登记提案并防止过期写入。"
+    ],
+    [
+      "F02",
+      "Business",
+      "claim",
+      "e64b14dd1a0a1a75ed98e829d8daf1f697b7602e",
+      "验证基线、依赖与路径，生成可逆补丁，在临时工作树验证，冲突时停止。"
+    ],
+    [
+      "F03",
+      "Business",
+      "claim",
+      "9bd12f2f48eca1dd871968f672ed5323684be292",
+      "基于 C 的存储函数模拟损坏、丢失回执、并发、误操作和长历史。"
+    ],
+    [
+      "F04",
+      "Business",
+      "claim",
+      "5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a",
+      "沿用 E 的集章结果，仅允许四个布尔值，默认关闭，三语与卸载回归。"
     ]
   ]
 }

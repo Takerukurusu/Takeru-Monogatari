@@ -11,6 +11,10 @@
 | [V26-C · #27](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27) | accepted | Business | `docs/development/V26_C.md` · `sites-v23/app/store.ts` · `tools/test_maturity.mjs` · `tools/test_recovery_vehicle.mjs` · `tools/test_store_mock.mjs` |
 | [V26-D · #28](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28) | accepted | Business | `docs/development/V26_D.md` · `labs/photo-migration/rehearsal.mjs` · `labs/photo-migration/rehearsal.test.mjs` |
 | [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | accepted | Business | `docs/development/V26_E.md` · `labs/expedition/play/build.mjs` · `labs/expedition/play/island.html` · `labs/expedition/play/passport.mjs` · `labs/expedition/play/play.test.mjs` · `labs/expedition/play/scene.js` · `labs/expedition/play/ui.js` |
+| [F01 · #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) | working | Business | `tools/connector_review.py` · `tools/test_connector_review.py` · `docs/development/F01.md` |
+| [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) | working | Business | `tools/incremental.py` · `tools/test_incremental.py` · `docs/development/F02.md` |
+| [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) | working | Business | `tools/disaster.mjs` · `docs/development/F03.md` |
+| [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | working | Business | `labs/island-bridge` · `docs/development/F04.md` |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 

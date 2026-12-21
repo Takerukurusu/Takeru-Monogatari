@@ -37,6 +37,34 @@
 - 17 项模拟和十年回放通过，真机待验。 [Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) · 北岛与远征实验室复测通过，选景不写档。真机和窄屏待验。
 - 制作人 / Producer / 制作責任者 → 仅实验室包通过。保留隔离，接入正式页面须另行取得制作人批准。
 
+## [F01 · #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) · working
+
+- baseline/coord-1 @ `1ea6209cd13ee154adb35579691dfd70819f24fa`
+- business/f01-connector-20261221 @ `1ea6209cd13ee154adb35579691dfd70819f24fa`
+- 已核对起点，尚未交付。
+- Business → 按 GitHub 实际 refs、差异及评论验证，生成可回读的登记提案并防止过期写入。
+
+## [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) · working
+
+- integration/v24-stability @ `e64b14dd1a0a1a75ed98e829d8daf1f697b7602e`
+- business/f02-integrator-20261221 @ `e64b14dd1a0a1a75ed98e829d8daf1f697b7602e`
+- 已核对起点，尚未交付。
+- Business → 验证基线、依赖与路径，生成可逆补丁，在临时工作树验证，冲突时停止。
+
+## [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) · working
+
+- baseline/v26-c-accepted @ `9bd12f2f48eca1dd871968f672ed5323684be292`
+- business/f03-recovery-20261221 @ `9bd12f2f48eca1dd871968f672ed5323684be292`
+- 已核对起点，尚未交付。
+- Business → 基于 C 的存储函数模拟损坏、丢失回执、并发、误操作和长历史。
+
+## [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) · working
+
+- baseline/v26-e-accepted @ `5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a`
+- business/f04-gallery-20261221 @ `5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a`
+- 已核对起点，尚未交付。
+- Business → 沿用 E 的集章结果，仅允许四个布尔值，默认关闭，三语与卸载回归。
+
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 
 ## 最近交接 / Recent handoffs / 最近の引継ぎ
@@ -51,3 +79,7 @@
 | V26-D | Muse | accept | 984531503ebfce009896e4c0ef58c2b570731910 | Business 据 [Muse #28 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28#issuecomment-7902178798) 补录。仅通过内存迁移演练。未验证实际解码、私有存储和旧缓存清除。 |
 | V26-E | Muse | review | 5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a | Business 据 [Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) 补录接验。 |
 | V26-E | Muse | accept | 5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a | Business 据 [Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) 补录。北岛与远征实验室复测通过，选景不写档。真机和窄屏待验。 |
+| F01 | Business | claim | 1ea6209cd13ee154adb35579691dfd70819f24fa | 按 GitHub 实际 refs、差异及评论验证，生成可回读的登记提案并防止过期写入。 |
+| F02 | Business | claim | e64b14dd1a0a1a75ed98e829d8daf1f697b7602e | 验证基线、依赖与路径，生成可逆补丁，在临时工作树验证，冲突时停止。 |
+| F03 | Business | claim | 9bd12f2f48eca1dd871968f672ed5323684be292 | 基于 C 的存储函数模拟损坏、丢失回执、并发、误操作和长历史。 |
+| F04 | Business | claim | 5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a | 沿用 E 的集章结果，仅允许四个布尔值，默认关闭，三语与卸载回归。 |

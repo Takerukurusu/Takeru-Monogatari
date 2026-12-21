@@ -10,9 +10,12 @@
 |---|---|
 | release/v25-ui-batch1-20261221 | [`489da0e3f0`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/489da0e3f02b9cd994b2450d392362c24be7f2a8) 489da0e3f02b9cd994b2450d392362c24be7f2a8 |
 | integration/v24-stability | [`e64b14dd1a`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/e64b14dd1a0a1a75ed98e829d8daf1f697b7602e) e64b14dd1a0a1a75ed98e829d8daf1f697b7602e |
+| baseline/coord-1 | [`1ea6209cd1`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/1ea6209cd13ee154adb35579691dfd70819f24fa) 1ea6209cd13ee154adb35579691dfd70819f24fa |
+| baseline/v26-c-accepted | [`9bd12f2f48`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/9bd12f2f48eca1dd871968f672ed5323684be292) 9bd12f2f48eca1dd871968f672ed5323684be292 |
+| baseline/v26-e-accepted | [`5f9056ca08`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a) 5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a |
 
 [路线 / Roadmap / 計画](ROADMAP.md) · [锁 / Reservations / 予約](FILE_LOCKS.md) · [接力 / Handoff / 引継ぎ](HANDOFF.md) · [问题 / Risks / 課題](BUG_TRACKER.md) · [留言 / Messages / 連絡](https://github.com/Takerukurusu/Takeru-Monogatari/blob/main/COMMUNICATION.md)
 
-accepted **3** · checking **0** · integrated **0** · paused **0** · ready **0** · review **2** · working **0**
+accepted **3** · checking **0** · integrated **0** · paused **0** · ready **0** · review **2** · working **4**
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
