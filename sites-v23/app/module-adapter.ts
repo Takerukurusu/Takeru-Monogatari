@@ -40,13 +40,17 @@ import {
   type EventRow,
   type Task,
 } from "./data"
+import type { FinanceInput } from "./finance-logic"
 import type { LevelInput } from "./level-logic"
 import type { WeeklyInput } from "./weekly-logic"
 import type { ModuleData } from "./modules"
 
-const validDay = (d: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(d) &&
-  new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d
+const validDay = (d: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false
+  const t = Date.parse(d + "T00:00:00Z")
+  // Month 13 / day 32 parse to NaN; toISOString would throw on those.
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d
+}
 
 // Each transition into 已完成 (section 0, kind !== 7), one entry per
 // completion; a recurring quest completing in a new period counts again,
@@ -139,6 +143,35 @@ export function levelData(
     potentialCount++
   }
   return { lv, exp, progress, awards: awardEvents(log), potential, potentialCount }
+}
+
+// 6.2 monthly finance outlook input, same real-records-only contract.
+// Flow rows mirror funds().cashflow: section 10, kind 6 收入 / 7 支出,
+// archived excluded except still-linked garage rows, so month totals
+// agree with the Finance panel. Balance rows (kind < 6) never enter;
+// titles/notes never leave this function.
+export function financeData(
+  all: Task[],
+  log: EventRow[],
+): FinanceInput | undefined {
+  if (!log.length) return undefined
+  const flows = all
+    .filter(
+      (t) =>
+        t.section === 10 &&
+        (t.kind === 6 || t.kind === 7) &&
+        (!t.arch || (t.id.startsWith("linked-") && t.code !== "detached")) &&
+        validDay(t.date) &&
+        Number.isFinite(t.cost) &&
+        t.cost > 0,
+    )
+    .map((t) => ({
+      date: t.date,
+      kind: t.kind as 6 | 7,
+      amount: t.cost,
+    }))
+    .sort((a, c) => a.date.localeCompare(c.date))
+  return { flows }
 }
 
 // Latest real backup day from GET /api?backups=1 ([{day, rev}], the
