@@ -2,41 +2,53 @@
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<a href="./README.en.md">English</a>　 · 　<strong>◆ 日本語</strong></p>
 
-<p align="center"><em>アルバムで過去を記録し、人生 RPG で今を管理し、成長システムで未来を描く。</em></p>
+<p align="center"><strong>今日やったことが、あとで読み返せる冒険になる。</strong></p>
 
-<p align="center"><a href="docs/ja/ORIGINS.md">制作背景</a> &nbsp;·&nbsp; <a href="CHANGELOG.ja.md">更新履歴</a> &nbsp;·&nbsp; <a href="docs/en/ENGINEERING.md">技術資料</a> &nbsp;·&nbsp; <a href="LANGUAGES.md">言語方針</a></p>
+<p align="center"><a href="docs/ja/V26.md"><strong>6.0 · V26 リリースノート</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
 
-[协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
+来栖猛の自伝的な同名アルバムから生まれた、日々の暮らしを記録する個人用 RPG です。依頼を終えた日も、給油した場所での出来事も、思い出と一緒に振り返れます。
 
-来栖猛の自伝的な同名アルバムから生まれた『猛物語』は、日々の行動を長期的な成長の記録につなげる、個人のための人生 RPG です。
+## 街から出発
 
-## ◆ リポジトリ案内
+<p align="center"><a href="./assets/screens/street.webp"><img width="49%" src="./assets/screens/street.webp" alt="夜の街灯の下に立つ主人公と墨団"></a> <a href="./assets/screens/garage.webp"><img width="49%" src="./assets/screens/garage.webp" alt="バイクの点検箇所を示すピクセルガレージ"></a></p>
 
-**『猛物語』6.0 · Takeru Monogatari** は日々のタスク、キャラクターの成長、車両の整備、人生の記録を結びます。Web アプリと GPT は共通のイベント履歴で進捗を同期します。
+**ホーム**　街の画面で次の予定を確認し、クエスト一覧へ。バイクをタップするとガレージに移動できます。
 
-| 状況 | 参照先 |
-|---|---|
-| 本番 | Personal が Sites V26 の公開を確認。製品バージョンは 6.0 のままです。 |
-| ソース | [v23 の原本](https://github.com/Takerukurusu/Takeru-Monogatari/tree/caff7adb703654c73f1ec7bd62c082d438d516ac/sites-v23) · [技術レビュー](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2137d6b6efcb25eaf5e3122cb6af68ba2c4c7cde/docs/development/V23_REVIEW.md) |
-| 開発中 | [プライバシー保護とセーブの信頼性](https://github.com/Takerukurusu/Takeru-Monogatari/tree/integration/v24-stability) · 未公開 |
-| 分担 | Business が開発と模擬テストを行い、Personal が差分を確認して元のサイトを更新します。 |
+**ガレージ**　走行距離、給油量、金額を記録。連続して満タンにすると燃費を確認できます。オイル交換の目安は走行距離から計算します。
 
-main には資料と独立した実験をまとめています。原本と開発中の変更は上記のブランチで管理します。実際のセーブデータは GitHub に保存しません。
+## 予定を立て、記録を残す
 
-| リンク | 内容 |
-|---|---|
-| [プロジェクト資料](docs/product) | 制作の背景、沿革、デザイン原則 |
-| [開発モジュール](labs/README.md) | M00 基盤、M01 コンポーネント、M01.1 濃紺と金の HUD |
-| [ソース受け入れ手順](docs/development/SOURCE_IMPORT.md) | 引き継ぎ、機密ファイルの確認、バックアップの検証 |
+<p align="center"><a href="./assets/screens/tasks.webp"><img width="32%" src="./assets/screens/tasks.webp" alt="クエスト"></a> <a href="./assets/screens/archive.webp"><img width="32%" src="./assets/screens/archive.webp" alt="アーカイブ"></a> <a href="./assets/screens/settings.webp"><img width="32%" src="./assets/screens/settings.webp" alt="設定"></a></p>
 
-[引き継ぎ](START_HERE.md) · [安全指針](SECURITY.md) · [クレジット](COPYRIGHT.md) · [課題管理](docs/management/ISSUES.md)（中国語）
+**クエスト**　メイン、サブ、発生待ちの依頼をツリーで整理。日程を決め、完了後に報酬を精算します。
 
-## ◆ 共同開発
+**アーカイブ**　名前、番号、メモ、日付で検索。変更履歴をたどったり、年ごとに記録を振り返ったりできます。
 
-Business は作業分割と統合、Muse は独立開発と検証を担当します。Personal は制作人の承認後に既存サイトへ反映します。
+**設定**　中国語、日本語、日中併記を選択。環境音とエンジン音を調整し、天気の連動も切り替えられます。
 
-[役割分担](TEAM.md) · [開発手順](WORKFLOW.md) · [検証項目](QA.md) · [Muse](MUSE.md)
+<sub>提供された中国語画面の実機画像を切り抜き、個人情報を隠しています。撮影時のバージョンは未確認です。</sub>
 
-## ◆ 開発上の制約
+## 週末のツーリングなら
 
-テストには架空のデータのみを使い、成果物はこの非公開リポジトリに保存します。代替サイトの作成・公開、本番データベースへの接続・変更、唯一の本番セーブデータ SAVE SLOT 001 の読み書きは禁止です。技術構成、データベース構造、MCP インターフェースはソースコードで確認します。本番への統合には、許可の取得、ソースコードの入手、インターフェースの確認、人によるレビューが必要です。
+出発前に「タイヤの点検」を登録。給油したら、ガレージで走行距離と給油量を入力し、費用を支出に連携します。帰宅後に依頼を完了し、道中の出来事を回想録に書き留めます。
+
+- **キャラクターの成長**　対象の依頼を完了すると経験値を獲得。現在のレベル、次のレベルまでの経験値、成長ルートごとの進捗を確認できます。
+- **収支と残高**　毎月の収入と支出を確認。車両費は支出に連携でき、口座残高は明細と照合できるよう別に記録します。
+- **履歴と思い出**　変更内容は履歴に、その日の気持ちは回想録に。ウェブと GPT は同じイベント履歴を使います。
+
+## バージョンと開発
+
+本番は 6.0 V26 です。GitHub では公開記録、開発資料、独立した実験を管理します。アーカイブで本番を上書きしないでください。
+
+[6.0 · V26](docs/ja/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [製品資料](docs/product) · [実験](labs/README.md)
+
+<details>
+<summary>開発者向け</summary>
+
+検証は隔離コピーと架空データのみ。Business と Muse が共同で開発・相互検証し、その後 Muse が開発を引き継ぎます。制作者の承認後に Personal が公開します。
+
+[引き継ぎ](HANDOVER.md) · [役割分担](TEAM.md) · [検証](QA.md) · [セキュリティ](SECURITY.md) · [クレジット](COPYRIGHT.md) · [作業一覧](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
+
+[START HERE](START_HERE.md) · [Workflow](WORKFLOW.md) · [Muse](MUSE.md) · [Engineering](docs/en/ENGINEERING.md) · [Languages](LANGUAGES.md) · [Source intake](docs/development/SOURCE_IMPORT.md)
+
+</details>

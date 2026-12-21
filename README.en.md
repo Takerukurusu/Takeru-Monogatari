@@ -2,41 +2,53 @@
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<strong>◆ English</strong>　 · 　<a href="./README.ja.md">日本語</a></p>
 
-<p align="center"><em>The album remembers the past. The RPG organizes the present. The progression system helps plan the future.</em></p>
+<p align="center"><strong>Turn the things you do today into a story you can revisit.</strong></p>
 
-<p align="center"><a href="docs/en/ORIGINS.md">Origins</a> &nbsp;·&nbsp; <a href="CHANGELOG.en.md">Changelog</a> &nbsp;·&nbsp; <a href="docs/en/ENGINEERING.md">Engineering</a> &nbsp;·&nbsp; <a href="LANGUAGES.md">Languages</a></p>
+<p align="center"><a href="docs/en/V26.md"><strong>6.0 · V26 Release notes</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
 
-[协作中心 / Team hub / 共同開発](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/PROJECT_STATUS.md) · [任务 / Tasks / 作業](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md) · [协议 / Protocol / 手順](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/AI_PROTOCOL.md)
+Takeru Monogatari began as an autobiographical album by Takeru Kurusu. In this personal life RPG, a finished quest, a fuel stop and a journal entry each leave a record you can find later.
 
-Based on 来栖猛’s autobiographical album of the same name, 猛物語 is a personal RPG that connects real-world actions with a lasting record of growth.
+## Start on the street
 
-## ◆ Repository guide
+<p align="center"><a href="./assets/screens/street.webp"><img width="49%" src="./assets/screens/street.webp" alt="The character and cat under the lights of the night street"></a> <a href="./assets/screens/garage.webp"><img width="49%" src="./assets/screens/garage.webp" alt="Pixel garage with maintenance hotspots on the scooter"></a></p>
 
-**猛物語 6.0 · Takeru Monogatari** connects real tasks, character progression, vehicle care and a personal archive. The web app and GPT share an event history.
+**Home**　Check the next task from the street scene, enter the quest hall or tap the scooter to head to the garage.
 
-| Project status | Reference |
-|---|---|
-| Live | Personal confirmed Sites V26. The product remains at 6.0. |
-| Source | [Original v23 snapshot](https://github.com/Takerukurusu/Takeru-Monogatari/tree/caff7adb703654c73f1ec7bd62c082d438d516ac/sites-v23) · [Technical review](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2137d6b6efcb25eaf5e3122cb6af68ba2c4c7cde/docs/development/V23_REVIEW.md) |
-| Development | [Privacy and save reliability](https://github.com/Takerukurusu/Takeru-Monogatari/tree/integration/v24-stability) · Unreleased |
-| Workflow | Business develops and tests with fixtures. Personal reviews changes and releases to the original site. |
+**Garage**　Log the odometer, fuel volume and cost. Two consecutive full tanks let you see kilometres per litre. Oil changes follow mileage.
 
-The main branch holds documentation and isolated experiments. Follow the branch links above for source and candidate changes. GitHub stores code history only. Never upload live saves.
+## From a plan to a memory
 
-| Destination | Contents |
-|---|---|
-| [Product archive](docs/product) | Creative origins, project history and design principles |
-| [Development modules](labs/README.md) | M00 foundation, M01 components and the M01.1 navy-and-gold HUD |
-| [Source intake](docs/development/SOURCE_IMPORT.md) | Handover, sensitive file review and backup verification |
+<p align="center"><a href="./assets/screens/tasks.webp"><img width="32%" src="./assets/screens/tasks.webp" alt="Quest hall"></a> <a href="./assets/screens/archive.webp"><img width="32%" src="./assets/screens/archive.webp" alt="Archive"></a> <a href="./assets/screens/settings.webp"><img width="32%" src="./assets/screens/settings.webp" alt="Settings"></a></p>
 
-[Start here](START_HERE.md) · [Security](SECURITY.md) · [Credits](COPYRIGHT.md) · [Issues](docs/management/ISSUES.md) (Chinese)
+**Quest hall**　Separate main quests, side quests and tasks waiting for a trigger. Set a date in the schedule and settle rewards after completion.
 
-## ◆ Joint development
+**Archive**　Search by name, ID, note or date. Check the history for changes or revisit a year through the annual review.
 
-Business coordinates integration. Muse develops or verifies independently. Personal checks and publishes the original site with producer approval.
+**Settings**　Choose Chinese, Japanese or Japanese with Chinese support. Adjust ambient and engine audio or turn weather off.
 
-[Team](TEAM.md) · [Workflow](WORKFLOW.md) · [QA matrix](QA.md) · [Muse](MUSE.md)
+<sub>Cropped device screenshots supplied by the user. Personal details are masked. The interface shown is Chinese and the capture version is unverified.</sub>
 
-## ◆ Development boundaries
+## A weekend ride
 
-Use fictional test data only. Keep deliverables in this private repository. Do not create or deploy a replacement site, connect to or modify the production database, or read or write SAVE SLOT 001, the sole live save. Verify the stack, schema and MCP interfaces against the source. Integration requires authorization, access to the source, interface verification and human review.
+Add “Check the tyres” before leaving. At the pump, enter the odometer reading and litres in the garage. Link the expense to your cash flow. Back home, finish the quest and add a story from the road to your memoir.
+
+- **Character growth**　Eligible quests grant experience. Your character sheet shows your level, XP to the next level and progress along each path.
+- **Cash flow and balances**　Review monthly income and spending. Linked vehicle costs enter cash flow. Record account balances separately to reconcile them with your statements.
+- **History and memories**　History tracks edits. The memoir captures what the day felt like. The web interface and GPT share an event history.
+
+## Versions and development
+
+6.0 V26 is live. GitHub contains release records, development materials and separate experiments. Do not deploy the repository archive over the live site.
+
+[6.0 · V26](docs/en/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
+
+<details>
+<summary>Contributor guide</summary>
+
+Use fictional data in isolated copies. Business and Muse develop and cross-review changes. Muse will take over development. Personal publishes with producer approval.
+
+[Handover](HANDOVER.md) · [Team](TEAM.md) · [QA](QA.md) · [Security](SECURITY.md) · [Credits](COPYRIGHT.md) · [Task board](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
+
+[START HERE](START_HERE.md) · [Workflow](WORKFLOW.md) · [Muse](MUSE.md) · [Engineering](docs/en/ENGINEERING.md) · [Languages](LANGUAGES.md) · [Source intake](docs/development/SOURCE_IMPORT.md)
+
+</details>

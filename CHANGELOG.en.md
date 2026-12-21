@@ -2,6 +2,10 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
+## 2026-12-21 · [猛物語 6.0 · V26](docs/en/V26.md)
+
+Browse history in pages and look up the previous value of a record. Offline indicators show when to reconnect and refresh. Static assets can fall back to the network if the cache fails.
+
 ## 2026-12-21 · Shared development 1.0
 
 Added a shared task ledger, path reservations, revision and dependency checks, independent review and handoffs. Live V26 is unchanged.
