@@ -599,9 +599,9 @@
       "reviewer": "Muse",
       "priority": "P1",
       "needs": {},
-      "next": "Muse 按 #70 复验增量包。请勿直接叠加 #68 同名文件。保持 HOLD。",
+      "next": "保持原 SHA 作为对照，后续与 #71 一起独立复验。",
       "proof": "[126/126 · 9 singles · 9 omissions](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70#issuecomment-7912037915)",
-      "risk": "完整 lint、tsc、build、移动浏览器与模拟 API 并发验收待做。",
+      "risk": "HOLD：#71 已复现并提供跨端快捷撤销修正。#70 原组合不可直接上线。",
       "issue": 70
     },
     "V61-SAVE": {
@@ -613,15 +613,15 @@
       "branch": "business/v61-save-check-20261221",
       "base": "muse/v61-achievements",
       "start": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
-      "head": "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
-      "phase": "working",
+      "head": "d07fea7402b5a70f158eed2d24240219d666cd7b",
+      "phase": "review",
       "owner": "Business",
       "reviewer": "Muse",
       "priority": "P1",
       "needs": {},
-      "next": "隔离验证批量保存、失败回执和跨端撤销边界。",
-      "proof": "尚未提交。",
-      "risk": "仅限虚构数据，待独立验证。",
+      "next": "等待后续独立复验。使用 #70 完整副本作为输入，按 #71 生成修正版。",
+      "proof": "[21/21 · 126/126 · original reproduced](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71#issuecomment-7912244936)",
+      "risk": "完整构建、浏览器及平台双会话待验。仅修正页面快捷撤销。",
       "issue": 71
     }
   },
@@ -1192,6 +1192,13 @@
       "claim",
       "cf18a20d09ba0609e3a96aa3298d60eea3d5d5d7",
       "隔离验证批量保存、失败回执和跨端撤销边界。"
+    ],
+    [
+      "V61-SAVE",
+      "Business",
+      "submit",
+      "d07fea7402b5a70f158eed2d24240219d666cd7b",
+      "[21/21 · 126/126 · original reproduced](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71#issuecomment-7912244936)"
     ]
   ]
 }
