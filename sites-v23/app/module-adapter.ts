@@ -31,6 +31,7 @@
 // events), so the panel stays hidden instead of showing seed-only figures.
 // Caller contract: pass `all`/`log` only after a successful real load.
 import {
+  annualCompletions,
   bike,
   effective,
   maintenance,
@@ -41,6 +42,7 @@ import {
   type EventRow,
   type Task,
 } from "./data"
+import type { AnnualInput } from "./annual-logic"
 import type { FinanceInput } from "./finance-logic"
 import type { GarageInput } from "./garage-logic"
 import type { LevelInput } from "./level-logic"
@@ -210,6 +212,27 @@ export function garageData(
     maintNearestLeftKm: lefts.length ? Math.min(...lefts) : null,
     maintNearestDueDays: dues.length ? Math.min(...dues) : null,
   }
+}
+
+// 6.2 annual outlook input, same real-records-only contract.
+// Completions come from annualCompletions() itself, run once per
+// year present in seed dates / event stamps / periods, so the
+// outlook total always agrees with the annual page count. Only the
+// completion day and category leave this function, never titles.
+export function annualData(log: EventRow[]): AnnualInput | undefined {
+  if (!log.length) return undefined
+  const years = new Set<number>()
+  for (const t of seed) if (validDay(t.date)) years.add(+t.date.slice(0, 4))
+  for (const e of effective(log)) {
+    const day = e.task.period || tokyo(Date.parse(e.stamp))
+    if (validDay(day)) years.add(+day.slice(0, 4))
+  }
+  const completions: { day: string; cat: number }[] = []
+  for (const y of [...years].sort((a, b) => a - b))
+    for (const t of annualCompletions(log, String(y)))
+      if (validDay(t.date)) completions.push({ day: t.date, cat: t.cat })
+  completions.sort((a, b) => a.day.localeCompare(b.day))
+  return { completions }
 }
 
 // Latest real backup day from GET /api?backups=1 ([{day, rev}], the
