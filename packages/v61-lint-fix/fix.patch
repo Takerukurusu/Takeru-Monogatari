@@ -1,0 +1,234 @@
+--- a/sites-v23/app/Street.tsx
++++ b/sites-v23/app/Street.tsx
+@@ -16,11 +16,11 @@
+  const [nap,N]=useState(-1),[roam,Roam]=useState(false)
+  useEffect(()=>{
+- if(!motion||ride||loading||paused||hidden){N(-1);Roam(false);return}
++ if(!motion||ride||loading||paused||hidden){const timer=window.setTimeout(()=>{N(-1);Roam(false)},0);return()=>clearTimeout(timer)}
+  let t=0,u=0
+  function reset(){N(-1);Roam(false);clearTimeout(t);clearTimeout(u)
+  t=window.setTimeout(()=>{Roam(true);N(5);u=window.setTimeout(()=>N(0),2500)},place===5?12000:35000)}
+- reset();if(place===5){N(1);u=window.setTimeout(()=>N(-1),1600)}
++ const frame=requestAnimationFrame(()=>{reset();if(place===5){N(1);u=window.setTimeout(()=>N(-1),1600)}})
+  window.addEventListener("pointerdown",reset)
+- return()=>{clearTimeout(t);clearTimeout(u);window.removeEventListener("pointerdown",reset)}
++ return()=>{cancelAnimationFrame(frame);clearTimeout(t);clearTimeout(u);window.removeEventListener("pointerdown",reset)}
+  },[motion,ride,place,loading,paused,hidden])
+  useEffect(()=>{if(hidden||paused)return;if(ride===2)effect("engine",motor);if(ride===3){const id=setTimeout(()=>effect("stop",motor),1100);return()=>clearTimeout(id)}},[ride,hidden,paused])
+@@ -40,12 +40,12 @@
+    let n=0
+    try{n=Number(sessionStorage.getItem("mou-bay")||0)%4}catch{}
+-   S((n+place)%4)
++   const frame=requestAnimationFrame(()=>S((n+place)%4));return()=>cancelAnimationFrame(frame)
+  },[place,ride,loading])
+  const freeze=hidden||paused||loading||roam&&!ride
+  const walking=pose===3||pose===4||ride===1
+  const row=walking?pose===4&&ride!==1?2:1:pose===1?7:pose===6?4:pose===2?6:0
+- useEffect(()=>{if(win&&motion&&!ride&&!loading)P(6)},[win])
++ useEffect(()=>{if(win&&motion&&!ride&&!loading){const frame=requestAnimationFrame(()=>P(6));return()=>cancelAnimationFrame(frame)}},[win])
+  useEffect(()=>{
+-  if(!motion){if(ride||loading){R(0);Loading(false);latest.current(true)}P(0);clock.current.key="";return}
++  if(!motion){clock.current.key="";const timer=window.setTimeout(()=>{if(ride||loading){R(0);Loading(false);latest.current(true)}P(0)},0);return()=>clearTimeout(timer)}
+   if(freeze)return
+   const key=pose+"-"+ride
+@@ -61,7 +61,7 @@
+  },[motion,pose,ride,loading,freeze])
+  useEffect(()=>{
+-  F(0);if(!motion||freeze||ride>=2)return
+-  const id=setInterval(()=>F(f=>(f+1)%840),ride===2?260:walking?130:170)
+-  return()=>clearInterval(id)
++  const frame=requestAnimationFrame(()=>F(0));if(!motion||freeze||ride>=2)return()=>cancelAnimationFrame(frame)
++  const id=setInterval(()=>F(f=>(f+1)%840),walking?130:170)
++  return()=>{cancelAnimationFrame(frame);clearInterval(id)}
+  },[motion,walking,pose,ride,freeze])
+  function depart(){
+--- a/sites-v23/app/api/route.ts
++++ b/sites-v23/app/api/route.ts
+@@ -1,2 +1,3 @@
++import type {Task} from "../data"
+ import {getChatGPTUser} from "../chatgpt-auth"
+ import {read,write,checkpoint,daily,recover} from "../store"
+@@ -20,5 +21,5 @@
+  const owner=await id()
+  if(!owner||!r.headers.get("content-type")?.startsWith("application/json"))return new Response(null,{status:403})
+- const {rev,changes,settle,op,source}=await r.json() as any
++ const {rev,changes,settle,op,source}=await r.json() as {rev:number;changes:Partial<Task>[];settle?:boolean;op?:string;source?:unknown}
+  try{return json(op?await recover(owner,rev,op,source):await write(owner,rev,changes,settle===true))}catch(e){const message=(e as Error).message;if(message==="storage")return new Response("storage",{status:503});return new Response(message==="sp"?"sp":"invalid",{status:message==="conflict"?409:400})}
+ }
+--- a/sites-v23/app/collection.tsx
++++ b/sites-v23/app/collection.tsx
+@@ -19,5 +19,5 @@
+    const r=await fetch("/media",{method:"POST",headers:{"x-mou":"photo","Content-Type":"image/jpeg"},body:b})
+    if(!r.ok)throw Error()
+-   const id=(await r.json() as any).id
++   const id=(await r.json() as {id:string}).id
+    if(form?.isConnected)change({next:id})
+    S("")
+--- a/sites-v23/app/mcp/route.ts
++++ b/sites-v23/app/mcp/route.ts
+@@ -1,2 +1,3 @@
++import type {Task} from "../data"
+ import {read,write,checkpoint} from "../store"
+ import {dailyPlan,audit,restore,bike,spent,effective,funds,maintenance,school,tokyo,garageTypes,cats,groups,states,actions,tabs} from "../data"
+@@ -7,5 +8,5 @@
+ {name:"sync_mou_save",description:"同步本人确认的猛物語变化。先读取，按 id 局部更新，新增不传 id。周期任务按东京日期自动重置，不重复建项。section=10 日本财务、11 保养节点、12 人物互动、13 校历。section=7 是车库，kind=0里程/1机油机滤/2加油/3维修/4改装/5其他支出，km表显,cost增量日元,litres升数,full满箱，jTitle/jNext/jNote为对应日文。禁止写入证件号、账号、密码。仅明确完成并授权结算时 settle=true。",inputSchema:{type:"object",properties:{rev:{type:"integer"},changes:{type:"array",items:{type:"object",properties:Object.fromEntries(["id","title","note","next","date","due","code","cat","status","action","kind","section","xp","arch","priority","jTitle","jNote","jNext","km","cost","litres","full"].map((k,i)=>[k,{type:i<7?"string":i<13?"integer":i<15||i===21?"boolean":i<18?"string":i===20?"number":"integer"}]))}},settle:{type:"boolean"}},required:["rev","changes"]}}]
+ export async function POST(req:Request){
+- const {method,id,params}=await req.json() as any
++ const {method,id,params}=await req.json() as {method?:string;id?:unknown;params:{protocolVersion?:string;name?:string;arguments:{rev:number;changes:Partial<Task>[];settle?:boolean}}}
+  const ok=(result:unknown)=>Response.json({jsonrpc:"2.0",id,result})
+  if(method==="server/discover"||method==="initialize")return ok({supportedVersions:["2026-07-28"],protocolVersion:params?.protocolVersion||"2026-07-28",serverInfo:{name:"Takeru Monogatari",version:"1.0.0"},capabilities:{tools:{}}})
+--- a/sites-v23/app/portable.ts
++++ b/sites-v23/app/portable.ts
+@@ -17,5 +17,6 @@
+  return new Blob(["MOU2",len.buffer,header,...parts],{type:"application/octet-stream"})
+ }
+-export async function unpack(f:File){
++export type BackupSource=Awaited<ReturnType<typeof snapshot>>&{files?:{id:string;b:Blob;sha:string}[]}
++export async function unpack(f:File):Promise<BackupSource>{
+  if(await f.slice(0,4).text()!=="MOU2")return JSON.parse(await f.text())
+  let pos=8+new DataView(await f.slice(4,8).arrayBuffer()).getUint32(0)
+@@ -34,5 +35,5 @@
+  return {...backup,files}
+ }
+-export async function restorePhotos(source:any){
++export async function restorePhotos(source:BackupSource){
+  if(!source.files)return source
+  const data=structuredClone(source.data)
+--- a/sites-v23/app/search-calendar.tsx
++++ b/sites-v23/app/search-calendar.tsx
+@@ -30,5 +30,5 @@
+ }) {
+   const [q, setQ] = useState("")
+-  const [active, setActive] = useState(0)
++  const [selectedIndex, setActive] = useState(0)
+   const input = useRef<HTMLInputElement>(null)
+   const hits = useMemo(() => searchRecords(records, q), [records, q])
+@@ -36,7 +36,5 @@
+     input.current?.focus()
+   }, [])
+-  useEffect(() => {
+-    setActive(0)
+-  }, [q])
++  const active = Math.max(0, Math.min(selectedIndex, hits.length - 1))
+   const pick = (t: Task) => {
+     close()
+@@ -74,5 +72,5 @@
+           aria-expanded={hits.length > 0}
+           aria-activedescendant={hits.length ? "search-hit-" + active : undefined}
+-          onChange={(e) => setQ(e.target.value)}
++          onChange={(e) => { setQ(e.target.value); setActive(0) }}
+           onKeyDown={(e) => {
+             if (e.key === "Escape") {
+@@ -81,8 +79,8 @@
+             } else if (e.key === "ArrowDown") {
+               e.preventDefault()
+-              setActive((a) => Math.min(hits.length - 1, a + 1))
++              setActive(Math.max(0, Math.min(hits.length - 1, active + 1)))
+             } else if (e.key === "ArrowUp") {
+               e.preventDefault()
+-              setActive((a) => Math.max(0, a - 1))
++              setActive(Math.max(0, active - 1))
+             } else if (e.key === "Enter" && hits[active]) {
+               e.preventDefault()
+--- a/sites-v23/app/showcase.tsx
++++ b/sites-v23/app/showcase.tsx
+@@ -2,13 +2,19 @@
+ import {Sprites,Workshop} from "./Street"
+ import {Emblem} from "./Emblem"
+-import {useEffect,useState} from "react"
++import {useSyncExternalStore,useState} from "react"
+ import {Camera,Lock,Shield,MonitorPlay,ChevronLeft,Check,Sun,Medal,BookMarked,Gauge,Bike} from "lucide-react"
+ import {Scene} from "./widgets"
+ import {hash} from "./data"
+ const tag="mou-private-demo"
++function subscribeGate(sync:()=>void){
++ const events=["storage","pageshow","mou-demo"]
++ for(const event of events)window.addEventListener(event,sync)
++ return()=>{for(const event of events)window.removeEventListener(event,sync)}
++}
++function demoMode(){try{return localStorage.getItem(tag)||"play"}catch{return "play"}}
++function demoLanguage(){return document.documentElement.lang==="ja"}
+ export function Gate({children}:{children:React.ReactNode}){
+- const [mode,M]=useState(""),[jp,J]=useState(false)
+- function sync(){try{M(localStorage.getItem(tag)||"play");J(document.documentElement.lang==="ja")}catch{M("play")}}
+- useEffect(()=>{sync();window.addEventListener("storage",sync);window.addEventListener("pageshow",sync);window.addEventListener("mou-demo",sync);return()=>{window.removeEventListener("storage",sync);window.removeEventListener("pageshow",sync);window.removeEventListener("mou-demo",sync)}},[])
++ const mode=useSyncExternalStore(subscribeGate,demoMode,()=>"")
++ const jp=useSyncExternalStore(subscribeGate,demoLanguage,()=>false)
+  if(!mode)return <div className="splash"><img src="/takeru-title.webp" width="226" alt="猛物語"/></div>
+  return mode==="play"?children:<Tour pass={mode} jp={jp}/>
+--- a/sites-v23/app/sky/route.ts
++++ b/sites-v23/app/sky/route.ts
+@@ -3,6 +3,6 @@
+  try{
+  const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=35.78&longitude=140.32&current=weather_code&timezone=Asia%2FTokyo",{signal:AbortSignal.timeout(5000)})
+- const a=(await r.json() as any).current
+- if(!Number.isInteger(a?.weather_code))throw Error()
++ const a=(await r.json() as {current?:{weather_code:number;time?:string}}).current
++ if(!a||!Number.isInteger(a.weather_code))throw Error()
+  return Response.json({code:a.weather_code,time:a.time},{headers:{"Cache-Control":"max-age=900"}})
+  }catch{return Response.json({code:null})}
+--- a/sites-v23/app/vault.tsx
++++ b/sites-v23/app/vault.tsx
+@@ -1,3 +1,3 @@
+-import {pack,unpack,restorePhotos} from "./portable"
++import {pack,unpack,restorePhotos,type BackupSource} from "./portable"
+ import {useState,useEffect,useRef} from "react"
+ import {Archive,Download,Upload,Undo2,Lock,RefreshCw,Clock,ShieldCheck,TriangleAlert} from "lucide-react"
+@@ -5,11 +5,14 @@
+ import {L,dateJ,jp,n} from "./language"
+ const key="mou-offline-1"
++type RestoreRequest={op:"import";source:BackupSource}|{op:"undo";source:null}|{op:"daily";source:string}|{op:"version";source:number}
++type Pending=RestoreRequest&{label:string;rev:number}
+ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventRow[])=>void,refresh:()=>void,ja:boolean}){
+- const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<{op:string,source:any,label:string,rev:number}|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
++ const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<Pending|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
+  const file=useRef<HTMLInputElement>(null)
+  const rev=log.length,last=lastAward(log)
+- useEffect(()=>{let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();let b=await r.json() as typeof days;if(live){B(b);H(1)}}).catch(()=>H(-1))
+- try{Z(JSON.parse(localStorage.getItem(key)||"null")?.when||"")}catch{}return()=>{live=false}},[rev])
+- const ask=(op:string,source:any,label:string)=>{N("");P({op,source,label,rev})}
++ useEffect(()=>{let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b=await r.json() as typeof days;if(live){B(b);H(1)}}).catch(()=>{if(live)H(-1)})
++ const timer=window.setTimeout(()=>{try{Z(JSON.parse(localStorage.getItem(key)||"null")?.when||"")}catch{}},0)
++ return()=>{live=false;clearTimeout(timer)}},[rev])
++ const ask=(request:RestoreRequest,label:string)=>{N("");P({...request,label,rev})}
+  async function confirm(){
+  if(!pending||working)return
+@@ -34,5 +37,5 @@
+  const b=await unpack(f),s=b.data
+  if(s?.format!=="MOU-001/1"||await hash(s)!==b.digest||!Array.isArray(s.log)||s.log.some((e:EventRow)=>e.snap)||restore(s.log).exp!==s.exp)throw Error()
+- ask("import",b,(b.files?l("含照片 ","写真付き ")+b.files.length:l("仅记录，照片依赖原站点","記録のみ"))+" REV "+s.revision+" · "+s.records.length+l(" 条"," 件")+" · "+n(s.exp)+" EXP")
++ ask({op:"import",source:b},(b.files?l("含照片 ","写真付き ")+b.files.length:l("仅记录，照片依赖原站点","記録のみ"))+" REV "+s.revision+" · "+s.records.length+l(" 条"," 件")+" · "+n(s.exp)+" EXP")
+  }catch{P(null);N(l("无法验证文件。请检查备份格式和完整性。","ファイルが不正です。SLOT 001のバックアップを確認してください。"))}finally{W(false)}
+  }
+@@ -60,10 +63,10 @@
+  <input ref={file} type="file" accept=".json,.tgbackup,.mou,application/json,application/octet-stream" hidden style={{display:"none"}} onChange={e=>{const f=e.target.files?.[0];if(f)inspect(f);e.target.value=""}}/>
+  <details><summary><Undo2/>{l("撤销上次经验结算","前回の精算を取り消す")}</summary>
+- {last.length?<button className="add" onClick={()=>ask("undo",null,last.map(e=>(ja?jp(e.task,"title"):e.task.title)+" −"+e.award+" EXP").join(" / "))}>{last.length} {l("项","件")} · −{last.reduce((a,b)=>a+(b.award||0),0)} EXP</button>:<small>{l("没有可撤销的新增奖励。旧存档的已结算经验受保护。","取り消せる追加報酬なし。過去の初期経験値は保護されています。")}</small>}</details>
++ {last.length?<button className="add" onClick={()=>ask({op:"undo",source:null},last.map(e=>(ja?jp(e.task,"title"):e.task.title)+" −"+e.award+" EXP").join(" / "))}>{last.length} {l("项","件")} · −{last.reduce((a,b)=>a+(b.award||0),0)} EXP</button>:<small>{l("没有可撤销的新增奖励。旧存档的已结算经验受保护。","取り消せる追加報酬なし。過去の初期経験値は保護されています。")}</small>}</details>
+  <details><summary><Clock/>{l("按日期或版本恢复","日付・バージョンで復元")}</summary>
+  <select aria-label={l("选择恢复点","復元先")} value={version} onChange={e=>V(e.target.value)}><option value="">{l("选择恢复点","復元先を選択")}</option>
+  {days.filter(a=>a.rev<rev).map(a=><option value={a.day} key={a.day}>{a.day} · REV {a.rev}</option>)}
+  {log.map((e,i)=>({e,i})).reverse().filter(({e,i})=>i<rev-1&&e.stamp!==log[i+1].stamp).map(({e,i})=><option key={i} value={i+1}>REV {i+1} · {dateJ(new Date(e.stamp))} · {ja?jp(e.task,"title"):e.task.title}</option>)}</select>
+- {version&&<button className="add" onClick={()=>ask(version.includes("-")?"daily":"version",version.includes("-")?version:+version,l("恢复到 ","復元先 ")+(version.includes("-")?version:"REV "+version))}>{l("预览恢复","復元を確認")}</button>}</details>
++ {version&&<button className="add" onClick={()=>ask(version.includes("-")?{op:"daily",source:version}:{op:"version",source:+version},l("恢复到 ","復元先 ")+(version.includes("-")?version:"REV "+version))}>{l("预览恢复","復元を確認")}</button>}</details>
+  {pending&&<div className="warning"><strong>{pending.label}</strong><p>{l("将改变当前进度、任务及经验，恢复前的历史仍保留。","現在の進捗と経験値が変わります。復元前の履歴は残ります。")}</p><div className="between"><button disabled={working} onClick={()=>P(null)}>{l("取消","取消")}</button><button className="gold" disabled={working} onClick={confirm}>{l("确认执行","実行")}</button></div></div>}
+  <details><summary><Lock/>{l("本机离线查看","オフラインで見る")}</summary><small>{l("可选。用本机专用口令加密保存等级、未完成任务和保养里程。手动更新，只读，不上传口令。请勿使用银行或登录密码。","任意。レベル・未完了の予定と整備距離を端末専用の合言葉で暗号化。手動更新、閲覧のみ。合言葉は送信されません。")}</small><input type="password" autoComplete="new-password" placeholder={l("单独设置至少 8 位口令","専用の合言葉・8文字以上")} value={pin} onChange={e=>K(e.target.value)}/><button className="add" disabled={working||pin.length<8} onClick={offline}>{l("加密保存到本机","暗号化して保存")}</button>
+--- a/sites-v23/app/year.tsx
++++ b/sites-v23/app/year.tsx
+@@ -7,6 +7,5 @@
+   const rows=months(done,events,entries,year,tokyo)
+   const max=Math.max(1,...rows.map(r=>r.done))
+-  let total=0
+-  const trend=rows.map(m=>{ total+=m.exp; return {...m,cumulative:total} })
++  const trend=rows.map((m,i)=>({...m,cumulative:rows.slice(0,i+1).reduce((sum,row)=>sum+row.exp,0)}))
+   return <section>
+     <h3>{year} · {l("每月成长","月別の成長")}</h3>
+--- a/sites-v23/app/page.tsx
++++ b/sites-v23/app/page.tsx
+@@ -58,5 +58,5 @@
+ function Select({items,v,set,label}:{items:string[],v:number,set:(i:number)=>void,label:string}){return <span className="sel"><select aria-label={label} value={v} onChange={e=>set(+e.target.value)}>{items.map((a,i)=><option key={i} value={i}>{a}</option>)}</select><ChevronDown/></span>}
+ let audio:AudioContext|undefined
+-function tap(volume=55,decay=240){try{audio??=new AudioContext();let b=audio.createBuffer(1,1200,44100),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.0025*volume*Math.exp(-i/decay);const s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start()}catch{}}
++function tap(volume=55,decay=240){try{audio??=new AudioContext();const b=audio.createBuffer(1,1200,44100),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.0025*volume*Math.exp(-i/decay);const s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start()}catch{}}
+ export default function Page(){return <Gate><Opening/><Game/></Gate>}
+ async function requestLog(init:RequestInit):Promise<EventRow[]>{
