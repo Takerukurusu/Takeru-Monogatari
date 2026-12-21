@@ -21,8 +21,8 @@
 | P1 | [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) | 仅按已测范围验收。保持 #14，未批准合并或发布。 | — |
 | P1 | [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) | 仅按已测范围验收。保持 #14，未批准合并或发布。 | — |
 | P1 | [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | 仅按已测范围验收。保持 #14，未批准合并或发布。 | — |
-| P1 | [V61-ACH · #68](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68) | 在原成就页接入只读图鉴、筛选和下一步进度。保留原记录及结算规则。 | — |
-| P1 | [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) | 深蓝金色视觉细化，搜索、月历、任务大厅、成就和小屏适配，保留转场与动效开关。 | — |
+| P1 | [V61-ACH · #68](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68) | Muse 独立复验，核对 Issue 证据，未经批准不合并不发布。 | — |
+| P1 | [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) | Muse 独立复验，核对 Issue 证据，未经批准不合并不发布。 | — |
 | P2 | [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | 仅实验室包通过。保留隔离，接入正式页面须另行取得制作人批准。 | — |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

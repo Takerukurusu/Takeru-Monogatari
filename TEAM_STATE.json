@@ -551,15 +551,15 @@
       "branch": "business/v61-achievements-20261221",
       "base": "muse/v61-search-calendar-transition",
       "start": "6d9439c1e8501139e8b760a8d3623e72bd823dff",
-      "head": "6d9439c1e8501139e8b760a8d3623e72bd823dff",
-      "phase": "working",
+      "head": "ec3cdc6cc4ec010798d74ea9bd3c3b96ece94a22",
+      "phase": "review",
       "owner": "Business",
       "reviewer": "Muse",
       "priority": "P1",
       "needs": {},
-      "next": "在原成就页接入只读图鉴、筛选和下一步进度。保留原记录及结算规则。",
-      "proof": "尚未提交。",
-      "risk": "仅限虚构数据，待独立验证。"
+      "next": "Muse 独立复验，核对 Issue 证据，未经批准不合并不发布。",
+      "proof": "[56/56 · combined 62/62](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68#issuecomment-7911642173)",
+      "risk": "虚构数据专项通过，完整 lint、tsc、build 和浏览器验收待做。"
     },
     "V61-UI": {
       "issue": 69,
@@ -573,15 +573,15 @@
       "branch": "business/v61-polish-20261221",
       "base": "muse/v61-search-calendar-transition",
       "start": "6d9439c1e8501139e8b760a8d3623e72bd823dff",
-      "head": "6d9439c1e8501139e8b760a8d3623e72bd823dff",
-      "phase": "working",
+      "head": "ac3dba5f3c408c789d05197cc55cb1bd45ae3f2f",
+      "phase": "review",
       "owner": "Business",
       "reviewer": "Muse",
       "priority": "P1",
       "needs": {},
-      "next": "深蓝金色视觉细化，搜索、月历、任务大厅、成就和小屏适配，保留转场与动效开关。",
-      "proof": "尚未提交。",
-      "risk": "仅限虚构数据，待独立验证。"
+      "next": "Muse 独立复验，核对 Issue 证据，未经批准不合并不发布。",
+      "proof": "[54/54 · combined 62/62](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69#issuecomment-7911640153)",
+      "risk": "虚构数据专项通过，完整 lint、tsc、build 和浏览器验收待做。"
     }
   },
   "history": [
@@ -1116,6 +1116,20 @@
       "claim",
       "6d9439c1e8501139e8b760a8d3623e72bd823dff",
       "深蓝金色视觉细化，搜索、月历、任务大厅、成就和小屏适配，保留转场与动效开关。"
+    ],
+    [
+      "V61-UI",
+      "Business",
+      "submit",
+      "ac3dba5f3c408c789d05197cc55cb1bd45ae3f2f",
+      "[54/54 · combined 62/62](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69#issuecomment-7911640153)"
+    ],
+    [
+      "V61-ACH",
+      "Business",
+      "submit",
+      "ec3cdc6cc4ec010798d74ea9bd3c3b96ece94a22",
+      "[56/56 · combined 62/62](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68#issuecomment-7911642173)"
     ]
   ]
 }
