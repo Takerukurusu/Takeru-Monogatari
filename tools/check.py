@@ -2,7 +2,7 @@
 import hashlib, re, stat, subprocess, sys, unicodedata, zipfile
 from pathlib import Path
 
-blocked = re.compile(r'(^|/)(\.git|\.env[^/]*|\.npmrc|\.netrc|\.ssh|\.aws|upload|intake|node_modules|\.github/workflows|[^/]*(?:credential|secret|session|cookie|savegame|save[-_ ]?slot|backup|存档|私钥)[^/]*|saves?|id_rsa|id_ed25519)(/|$)|\.(?:pem|key|p12|pfx|sqlite[^/]*|db|dump|sql|log|bak|sav|zip|tar|gz|xz|bz2|7z|rar|tgz|exe|dll|bin|jar|class|csv|jsonl|map)$',re.I)
+blocked = re.compile(r'(^|/)(\.git|\.env[^/]*|\.npmrc|\.netrc|\.ssh|\.aws|upload|intake|node_modules|[^/]*(?:credential|secret|session|cookie|savegame|save[-_ ]?slot|backup|存档|私钥)[^/]*|saves?|id_rsa|id_ed25519)(/|$)|\.(?:pem|key|p12|pfx|sqlite[^/]*|db|dump|sql|log|bak|sav|zip|tar|gz|xz|bz2|7z|rar|tgz|exe|dll|bin|jar|class|csv|jsonl|map)$',re.I)
 secret = re.compile(rb'-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|(?:gh[pousr]_|github_pat_|sk-)[A-Za-z0-9_-]{18,}|AKIA[A-Z0-9]{16}|(?:api[_-]?key|password|token|secret)["\x27]?\s*[:=]\s*["\x27][^"\x27\n]{8,}["\x27]',re.I)
 def require(ok, reason):
     if not ok:

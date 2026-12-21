@@ -14,5 +14,6 @@
 | [独立验收](QA.md) | Independent review | 独立検証 |
 | [交接](HANDOVER.md) | Handover | 引き継ぎ |
 | [语言](LANGUAGES.md) | Languages | 言語 |
+| [文档单一事实源](DOCUMENTATION.md) | Documentation source of truth | ドキュメント単一情報源 |
 
 [安全 / Security / 安全](../../SECURITY.md) · [版权 / Rights / 権利](../../COPYRIGHT.md) · [协作记录 / Notes / 記録](../../COMMUNICATION.md)

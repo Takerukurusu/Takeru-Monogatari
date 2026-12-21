@@ -45,4 +45,17 @@ class ArchiveTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         intake(file)
 
+    def test_workflow_files_reviewed_not_blocked(self):
+        # Issue #95: CI workflow files are allowed but classified REVIEW
+        # in intake archives, and credential content inside one still blocks.
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder)/'fixture.zip'
+            with zipfile.ZipFile(file, 'w') as z:
+                z.writestr('.github/workflows/ci.yml', 'name: CI\n')
+            self.assertEqual(intake(file), {'SOURCE': 0, 'REVIEW': 1})
+            with zipfile.ZipFile(file, 'w') as z:
+                z.writestr('.github/workflows/ci.yml', 'x: '+'ghp_'+'a'*30)
+            with self.assertRaises(ValueError):
+                intake(file)
+
 if __name__=='__main__': unittest.main()
