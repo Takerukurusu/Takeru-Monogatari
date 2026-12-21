@@ -397,10 +397,10 @@
       "title": "补丁基线预检 / Patch preflight / 適用前検査",
       "owner": "Muse",
       "reviewer": "Business",
-      "phase": "paused",
+      "phase": "accepted",
       "base": "release/v25-ui-batch1-20261221",
       "start": "489da0e3f02b9cd994b2450d392362c24be7f2a8",
-      "head": "9d65b4c20c0abe19979c28576e8d74bb8f8eeee9",
+      "head": "72f0cf53425c5c594948ea90c3efabbbd6558652",
       "branch": "muse/h01-patch-preflight",
       "priority": "P1",
       "work": "patch-preflight",
@@ -410,17 +410,20 @@
         "docs/development/H01.md"
       ],
       "needs": {},
-      "proof": "据 [Muse 返修](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903162952) 补录 14/14。",
-      "next": "Muse 续修 [applied_a 类型误判](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903328644)，保留已通过的六项。",
-      "risk": "14/14 及原六例通过。字符串 false 会误判为已叠加 A。",
+      "proof": "Business 据 [Muse 返修](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903575905) 补录严格布尔检查。 Business 独立复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903604985) 19/19，另核对 20 种类型组合及 6 个负例。",
+      "next": "仅按已测范围验收。保持 #14，未批准合并或发布。",
+      "risk": "仅离线预检，须独立核对清单。",
       "issue": 38,
       "recorded_by": "Business",
-      "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903328644"
+      "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903604985",
+      "tested": "72f0cf53425c5c594948ea90c3efabbbd6558652",
+      "tested_by": "Business",
+      "qa": "Business 独立复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903604985) 19/19，另核对 20 种类型组合及 6 个负例。"
     },
     "H02": {
       "issue": 39,
       "title": "弱网保存 / Save uncertainty / 保存応答",
-      "next": "Muse · 复验断网、双击、回执与重查。原基线用 ui.patch，H05 后只用 after-h05.patch。 docs/development/H02.md",
+      "next": "仅按已测范围验收。保持 #14，未批准合并或发布。",
       "branch": "business/h02-v26-20261221",
       "files": [
         "packages/h02",
@@ -433,18 +436,23 @@
       "reviewer": "Muse",
       "work": "h02-v26",
       "priority": "P1",
-      "phase": "review",
+      "phase": "accepted",
       "needs": {},
-      "proof": "8/8 保存专项，另通过 13 项回归、6042 次历史对照及品牌检查。",
-      "risk": "仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。",
+      "proof": "8/8 保存专项，另通过 13 项回归、6042 次历史对照及品牌检查。 Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39#issuecomment-7903562376) 8/8，原基线补丁撤销干净。",
+      "risk": "叠加 H05 版本未独立复验。",
       "impact": [
         "app/page.tsx"
-      ]
+      ],
+      "tested": "02e36ebe2c5809480521bd39cc9292200e7cb2af",
+      "tested_by": "Muse",
+      "qa": "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39#issuecomment-7903562376) 8/8，原基线补丁撤销干净。",
+      "recorded_by": "Business",
+      "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/39#issuecomment-7903562376"
     },
     "H03": {
       "issue": 40,
       "title": "数值核对 / Calculation audit / 数値照合",
-      "next": "Muse · 核对合成初始值、现金流与车费规则。无应用补丁。 docs/development/H03.md",
+      "next": "仅按已测范围验收。保持 #14，未批准合并或发布。",
       "branch": "business/h03-v26-20261221",
       "files": [
         "packages/h03",
@@ -457,16 +465,21 @@
       "reviewer": "Muse",
       "work": "h03-v26",
       "priority": "P1",
-      "phase": "review",
+      "phase": "accepted",
       "needs": {},
-      "proof": "8/8 审计，含 2001 个经验点，另通过 13 项回归、6042 次历史对照及品牌检查。",
-      "risk": "仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。",
-      "impact": []
+      "proof": "8/8 审计，含 2001 个经验点，另通过 13 项回归、6042 次历史对照及品牌检查。 Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40#issuecomment-7903565208) 数值审计 8/8。",
+      "risk": "仅合成数据，无应用补丁。",
+      "impact": [],
+      "tested": "2340604e3c269492ea5b1fde8b37a48f5088f421",
+      "tested_by": "Muse",
+      "qa": "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40#issuecomment-7903565208) 数值审计 8/8。",
+      "recorded_by": "Business",
+      "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/40#issuecomment-7903565208"
     },
     "H04": {
       "issue": 41,
       "title": "交互检查 / Interaction audit / 操作検証",
-      "next": "Muse · 复核关闭、草稿、触摸中断、提交期间编辑保护与焦点。 docs/development/H04.md",
+      "next": "仅按已测范围验收。保持 #14，未批准合并或发布。",
       "branch": "business/h04-v26-20261221",
       "files": [
         "packages/h04",
@@ -479,18 +492,23 @@
       "reviewer": "Muse",
       "work": "h04-v26",
       "priority": "P1",
-      "phase": "review",
+      "phase": "accepted",
       "needs": {},
-      "proof": "5/5 交互模拟，另通过 13 项回归、6042 次历史对照及品牌检查。",
-      "risk": "仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。",
+      "proof": "5/5 交互模拟，另通过 13 项回归、6042 次历史对照及品牌检查。 Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41#issuecomment-7903567226) 交互模拟 5/5，撤销干净。",
+      "risk": "设备焦点与触摸仍待实测。",
       "impact": [
         "app/page.tsx"
-      ]
+      ],
+      "tested": "0bef3d7ea9160a9c8b33c50a0866705a29305a58",
+      "tested_by": "Muse",
+      "qa": "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41#issuecomment-7903567226) 交互模拟 5/5，撤销干净。",
+      "recorded_by": "Business",
+      "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/41#issuecomment-7903567226"
     },
     "H05": {
       "issue": 42,
       "title": "发布候选 / Release rehearsal / 公開候補",
-      "next": "Muse · 复核 G01、G07、G08 原基线整合及回退。排除 G02、A 及待验 H 代码。 docs/development/H05.md",
+      "next": "仅按已测范围验收。保持 #14，未批准合并或发布。",
       "branch": "business/h05-v26-20261221",
       "files": [
         "packages/h05",
@@ -503,15 +521,20 @@
       "reviewer": "Muse",
       "work": "h05-v26",
       "priority": "P1",
-      "phase": "review",
+      "phase": "accepted",
       "needs": {},
-      "proof": "10 项 G + 8 项 H03，三文件往返通过，另通过 13 项回归、6042 次历史对照及品牌检查。",
-      "risk": "仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。",
+      "proof": "10 项 G + 8 项 H03，三文件往返通过，另通过 13 项回归、6042 次历史对照及品牌检查。 Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42#issuecomment-7903570835) 三文件正反向校验通过，撤销干净。",
+      "risk": "仅 G01/G07/G08。完整构建和真机待验。",
       "impact": [
         "app/page.tsx",
         "app/garage.tsx",
         "app/Street.tsx"
-      ]
+      ],
+      "tested": "52ead53f3b7cb3ceeb3e66063492194b0068f0ef",
+      "tested_by": "Muse",
+      "qa": "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42#issuecomment-7903570835) 三文件正反向校验通过，撤销干净。",
+      "recorded_by": "Business",
+      "review_url": "https://github.com/Takerukurusu/Takeru-Monogatari/issues/42#issuecomment-7903570835"
     }
   },
   "history": [
@@ -948,6 +971,90 @@
       "submit",
       "52ead53f3b7cb3ceeb3e66063492194b0068f0ef",
       "10 项 G + 8 项 H03，三文件往返通过，另通过 13 项回归、6042 次历史对照及品牌检查。"
+    ],
+    [
+      "H01",
+      "Muse",
+      "claim",
+      "9d65b4c20c0abe19979c28576e8d74bb8f8eeee9",
+      "Business 据 [#38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903575905) 补录续修。"
+    ],
+    [
+      "H01",
+      "Muse",
+      "submit",
+      "72f0cf53425c5c594948ea90c3efabbbd6558652",
+      "Business 据 [Muse 返修](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903575905) 补录严格布尔检查。"
+    ],
+    [
+      "H01",
+      "Business",
+      "review",
+      "72f0cf53425c5c594948ea90c3efabbbd6558652",
+      "Business 独立复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903604985) 19/19，另核对 20 种类型组合及 6 个负例。"
+    ],
+    [
+      "H01",
+      "Business",
+      "accept",
+      "72f0cf53425c5c594948ea90c3efabbbd6558652",
+      "Business 独立复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903604985) 19/19，另核对 20 种类型组合及 6 个负例。"
+    ],
+    [
+      "H02",
+      "Muse",
+      "review",
+      "02e36ebe2c5809480521bd39cc9292200e7cb2af",
+      "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39#issuecomment-7903562376) 8/8，原基线补丁撤销干净。"
+    ],
+    [
+      "H02",
+      "Muse",
+      "accept",
+      "02e36ebe2c5809480521bd39cc9292200e7cb2af",
+      "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39#issuecomment-7903562376) 8/8，原基线补丁撤销干净。"
+    ],
+    [
+      "H03",
+      "Muse",
+      "review",
+      "2340604e3c269492ea5b1fde8b37a48f5088f421",
+      "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40#issuecomment-7903565208) 数值审计 8/8。"
+    ],
+    [
+      "H03",
+      "Muse",
+      "accept",
+      "2340604e3c269492ea5b1fde8b37a48f5088f421",
+      "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40#issuecomment-7903565208) 数值审计 8/8。"
+    ],
+    [
+      "H04",
+      "Muse",
+      "review",
+      "0bef3d7ea9160a9c8b33c50a0866705a29305a58",
+      "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41#issuecomment-7903567226) 交互模拟 5/5，撤销干净。"
+    ],
+    [
+      "H04",
+      "Muse",
+      "accept",
+      "0bef3d7ea9160a9c8b33c50a0866705a29305a58",
+      "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41#issuecomment-7903567226) 交互模拟 5/5，撤销干净。"
+    ],
+    [
+      "H05",
+      "Muse",
+      "review",
+      "52ead53f3b7cb3ceeb3e66063492194b0068f0ef",
+      "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42#issuecomment-7903570835) 三文件正反向校验通过，撤销干净。"
+    ],
+    [
+      "H05",
+      "Muse",
+      "accept",
+      "52ead53f3b7cb3ceeb3e66063492194b0068f0ef",
+      "Business 补录 Muse 复验 [证据](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42#issuecomment-7903570835) 三文件正反向校验通过，撤销干净。"
     ]
   ]
 }

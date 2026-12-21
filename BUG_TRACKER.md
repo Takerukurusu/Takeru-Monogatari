@@ -17,10 +17,10 @@
 | [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) | 模拟范围通过，iPhone 键盘和旋转未测。 | accepted | Muse |
 | [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | Muse 仅验未叠加 A 的 ui.patch。 | accepted | Muse |
 | [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | 专项 3/3 通过。读屏器未测。 | accepted | Muse |
-| [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) | 14/14 及原六例通过。字符串 false 会误判为已叠加 A。 | paused | Business |
-| [H02 · #39](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39) | 仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。 | review | Muse |
-| [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) | 仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。 | review | Muse |
-| [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) | 仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。 | review | Muse |
-| [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | 仅隔离合成测试。完整 V26 构建、类型检查、真机与独立验收未完成。保留 #14。 | review | Muse |
+| [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) | 仅离线预检，须独立核对清单。 | accepted | Business |
+| [H02 · #39](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39) | 叠加 H05 版本未独立复验。 | accepted | Muse |
+| [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) | 仅合成数据，无应用补丁。 | accepted | Muse |
+| [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) | 设备焦点与触摸仍待实测。 | accepted | Muse |
+| [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | 仅 G01/G07/G08。完整构建和真机待验。 | accepted | Muse |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

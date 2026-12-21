@@ -16,11 +16,11 @@
 | P1 | [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) | 限已测范围。完整构建与组合复核待验，保留 #14。 | — |
 | P1 | [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | 限已测范围。完整构建与组合复核待验，保留 #14。 | — |
 | P1 | [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | 限已测范围，保留 #14。专项 3/3 通过。读屏器未测。 未获合并或发布批准。 | — |
-| P1 | [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) | Muse 续修 [applied_a 类型误判](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903328644)，保留已通过的六项。 | — |
-| P1 | [H02 · #39](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39) | Muse · 复验断网、双击、回执与重查。原基线用 ui.patch，H05 后只用 after-h05.patch。 docs/development/H02.md | — |
-| P1 | [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) | Muse · 核对合成初始值、现金流与车费规则。无应用补丁。 docs/development/H03.md | — |
-| P1 | [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) | Muse · 复核关闭、草稿、触摸中断、提交期间编辑保护与焦点。 docs/development/H04.md | — |
-| P1 | [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | Muse · 复核 G01、G07、G08 原基线整合及回退。排除 G02、A 及待验 H 代码。 docs/development/H05.md | — |
+| P1 | [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) | 仅按已测范围验收。保持 #14，未批准合并或发布。 | — |
+| P1 | [H02 · #39](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39) | 仅按已测范围验收。保持 #14，未批准合并或发布。 | — |
+| P1 | [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) | 仅按已测范围验收。保持 #14，未批准合并或发布。 | — |
+| P1 | [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) | 仅按已测范围验收。保持 #14，未批准合并或发布。 | — |
+| P1 | [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | 仅按已测范围验收。保持 #14，未批准合并或发布。 | — |
 | P2 | [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | 仅实验室包通过。保留隔离，接入正式页面须另行取得制作人批准。 | — |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
