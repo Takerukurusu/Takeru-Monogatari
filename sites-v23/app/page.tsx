@@ -28,6 +28,7 @@ import {AnnualOutlook} from "./annual-outlook"
 import {SaveOutlook} from "./save-outlook"
 import {ExploreOutlook} from "./explore-outlook"
 import {AchievementOutlook} from "./achievement-outlook"
+import {MusicPlayer} from "./music-player"
 const icons=[Swords,Swords,UserRound,Backpack,Trophy,BookMarked,Bike,Settings,History,Music,Users,Compass,CalendarDays,Save,BookMarked]
 function fieldLabel(key:keyof Task,ja:boolean,study:boolean){
  const labels:Record<keyof Task,[string,string]>={
@@ -359,7 +360,7 @@ return <div onTouchCancel={()=>{gesture.current=null}} onTouchStart={e=>{gesture
 {!selected.length&&<nav>{[0,1,6,2,5].map(i=><button className={view===i?"on":""} key={i} onClick={()=>go(i)}><Emblem i={i}/>{l(["主界面","任务","角色","","","档案","车库"][i],["ホーム","クエスト","キャラ","","","記録","バイク"][i])}</button>)}</nav>}</main>}
 {selected.length>0&&<div className="batch"><button onClick={()=>P([])}>{l("取消","取消")}</button><button className="gold" onClick={()=>{H("");lock.current=true;Y(true)}}>{l("确认完成","クリア確認")} · {selected.length}</button></div>}
 {undo&&log.length===undo.rev&&!edit&&!report&&!toast&&!rewardFx&&<button className="reverseNow" onClick={reverseLatest}>{l("撤销本次保存","直前の保存を取消")}</button>}
-{toast&&<div className="toast">{toast}</div>}{rewardFx&&<div className={"fxbox "+(grade>=500&&opts.motion?"rare":grade>=200?"major":"")}><img src="/crest.svg" alt=""/><Kitty index={4}/><strong>{rewardFx}</strong>{grade>=200&&<small>{l("里程碑达成","節目を達成")}</small>}<div className="track" style={{width:"60%"}}><i style={{width:progress/lv+"%"}}/></div><small>Lv. {lv}　·　{n(exp)} EXP</small></div>}
+<MusicPlayer ja={ja}/>{toast&&<div className="toast">{toast}</div>}{rewardFx&&<div className={"fxbox "+(grade>=500&&opts.motion?"rare":grade>=200?"major":"")}><img src="/crest.svg" alt=""/><Kitty index={4}/><strong>{rewardFx}</strong>{grade>=200&&<small>{l("里程碑达成","節目を達成")}</small>}<div className="track" style={{width:"60%"}}><i style={{width:progress/lv+"%"}}/></div><small>Lv. {lv}　·　{n(exp)} EXP</small></div>}
 {(warn||offline)&&<aside className="readNotice"><span role="status">{offline?l("当前离线","オフライン"):l("未同步","未同期")} · {l("上次读取","前回の読込")} {lastRead&&lastRead+" JST"}</span><button onClick={load}>{l("重新连接","再試行")}</button></aside>}
 {search&&ready&&<GlobalSearch records={all} ja={ja} l={l} title={title} sectionLabel={t=>menu[[1,2,3,4,5,10,9,6,2,13,3,6,10,1,13,14,6][t.section]??1]} open={open} close={()=>SearchOpen(false)}/>}
  <dialog ref={modal} onCancel={e=>{e.preventDefault();close()}}><h3><Save/>{report?l("任务结算","精算"):edit?.section?menu[[1,2,3,4,5,10,9,6,2,13,3,6,10,1,13,14,6][edit.section]??view]:l("任务详情","クエスト詳細")}<button aria-label={l("关闭","閉じる")} onClick={()=>close()}><X/></button></h3>
