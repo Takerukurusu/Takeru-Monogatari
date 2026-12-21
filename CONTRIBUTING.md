@@ -51,7 +51,9 @@ Node 版本以根目录 `.nvmrc` 为唯一口径（CI 也读它）；`package.js
 
 ## CI 与依赖更新
 
-- [CI](.github/workflows/ci.yml) 在 push 到 `main` 与每个 PR 上运行：
+- CI（暂存于 [.github/ci-workflow.pending.yml](.github/ci-workflow.pending.yml)，
+  待制作人给 GitHub App 授予 workflows 权限后原样移至 `.github/workflows/ci.yml`）
+  在 push 到 `main` 与每个 PR 上运行：
   仓库门禁恒跑；应用的 lint / tsc / test / build 在源码目录存在时
   自动启用，源码不在分支上时会明确标注跳过而不是假装通过。
   CI 只读、无密钥、不连正式环境，不能合并、部署或发布。
