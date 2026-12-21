@@ -1,0 +1,78 @@
+// Read-only adapter: real save shapes (Task[] + EventRow[]) -> ModuleData
+// for the V28 module panel. Pure function, no writes, no sample data.
+//
+// Why this exists: ModulePanel only renders with a real `data` prop, but
+// nothing mapped the game's actual records into that shape, so the panel
+// could not be wired into page.tsx without guessing field meanings.
+// Meanings below are taken from data.ts / life.tsx, not invented:
+//   - bike(all): km = latest odometer, oil = last oil-change km;
+//     panel shows lastKm + 1500 - nowKm, which equals bike().remain.
+//   - expenses: section 10, kind 7 is 支出 (kind 6 is 收入, see acct in
+//     life.tsx and funds().cashflow). Archived rows are excluded, except
+//     linked garage rows still attached (code !== "detached"), matching
+//     funds(). Garage section-7 costs are NOT added again here, to avoid
+//     double counting linked entries.
+//   - dates: days a quest transitioned into status 2 (已完成), section 0,
+//     kind !== 7, using period when present else the Tokyo calendar day
+//     of the event stamp (same convention as annualCompletions). Later
+//     edits of an already-completed quest do not extend the streak; a
+//     recurring quest completing in a new period counts again.
+//   - lastBackupAt: the save has no backup timestamp field, so this stays
+//     null (panel shows 未记录) unless the caller passes a real snapshot
+//     time. It is never derived from the audit sync-check stamp.
+//
+// Returns undefined when the log is empty (not loaded yet / no real
+// events), so the panel stays hidden instead of showing seed-only figures.
+// Caller contract: pass `all`/`log` only after a successful real load.
+import { bike, effective, tokyo, type EventRow, type Task } from "./data"
+import type { ModuleData } from "./modules"
+
+const validDay = (d: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+  new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d
+
+export function completionDays(log: EventRow[]): string[] {
+  const prev = new Map<string, Task>()
+  const days = new Set<string>()
+  for (const e of effective(log)) {
+    const t = e.task
+    const old = prev.get(t.id)
+    prev.set(t.id, t)
+    if (t.section || t.kind === 7 || t.status !== 2) continue
+    const day = t.period || tokyo(Date.parse(e.stamp))
+    if (!validDay(day)) continue
+    if (old?.status === 2 && (old.period || "") === (t.period || "")) continue
+    days.add(day)
+  }
+  return [...days].sort()
+}
+
+export function moduleData(
+  all: Task[],
+  log: EventRow[],
+  lastBackupAt: string | null = null,
+): ModuleData | undefined {
+  if (!log.length) return undefined
+  const b = bike(all)
+  const expenses = all
+    .filter(
+      (t) =>
+        t.section === 10 &&
+        t.kind === 7 &&
+        (!t.arch || (t.id.startsWith("linked-") && t.code !== "detached")) &&
+        validDay(t.date) &&
+        Number.isFinite(t.cost),
+    )
+    .map((t) => ({ date: t.date, amount: t.cost }))
+    .sort((a, c) => a.date.localeCompare(c.date))
+  return {
+    lastKm: b.oil,
+    nowKm: b.km,
+    dates: completionDays(log),
+    expenses,
+    lastBackupAt:
+      lastBackupAt && Number.isFinite(Date.parse(lastBackupAt))
+        ? lastBackupAt
+        : null,
+  }
+}
