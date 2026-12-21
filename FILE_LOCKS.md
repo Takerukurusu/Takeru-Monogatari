@@ -11,14 +11,14 @@
 | [V26-C · #27](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27) | accepted | Business | `docs/development/V26_C.md` · `sites-v23/app/store.ts` · `tools/test_maturity.mjs` · `tools/test_recovery_vehicle.mjs` · `tools/test_store_mock.mjs` |
 | [V26-D · #28](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28) | accepted | Business | `docs/development/V26_D.md` · `labs/photo-migration/rehearsal.mjs` · `labs/photo-migration/rehearsal.test.mjs` |
 | [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | accepted | Business | `docs/development/V26_E.md` · `labs/expedition/play/build.mjs` · `labs/expedition/play/island.html` · `labs/expedition/play/passport.mjs` · `labs/expedition/play/play.test.mjs` · `labs/expedition/play/scene.js` · `labs/expedition/play/ui.js` |
-| [F01 · #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) | review | Business | `tools/connector_review.py` · `tools/test_connector_review.py` · `docs/development/F01.md` |
-| [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) | review | Business | `tools/incremental.py` · `tools/test_incremental.py` · `docs/development/F02.md` |
-| [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) | review | Business | `tools/disaster.mjs` · `docs/development/F03.md` |
-| [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | review | Business | `labs/island-bridge` · `docs/development/F04.md` |
+| [F01 · #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) | accepted | Business | `tools/connector_review.py` · `tools/test_connector_review.py` · `docs/development/F01.md` |
+| [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) | accepted | Business | `tools/incremental.py` · `tools/test_incremental.py` · `docs/development/F02.md` |
+| [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) | accepted | Business | `tools/disaster.mjs` · `docs/development/F03.md` |
+| [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | accepted | Business | `labs/island-bridge` · `docs/development/F04.md` |
 | [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) | review | Business | `packages/g01` · `docs/development/G01.md` |
 | [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) | review | Business | `packages/g02` · `docs/development/G02.md` |
 | [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | review | Business | `packages/g07` · `docs/development/G07.md` |
-| [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | review | Business | `packages/g08` · `docs/development/G08.md` |
+| [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | accepted | Business | `packages/g08` · `docs/development/G08.md` |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 

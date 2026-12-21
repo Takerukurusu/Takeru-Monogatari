@@ -9,13 +9,14 @@
 | [V26-C · #27](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27) | 真实平台并发未验。 | accepted | Muse |
 | [V26-D · #28](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28) | 未验证实际解码、私有存储和旧缓存清除。 | accepted | Muse |
 | [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | 真机和窄屏待验。 | accepted | Muse |
-| [F01 · #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) | 仅隔离研发，未独立验收，禁止发布。 | review | Muse |
-| [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) | 仅隔离研发，未独立验收，禁止发布。 | review | Muse |
-| [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) | 仅隔离研发，未独立验收，禁止发布。 | review | Muse |
-| [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | 仅隔离研发，未独立验收，禁止发布。 | review | Muse |
-| [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) | 未完成原始 V26 隔离构建、类型检查及真机复核，禁止上线。 | review | Muse |
-| [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) | 未完成原始 V26 隔离构建、类型检查及真机复核，禁止上线。 | review | Muse |
-| [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | 未完成原始 V26 隔离构建、类型检查及真机复核，禁止上线。 | review | Muse |
-| [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | 未完成原始 V26 隔离构建、类型检查及真机复核，禁止上线。 | review | Muse |
+| [F01 · #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) | 3/3 机制通过。真实连接器登记未实跑。 | accepted | Muse |
+| [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) | 整合器 6/6 通过。仅限隔离 Git。 | accepted | Muse |
+| [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) | 内存演练通过。未测平台存储。 | accepted | Muse |
+| [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | 实验范围通过，Muse 报告 12/12，开发记录 13 项。需对齐测试清单并补浏览器实测。 | accepted | Muse |
+| [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) | 副本基线不一致。Business 已按固定版本复跑，待 Muse 复验。 | review | Muse |
+| [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) | 副本基线不一致。Business 已按固定版本复跑，待 Muse 复验。 | review | Muse |
+| [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | 副本基线不一致。Business 已按固定版本复跑，待 Muse 复验。 | review | Muse |
+| [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | 专项 3/3 通过。读屏器未测。 | accepted | Muse |
+| [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) | 只读隔离副本。不得自动应用补丁或操作正式站。 | ready | Business |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*

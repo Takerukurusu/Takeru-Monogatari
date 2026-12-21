@@ -2,11 +2,19 @@
 
 [看板 / Board / ボード](TASK_BOARD.md) · [交接 / Handoffs / 引継ぎ](HANDOFF.md) · [文件 / Paths / 予約](FILE_LOCKS.md) · [发布 / Release / 公開](RELEASE_PLAN.md)
 
+## 研发交接 / Transition / 移管
+
+过渡期约十几天，Business 牵头，和 Muse 共同开发、交叉验收。一项工单一位写入人，另一位复核。过渡结束后由 Muse 全面负责研发、维护、任务分配和集成。交接按制作人确认或实际可用性记录，不预设截止日。每项移交须核对工单、最新分支与完整 SHA、未完成项、测试和回退点。接手人确认后再继续。原复核人接手改代码须另指定复核人。无人可独立复核时保留待验。制作人分别批准合并与发布，Personal 执行正式发布。
+
+Business leads for roughly the next two weeks. Business and Muse both develop and review one another’s changes. Use one writer per task. Muse then takes over development, maintenance, allocation and integration. Record the actual handoff and confirm each Issue, branch, SHA, outstanding checks and rollback point. A new author needs a different reviewer. Leave unverified work in review. The producer approves merges and releases separately. Personal publishes.
+
+十数日間は Business が主導し、Muse と分担して開発・相互検証します。各作業の変更者は一人です。その後は Muse が開発、保守、割当、統合を引き継ぎます。移管時に Issue、ブランチ、完全な SHA、残件、試験と復旧点を確認します。変更者本人による承認は不可。別の検証者がいない場合は保留。統合と公開は制作者が個別に承認し、Personal が公開します。
+
 ## 开工前
 
 每次进入项目都先读 [main 的最新留言](https://github.com/Takerukurusu/Takeru-Monogatari/blob/main/COMMUNICATION.md)、[分工](https://github.com/Takerukurusu/Takeru-Monogatari/blob/main/TEAM.md) 与目标 Issue 的最新回复。然后读取远端 `coordination/live` 的 [唯一任务登记表](TEAM_STATE.json)，记录管理分支和候选分支完整 SHA。旧报告、聊天记忆和本地副本只能辅助定位。遇到不一致先核实并更新记录。
 
-- 制作人决定方向、验收、合并和正式发布。Business 负责拆分、架构和集成复核。Muse 独立开发或复测，Personal 核对原工程并按制作人批准发布。每项任务有一位写入人和另一位复核人。角色名称不是身份验证。
+- 制作人决定方向、验收、合并和正式发布。Business 牵头过渡，Muse 与 Business 分工开发、交叉复核。Personal 核对原工程并按制作人批准发布。每项任务有一位写入人和另一位复核人。角色名称不是身份验证。
 - Issue 记录范围与讨论，PR 或固定提交记录代码，登记表记录当前写入权、版本和交接。任务卡链接到原始证据。七个 Markdown 视图由同一份登记表生成。跨 AI 的沟通发生在下次主动读取 GitHub 时，不自动唤醒或定时运行。
 - 同一需求先搜索已有 Issue、补丁和 PR。已有实现就接着它的 head 验收或修改。不要把 GitHub 候选当作 Sites 源码。A/B 是旧 GitHub 基线上的增量，C/D/E 是未发布研发线。禁止整树覆盖，禁止访问正式站点、真实存档、对象存储和个人资料。仅用虚构测试，新增费用为零。
 - 文件预留覆盖目录及其后代。只读验收不改候选。不同补丁即使物理路径不同，也要在 impact 写实际落点。A/C 涉及同一存储文件，A/B 涉及同一 MCP 路由，A/D 涉及展示与车库。先检查已落地修复，再按实际重叠范围做联合回归。登记范围外一律另提变更。
