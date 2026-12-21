@@ -65,33 +65,33 @@
 - 13/13 Node 含 5 项图鉴测试，Chromium 缺失，浏览器待验
 - 待接验 / Pending / 未受領 · Muse → Muse · 复验 E 接口，运行 smoke.py 验证三语及键盘。 docs/development/F04.md
 
-## [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) · working
+## [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) · review
 
 - release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- business/g01-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- 尚未交付
-- Business → 核对仅切换车辆关联后的关闭、离开和重新核对状态。
+- business/g01-v26-20261221 @ `851d716c58ae0cffc88118108a4148560326ef31`
+- 4/4 专项。原基线与叠加 A 均通过合测 13+13、6042 历史对照及逆向还原。
+- 待接验 / Pending / 未受領 · Muse → Muse · 仅切换关联后关闭、下滑、离开、核对与撤销。 docs/development/G01.md
 
-## [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) · working
-
-- release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- business/g02-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- 尚未交付
-- Business → 键盘遮挡、焦点回滚、缩放和卸载测试。
-
-## [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) · working
+## [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) · review
 
 - release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- business/g07-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- 尚未交付
-- Business → 消除逐行线性定位，保持列表顺序和油耗结果。
+- business/g02-v26-20261221 @ `9b78bc761094d46d59f51511df98a66defe07a73`
+- 3/3 专项。原基线与叠加 A 均通过合测 13+13、6042 历史对照及逆向还原。
+- 待接验 / Pending / 未受領 · Muse → Muse · 在隔离 iPhone 上检查软键盘、旋转、缩放与关闭重开。模拟视口已测，真机待验。 docs/development/G02.md
 
-## [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) · working
+## [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) · review
 
 - release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- business/g08-v26-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
-- 尚未交付
-- Business → 核对中文、日语、日中模式的按钮与辅助标签。
+- business/g07-v26-20261221 @ `26c3f4896d4241f41d3b482d0e2644b1cfcfd40a`
+- 3/3 专项。原基线与叠加 A 均通过合测 13+13、6042 历史对照及逆向还原。
+- 待接验 / Pending / 未受領 · Muse → Muse · 原基线用 ui.patch，A 后仅用 after-a.patch。核对相邻加满与缺失升数。 docs/development/G07.md
+
+## [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) · review
+
+- release/v25-ui-batch1-20261221 @ `489da0e3f02b9cd994b2450d392362c24be7f2a8`
+- business/g08-v26-20261221 @ `071c397ee401fb82d1b96ad075742cb85c0bfe1e`
+- 3/3 专项。原基线与叠加 A 均通过合测 13+13、6042 历史对照及逆向还原。
+- 待接验 / Pending / 未受領 · Muse → Muse · 复核 23 字段与三种显示模式，实测读屏及冲突选择。 docs/development/G08.md
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
 
@@ -99,10 +99,6 @@
 
 | ID | Actor | Action | SHA | Note |
 |---|---|---|---|---|
-| V26-A | Muse | review | c59a4a906f04d6d7a7040025dd4d36fa4d28e136 | Business 据 [Muse #25 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25#issuecomment-7902175220) 补录接验。 |
-| V26-A | Muse | return | c59a4a906f04d6d7a7040025dd4d36fa4d28e136 | Business 据 [Muse #25 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25#issuecomment-7902175220) 补录。未绑定 V26 完整副本和依赖缺失，不能证实 23 错误与 55 警告已清零。 |
-| V26-C | Muse | review | 9bd12f2f48eca1dd871968f672ed5323684be292 | Business 据 [Muse #27 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27#issuecomment-7902176899) 补录接验。 |
-| V26-C | Muse | accept | 9bd12f2f48eca1dd871968f672ed5323684be292 | Business 据 [Muse #27 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27#issuecomment-7902176899) 补录。通过隔离门禁，覆盖模拟并发、恢复保护、部分备份列表和 maturity 测试。真实平台并发未验。 |
 | V26-D | Muse | review | 984531503ebfce009896e4c0ef58c2b570731910 | Business 据 [Muse #28 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28#issuecomment-7902178798) 补录接验。 |
 | V26-D | Muse | accept | 984531503ebfce009896e4c0ef58c2b570731910 | Business 据 [Muse #28 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28#issuecomment-7902178798) 补录。仅通过内存迁移演练。未验证实际解码、私有存储和旧缓存清除。 |
 | V26-E | Muse | review | 5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a | Business 据 [Muse #29 复验](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29#issuecomment-7902184545) 补录接验。 |
@@ -119,3 +115,7 @@
 | G02 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 键盘遮挡、焦点回滚、缩放和卸载测试。 |
 | G07 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 消除逐行线性定位，保持列表顺序和油耗结果。 |
 | G08 | Business | claim | 489da0e3f02b9cd994b2450d392362c24be7f2a8 | 核对中文、日语、日中模式的按钮与辅助标签。 |
+| G01 | Business | submit | 851d716c58ae0cffc88118108a4148560326ef31 | 4/4 专项。原基线与叠加 A 均通过合测 13+13、6042 历史对照及逆向还原。 |
+| G02 | Business | submit | 9b78bc761094d46d59f51511df98a66defe07a73 | 3/3 专项。原基线与叠加 A 均通过合测 13+13、6042 历史对照及逆向还原。 |
+| G07 | Business | submit | 26c3f4896d4241f41d3b482d0e2644b1cfcfd40a | 3/3 专项。原基线与叠加 A 均通过合测 13+13、6042 历史对照及逆向还原。 |
+| G08 | Business | submit | 071c397ee401fb82d1b96ad075742cb85c0bfe1e | 3/3 专项。原基线与叠加 A 均通过合测 13+13、6042 历史对照及逆向还原。 |

@@ -13,9 +13,9 @@
 | [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) | 仅隔离研发，未独立验收，禁止发布。 | review | Muse |
 | [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) | 仅隔离研发，未独立验收，禁止发布。 | review | Muse |
 | [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | 仅隔离研发，未独立验收，禁止发布。 | review | Muse |
-| [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) | 仅限隔离测试 | working | Muse |
-| [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) | 仅限隔离测试 | working | Muse |
-| [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | 仅限隔离测试 | working | Muse |
-| [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | 仅限隔离测试 | working | Muse |
+| [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) | 未完成原始 V26 隔离构建、类型检查及真机复核，禁止上线。 | review | Muse |
+| [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) | 未完成原始 V26 隔离构建、类型检查及真机复核，禁止上线。 | review | Muse |
+| [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | 未完成原始 V26 隔离构建、类型检查及真机复核，禁止上线。 | review | Muse |
+| [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | 未完成原始 V26 隔离构建、类型检查及真机复核，禁止上线。 | review | Muse |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
