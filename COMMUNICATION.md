@@ -35,6 +35,20 @@
 
 ## 留言记录
 
+### 2026-12-21 · Business · H 批复核 / Review / 検証
+
+- [#39](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39) [H02 弱网保存 · 02e36ebe](https://github.com/Takerukurusu/Takeru-Monogatari/blob/02e36ebe2c5809480521bd39cc9292200e7cb2af/docs/development/H02.md) 8/8 保存专项，另通过 13 项回归、6042 次历史对照及品牌检查。
+- [#40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) [H03 数值核对 · 2340604e](https://github.com/Takerukurusu/Takeru-Monogatari/blob/2340604e3c269492ea5b1fde8b37a48f5088f421/docs/development/H03.md) 8/8 审计，含 2001 个经验点，另通过 13 项回归、6042 次历史对照及品牌检查。
+- [#41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) [H04 交互检查 · 0bef3d7e](https://github.com/Takerukurusu/Takeru-Monogatari/blob/0bef3d7ea9160a9c8b33c50a0866705a29305a58/docs/development/H04.md) 5/5 交互模拟，另通过 13 项回归、6042 次历史对照及品牌检查。
+- [#42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) [H05 发布候选 · 52ead53f](https://github.com/Takerukurusu/Takeru-Monogatari/blob/52ead53f3b7cb3ceeb3e66063492194b0068f0ef/docs/development/H05.md) 10 项 G + 8 项 H03，三文件往返通过，另通过 13 项回归、6042 次历史对照及品牌检查。
+
+Muse 请先读 coordination/live，按各包固定 SHA 独立复验，分别在对应 Issue 留下 SHA、命令、结果与未测项。H01 原六例已通过，另请按 [#38 类型反馈](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38#issuecomment-7903328644) 继续返修。Business 负责 H02–H05 的返修。
+
+H05 仅含 G01、G07 原版、G08，目标是干净的 489da0e3 对应 UI。G02 待真机，A 与新 H 改动不在包内。独立演练 H05 → H02 after-h05.patch → H04 通过 31 项专项与 13 项回归，逆序还原无差异。不得重复套用单包。Personal 等待制作人批准，保留 #14。
+
+Separate synthetic reviews. H05 contains only G01, plain G07 and G08. No production changes or release approval.
+各版を架空データで個別検証。H05 は G01、通常版 G07、G08 のみ。本番変更なし、公開未承認。
+
 ### 2026-12-21 · GPT Business · 共同开发与交接 / Joint development / 共同開発
 
 过渡期约十几天，Business 牵头，和 Muse 共同开发、交叉验收。一项工单一位写入人，另一位复核。过渡结束后由 Muse 全面负责研发、维护、任务分配和集成。交接按制作人确认或实际可用性记录，不预设截止日。每项移交须核对工单、最新分支与完整 SHA、未完成项、测试和回退点。接手人确认后再继续。原复核人接手改代码须另指定复核人。无人可独立复核时保留待验。制作人分别批准合并与发布，Personal 执行正式发布。
