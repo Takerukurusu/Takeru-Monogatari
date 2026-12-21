@@ -18,9 +18,10 @@ const outlooks = [
   ["ExploreOutlook", "explore-outlook", "exploreData"],
   ["AchievementOutlook", "achievement-outlook", "achievementData"],
   ["MemoirOutlook", "memoir-outlook", "memoirData"],
+  ["HistoryOutlook", "history-outlook", "historyData"],
 ]
 
-test("all nine outlooks imported, fed by adapter, rendered once", () => {
+test("all ten outlooks imported, fed by adapter, rendered once", () => {
   for (const [name, file, data] of outlooks) {
     assert.ok(page.includes(`import {${name}} from "./${file}"`), name + " import")
     assert.ok(adapter.includes(`export function ${data}`), data + " export")

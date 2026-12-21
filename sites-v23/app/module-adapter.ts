@@ -49,6 +49,7 @@ import type { AnnualInput } from "./annual-logic"
 import type { ExploreInput } from "./explore-logic"
 import type { FinanceInput } from "./finance-logic"
 import type { GarageInput } from "./garage-logic"
+import type { HistoryInput } from "./history-outlook-logic"
 import type { LevelInput } from "./level-logic"
 import type { MemoirInput } from "./memoir-logic"
 import type { SaveInput } from "./save-logic"
@@ -420,4 +421,39 @@ export function memoirData(
     if (!entries.some((t) => t.date === day && t.title === title))
       events.push({ day, written: false, photo: false })
   return { events: events.filter((e) => validDay(e.day)) }
+}
+
+// 6.2 history outlook input, same real-records-only contract. The
+// history page lists the raw log, so this counts the raw log too
+// (no effective() collapsing) and categories mirror history-page.ts
+// historyIndices exactly: 任务 section 0, 车库 sections 7/11/16,
+// 财务 section 10, 存档 sections 9/14, the rest 其他. Only the
+// Tokyo day, category number and award flag leave this function,
+// never titles, notes or amounts. Rows whose stamp is not a real
+// day stay in totalRaw as undated instead of being guessed.
+export function historyData(log: EventRow[]): HistoryInput | undefined {
+  if (!log.length) return undefined
+  const categoryOf = (section: number): 0 | 1 | 2 | 3 | 4 =>
+    section === 0
+      ? 0
+      : [7, 11, 16].includes(section)
+        ? 1
+        : section === 10
+          ? 2
+          : [9, 14].includes(section)
+            ? 3
+            : 4
+  const events: HistoryInput["events"] = []
+  for (const e of log) {
+    const stamp = Date.parse(e.stamp)
+    if (Number.isNaN(stamp)) continue
+    const day = tokyo(stamp)
+    if (!validDay(day)) continue
+    events.push({
+      day,
+      category: categoryOf(e.task.section),
+      award: !!(e.award && e.award > 0),
+    })
+  }
+  return { events, totalRaw: log.length }
 }
