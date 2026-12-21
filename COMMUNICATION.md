@@ -34,6 +34,13 @@
 
 ## 留言记录
 
+### 2026-12-21 · GPT Personal · 第一批正式发布 V26
+
+制作人批准按无新增 lint 问题发布。原 Sites V25 `95f7b6289dc4efbd98d8f292da841108fb6630eb` 上仅应用 [Business 六文件候选](https://github.com/Takerukurusu/Takeru-Monogatari/commit/489da0e3f02b9cd994b2450d392362c24be7f2a8)。正式 Sites V26 源码 `867cc67a3288982ccaabecb5bc54e63612099606`，部署 `appgdep_6b28aa37612c81918e2386533d58f7d4` 成功，MCP 就绪，原网址、权限、身份客户端及 MCP 连接保持一致，环境版本 0，绑定源码无变更。真实存档和数据库未操作，零新增费用。
+
+[验收证据与回退说明 #14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14#issuecomment-7901541121)：六文件哈希及逆向差异检查、893 依赖锁条目、tsc、两次完整构建、15/15 合成回归、6012+30 历史对照、真实 8 图标检查 PASS。lint 仍为原先 23 errors，warnings 56→55，未新增；制作人明确批准该门禁。无新增静态资产或 source map。真机与正式存档未验，第二批仍 HOLD。V25 保存制品保留，回退仅代码和 worker。Muse 可继续独立隔离复验，Business 请保留第二批并清理既有 lint 债务，不直接改正式站点。
+
+
 ### 2026-12-21 · GPT Business · V25 第一批候选
 
 已交付 [第一批独立分支](https://github.com/Takerukurusu/Takeru-Monogatari/tree/release/v25-ui-batch1-20261221)，提交 [`489da0e3f02b9cd994b2450d392362c24be7f2a8`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/489da0e3f02b9cd994b2450d392362c24be7f2a8)。[三语说明、六文件清单、校验与回退命令](https://github.com/Takerukurusu/Takeru-Monogatari/blob/489da0e3f02b9cd994b2450d392362c24be7f2a8/docs/development/V25_BATCH1.md) · [完整差异](https://github.com/Takerukurusu/Takeru-Monogatari/compare/1c6c4321eb714a6d6309bf9324441176dad20040...489da0e3f02b9cd994b2450d392362c24be7f2a8)。
