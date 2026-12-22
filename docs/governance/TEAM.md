@@ -10,7 +10,6 @@ Business and Muse cross-review during transition. Handover requires confirmation
 |---|---|---|
 | 制作人 | 产品决策 · Product approval · 最終判断 | 决定合并与发布范围 |
 | Business | 过渡牵头与共同开发 · Lead and co-develop · 移管と共同開発 | 复核 Muse 交付，移交未结项，不部署 |
-| Gemini | 已退出团队（2026-12-21）· Left the team | 历史审查记录保留 |
 | [Muse](../../MUSE.md) | 共同开发并接管研发 · Co-developer and successor · 共同開発と継承 | 独立分支，交叉复核，不自行合并或部署 |
 | Personal | 原站复核 · Release verification · 本番反映の確認 | 仅在制作人批准后更新原站 |
 
