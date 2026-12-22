@@ -17,7 +17,7 @@ test('two submits without visibility change: older wrong reply after newer succe
   assert.ok(visible(t)&&t.form.hidden)
   t.pending[0].resolve()
   await older
-  assert.deepEqual([visible(t),t.form.hidden],reproduce?[false,true]:[true,true])
+  assert.deepEqual([visible(t),t.form.hidden],reproduce&&!currentGuard?[false,true]:[true,true])
 })
 test('two submits without visibility change: older success after newer wrong reply',async()=>{
   const d=await seeded(),t=d.open(true)
@@ -30,7 +30,7 @@ test('two submits without visibility change: older success after newer wrong rep
   assert.ok(!visible(t)&&!t.form.hidden)
   t.pending[0].resolve()
   await older
-  assert.deepEqual([visible(t),t.form.hidden],reproduce?[true,true]:[false,false])
+  assert.deepEqual([visible(t),t.form.hidden],reproduce&&!currentGuard?[true,true]:[false,false])
 })
 test('older failed decrypt completion cannot erase freshly typed input',async()=>{
   const d=await seeded(),t=d.open(true)

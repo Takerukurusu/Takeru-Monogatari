@@ -1,0 +1,91 @@
+--- a/README.en.md
++++ b/README.en.md
+@@ -40,0 +41,10 @@
++## Features
++
++| Module | Description |
++|---|---|
++| Quest hall | Main/side quests and pending triggers, experience settlement, character growth |
++| Pixel garage | Mileage, fuel economy, maintenance reminders and vehicle records |
++| Finance | Transactions, balances and monthly summaries |
++| Memoir | Historical timeline, annual review and stories |
++| Interface | Chinese / Japanese / bilingual Chinese–Japanese (two languages, three modes) |
++
+@@ -57 +67 @@
+-- [ ] Physical device and screen reader testing
++- [ ] Basic V31 device checks were reported; complete mobile and screen reader testing is pending
+@@ -61,0 +72,2 @@
++
++In development: 6.3 practical candidate ([#120](https://github.com/Takerukurusu/Takeru-Monogatari/issues/120)), not released; independent acceptance pending.
+--- a/README.ja.md
++++ b/README.ja.md
+@@ -40,0 +41,10 @@
++## 主な機能
++
++| モジュール | 内容 |
++|---|---|
++| クエスト | メイン・サブ・発生待ち、経験値の精算、キャラクターの成長 |
++| ピクセルガレージ | 走行距離・燃費、整備リマインダー、車両記録 |
++| 家計 | 収支、口座残高、月次集計 |
++| 回想録 | 履歴、年次振り返り、物語の記録 |
++| 表示 | 中国語・日本語・日中併記（2言語・3表示モード） |
++
+@@ -57 +67 @@
+-- [ ] 実機とスクリーンリーダーでの確認
++- [ ] V31 の実機基本確認は報告済み。モバイル全体とスクリーンリーダーの検証は未完了
+@@ -61,0 +72,2 @@
++
++開発中：6.3 実用性向上候補（[#120](https://github.com/Takerukurusu/Takeru-Monogatari/issues/120)）。未公開、独立検収待ち。
+--- a/README.md
++++ b/README.md
+@@ -67 +67 @@
+-- [ ] 真机与读屏验收
++- [ ] V31 真机基础检查已有回报；完整移动端与读屏验收仍待完成
+@@ -71,0 +72,2 @@
++
++研发中：6.3 实用性候选（[#120](https://github.com/Takerukurusu/Takeru-Monogatari/issues/120)），尚未发布，待独立验收。
+--- a/docs/governance/START_HERE.md
++++ b/docs/governance/START_HERE.md
+@@ -5 +5 @@
+-1. 从[版本记录](../../CHANGELOG.md)区分 6.1 发布版和研发候选。阅读[安全说明](../../SECURITY.md)与[版权声明](../../COPYRIGHT.md)。
++1. 从[版本记录](../../CHANGELOG.md)区分 6.2 V31（发布回报）和未发布研发候选。阅读[安全说明](../../SECURITY.md)与[版权声明](../../COPYRIGHT.md)。
+@@ -10 +10 @@
+-过渡期由 Business 与 Muse 分工开发、交叉复核。交接以记录和制作人确认为准，不因时间自动生效。制作人分别批准合并与发布，正式站由 Personal 操作。
++现行职责以[团队分工](TEAM.md)为唯一依据。交接以记录和制作人确认为准，不因时间自动生效。制作人分别批准合并与发布；正式站只由获准且有权限的操作方更新。
+@@ -12 +12 @@
+-Business and Muse cross-review during transition. Handover requires confirmation. The producer approves merging and publishing separately. Personal operates the live site.
++See [Team](TEAM.md) for current roles. Handover requires confirmation. The producer approves merging and publishing separately; only an authorized operator may update the live site.
+@@ -14 +14 @@
+-移管中は Business と Muse が分担し、相互に確認します。移管には確認が必要です。マージと公開は個別に承認し、本番公開は Personal が担当します。
++現行の分担は[役割分担](TEAM.md)に従います。移管には確認が必要です。統合と公開を個別に承認し、権限を持つ承認済みの担当者のみが本番を更新します。
+--- a/docs/management/BASELINES.md
++++ b/docs/management/BASELINES.md
+@@ -7,2 +7,4 @@
+-| 6.1 | V29 | 已发布 / Released / 公開済み |
+-| 6.0 | V28 | 上一版 / Previous / 直前の版 |
++| 6.2 | V31 | 发布回报 / Reported released / 公開報告済み（[#14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)） |
++| 6.2 | V30 | 回退点 / Rollback point / 切戻し点 |
++| 6.1 | V29 | 已发布历史基线 / Prior released baseline / 過去の公開基準 |
++| 6.0 | V28 | 历史版 / Prior version / 過去の版 |
+@@ -11,0 +14,2 @@
++
++GitHub 源码对齐 [#116](https://github.com/Takerukurusu/Takeru-Monogatari/pull/116) 包含 V31 发布后修复，不等同正式构建。 / Repository-only alignment #116 includes post-release fixes; it is not the deployed build. / #116 は公開後の修正を含むリポジトリ整合であり、本番ビルドとは異なる。
+--- a/docs/management/KNOWN_ISSUES.md
++++ b/docs/management/KNOWN_ISSUES.md
+@@ -3,2 +3 @@
+-更新：2026-12-22。6.1 已发布；6.2 十展望与《夜行成田》音乐已整合进 GitHub main，
+-尚未发布（等 Personal）。以下只记录脱敏证据，未验项不标通过。
++更新：2026-12-22。6.2 V31 已发布（发布与制作人真机基础检查回报见 [#14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)），V30 为回退点。[#116](https://github.com/Takerukurusu/Takeru-Monogatari/pull/116) 为仓库源码对齐，含发布后修复，并非在线验收。未验项不标通过。
+@@ -8 +7 @@
+-|身份与隐私|所有者检查及受限图片路径已进 main 源码（正式站以 Personal 发布回执为准）；本地准发布产物检查（AS-01）无源码映射、无本地路径、无硬编码令牌/口令、无存档数据混入|补齐二进制资产后的完整真实资产产物在发布前复跑 AS-01；网关伪造身份头在真实平台验证拒绝|
++|身份与隐私|所有者检查及受限图片路径已进 main 源码（正式站以对应版本发布回执为准）；本地准发布产物检查（AS-01）无源码映射、无本地路径、无硬编码令牌/口令、无存档数据混入|补齐二进制资产后的完整真实资产产物在发布前复跑 AS-01；网关伪造身份头在真实平台验证拒绝|
+@@ -11,2 +10,2 @@
+-|移动端|Personal 已验收 v24 五档宽度，旧图标兼容问题已解决|iPhone 真机（布局、后台/恢复、慢网络、键盘、读屏、音乐播放/循环）仍待验证|
+-|工程差异|GitHub main 已是正式源码唯一来源；Sites 正式提交与 GitHub 交付提交不在同一历史中；CI workflow 已备好但未激活（App 无 workflows 权限，未首跑）；45 个二进制资产尚未补入 main|Personal 发布前完成三方比对与隔离构建；CI 激活后首跑通过；资产补齐后完整克隆复跑门禁|
++|移动端|v24 五档宽度与旧图标兼容有历史验收；V31 有制作人真机基础检查回报|尚未完整覆盖 iPhone 布局、后台/恢复、慢网络、键盘、读屏和音乐播放/循环|
++|工程差异|GitHub main 为协作源码来源；#116 对齐含未发布修复。历史缺失资产数量不作为当前库存结论；未启用 CI，预置配置待审|按固定 SHA 核对完整公开资产与源码，隔离复跑门禁；待免费权限、隐私检查及配置确认后首跑 CI；由获准发布方验收|
+--- a/docs/management/ROADMAP.md
++++ b/docs/management/ROADMAP.md
+@@ -6 +6 @@
+-4. 多项改动集中验收。Business 提交候选差异和测试证据，Personal 比对正式工程并经授权更新原站。
++4. 多项改动集中验收。按[现行团队分工](../governance/TEAM.md)提交候选差异、独立复核证据和回退点。合并与原 Sites 发布分别审批。

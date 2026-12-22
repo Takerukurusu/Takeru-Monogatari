@@ -1,4 +1,4 @@
-"""Reuse QA06/17/20 behavior fixtures against two pinned follow-up trees."""
+"""Reuse pinned QA06/17/20/21 behavior fixtures against follow-up trees."""
 from hashlib import sha256
 from pathlib import Path
 import os
@@ -37,7 +37,8 @@ def swap(a, b):
 a, b = prefix.index('const vault=pinned('), prefix.index('assert.match(html,')
 swap(prefix[a:b], """const vault=pinned('app/vault.tsx',['e3fd2eb65757a7276006742957f5531c183c8ce7fe286e9b94593ccb1c5eb0b0','89ababc285d65c844de836b5bec70709cc0ffa6f6cc7fa971e3821b34dd2d28c'])
 const worker=pinned('public/mou-sw.js','a499eaafd773b49d03bf9ecca80466d09bc04faa74f38dbfd3dac0587182101d')
-const reader=pinned('public/reader.js','9262a0c3307f780a23c6b9379f08faf325d7c48ef56b887ed5d7628bd882c574')
+const reader=pinned('public/reader.js',['9262a0c3307f780a23c6b9379f08faf325d7c48ef56b887ed5d7628bd882c574','dbc7d1fc9de047795e47529f28abf3b1c149e7a2356420155eee4fb802b49c5d'])
+const currentGuard=createHash('sha256').update(reader).digest('hex')==='dbc7d1fc9de047795e47529f28abf3b1c149e7a2356420155eee4fb802b49c5d'
 const html=pinned('public/reader.html','c890117462af17388720bb36ea0558d2e8d99fb812be41b48d1f43c7e269698c')
 """)
 swap("vault.indexOf('async function offline()')", "vault.indexOf('function offline()')")
