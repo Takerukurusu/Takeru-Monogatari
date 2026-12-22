@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATE = 'TEAM_STATE.json'
 LIVE = 'coordination/live'
 URL = 'https://github.com/Takerukurusu/Takeru-Monogatari'
-PEOPLE = {'Business','Muse','Personal'}
+PEOPLE = {'拾音','Business','Muse','Personal'}
 PHASES = {'ready','working','paused','review','checking','accepted','integrated'}
 SHA = re.compile('[0-9a-f]{40}')
 ACTIVE = {'working','paused','review','checking','accepted'}
@@ -45,6 +45,12 @@ def validate(db):
     locked={}
     branches=set()
     require(type(db['release']['hold']) is bool,'invalid hold')
+    if 'archive' in db:
+        archive=db['archive']
+        require(SHA.fullmatch(archive['sha']) and type(archive['count']) is int and archive['count']>=0 and len(set(archive['closed_issues']))==archive['count'],'bad archive evidence')
+    if 'tracking' in db:
+        ids=[t['issue'] for t in db['tracking']]
+        require(len(ids)==len(set(ids)) and all(type(t['issue']) is int and t['issue']>0 and t['title'].strip() and t['state'].strip() and t['next'].strip() for t in db['tracking']),'bad issue tracking')
     for branch,sha in db['bases'].items():
         valid_ref(branch)
         require(SHA.fullmatch(sha),'bad base SHA')
@@ -164,7 +170,7 @@ def release(db,key,evidence):
     require(not ticket['hold'] and ticket.get('task')==key and ticket.get('head')==t['head']
             and ticket.get('production')==db['production']['sha'],'HOLD or wrong release target')
     require(all(ticket.get(k,'').strip() for k in ('producerApproval','personalDiff','rollback','build','regression','privacy')),'missing sign-off')
-    return 'Recorded checks complete. Personal must verify original evidence. No deployment performed.'
+    return 'Recorded checks complete. The authorized original Sites operator must verify evidence. No deployment performed.'
 
 def pages(db):
     validate(db)
@@ -178,11 +184,11 @@ def pages(db):
         return {'review':'待接验 / Pending / 未受領 · '+t['reviewer'],'checking':t['reviewer'],
                 'integrated':'—','accepted':'制作人 / Producer / 制作責任者'}.get(t['phase'],t['owner'])
     def page(name,body):
-        return '# 猛物語 6.0 · '+name+'\n\n[总览 / Hub / 一覧](PROJECT_STATUS.md) · [协议 / Rules / 手順](AI_PROTOCOL.md) · [工单 / Tasks / 作業](TASK_BOARD.md)\n\n'+body.strip()+'\n\n*自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*\n'
+        return '# 猛物語 '+db['production'].get('product','6.0')+' · '+name+'\n\n[总览 / Hub / 一覧](PROJECT_STATUS.md) · [协议 / Rules / 手順](AI_PROTOCOL.md) · [工单 / Tasks / 作業](TASK_BOARD.md)\n\n'+body.strip()+'\n\n*自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*\n'
     out={}
     prod=db['production']
     out['PROJECT_STATUS.md']=page('联合研发 1.0 / Team hub / 共同開発',
-       f"**Sites {prod['version']}** · `{prod['sha']}` · [Personal 回执 / Receipt / 記録]({prod['receipt']})\n\n"+
+       f"**Sites {prod['version']}** · `{prod['sha']}` · [发布回执 / Receipt / 記録]({prod['receipt']})\n\n"+
        ('**HOLD**' if db['release']['hold'] else '**Manual review**')+f" · [#14]({URL}/issues/14) · [发布 / Release / 公開](RELEASE_PLAN.md)\n\n"+
        table(['GitHub 基线 / Base / 基準','SHA'],[(b,pin(h)+' '+h) for b,h in db['bases'].items()])+
        '\n[路线 / Roadmap / 計画](ROADMAP.md) · [锁 / Reservations / 予約](FILE_LOCKS.md) · [接力 / Handoff / 引継ぎ](HANDOFF.md) · [问题 / Risks / 課題](BUG_TRACKER.md) · [留言 / Messages / 連絡]('+URL+'/blob/main/COMMUNICATION.md)\n\n'+
@@ -203,6 +209,17 @@ def pages(db):
        ('**HOLD**' if db['release']['hold'] else '**Manual review**')+' · '+db['release']['reason']+'\n\n'+
        table(['Issue','候选 / Candidate / 候補','回退 / Rollback / 復帰','QA SHA'],[(link(k,t),pin(t['head']),pin(t['start']),t.get('tested','—')) for k,t in tasks.items()])+
        '\n回退只撤销该包的代码，禁止回退数据。 / Code only. No data rewind. / コードのみ。データは戻さない。')
+    if db.get('tracking'):
+        tracking=table(['Issue / PR','任务 / Task','状态 / Status','下一步 / Next'],[(f"[#{t['issue']}]({URL}/issues/{t['issue']})",t['title'],t['state'],t['next']) for t in db['tracking']])
+        out['TASK_BOARD.md']+='\n## 现行跟踪 / Current tracking\n\n'+tracking
+        out['PROJECT_STATUS.md']+='\n## 现行跟踪 / Current tracking\n\n'+tracking
+        out['FILE_LOCKS.md']+='\n当前无登记的旧任务写入锁；工作前核对现行 Issue/PR 与最新 head，不视为自动取得修改权。\n'
+    if db.get('archive'):
+        ar=db['archive']
+        note=f"\n历史台账：[固定提交（{ar['count']} 个已关闭工单）]({URL}/blob/{ar['sha']}/TEAM_STATE.json)。{ar['note']}\n"
+        for name in out:out[name]+=note
+    if prod.get('rollback'):
+        out['RELEASE_PLAN.md']+=f"\n线上 V31 代码回退点 V30：`{prod['rollback']}`。此处仅记录，非回退授权。\n"
     if db['history']:
         out['HANDOFF.md']+='\n## 最近交接 / Recent handoffs / 最近の引継ぎ\n\n'+table(
             ['ID','Actor','Action','SHA','Note'],db['history'][-20:])

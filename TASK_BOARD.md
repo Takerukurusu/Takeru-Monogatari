@@ -1,33 +1,20 @@
-# 猛物語 6.0 · 任务 / Tasks / 作業
+# 猛物語 6.2 · 任务 / Tasks / 作業
 
 [总览 / Hub / 一覧](PROJECT_STATUS.md) · [协议 / Rules / 手順](AI_PROTOCOL.md) · [工单 / Tasks / 作業](TASK_BOARD.md)
 
 | Issue | P | 任务 / Task / 作業 | 阶段 / State / 状態 | 开发 / Dev | 下一位 / Next / 次 | SHA |
 |---|---|---|---|---|---|---|
-| [V26-A · #25](https://github.com/Takerukurusu/Takeru-Monogatari/issues/25) | P0 | Lint 清理与 V26 兼容复验 / Lint and motion / 静的検査と動作 | review | Business | 待接验 / Pending / 未受領 · Muse | [`c59a4a906f`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/c59a4a906f04d6d7a7040025dd4d36fa4d28e136) |
-| [V26-B · #26](https://github.com/Takerukurusu/Takeru-Monogatari/issues/26) | P1 | MCP 旧连接器兼容复验 / MCP compatibility / MCP 互換性 | review | Business | 待接验 / Pending / 未受領 · Personal | [`a40fb5bb06`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/a40fb5bb068f72293dbed4ef74c048688763ca44) |
-| [V26-C · #27](https://github.com/Takerukurusu/Takeru-Monogatari/issues/27) | P0 | 备份完整性与并发恢复复验 / Recovery and concurrency / 復元と同時更新 | accepted | Business | 制作人 / Producer / 制作責任者 | [`9bd12f2f48`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/9bd12f2f48eca1dd871968f672ed5323684be292) |
-| [V26-D · #28](https://github.com/Takerukurusu/Takeru-Monogatari/issues/28) | P1 | 车辆照片私有迁移演练复验 / Photo rehearsal / 写真移行演習 | accepted | Business | 制作人 / Producer / 制作責任者 | [`984531503e`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/984531503ebfce009896e4c0ef58c2b570731910) |
-| [V26-E · #29](https://github.com/Takerukurusu/Takeru-Monogatari/issues/29) | P2 | 北岛集章与像素场景复验 / Island playtest / 北島試遊 | accepted | Business | 制作人 / Producer / 制作責任者 | [`5f9056ca08`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/5f9056ca08c1b33dc0f0cbc79d90ffd7516b3f9a) |
-| [F01 · #30](https://github.com/Takerukurusu/Takeru-Monogatari/issues/30) | P0 | 连接器自主登记 / Connector handoff / 連携台帳 | accepted | Business | 制作人 / Producer / 制作責任者 | [`f3ea13be63`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/f3ea13be63048ec9776bd4ebeca483eb84088cc3) |
-| [F02 · #31](https://github.com/Takerukurusu/Takeru-Monogatari/issues/31) | P1 | 增量整合器 / Incremental integration / 差分統合 | accepted | Business | 制作人 / Producer / 制作責任者 | [`5280b35866`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/5280b35866809eef244ba339ed53fec25252e66b) |
-| [F03 · #32](https://github.com/Takerukurusu/Takeru-Monogatari/issues/32) | P1 | 存档灾难演练 / Recovery drills / 復旧演習 | accepted | Business | 制作人 / Producer / 制作責任者 | [`f391e01c13`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/f391e01c13c576660481b926499187279fb5b75f) |
-| [F04 · #33](https://github.com/Takerukurusu/Takeru-Monogatari/issues/33) | P1 | 像素 RPG 只读接入框架 / Read-only pixel gallery / 読取専用ギャラリー | accepted | Business | 制作人 / Producer / 制作責任者 | [`36c5dd4e5a`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/36c5dd4e5a52a820bcf525ebfb3f83b3a24c353d) |
-| [G01 · #34](https://github.com/Takerukurusu/Takeru-Monogatari/issues/34) | P1 | 关联支出未保存提醒 / Unsaved link / 未保存の連携 | accepted | Business | 制作人 / Producer / 制作責任者 | [`851d716c58`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/851d716c58ae0cffc88118108a4148560326ef31) |
-| [G02 · #35](https://github.com/Takerukurusu/Takeru-Monogatari/issues/35) | P1 | 移动编辑框 / Mobile editor / モバイル編集 | accepted | Business | 制作人 / Producer / 制作責任者 | [`9b78bc7610`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/9b78bc761094d46d59f51511df98a66defe07a73) |
-| [G07 · #36](https://github.com/Takerukurusu/Takeru-Monogatari/issues/36) | P1 | 车库列表性能 / Garage lookup / 給油履歴の高速化 | accepted | Business | 制作人 / Producer / 制作責任者 | [`26c3f4896d`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/26c3f4896d4241f41d3b482d0e2644b1cfcfd40a) |
-| [G08 · #37](https://github.com/Takerukurusu/Takeru-Monogatari/issues/37) | P1 | 界面语言一致性 / UI labels / 表示言語 | accepted | Business | 制作人 / Producer / 制作責任者 | [`071c397ee4`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/071c397ee401fb82d1b96ad075742cb85c0bfe1e) |
-| [H01 · #38](https://github.com/Takerukurusu/Takeru-Monogatari/issues/38) | P1 | 补丁基线预检 / Patch preflight / 適用前検査 | accepted | Muse | 制作人 / Producer / 制作責任者 | [`72f0cf5342`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/72f0cf53425c5c594948ea90c3efabbbd6558652) |
-| [H02 · #39](https://github.com/Takerukurusu/Takeru-Monogatari/issues/39) | P1 | 弱网保存 / Save uncertainty / 保存応答 | accepted | Business | 制作人 / Producer / 制作責任者 | [`02e36ebe2c`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/02e36ebe2c5809480521bd39cc9292200e7cb2af) |
-| [H03 · #40](https://github.com/Takerukurusu/Takeru-Monogatari/issues/40) | P1 | 数值核对 / Calculation audit / 数値照合 | accepted | Business | 制作人 / Producer / 制作責任者 | [`2340604e3c`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/2340604e3c269492ea5b1fde8b37a48f5088f421) |
-| [H04 · #41](https://github.com/Takerukurusu/Takeru-Monogatari/issues/41) | P1 | 交互检查 / Interaction audit / 操作検証 | accepted | Business | 制作人 / Producer / 制作責任者 | [`0bef3d7ea9`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/0bef3d7ea9160a9c8b33c50a0866705a29305a58) |
-| [H05 · #42](https://github.com/Takerukurusu/Takeru-Monogatari/issues/42) | P1 | 发布候选 / Release rehearsal / 公開候補 | accepted | Business | 制作人 / Producer / 制作責任者 | [`52ead53f3b`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/52ead53f3b7cb3ceeb3e66063492194b0068f0ef) |
-| [V61-ACH · #68](https://github.com/Takerukurusu/Takeru-Monogatari/issues/68) | P1 | 成就图鉴 / Achievements / 実績図鑑 | review | Business | 待接验 / Pending / 未受領 · Muse | [`ec3cdc6cc4`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/ec3cdc6cc4ec010798d74ea9bd3c3b96ece94a22) |
-| [V61-UI · #69](https://github.com/Takerukurusu/Takeru-Monogatari/issues/69) | P1 | 界面美化 / Visual polish / 画面調整 | review | Business | 待接验 / Pending / 未受領 · Muse | [`ac3dba5f3c`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/ac3dba5f3c408c789d05197cc55cb1bd45ae3f2f) |
-| [V61-NEXT · #70](https://github.com/Takerukurusu/Takeru-Monogatari/issues/70) | P1 | 6.1 整体验收与七项增量 / Integration and seven add-ons / 統合検証と追加機能 | review | Business | 待接验 / Pending / 未受領 · Muse | [`4f7d51d016`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/4f7d51d0168cefd49eb7d98722ae7f00766a7257) |
-| [V61-SAVE · #71](https://github.com/Takerukurusu/Takeru-Monogatari/issues/71) | P1 | 双端并发与撤销验证 / Concurrent saves and undo / 同時保存と取消検証 | review | Business | 待接验 / Pending / 未受領 · Muse | [`d07fea7402`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/d07fea7402b5a70f158eed2d24240219d666cd7b) |
-| [V61-VISUAL · #72](https://github.com/Takerukurusu/Takeru-Monogatari/issues/72) | P1 | 视觉与玩法 / Visual and gameplay / 画面・遊び | review | Business | 待接验 / Pending / 未受領 · Muse | [`ad86a6ee87`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/ad86a6ee87b96d168637c6f6e7bacf870173c21d) |
-| [V61-COMPACT · #73](https://github.com/Takerukurusu/Takeru-Monogatari/issues/73) | P1 | 精简日程与统一候选 / Compact agenda / 予定の整理 | review | Business | 待接验 / Pending / 未受領 · Muse | [`8fc4997c9e`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/8fc4997c9ec45e2e7275f86f03c615fbab7955a5) |
-| [V61-LOAD · #74](https://github.com/Takerukurusu/Takeru-Monogatari/issues/74) | P1 | 依赖与首页 / Dependency audit / 依存関係監査 | review | Business | 待接验 / Pending / 未受領 · Muse | [`9c2047644e`](https://github.com/Takerukurusu/Takeru-Monogatari/commit/9c2047644eff79a21e2e6ed9d09065a6abf3307a) |
 
 *自动生成 / Generated / 自動生成 — TEAM_STATE.json · tools/team.py render*
+
+## 现行跟踪 / Current tracking
+
+| Issue / PR | 任务 / Task | 状态 / Status | 下一步 / Next |
+|---|---|---|---|
+| [#6](https://github.com/Takerukurusu/Takeru-Monogatari/issues/6) | Business 交接 / Independent handoff | HOLD | 交接独立复现与独有分支证据确认，未批准删除。 |
+| [#14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14) | 发布验收 / Release checks | HOLD | V31 已发布；继续真实设备/网关/照片/D1/AS-01/读屏检查，不标全通过。 |
+| [#95](https://github.com/Takerukurusu/Takeru-Monogatari/issues/95) | 仓库维护 / Repository maintenance | open | #92 已并入；源码、资源、文档、旧分支/CI 清理按证据推进。 |
+| [#113](https://github.com/Takerukurusu/Takeru-Monogatari/issues/113) | 6.2 源码对齐 / Candidate | review | Muse QA20 最新 reader 修复 6a44cde；独立合成试验 11/11、原专项20/20，仍待主线合并批准。 |
+| [#115](https://github.com/Takerukurusu/Takeru-Monogatari/issues/115) | 防臃肿规范 / Shared rules | awaiting approval | 仅 AGENTS.md 一处，等待制作人合并确认。 |
+
+历史台账：[固定提交（25 个已关闭工单）](https://github.com/Takerukurusu/Takeru-Monogatari/blob/8abc9559a5470416823227b1baf1c76e0c4f919c/TEAM_STATE.json)。25 个工单均已关闭，原任务状态/验收/历史/分支 pin 不重写，在固定历史提交保留；关闭不等于验收或合并。#26/#35/#37 未验事项转入 #14。
