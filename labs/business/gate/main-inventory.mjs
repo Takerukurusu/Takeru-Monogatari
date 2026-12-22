@@ -18,6 +18,7 @@ try{
   const pin=sum(scripts.map(s=>s+' '+regular(join(dir,s))+'\n').join(''))
   const page=regular(resolve(root,'sites-v23/app/page.tsx'))
   const revisions={
+    'a2ee073e054a6cba4aa2f9f05cdec131c5dbe2dc941d2ad301d73d08ef54685c':'12303ae0',
     '9e132532ac3bbe1353b6de73beb707bff5102212ef777a1511f0ba567f5283a9':'d710a73c',
     'ad1a65ddd2d4670381995a5056d86dd862983d916f92292d8a3b93d6016ad6e1':'d661e0c7'
   }
