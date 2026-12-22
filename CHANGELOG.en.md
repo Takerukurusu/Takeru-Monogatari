@@ -2,6 +2,19 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
+## 6.2 · Sites V31 · 2026-12-22
+
+- Compact navy-and-gold record HUD. Collapsed by default; expand for cover, title, play, pause and stop. Collapsing keeps playback running.
+- Player UI and styles only. The audio controller, storage logic and identity bindings are unchanged. Isolated browser interactions and 9/9 music regression tests passed; TypeScript/build passed; ESLint zero errors and zero warnings.
+- Successfully published on the original Sites project, with V30 retained for rollback. Physical iPhone and screen reader verification remain pending.
+
+## 6.2 · Sites V30 · 2026-12-22
+
+- Ten read-only outlooks, the Night Ride Narita 8-bit remix BGM (off by default, looping), and protection against offline-copy deletion and stale writes.
+- The original Sites V29 was updated by a delta, preserving its existing features, identity, storage bindings and rollback point. Publication succeeded; no live save was read or edited by the release operator.
+- Isolated candidate and final regression gates: 37/37 test files passed. Independent QA17: eight scenarios passed. TypeScript and build passed; ESLint: zero errors, one image warning. Physical iPhone, screen reader and ongoing operation verification are pending.
+- [PR #113](https://github.com/Takerukurusu/Takeru-Monogatari/pull/113) is an unmerged development candidate, not the exact live Sites source. See the [Chinese release record](CHANGELOG.md) and [Team](docs/governance/TEAM.md).
+
 ## 6.1 · Sites V29 · Release note date 2026-12-22
 
 - Module panel and due reminders

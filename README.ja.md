@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**現在の公開版は 6.1（Sites V29）です。V26 と V28 は 6.0 の過去のビルドです。**
+**現在の公開版は 6.2 です。**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<a href="./README.en.md">English</a>　 · 　<strong>◆ 日本語</strong></p>
 
 <p align="center"><strong>今日やったことが、あとで読み返せる冒険になる。</strong></p>
 
-<p align="center"><a href="CHANGELOG.ja.md"><strong>6.1 公開済み</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
+<p align="center"><a href="CHANGELOG.ja.md"><strong>6.2 公開済み</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
 
 自伝的な同名アルバムから生まれた、日々の暮らしを記録する個人用 RPG です。依頼を終えた日も、給油した場所での出来事も、思い出と一緒に振り返れます。
 
@@ -38,6 +38,13 @@
 - **収支と残高**　毎月の収入と支出を確認。車両費は支出に連携でき、口座残高は明細と照合できるよう別に記録します。
 - **履歴と思い出**　変更内容は履歴に、その日の気持ちは回想録に。ウェブと GPT は同じイベント履歴を使います。
 
+## 6.2 で公開した機能
+
+- [x] 今週・成長・家計・ガレージ・年間・セーブ・探索・実績・回想・履歴の10種類の見通し
+- [x] 「夜行成田」8-bit REMIX の BGM。濃紺と金色のレコード HUD、初期状態は無音、手動再生、折りたたみ時もループ継続
+- [x] オフライン副本の削除と古いスナップショットによる上書きの競合対策
+- [x] 6.1 の既存機能とセーブ保護を維持
+
 ## 6.1 で公開した機能
 
 - [x] モジュールパネルと期限リマインダー
@@ -51,7 +58,7 @@
 
 ## バージョンと開発
 
-6.1（V29）を公開しました。GitHub には公開記録、開発資料、独立した実験を収録しています。アーカイブで本番を上書きしないでください。
+既存 Sites で 6.2 を公開しました。GitHub には公開可能なリリース記録、開発資料、独立した実験を収録しています。アーカイブで本番を上書きしないでください。
 
 [過去の記録 · 6.0 · V26](docs/ja/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [製品資料](docs/product) · [実験](labs/README.md)
 
@@ -60,7 +67,7 @@
 <details>
 <summary>開発者向け</summary>
 
-検証は隔離コピーと架空データのみ。Business と Muse が共同で開発・相互検証し、その後 Muse が開発を引き継ぎます。制作者の承認後に Personal が公開します。
+検証は隔離コピーと架空データのみ。拾音（Shiyin）と Muse が共同開発・相互検証します。拾音は既存 Sites の保守と承認された公開を担当し、統合・公開の最終判断は制作者が行います。現行の分担はチーム文書を参照してください。
 
 [引き継ぎ](docs/governance/HANDOVER.md) · [役割分担](docs/governance/TEAM.md) · [検証](docs/governance/QA.md) · [セキュリティ](SECURITY.md) · [クレジット](COPYRIGHT.md) · [作業一覧](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
 

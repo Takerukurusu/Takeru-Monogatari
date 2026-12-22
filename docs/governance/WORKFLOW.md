@@ -19,7 +19,7 @@ Read [AGENTS.md](../../AGENTS.md) on main and record the main SHA used for instr
 | main | Shared guidance, templates, auxiliary labs |
 | coordination/live | Central task ledger and generated dashboards. Keep independent of application branches. |
 | original/* | Immutable handover references |
-| business/*, personal/*, muse/* | Assigned development or test work on independent branches |
+| business/*, personal/*, muse/*, shiyin/* | Assigned development or test work on independent branches |
 | integration/v24-stability | Historical candidate only. Use the assigned baseline for current work. |
 | release/* | Optional batch handoff after approval |
 
@@ -29,14 +29,12 @@ These are naming conventions, not access controls or a list of existing branches
 
 Open a PR against the requested base and link the issue. Identify the exact head SHA. The assigned independent reviewer tests that same revision. If only a commit exists, record the evidence in its QA issue. Check the latest head before posting. Mark results for older commits as superseded and repeat affected checks. Record unavailable reviews as pending.
 
-Business verifies findings, records fixes or reasons for disagreement, and requests a retest. Only the producer approves merges. For a regression, prepare a revert on a separate branch from the affected target. Never rewrite history or restore live data.
+The assigned reviewer verifies findings, records fixes or reasons for disagreement, and requests a retest. Only the producer approves merges. For a regression, prepare a revert on a separate branch from the affected target. Never rewrite history or restore live data.
 
 ## 4. Batch delivery
 
-Use the [QA report](QA.md) and [Personal handoff](../development/WORKSPACE_HANDOVER.md). Include accepted SHA, range, unresolved risks, rollback reference and exclusions. Personal compares the current original project, checks the delta in isolation and waits for explicit release approval. No GitHub event authorizes a deployment.
+Use the [QA report](QA.md) and [Personal handoff](../development/WORKSPACE_HANDOVER.md). Include accepted SHA, range, unresolved risks, rollback reference and exclusions. The authorized original Sites release operator (see [Team](TEAM.md)) compares the current project, checks the delta in isolation and waits for explicit release approval. No GitHub event authorizes a deployment.
 
-过渡期由 Business 与 Muse 分工开发、交叉复核。交接以记录和制作人确认为准，不因时间自动生效。制作人分别批准合并与发布，正式站由 Personal 操作。
+现行分工以 [TEAM.md](TEAM.md) 为准。拾音与 Muse 联合开发、交叉验收；合并和正式发布分别由制作人批准。发布回执、公开文档和独立验收的状态分开记录。
 
-Business and Muse cross-review during transition. Handover requires confirmation. The producer approves merging and publishing separately. Personal operates the live site.
-
-移管中は Business と Muse が分担し、相互に確認します。移管には確認が必要です。マージと公開は個別に承認し、本番公開は Personal が担当します。
+See [TEAM.md](TEAM.md) for the current roles. Merge and original Sites publication require separate producer approval. / 現行の分担は [TEAM.md](TEAM.md) を参照。統合と公開は個別に承認します。

@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**The current release is 6.1 on Sites V29. V26 and V28 are earlier builds of 6.0.**
+**The current release is 6.2.**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<strong>◆ English</strong>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>Turn the things you do today into a story you can revisit.</strong></p>
 
-<p align="center"><a href="CHANGELOG.en.md"><strong>6.1 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
+<p align="center"><a href="CHANGELOG.en.md"><strong>6.2 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
 
 Takeru Monogatari began as an autobiographical album. In this personal life RPG, a finished quest, a fuel stop and a journal entry each leave a record you can find later.
 
@@ -38,6 +38,13 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 - **Cash flow and balances**　Review monthly income and spending. Linked vehicle costs enter cash flow. Record account balances separately to reconcile them with your statements.
 - **History and memories**　History tracks edits. The memoir captures what the day felt like. The web interface and GPT share an event history.
 
+## Shipped in 6.2
+
+- [x] Ten read-only outlooks: week, growth, finance, garage, year, saves, exploration, achievements, memoir and history
+- [x] Night Ride Narita (夜行成田) 8-bit remix BGM with a navy-and-gold record HUD; silent by default, manually started, keeps looping when collapsed
+- [x] Offline-copy removal and stale snapshot write protection
+- [x] Original 6.1 features and save safeguards retained
+
 ## Shipped in 6.1
 
 - [x] Module panel and due reminders
@@ -51,7 +58,7 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 
 ## Versions and development
 
-6.1 (V29) is live. GitHub contains release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
+6.2 is live on the original Sites project. GitHub contains public-safe release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
 
 [Archive · 6.0 · V26](docs/en/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
 
@@ -60,7 +67,7 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 <details>
 <summary>Contributor guide</summary>
 
-Use fictional data in isolated copies. Business and Muse develop and cross-review changes. Muse will take over development. Personal publishes with producer approval.
+Use fictional data in isolated copies. Shiyin (拾音) and Muse co-develop and cross-review. Shiyin maintains the original Sites project and performs approved releases. The producer retains final merge and release approval. See the Team document.
 
 [Handover](docs/governance/HANDOVER.md) · [Team](docs/governance/TEAM.md) · [QA](docs/governance/QA.md) · [Security](SECURITY.md) · [Credits](COPYRIGHT.md) · [Task board](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
 
