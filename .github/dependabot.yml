@@ -1,9 +1,14 @@
 # Dependabot (Issue #95): weekly, grouped, low-noise updates.
 # Dependabot only opens pull requests; merging stays a producer decision
 # and every PR still has to pass CI. No auto-merge is configured here.
+#
+# Major-version updates are ignored at the source (2026-12-22): framework
+# majors (eslint, zod, typescript, raw-body, ...) must be scheduled as
+# their own migration, not mixed into a release. Remove an ignore entry
+# when a major migration is deliberately started.
 version: 2
 updates:
-  # Keeps the CI actions themselves current.
+  # Keeps the CI actions themselves current (minor/patch only).
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -15,9 +20,12 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
-  # App dependencies. sites-v23/ is not on main yet (Issue #95, P1-1);
-  # this entry starts producing PRs once the unified candidate lands.
+  # App dependencies. sites-v23/ is on main since PR #97 (2026-12-22).
   # If the directory is renamed (app/ or web/), update this path in the
   # same change.
   - package-ecosystem: npm
@@ -31,3 +39,6 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
