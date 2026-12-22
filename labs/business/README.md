@@ -1,10 +1,10 @@
 # Business QA · index · 2026-12-22 JST
 
-Latest / 最新 / 最新: [QA25](QA25.md) · 53 visible branches through 2026-12-22T15:06:27Z (Dec 23 JST).
+Latest / 最新 / 最新: [QA26](QA26.md) · 53 visible branches through 2026-12-22T15:12:35Z (Dec 23 JST).
 
-- #123 draft `6f210b3197e11ac56dd727b1e7a6970e35be116c` supersedes #121 readiness; 13/13 before and 72 anchors, not applied. Author reports V2/reader/UI isolated fixes; Muse and device checks pending.
-- B03/B10 versioned cache transition model: 7/7 including four negative controls; incomplete install/rollback evicts prior working reader, 503. Review safe transition before release.
-- [QA24](QA24.md) mixed wiring recovery and [QA23](QA23.md) MCP owner-gate remain reference; branch retirement [handover evidence](branch-retention-20261222.md).
+- Muse #123 cross-review reports 39/39 isolated applied gate; draft still before, no merge/release approval.
+- Metadata-only full-tree application contract 6/6: exact predicted #123 applied root `c814a77613eb50716b940f49a33c042ce8aea2c7` (not a commit); independently confirmed by Git mktree.
+- [QA25](QA25.md) cache transition 7/7 including four negative controls, pending safe transition; retain candidate matrix and phone checklist. [QA24](QA24.md) mixed wiring and [QA23](QA23.md) owner-gate remain references; [handover evidence](branch-retention-20261222.md).
 
 
 ---
