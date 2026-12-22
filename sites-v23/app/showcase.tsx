@@ -1,15 +1,17 @@
 "use client"
 import {Sprites,Workshop} from "./Street"
 import {Emblem} from "./Emblem"
-import {useEffect,useState} from "react"
+import {useState,useSyncExternalStore} from "react"
 import {Camera,Lock,Shield,MonitorPlay,ChevronLeft,Check,Sun,Medal,BookMarked,Gauge,Bike} from "lucide-react"
 import {Scene} from "./widgets"
 import {hash} from "./data"
 const tag="mou-private-demo"
+let lastJp=false
+function gateSnapshot(){try{const mode=localStorage.getItem(tag)||"play";lastJp=document.documentElement.lang==="ja";return mode+"|"+(lastJp?1:0)}catch{return "play|"+(lastJp?1:0)}}
+function subscribeGate(notify:()=>void){window.addEventListener("storage",notify);window.addEventListener("pageshow",notify);window.addEventListener("mou-demo",notify);return()=>{window.removeEventListener("storage",notify);window.removeEventListener("pageshow",notify);window.removeEventListener("mou-demo",notify)}}
 export function Gate({children}:{children:React.ReactNode}){
- const [mode,M]=useState(""),[jp,J]=useState(false)
- function sync(){try{M(localStorage.getItem(tag)||"play");J(document.documentElement.lang==="ja")}catch{M("play")}}
- useEffect(()=>{sync();window.addEventListener("storage",sync);window.addEventListener("pageshow",sync);window.addEventListener("mou-demo",sync);return()=>{window.removeEventListener("storage",sync);window.removeEventListener("pageshow",sync);window.removeEventListener("mou-demo",sync)}},[])
+ const snap=useSyncExternalStore(subscribeGate,gateSnapshot,()=>"")
+ const mode=snap?snap.slice(0,-2):"",jp=snap.endsWith("|1")
  if(!mode)return <div className="splash"><img src="/takeru-title.webp" width="226" alt="猛物語"/></div>
  return mode==="play"?children:<Tour pass={mode} jp={jp}/>
 }

@@ -5,12 +5,14 @@ import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school,effective} fr
 import {L,dateJ,jp,n} from "./language"
 const key="mou-offline-1"
 export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventRow[])=>void,refresh:()=>void,ja:boolean}){
- const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<{op:string,source:any,label:string,rev:number}|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
+ const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<{op:string,source:unknown,label:string,rev:number}|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(()=>{try{return JSON.parse(localStorage.getItem(key)||"null")?.when||""}catch{return ""}}),[version,V]=useState(""),[status,H]=useState(0)
  const file=useRef<HTMLInputElement>(null)
  const rev=log.length,last=lastAward(log)
- useEffect(()=>{let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();let b=await r.json() as typeof days;if(live){B(b);H(1)}}).catch(()=>H(-1))
- try{Z(JSON.parse(localStorage.getItem(key)||"null")?.when||"")}catch{}return()=>{live=false}},[rev])
- const ask=(op:string,source:any,label:string)=>{N("");P({op,source,label,rev})}
+ const [cachedRev,setCachedRev]=useState(rev)
+ if(cachedRev!==rev){setCachedRev(rev);try{Z(JSON.parse(localStorage.getItem(key)||"null")?.when||"")}catch{}}
+ useEffect(()=>{let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b=await r.json() as typeof days;if(live){B(b);H(1)}}).catch(()=>H(-1))
+ return()=>{live=false}},[rev])
+ const ask=(op:string,source:unknown,label:string)=>{N("");P({op,source,label,rev})}
  async function confirm(){
  if(!pending||working)return
  W(true)
