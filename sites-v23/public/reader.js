@@ -5,17 +5,19 @@ if(!localStorage.getItem(key))cleared()
 window.addEventListener("storage",e=>{if(e.key!==key)return;if(!e.newValue)cleared();else if(gone){gone=false;out.textContent="";form.hidden=false}})
 form.onsubmit=async e=>{
  e.preventDefault()
- const g=gen,snapshot=localStorage.getItem(key)
+ const g=++gen,snapshot=localStorage.getItem(key)
  try{
   const {salt,iv,data}=JSON.parse(snapshot)
   const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p.value),"PBKDF2",false,["deriveKey"])
   const secret=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:new Uint8Array(salt),iterations:600000},k,{name:"AES-GCM",length:256},false,["decrypt"])
+  if(g!==gen)return
   const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(iv)},secret,new Uint8Array(data))
-  if(g!==gen||localStorage.getItem(key)!==snapshot){if(localStorage.getItem(key)===snapshot){out.textContent="";gone=false;form.hidden=false}else cleared();return}
+  if(g!==gen)return
+  if(localStorage.getItem(key)!==snapshot){if(localStorage.getItem(key)){out.textContent="";gone=false;form.hidden=false}else cleared();return}
   const a=JSON.parse(new TextDecoder().decode(raw))
   out.textContent=a.when+" · Lv."+a.lv+" · "+a.exp+" EXP"
   for(const line of [["V161S",a.km+" / "+a.due+" km"],...a.rows]){const b=document.createElement("article");b.textContent=line.filter(Boolean).join("\n");out.append(b)}
   form.hidden=true
- }catch{if(g===gen&&localStorage.getItem(key)===snapshot)out.textContent="无法解锁 / 解除できません"}finally{p.value=""}
+ }catch{if(g===gen&&localStorage.getItem(key)===snapshot)out.textContent="无法解锁 / 解除できません"}finally{if(g===gen)p.value=""}
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)return;gen++;p.value="";out.textContent="";if(localStorage.getItem(key)){gone=false;form.hidden=false}else cleared()})
