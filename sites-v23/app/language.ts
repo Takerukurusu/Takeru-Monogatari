@@ -5,7 +5,6 @@ const rows=new Map(seed.map((t,i)=>[t.id,jaRows[i]]))
 export function jp(t:Task,k:"title"|"note"|"next"){
  const v=t[k]||""
  if(!v)return ""
- if(t.id==="s15"&&k==="note"&&v==="2026-12-19 确认 12 月 18 日已完成阶段大考。B 级奖励 80 EXP 已结算，累计 16,800 → 16,880 EXP。")return "12月18日の試験を19日に確認。Bランクの80 EXPは精算済み。16,800 → 16,880 EXP。"
  const tr=t[k==="title"?"jTitle":k==="next"?"jNext":"jNote"]
  if(tr)return tr
  if(t.id==="r2-0"&&k==="note")return v

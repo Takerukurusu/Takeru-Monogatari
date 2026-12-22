@@ -25,7 +25,7 @@ test("counts, chapters, months, span and milestone", () => {
   assert.equal(v.written, 3)
   assert.equal(v.fromQuests, 2)
   assert.equal(v.photos, 2)
-  assert.deepEqual(v.chapters, [1, 1, 2, 1])
+  assert.deepEqual(v.chapters, [2, 0, 1, 2])
   assert.equal(v.monthsCovered, 4)
   assert.equal(v.busiestMonth, "2026-11")
   assert.equal(v.busiestMonthCount, 2)
@@ -87,27 +87,25 @@ test("adapter mirrors the Memoir timeline and emits days/flags only", () => {
   assert.equal(memoirData(all, []), undefined)
   const d = memoirData(all, log)
   // m1 written+photo; q1 dated by first completion (Tokyo day), not
-  // its recorded date; archived/invalid/open/recurring rows excluded;
-  // both built-in marks added since no matching entry exists.
+  // its recorded date; archived/invalid/open/recurring rows excluded.
+  // Synthetic public history must not inject private or unrecorded marks.
   assert.deepEqual(
     [...d.events].sort((a, b) => a.day.localeCompare(b.day)),
     [
-      { day: "2026-09-02", written: false, photo: false },
       { day: "2026-11-05", written: true, photo: true },
-      { day: "2026-12-19", written: false, photo: false },
       { day: "2027-01-20", written: false, photo: false },
     ],
   )
   assert.ok(!JSON.stringify(d).includes("secret"))
   assert.ok(!JSON.stringify(d).includes("media-1"))
-  // A matching hand-written entry suppresses its built-in mark.
+  // An explicit hand-written entry adds its day once without hidden seed history.
   const withMark = memoirData(
-    [...all, task({ id: "m9", section: 15, date: "2026-09-02", title: "购入 V125S" })],
+    [...all, task({ id: "m9", section: 15, date: "2035-04-03", title: "示例记录" })],
     log,
   )
-  assert.equal(withMark.events.filter((e) => e.day === "2026-09-02").length, 1)
+  assert.equal(withMark.events.filter((e) => e.day === "2035-04-03").length, 1)
   assert.equal(
-    withMark.events.find((e) => e.day === "2026-09-02").written,
+    withMark.events.find((e) => e.day === "2035-04-03").written,
     true,
   )
 })

@@ -15,7 +15,7 @@ const data=source("data.ts"),page=source("page.tsx"),store=source("store.ts")
 const extract=(s,a,b)=>{const start=s.indexOf(a),end=s.indexOf(b,start+1);assert(start>=0&&end>start);return s.slice(start,end)}
 // Extract just the restore algorithm and general helper functions from the pinned
 // source. Replace the personal seed and initial XP with synthetic empty fixtures.
-const restoreSnippet=extract(data,"export function restore(","export function lastAward(").replace(/let exp=\d+/,"let exp=0")
+const restoreSnippet=extract(data,"export function restore(","export function lastAward(").replace(/let exp=(?:\d+|PUBLIC_FIXTURE_XP)/,"let exp=0")
 const effectiveSnippet=extract(data,"export function effective(","export function school(")
 const recurringSnippet=extract(data,"export function recurring(","export function restore(")
 const weekStartSnippet=extract(data,'export const weekStart=','export function effective(')

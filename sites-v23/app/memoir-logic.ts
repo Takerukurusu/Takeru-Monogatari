@@ -50,7 +50,7 @@ const dayNum = (d: string) => {
 }
 // Same boundaries as collection.tsx Memoir's chapter().
 const chapterOf = (day: string) =>
-  day < "2026-06-29" ? 0 : day < "2026-10-29" ? 1 : day < "2026-12-19" ? 2 : 3
+  Math.floor((Number(day.slice(5,7))-1)/3)
 
 export function memoirOutlook(
   input: MemoirInput,

@@ -139,7 +139,7 @@ test("page wiring: real-data only, on assets page, amounts collapsed", () => {
   const page = readFileSync(new URL("../sites-v23/app/page.tsx", import.meta.url), "utf8")
   assert.ok(page.includes('import {FinanceOutlook} from "./finance-outlook"'))
   assert.ok(page.includes("ready?financeData(all,log):undefined"))
-  assert.ok(page.includes("<FinanceOutlook ja={ja} today={today} data={finance}/>"))
+  assert.ok(page.includes("<FinanceOutlook ja={ja} today={today} data={finance} reveal={reveal} budget={monthBudget?.cost}"))
   const comp = readFileSync(new URL("../sites-v23/app/finance-outlook.tsx", import.meta.url), "utf8")
   assert.ok(comp.includes("if (!data) return null"))
   assert.ok(comp.includes("useState(false)"))

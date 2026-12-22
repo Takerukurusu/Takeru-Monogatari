@@ -13,17 +13,21 @@ export function GarageOutlook({
   data,
   today,
   ja = false,
+  reveal = false,
+  onReveal,
 }: {
   data?: GarageInput
   today: string
   ja?: boolean
+  reveal?: boolean
+  onReveal?: (value:boolean)=>void
 }) {
   const [open, setOpen] = useState(false)
   if (!data) return null
   const v = garageOutlook(data, today)
   if (!v) return null
   const t = (c: string, j: string) => (ja ? j : c)
-  const num = (a: number) => a.toLocaleString("en-US")
+  const num = (a: number) => reveal ? a.toLocaleString("en-US") : "•••"
   const yen = (a: number) => "¥" + num(a)
   const oilLine =
     v.oilRemainKm > 0
@@ -46,9 +50,10 @@ export function GarageOutlook({
         aria-expanded={false}
         onClick={() => setOpen(true)}
       >
-        {summary}
+        {reveal ? summary : t("车库展望 · "+(v.maintAlerts>0?"有保养提醒":"暂无保养提醒")+" · 摘要已隐藏","ガレージ見通し · "+(v.maintAlerts>0?"整備通知あり":"整備通知なし")+" · 概要非表示")}
       </button>
     )
+  if(!reveal)return <section aria-label={t("车库展望","ガレージ見通し")}><p>{v.maintAlerts>0?t("有保养提醒","整備通知あり"):t("暂无保养提醒","整備通知なし")}</p>{onReveal&&<button type="button" className="add" onClick={()=>onReveal(true)}>{t("显示摘要（统一隐私开关）","概要を表示（共通プライバシー切替）")}</button>}<button type="button" className="add" onClick={()=>setOpen(false)}>{t("关闭","閉じる")}</button></section>
   return (
     <section aria-label={t("车库展望", "ガレージ見通し")}>
       <h3>

@@ -56,8 +56,8 @@ export function seriesProgress(t: Task): SeriesProgress | null {
 // or completion; the description is the hint the hall has always shown,
 // the name stays masked until unlocked.
 export const BADGES = [
-  { id: "s5", name: "同行者", jName: "旅の仲間", desc: "肉肉抵达成田", jDesc: "肉肉の成田到着" },
-  { id: "s6", name: "光之据点", jName: "光の拠点", desc: "NURO 光正式开通", jDesc: "NURO 光の開通" },
+  { id: "s5", name: "同行者", jName: "旅の仲間", desc: "示例委托完成", jDesc: "架空の依頼完了" },
+  { id: "s6", name: "光之据点", jName: "光の拠点", desc: "示例进度完成", jDesc: "架空の進捗完了" },
   { id: "s13", name: "新学程", jName: "新たな学び", desc: "升学准备完成", jDesc: "進学準備完了" },
 ] as const
 

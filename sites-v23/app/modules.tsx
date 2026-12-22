@@ -10,12 +10,18 @@ export type { ModuleData }
 export function ModulePanel({
   data,
   ja = false,
+  reveal = false,
+  onReveal,
 }: {
   data?: ModuleData
   ja?: boolean
+  reveal?: boolean
+  onReveal?: (value: boolean) => void
 }) {
   const [open, setOpen] = useState(false)
-  const [privacy, setPrivacy] = useState(false)
+  const [localReveal, LocalReveal] = useState(false)
+  const privacy = !(onReveal ? reveal : localReveal)
+  const setPrivacy = (value:boolean) => { if(onReveal)onReveal(!value);else LocalReveal(!value) }
   if (!data) return null
   const t = (c: string, j: string) => (ja ? j : c)
   const v = panelView(data, new Date())
@@ -98,7 +104,7 @@ export function ModulePanel({
         aria-pressed={privacy}
         onClick={() => setPrivacy(!privacy)}
       >
-        {t("隐私模式", "プライバシーモード")}
+        {t("摘要隐私", "概要プライバシー")}
         {privacy ? t(" 开", " オン") : t(" 关", " オフ")}
       </button>
       <div>{maintenance}</div>

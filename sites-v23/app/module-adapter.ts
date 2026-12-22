@@ -413,10 +413,7 @@ export function memoirData(
     written: t.section === 15,
     photo: t.section === 15 && !!t.next,
   }))
-  const marks: [string, string][] = [
-    ["2026-09-02", "购入 V125S"],
-    ["2026-12-19", "猛物語 6.0 上线"],
-  ]
+  const marks: [string,string][] = []
   for (const [day, title] of marks)
     if (!entries.some((t) => t.date === day && t.title === title))
       events.push({ day, written: false, photo: false })

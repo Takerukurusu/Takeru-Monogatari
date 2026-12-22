@@ -5,7 +5,7 @@ import { resolve, sep } from "node:path"
 const root=realpathSync(".")
 const allowed=new Set(["data.ts","store.ts","page.tsx","life.tsx","modules.tsx","weekly-review.tsx","garage-outlook.tsx","finance-outlook.tsx","vault.tsx"].map(x=>"sites-v23/app/"+x).concat(["tools/test_panel_wire.mjs","tools/test_v62_weekly_review.mjs","tools/test_v62_finance_outlook.mjs","tools/test_v62_garage_outlook.mjs"]))
 const checks=[
-  ["packages/v63-practical/wiring.json","82ffc8eaede95a20ba4db2df750feaed919e8b1a"],
+  ["packages/v63-practical/wiring.json","15b1196ab7aebf6d11d7b87b1b3eabbf20fdb394"],
   ["sites-v23/app/practical-logic.ts","8fc52f580283b2f118856ea1ba45913d2eb8e41b"],
   ["sites-v23/app/prerequisite-picker.ts","4866ffc96752dd7967607840f99677dc40dfed49"],
 ]
