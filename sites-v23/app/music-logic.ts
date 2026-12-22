@@ -35,16 +35,156 @@ export function serializeMusicPref(pref: MusicPref): string {
 
 export type MusicState = "off" | "loading" | "playing" | "paused" | "error"
 
-// Button tap: off/paused/error -> start (or resume); playing -> pause.
+// Button tap: off/paused/error -> start (or resume); playing or
+// still loading -> pause/cancel the pending attempt.
 export function nextMusicState(state: MusicState): MusicState {
-  return state === "playing" ? "paused" : "loading"
+  return state === "playing" || state === "loading" ? "paused" : "loading"
 }
 
-// What localStorage should remember: only a deliberate playing
-// choice counts as on; pause/close/error all remember off so the
-// next visit starts silent until tapped again.
+// What localStorage should remember: only actually playing counts
+// as on; loading/pause/close/error all remember off so the next
+// visit starts silent until tapped again, and a load that finishes
+// after close can never rewrite the choice back to on.
 export function prefForState(state: MusicState): MusicPref {
-  return { on: state === "playing" || state === "loading" }
+  return { on: state === "playing" }
+}
+
+export type MusicAudioHandle = {
+  url: string
+  play: () => Promise<void>
+  pause: () => void
+}
+
+export type MusicControllerDeps = {
+  loadAudio: () => Promise<MusicAudioHandle>
+  loadCover: () => Promise<string>
+  revoke: (url: string) => void
+  remember: (on: boolean) => void
+  onChange?: (state: MusicState, cover: string) => void
+}
+
+// Race-safe playback controller (Business #86 retest): every start
+// attempt carries a generation token. Close, cancel-while-loading
+// and dispose (unmount) bump the generation, so a load or play()
+// that resolves afterwards is stale: it must not start playback,
+// must not rewrite the remembered preference, and its object URLs
+// are revoked on arrival. Close/dispose also release any already
+// loaded audio and cover URLs; the next play refetches them.
+export class MusicController {
+  state: MusicState = "off"
+  cover = ""
+  private audio: MusicAudioHandle | null = null
+  private generation = 0
+  private disposed = false
+  private deps: MusicControllerDeps
+
+  constructor(deps: MusicControllerDeps) {
+    this.deps = deps
+  }
+
+  // React StrictMode remounts effects in dev: allow reuse after a
+  // cleanup dispose. A no-op in production's single mount.
+  revive() {
+    this.disposed = false
+  }
+
+  private emit() {
+    if (!this.disposed) this.deps.onChange?.(this.state, this.cover)
+  }
+
+  private setState(next: MusicState) {
+    this.state = next
+    this.emit()
+  }
+
+  private releaseLoaded() {
+    if (this.audio) {
+      this.audio.pause()
+      this.deps.revoke(this.audio.url)
+      this.audio = null
+    }
+    if (this.cover) {
+      this.deps.revoke(this.cover)
+      this.cover = ""
+    }
+  }
+
+  async toggle(): Promise<MusicState> {
+    if (this.disposed) return this.state
+    if (this.state === "playing") {
+      this.audio?.pause()
+      this.setState("paused")
+      this.deps.remember(false)
+      return this.state
+    }
+    if (this.state === "loading") {
+      // Second tap cancels the pending attempt; its late arrival
+      // is stale and gets revoked instead of playing.
+      this.generation++
+      this.setState("paused")
+      this.deps.remember(false)
+      return this.state
+    }
+    const attempt = ++this.generation
+    const current = () => !this.disposed && attempt === this.generation
+    this.setState("loading")
+    if (!this.cover) {
+      this.deps
+        .loadCover()
+        .then((url) => {
+          if (!current()) {
+            this.deps.revoke(url)
+            return
+          }
+          this.cover = url
+          this.emit()
+        })
+        .catch(() => {})
+    }
+    try {
+      if (!this.audio) {
+        const handle = await this.deps.loadAudio()
+        if (!current()) {
+          handle.pause()
+          this.deps.revoke(handle.url)
+          return this.state
+        }
+        this.audio = handle
+      }
+      await this.audio.play()
+      if (!current()) {
+        // Closed/cancelled/unmounted while play() was pending:
+        // stay silent, keep the remembered choice as the user
+        // last set it, and release if fully closed/disposed.
+        this.audio?.pause()
+        if (this.state === "off" || this.disposed) this.releaseLoaded()
+        return this.state
+      }
+      this.setState("playing")
+      this.deps.remember(true)
+    } catch {
+      if (!current()) return this.state
+      this.setState("error")
+      this.deps.remember(false)
+    }
+    return this.state
+  }
+
+  close() {
+    this.generation++
+    this.releaseLoaded()
+    this.setState("off")
+    this.deps.remember(false)
+  }
+
+  dispose() {
+    this.generation++
+    this.releaseLoaded()
+    this.state = "off"
+    this.disposed = true
+    // No remember() here: unmount must not rewrite the choice,
+    // and a stale load arriving later finds disposed and revokes.
+  }
 }
 
 // Decode base64 text (possibly wrapped in newlines) into bytes.

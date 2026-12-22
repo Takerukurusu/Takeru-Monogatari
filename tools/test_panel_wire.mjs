@@ -46,7 +46,8 @@ test("page.tsx wires the panel with real data only, memoized, language-aware", (
     "utf8",
   )
   assert.match(page, /import \{ModulePanel\} from "\.\/modules"/)
-  assert.match(page, /import \{moduleData,latestBackupDay\} from "\.\/module-adapter"/)
+  // 6.2 outlooks extend this import; moduleData/latestBackupDay must stay first.
+  assert.match(page, /import \{moduleData,latestBackupDay(?:,[^}]*)?\} from "\.\/module-adapter"/)
   // Only after a successful real load (ready), recomputed when records change.
   assert.match(
     page,
@@ -55,9 +56,10 @@ test("page.tsx wires the panel with real data only, memoized, language-aware", (
   assert.match(page, /<ModulePanel ja=\{ja\} data=\{panelData\}\/>/)
   // Exactly one render site, at the top of the quests view.
   assert.equal(page.split("<ModulePanel").length - 1, 1)
+  // 6.2 weekly review sits between the panel and the calendar; panel stays first.
   assert.match(
     page,
-    /function quests\(\)\{return <><ModulePanel ja=\{ja\} data=\{panelData\}\/><Calendar/,
+    /function quests\(\)\{return <><ModulePanel ja=\{ja\} data=\{panelData\}\/><WeeklyReview [^>]*\/><Calendar/,
   )
 })
 

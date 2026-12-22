@@ -33,10 +33,12 @@ test("toggle transitions and remembered pref", () => {
   assert.equal(nextMusicState("paused"), "loading")
   assert.equal(nextMusicState("error"), "loading")
   assert.equal(nextMusicState("playing"), "paused")
+  assert.equal(nextMusicState("loading"), "paused")
   assert.deepEqual(prefForState("playing"), { on: true })
   assert.deepEqual(prefForState("paused"), { on: false })
   assert.deepEqual(prefForState("off"), { on: false })
   assert.deepEqual(prefForState("error"), { on: false })
+  assert.deepEqual(prefForState("loading"), { on: false })
 })
 
 test("base64 decode accepts wrapped text, rejects garbage", () => {
@@ -77,6 +79,9 @@ test("player wiring: loop, localStorage, cover card, no autoplay", () => {
   assert.match(player, /localStorage\.setItem/)
   assert.match(player, /MUSIC_TITLE/)
   assert.doesNotMatch(player, /autoPlay/)
+  assert.match(player, /MusicController/)
+  assert.match(player, /dispose\(\)/)
+  assert.match(player, /revokeObjectURL/)
   const page = readFileSync("sites-v23/app/page.tsx", "utf8")
   assert.match(page, /import \{MusicPlayer\} from "\.\/music-player"/)
   assert.match(page, /<MusicPlayer ja=\{ja\}\/>/)
@@ -84,4 +89,112 @@ test("player wiring: loop, localStorage, cover card, no autoplay", () => {
   assert.equal(MUSIC_TITLE, "夜行成田 8-BIT REMIX")
   assert.match(MUSIC_AUDIO_SRC, /yoru-narita-8bit/)
   assert.match(MUSIC_COVER_SRC, /yoru-narita-cover/)
+})
+
+// --- Business #86 race retest: deferred invented loads ---
+import { MusicController } from "../sites-v23/app/music-logic.ts"
+
+function deferred() {
+  let resolve, reject
+  const promise = new Promise((res, rej) => { resolve = res; reject = rej })
+  return { promise, resolve, reject }
+}
+function harness() {
+  const audioLoad = deferred(), coverLoad = deferred()
+  const calls = { play: 0, pause: 0, revoked: [], remembered: [], changes: [] }
+  const handle = {
+    url: "blob:audio",
+    play: () => { calls.play++; return Promise.resolve() },
+    pause: () => { calls.pause++ },
+  }
+  const controller = new MusicController({
+    loadAudio: () => audioLoad.promise,
+    loadCover: () => coverLoad.promise,
+    revoke: (url) => calls.revoked.push(url),
+    remember: (on) => calls.remembered.push(on),
+    onChange: (state, cover) => calls.changes.push([state, cover]),
+  })
+  return { controller, audioLoad, coverLoad, calls, handle }
+}
+const tick = () => new Promise((r) => setImmediate(r))
+
+test("#86 close during load: late arrival stays silent, pref stays off, URLs revoked", async () => {
+  const { controller, audioLoad, coverLoad, calls, handle } = harness()
+  const pending = controller.toggle()
+  assert.equal(controller.state, "loading")
+  controller.close()
+  assert.equal(controller.state, "off")
+  audioLoad.resolve(handle); coverLoad.resolve("blob:cover")
+  await pending; await tick()
+  assert.equal(calls.play, 0)
+  assert.deepEqual(calls.revoked.sort(), ["blob:audio", "blob:cover"])
+  assert.deepEqual(calls.remembered, [false])
+  assert.equal(controller.state, "off")
+  assert.equal(controller.cover, "")
+})
+
+test("#86 unmount during load: no residue, no pref rewrite, no late onChange", async () => {
+  const { controller, audioLoad, coverLoad, calls, handle } = harness()
+  const pending = controller.toggle()
+  controller.dispose()
+  const changesAtDispose = calls.changes.length
+  audioLoad.resolve(handle); coverLoad.resolve("blob:cover")
+  await pending; await tick()
+  assert.equal(calls.play, 0)
+  assert.deepEqual(calls.revoked.sort(), ["blob:audio", "blob:cover"])
+  assert.deepEqual(calls.remembered, [])
+  assert.equal(calls.changes.length, changesAtDispose)
+})
+
+test("#86 close while play() pending: paused again, pref not rewritten on", async () => {
+  const { controller, audioLoad, coverLoad, calls, handle } = harness()
+  const playGate = deferred()
+  handle.play = () => { calls.play++; return playGate.promise }
+  const pending = controller.toggle()
+  audioLoad.resolve(handle); coverLoad.resolve("blob:cover")
+  await tick(); await tick()
+  assert.equal(calls.play, 1)
+  controller.close()
+  playGate.resolve()
+  await pending; await tick()
+  assert.ok(calls.pause >= 1)
+  assert.deepEqual(calls.remembered, [false])
+  assert.equal(controller.state, "off")
+  assert.deepEqual(calls.revoked.sort(), ["blob:audio", "blob:cover"])
+})
+
+test("#86 tap again while loading cancels; stale error cannot overwrite close", async () => {
+  const a = harness()
+  const pendingA = a.controller.toggle()
+  await a.controller.toggle()
+  assert.equal(a.controller.state, "paused")
+  a.audioLoad.resolve(a.handle); a.coverLoad.resolve("blob:cover")
+  await pendingA; await tick()
+  assert.equal(a.calls.play, 0)
+  assert.deepEqual(a.calls.revoked.sort(), ["blob:audio", "blob:cover"])
+  assert.deepEqual(a.calls.remembered, [false])
+
+  const b = harness()
+  const pendingB = b.controller.toggle()
+  b.controller.close()
+  b.audioLoad.reject(new Error("invented failure")); b.coverLoad.resolve("blob:cover")
+  await pendingB; await tick()
+  assert.equal(b.controller.state, "off")
+  assert.deepEqual(b.calls.remembered, [false])
+})
+
+test("normal play/pause/close still works and close releases both URLs", async () => {
+  const { controller, audioLoad, coverLoad, calls, handle } = harness()
+  const pending = controller.toggle()
+  audioLoad.resolve(handle); coverLoad.resolve("blob:cover")
+  await pending; await tick()
+  assert.equal(controller.state, "playing")
+  assert.equal(controller.cover, "blob:cover")
+  assert.deepEqual(calls.remembered, [true])
+  await controller.toggle()
+  assert.equal(controller.state, "paused")
+  controller.close()
+  assert.equal(controller.state, "off")
+  assert.deepEqual(calls.revoked.sort(), ["blob:audio", "blob:cover"])
+  assert.deepEqual(calls.remembered, [true, false, false])
 })

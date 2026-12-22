@@ -26,3 +26,8 @@
 - 全ページ共通表示で、画面遷移しても再生は続く。
 - 音声（96kbps）とジャケット（640px webp）は base64 テキストとして `sites-v23/public/*.b64.txt` に置き、初回再生時に Blob へデコードする。GitHub コネクタが UTF-8 テキストしか push できないため。完全なクローンがあれば実ファイルを public/ に置き、`music-logic.ts` の定数を差し替えればよい。
 - テスト：`node --import ./tools/ts-resolve-hook.mjs --test tools/test_v62_music.mjs`（架空データ、ローカル隔離）。
+
+## 2026-12-22 竞态修复（#86，中文记录）
+
+- 播放控制抽为 `music-logic.ts` 的 `MusicController`（代次令牌）：加载中关闭、再次点按取消、或组件卸载后，迟到的音频/封面加载与 `play()` 完成都视为过期——不播放、不把偏好回写为开启、对象 URL 到达即释放；关闭/卸载同时释放已加载的音频与封面 URL，下次播放重新懒加载。偏好只在真正播放时记为开启。
+- 回归测试在 `tools/test_v62_music.mjs` 用虚构延迟加载复现 #86 三种时序（关闭/卸载/play() 待定）与正常播放，Business 待复验；真机 iPhone 播放/循环/安全区仍待验。

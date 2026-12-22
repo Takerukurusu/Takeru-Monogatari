@@ -6,10 +6,9 @@ import {
   MUSIC_COVER_SRC,
   MUSIC_STORAGE_KEY,
   MUSIC_TITLE,
+  MusicController,
   decodeBase64,
-  nextMusicState,
   parseMusicPref,
-  prefForState,
   serializeMusicPref,
   type MusicState,
 } from "./music-logic"
@@ -34,66 +33,65 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
   const [state, setState] = useState<MusicState>("off")
   const [open, setOpen] = useState(false)
   const [cover, setCover] = useState<string>("")
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const urlRef = useRef<string>("")
+  const controllerRef = useRef<MusicController | null>(null)
   const t = (c: string, j: string) => (ja ? j : c)
+
+  function controller(): MusicController {
+    if (!controllerRef.current) {
+      controllerRef.current = new MusicController({
+        loadAudio: async () => {
+          const url = await loadBlobUrl(MUSIC_AUDIO_SRC, "audio/mpeg")
+          const audio = new Audio(url)
+          audio.loop = true
+          audio.preload = "auto"
+          return {
+            url,
+            play: () => audio.play(),
+            pause: () => audio.pause(),
+          }
+        },
+        loadCover: () => loadBlobUrl(MUSIC_COVER_SRC, "image/webp"),
+        revoke: (url) => URL.revokeObjectURL(url),
+        remember: (on) => {
+          try {
+            localStorage.setItem(
+              MUSIC_STORAGE_KEY,
+              serializeMusicPref({ on }),
+            )
+          } catch {}
+        },
+        onChange: (next, nextCover) => {
+          setState(next)
+          setCover(nextCover)
+        },
+      })
+    }
+    return controllerRef.current
+  }
 
   // Restore the remembered choice as a hint only: if it was on, the
   // card shows ready-to-play, but playback still needs a tap
   // (browser autoplay policy + producer's default-off request).
+  // Cleanup disposes the controller: pending loads are cancelled
+  // and audio/cover object URLs released (Business #86).
   useEffect(() => {
+    controller().revive()
     try {
       if (parseMusicPref(localStorage.getItem(MUSIC_STORAGE_KEY)).on)
         setOpen(true)
     } catch {}
-    return () => {
-      audioRef.current?.pause()
-      if (urlRef.current) URL.revokeObjectURL(urlRef.current)
-    }
+    return () => controllerRef.current?.dispose()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  function remember(next: MusicState) {
-    try {
-      localStorage.setItem(
-        MUSIC_STORAGE_KEY,
-        serializeMusicPref(prefForState(next)),
-      )
-    } catch {}
-  }
-
-  async function toggle() {
-    const next = nextMusicState(state)
+  function toggle() {
     setOpen(true)
-    if (next === "paused") {
-      audioRef.current?.pause()
-      setState("paused")
-      remember("paused")
-      return
-    }
-    setState("loading")
-    try {
-      if (!cover) loadBlobUrl(MUSIC_COVER_SRC, "image/webp").then(setCover).catch(() => {})
-      if (!audioRef.current) {
-        urlRef.current = await loadBlobUrl(MUSIC_AUDIO_SRC, "audio/mpeg")
-        const audio = new Audio(urlRef.current)
-        audio.loop = true
-        audio.preload = "auto"
-        audioRef.current = audio
-      }
-      await audioRef.current.play()
-      setState("playing")
-      remember("playing")
-    } catch {
-      setState("error")
-      remember("error")
-    }
+    void controller().toggle()
   }
 
   function close() {
-    audioRef.current?.pause()
-    setState("off")
+    controller().close()
     setOpen(false)
-    remember("off")
   }
 
   const label =
