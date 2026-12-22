@@ -1,4 +1,13 @@
-# Business QA · 01 · 2026-12-22 JST
+# Business QA · index · 2026-12-22 JST
+
+Latest / 最新 / 最新: [QA23](QA23.md) · main `7ea96ed972bd21b72ee7af1ee63a953ff8f5833b` · #117/#121/#122 checked through 2026-12-22T14:02:59Z.
+
+- 6.3 on main is a preflight candidate: 12/12 target blobs are before-state, 0/12 applied. Keep HOLD.
+- MCP owner-gate synthetic behavior model 5/5; actual gateway header authenticity remains unverified.
+- Prior controls and limitations remain in [QA22](QA22.md); branch retirement evidence is in [branch retention](branch-retention-20261222.md).
+
+---
+
 
 进度 / Progress / 進捗 — #76 → #77 → #79 · checked through 2026-12-21T17:10:29Z (Issue #79). #78 separate scope. Node 24.24.0 · Git 2.56.1.
 
