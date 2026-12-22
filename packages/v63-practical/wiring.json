@@ -1,0 +1,298 @@
+[
+  {
+    "path": "sites-v23/app/data.ts",
+    "before": "ae999444ac9ecd25ee5241495098be0e378220bb",
+    "after": "56586c54e112c85fd1c28f7961fdb992682c0434",
+    "replacements": [
+      [
+        "export type Task=typeof blank",
+        "export type Task=typeof blank & { prerequisiteId?: string }"
+      ]
+    ]
+  },
+  {
+    "path": "sites-v23/app/finance-outlook.tsx",
+    "before": "c6be16a36dabed75a20bd8c7a3c0a3096ec43a32",
+    "after": "4402a6e26a709db37c5be9893e8062e37b8129ce",
+    "replacements": [
+      [
+        "import { financeOutlook, type FinanceInput } from \"./finance-logic\"",
+        "import { financeOutlook, type FinanceInput } from \"./finance-logic\"\nimport { budgetView, privateAmount } from \"./practical-logic\""
+      ],
+      [
+        "  ja = false,\n}: {",
+        "  ja = false,\n  reveal = false,\n  budget,\n  editBudget,\n  budgetConflict = false,\n  blocked = false,\n}: {"
+      ],
+      [
+        "  ja?: boolean\n})",
+        "  ja?: boolean\n  reveal?: boolean\n  budget?: number\n  editBudget?: () => void\n  budgetConflict?: boolean\n  blocked?: boolean\n})"
+      ],
+      [
+        "  const yen = (a: number) =>\n    (a < 0 ? \"-¥\" : \"¥\") + Math.abs(a).toLocaleString(\"en-US\")",
+        "  const yen = (a: number) => privateAmount(reveal,a)\n  const cap = budgetView(budget??0,v.expense,v.projectedExpense)\n  const budgetText = cap ? cap.level===\"over\" ? t(\"已超预算\",\"予算超過\") : cap.level===\"at-limit\" ? t(\"预算已用完\",\"予算到達\") : cap.level===\"near\" ? t(\"接近预算\",\"予算間近\") : t(\"预算内\",\"予算内\") : t(\"预算未设置\",\"予算未設定\")"
+      ],
+      [
+        "{summary}\n      </button>",
+        "{summary}{cap&&\" · \"+budgetText}\n      </button>"
+      ],
+      [
+        "      <p>\n        {t(\n          `已记收入",
+        "      <div className=\"between\"><strong>{t(\"月度预算\",\"月間予算\")} · {budgetText}</strong>{editBudget&&<button type=\"button\" className=\"add\" disabled={blocked} onClick={editBudget}>{t(\"设置\",\"設定\")}</button>}</div>\n      {cap?.forecastOver&&<small>{t(\"按已记支出节奏，月末可能超预算（估算）\",\"記録済み支出ペースでは月末に予算超過の可能性（推定）\")}</small>}\n      {cap&&<p>{reveal ? t(`预算 ${yen(cap.limit)} · 已记支出 ${yen(cap.expense)} · ${cap.remaining<0?\"超出\":\"剩余\"} ${yen(Math.abs(cap.remaining))}`,`予算 ${yen(cap.limit)} · 記録済み支出 ${yen(cap.expense)} · ${cap.remaining<0?\"超過\":\"残り\"} ${yen(Math.abs(cap.remaining))}`):t(\"预算金额已隐藏\",\"予算金額は非表示\")}</p>}\n      {budgetConflict?<p role=\"alert\">{t(\"预算记录冲突，请先核对存档。\",\"予算記録が競合しています。セーブを確認してください。\")}</p>:!cap&&<small>{t(\"可自行设定上限；不会自动扣款或修改余额。\",\"上限を設定できます。自動引落や残高変更はありません。\")}</small>}\n      {reveal ? <>\n      <p>\n        {t(\n          `已记收入"
+      ],
+      [
+        "      <button className=\"add\" aria-expanded={true} onClick={() => setOpen(false)}>",
+        "      </> : <p>{t(\"金额已隐藏，使用资产页的眼睛按钮切换摘要隐私。\",\"金額は非表示。資産画面の目のボタンで切替できます。\")}</p>}\n      <button className=\"add\" aria-expanded={true} onClick={() => setOpen(false)}>"
+      ]
+    ]
+  },
+  {
+    "path": "sites-v23/app/garage-outlook.tsx",
+    "before": "22624bc1c1ffffc2ab23e1c975c2299d0a416828",
+    "after": "58f69149823d813f2e6c4561289630cc0f2e82e8",
+    "replacements": [
+      [
+        "  ja = false,\n}: {",
+        "  ja = false,\n  reveal = false,\n}: {"
+      ],
+      [
+        "  ja?: boolean\n})",
+        "  ja?: boolean\n  reveal?: boolean\n})"
+      ],
+      [
+        "  const num = (a: number) => a.toLocaleString(\"en-US\")",
+        "  const num = (a: number) => reveal ? a.toLocaleString(\"en-US\") : \"•••\""
+      ],
+      [
+        "{summary}\n      </button>",
+        "{reveal ? summary : t(\"车库展望 · \"+(v.maintAlerts>0?\"有保养提醒\":\"暂无保养提醒\")+\" · 摘要已隐藏\",\"ガレージ見通し · \"+(v.maintAlerts>0?\"整備通知あり\":\"整備通知なし\")+\" · 概要非表示\")}\n      </button>"
+      ],
+      [
+        "  reveal = false,\n}: {",
+        "  reveal = false,\n  onReveal,\n}: {"
+      ],
+      [
+        "  reveal?: boolean\n})",
+        "  reveal?: boolean\n  onReveal?: (value:boolean)=>void\n})"
+      ],
+      [
+        "  return (\n    <section aria-label={t(\"车库展望\", \"ガレージ見通し\")}>",
+        "  if(!reveal)return <section aria-label={t(\"车库展望\",\"ガレージ見通し\")}><p>{v.maintAlerts>0?t(\"有保养提醒\",\"整備通知あり\"):t(\"暂无保养提醒\",\"整備通知なし\")}</p>{onReveal&&<button type=\"button\" className=\"add\" onClick={()=>onReveal(true)}>{t(\"显示摘要（统一隐私开关）\",\"概要を表示（共通プライバシー切替）\")}</button>}<button type=\"button\" className=\"add\" onClick={()=>setOpen(false)}>{t(\"关闭\",\"閉じる\")}</button></section>\n  return (\n    <section aria-label={t(\"车库展望\", \"ガレージ見通し\")}>"
+      ]
+    ]
+  },
+  {
+    "path": "sites-v23/app/life.tsx",
+    "before": "4281e85a70aa6f52fcc2be54364dfb6cdd22402a",
+    "after": "9a3bd194856853e7ce029cb7302d76edc9e9e7b0",
+    "replacements": [
+      [
+        "export function Finance({all,today,ja,l,open}:Props){\n const [hide,H]=useState(true),[month,M]=useState(today.slice(0,7))",
+        "export function Finance({all,today,ja,l,open,reveal=false,onReveal}:Props & {reveal?:boolean,onReveal?:(value:boolean)=>void}){\n const [localReveal,LocalReveal]=useState(false),[month,M]=useState(today.slice(0,7))\n const shown=onReveal?reveal:localReveal,hide=!shown,H=(value:boolean)=>{if(onReveal)onReveal(!value);else LocalReveal(!value)}"
+      ],
+      [
+        "aria-label={l(\"切换金额\",\"金額表示\")} onClick={()=>H(!hide)}",
+        "aria-label={l(\"切换摘要隐私\",\"概要のプライバシー切替\")} aria-pressed={shown} onClick={()=>H(!hide)}"
+      ]
+    ]
+  },
+  {
+    "path": "sites-v23/app/modules.tsx",
+    "before": "a3ce609b0b581483f63e236391cb17fd51e068e9",
+    "after": "0e016c0033e29498641f43e383f9bc14768d0461",
+    "replacements": [
+      [
+        "  ja = false,\n}: {\n  data?: ModuleData\n  ja?: boolean\n})",
+        "  ja = false,\n  reveal = false,\n  onReveal,\n}: {\n  data?: ModuleData\n  ja?: boolean\n  reveal?: boolean\n  onReveal?: (value: boolean) => void\n})"
+      ],
+      [
+        "  const [privacy, setPrivacy] = useState(false)",
+        "  const [localReveal, LocalReveal] = useState(false)\n  const privacy = !(onReveal ? reveal : localReveal)\n  const setPrivacy = (value:boolean) => { if(onReveal)onReveal(!value);else LocalReveal(!value) }"
+      ],
+      [
+        "t(\"隐私模式\", \"プライバシーモード\")",
+        "t(\"摘要隐私\", \"概要プライバシー\")"
+      ]
+    ]
+  },
+  {
+    "path": "sites-v23/app/page.tsx",
+    "before": "09571bc1518a3820e89c4bcf21ae0961721c4b4f",
+    "after": "fa39b405551659aa18b54435394cfd1eab174829",
+    "replacements": [
+      [
+        "import {ModulePanel} from \"./modules\"",
+        "import {ModulePanel} from \"./modules\"\nimport {homeFocus,budgetDraft,isBudgetRecord,validBudgetRecord,dependency} from \"./practical-logic\"\nimport {PrerequisitePicker} from \"./prerequisite-picker\""
+      ],
+      [
+        "period:[\"周期\",\"周期\"]",
+        "period:[\"周期\",\"周期\"],prerequisiteId:[\"前置任务\",\"前提クエスト\"]"
+      ],
+      [
+        "const check=audit(log,today),planToday=useMemo(()=>dailyPlan(all,today),[all,today]),priorities=planToday.ids.map(at)",
+        "const check=audit(log,today),planToday=useMemo(()=>dailyPlan(all,today),[all,today])"
+      ],
+      [
+        "const schedule=useMemo(()=>briefing(live,today,planToday.ids),[live,today,planToday])",
+        "const schedule=useMemo(()=>briefing(live,today,planToday.ids),[live,today,planToday])\nconst focus=useMemo(()=>homeFocus(schedule.rows,live,byId),[schedule,live,byId])\nconst priorities=focus.filter(r=>r.bucket<=2).map(r=>r.t)\nconst monthBudget=useMemo(()=>budgetDraft(blank,all,today.slice(0,7)),[all,today])"
+      ],
+      [
+        "const focus=priorities.length?priorities:agenda.length?[agenda[0].t]:[],mission=focus[slide%Math.max(1,focus.length)]",
+        "const focused=focus[slide%Math.max(1,focus.length)],mission=focused?.actionTask"
+      ],
+      [
+        "const [backupDay,BackupDay]=useState<string|null>(null)",
+        "const [backupDay,BackupDay]=useState<string|null>(null)\nuseEffect(()=>{const hide=()=>{if(document.hidden)Z(false)};document.addEventListener(\"visibilitychange\",hide);return()=>document.removeEventListener(\"visibilitychange\",hide)},[])"
+      ],
+      [
+        "className=\"money\" onClick={()=>Z(!reveal)}",
+        "className=\"money\" aria-label={l(\"切换摘要隐私\",\"概要プライバシー切替\")} aria-pressed={reveal} onClick={()=>Z(!reveal)}"
+      ],
+      [
+        "<div className=\"focus\"><button className=\"grow\" onClick={()=>mission?open(mission):go(1)}><div><small>{l(\"逾期\",\"超過\")} {counts[0]} · {l(\"今天\",\"今日\")} {counts[1]} · {priorities.length?l(\"今日行动\",\"今日の目標\"):mission?l(\"自由活动 · 下一日程\",\"自由行動 · 次の予定\"):l(\"自由活动\",\"自由行動\")}　{mission&&(priorities.length?mission.due||mission.date:agenda[0].d).slice(5).replace(\"-\",\".\")}</small><strong>{mission?title(mission):menu[1]}</strong>{study&&mission&&<small>{mission.title}</small>}</div></button>{focus.length>1&&<button aria-label={l(\"切换事项\",\"次の予定\")} onClick={()=>J((slide+1)%focus.length)}>{slide%focus.length+1}/{focus.length}<ChevronRight/></button>}</div>",
+        "<div className=\"focus\"><button className=\"grow\" onClick={()=>mission?open(mission):go(1)}><div><small>{l(\"逾期\",\"超過\")} {counts[0]} · {l(\"今天\",\"今日\")} {counts[1]} · {focused?focused.bucket===0?l(\"逾期事项\",\"超過事項\"):focused.bucket===1?l(\"今日事项\",\"今日の予定\"):focused.bucket===2?l(\"优先事项\",\"優先事項\"):focused.bucket===5?l(\"待处理\",\"要対応\"):l(\"下一日程\",\"次の予定\"):l(\"暂无行动\",\"予定なし\")} {focused?.day&&focused.day.slice(5).replace(\"-\",\".\")}</small><strong>{mission?title(mission):menu[1]}</strong>{focused?.dependency.state===\"waiting\"&&<small>{focused.actionTask.id!==focused.t.id?l(\"目标：\",\"目標：\")+title(focused.t)+l(\"（先处理前置）\",\"（前提を先に対応）\"):l(\"前置任务未完成，请核对详情\",\"前提が未完了・詳細を確認\")}</small>}{focused?.dependency.state===\"review\"&&<small>{l(\"前置关系需核对\",\"前提を要確認\")}</small>}{study&&mission&&<small>{mission.title}</small>}</div></button>{focus.length>1&&<button aria-label={l(\"切换事项\",\"次の予定\")} onClick={()=>J((slide+1)%focus.length)}>{slide%focus.length+1}/{focus.length}<ChevronRight/></button>}</div>"
+      ],
+      [
+        "<ModulePanel ja={ja} data={panelData}/>",
+        "<ModulePanel ja={ja} data={panelData} reveal={reveal} onReveal={Z}/>"
+      ],
+      [
+        "<WeeklyReview ja={ja} today={today} data={weekly}/>",
+        "<WeeklyReview ja={ja} today={today} data={weekly} reveal={reveal}/>"
+      ],
+      [
+        "<Finance {...props}/>",
+        "<Finance {...props} reveal={reveal} onReveal={Z}/>"
+      ],
+      [
+        "<FinanceOutlook ja={ja} today={today} data={finance}/>",
+        "<FinanceOutlook ja={ja} today={today} data={finance} reveal={reveal} budget={monthBudget?.cost} budgetConflict={!monthBudget} editBudget={monthBudget?()=>open(monthBudget):undefined} blocked={busy||uncertain||offline||warn||err===\"conflict\"}/>"
+      ],
+      [
+        "<GarageOutlook ja={ja} today={today} data={garageOutlookData}/>",
+        "<GarageOutlook ja={ja} today={today} data={garageOutlookData} reveal={reveal} onReveal={Z}/>"
+      ],
+      [
+        "set={kind=>change({kind})} label={l(\"类别\",\"種類\")}",
+        "set={kind=>change({kind,...([1,2,7].includes(kind)&&t.prerequisiteId?{prerequisiteId:\"\"}:{})})} label={l(\"类别\",\"種類\")}"
+      ],
+      [
+        "<label className=\"check\"><input type=\"checkbox\" checked={t.priority}",
+        "<PrerequisitePicker key={t.id||\"new\"} task={t} all={all} title={title} l={l} change={prerequisiteId=>change({prerequisiteId})}/><label className=\"check\"><input type=\"checkbox\" checked={t.priority}"
+      ],
+      [
+        " const change=(v:Partial<Task>)=>E(prev=>prev?{...prev,...v}:prev)",
+        " const change=(v:Partial<Task>)=>E(prev=>prev?{...prev,...v}:prev)\n if(isBudgetRecord(t))return validBudgetRecord({...t,cost:0})?<form inert={busy} aria-busy={busy} onSubmit={e=>{e.preventDefault();if(!busy&&!saving.current&&!discard&&!uncertain&&!offline&&!warn&&validBudgetRecord(t))save([t])}}><h3>{l(\"月度预算\",\"月間予算\")} · {t.date.slice(0,7)}</h3><label>{l(\"支出上限\",\"支出上限\")} · ¥<input autoFocus required inputMode=\"numeric\" type=\"number\" min={0} max={99999999} step={1} value={t.cost} onChange={e=>change({cost:Number(e.target.value)})}/></label><small>{l(\"输入 0 清除本月预算。仅计算已记支出，不改余额。\",\"0で今月の予算を解除。記録済み支出のみを計算し、残高は変更しません。\")}</small><button className=\"gold\" disabled={busy||uncertain||offline||warn||err===\"conflict\"||!validBudgetRecord(t)}><Check/>{l(\"保存\",\"保存\")}</button></form>:<p role=\"alert\">{l(\"预算记录需要核对\",\"予算記録を要確認\")}</p>"
+      ],
+      [
+        "min={t.kind>=6?1:0} max={99999999} required value={t.cost}",
+        "min={t.kind>=6?1:0} max={99999999} required autoFocus={!t.id&&t.kind>=6} value={!t.id&&t.kind>=6&&!t.cost?\"\":t.cost}"
+      ],
+      [
+        "required min={t.kind<3?1:0} value={t.km||\"\"}",
+        "required autoFocus={!t.id&&t.kind<=2} min={t.kind<3?1:0} value={t.km||\"\"}"
+      ],
+      [
+        "function row(t:Task){return <div className=\"row\"",
+        "function row(t:Task){const relation=t.prerequisiteId?dependency(t,byId):null;return <div className=\"row\""
+      ],
+      [
+        "t.date,t.due&&t.due+l(\" 截止\",\" 期限\"),t.xp?",
+        "t.date,t.due&&t.due+l(\" 截止\",\" 期限\"),relation?.state===\"waiting\"?l(\"前置未完成\",\"前提未完了\"):relation?.state===\"review\"?l(\"前置需核对\",\"前提を要確認\"):\"\",t.xp?"
+      ],
+      [
+        "<p>{txt(t,\"note\").replaceAll(\"｜\",\" · \")}</p>",
+        "<p>{view===3&&!reveal?\"•••\":txt(t,\"note\").replaceAll(\"｜\",\" · \")}</p>"
+      ],
+      [
+        "{study&&t.note&&t.id!==cash.id&&<small>{t.note}</small>}",
+        "{study&&t.note&&t.id!==cash.id&&(view!==3||reveal)&&<small>{t.note}</small>}"
+      ]
+    ]
+  },
+  {
+    "path": "sites-v23/app/store.ts",
+    "before": "99a4643181e39aa8bfea78090c948163b3102e37",
+    "after": "ea978f953eaf13de6a27e18e9abfac2638588d1e",
+    "replacements": [
+      [
+        "import {env} from \"cloudflare:workers\"",
+        "import {isBudgetRecord,validBudgetRecord} from \"./practical-logic\"\nimport {env} from \"cloudflare:workers\""
+      ],
+      [
+        "priority:z.boolean()})",
+        "priority:z.boolean(),prerequisiteId:z.union([z.literal(\"\"),z.string().regex(/^[a-z0-9-]{1,50}$/)]).optional()})"
+      ],
+      [
+        "function validate(t:Task){",
+        "function validate(t:Task){\n if(t.prerequisiteId&&(t.section!==0||t.prerequisiteId===t.id))throw Error(\"invalid\")\n if(isBudgetRecord(t)&&!validBudgetRecord(t))throw Error(\"invalid\")"
+      ]
+    ]
+  },
+  {
+    "path": "sites-v23/app/weekly-review.tsx",
+    "before": "5a7fcb567e705ccfa4784f5c5629f7a7d64eaefa",
+    "after": "4e90ee98aaf8b8e496c92067bc41115ada8c9794",
+    "replacements": [
+      [
+        "  ja = false,\n}: {",
+        "  ja = false,\n  reveal = false,\n}: {"
+      ],
+      [
+        "  ja?: boolean\n})",
+        "  ja?: boolean\n  reveal?: boolean\n})"
+      ],
+      [
+        "      <div>\n        {t(\n          `本周支出 ¥${v.expense}（${delta}）`,\n          `今週の支出 ¥${v.expense}（${delta}）`,\n        )}\n      </div>",
+        "      <div>{reveal ? t(\n          `本周支出 ¥${v.expense}（${delta}）`,\n          `今週の支出 ¥${v.expense}（${delta}）`,\n        ) : t(\"本周支出 •••（摘要隐私）\",\"今週の支出 •••（概要非表示）\")}</div>"
+      ]
+    ]
+  },
+  {
+    "path": "tools/test_panel_wire.mjs",
+    "before": "eeb5fccfd161e1875ca5f6ca9803d0afd797dd6c",
+    "after": "8b8d5634ca15ebf75622547273e77e4facd89de4",
+    "replacements": [
+      [
+        "assert.match(page, /<ModulePanel ja=\\{ja\\} data=\\{panelData\\}\\/>/)",
+        "assert.match(page, /<ModulePanel ja=\\{ja\\} data=\\{panelData\\} reveal=\\{reveal\\} onReveal=\\{Z\\}\\/>/)"
+      ],
+      [
+        "/function quests\\(\\)\\{return <><ModulePanel ja=\\{ja\\} data=\\{panelData\\}\\/><WeeklyReview [^>]*\\/><Calendar/",
+        "/function quests\\(\\)\\{return <><ModulePanel ja=\\{ja\\} data=\\{panelData\\} reveal=\\{reveal\\} onReveal=\\{Z\\}\\/><WeeklyReview [^>]*reveal=\\{reveal\\}\\/><Calendar/"
+      ]
+    ]
+  },
+  {
+    "path": "tools/test_v62_finance_outlook.mjs",
+    "before": "ad5650ef2c4f694f6883223234ec3703e5857786",
+    "after": "7868df236ea687b59e44091ac36ee09cc9074f4d",
+    "replacements": [
+      [
+        "<FinanceOutlook ja={ja} today={today} data={finance}/>",
+        "<FinanceOutlook ja={ja} today={today} data={finance} reveal={reveal} budget={monthBudget?.cost}"
+      ]
+    ]
+  },
+  {
+    "path": "tools/test_v62_garage_outlook.mjs",
+    "before": "15afda917e21382090101c68384b294d0f68bc83",
+    "after": "af97100fc60eb619f013f74c65ad33957dd8617d",
+    "replacements": [
+      [
+        "/view===6\\?<><GarageOutlook ja=\\{ja\\} today=\\{today\\} data=\\{garageOutlookData\\}\\/><GaragePanel /",
+        "/view===6\\?<><GarageOutlook ja=\\{ja\\} today=\\{today\\} data=\\{garageOutlookData\\} reveal=\\{reveal\\} onReveal=\\{Z\\}\\/><GaragePanel /"
+      ]
+    ]
+  },
+  {
+    "path": "tools/test_v62_weekly_review.mjs",
+    "before": "460dbde0241f87bb27c0c30d233cbba131f10883",
+    "after": "b2af73b2bd3bb556fc239302c2cfc3b32bc3097e",
+    "replacements": [
+      [
+        "<ModulePanel ja={ja} data={panelData}/><WeeklyReview ja={ja} today={today} data={weekly}/>",
+        "<ModulePanel ja={ja} data={panelData} reveal={reveal} onReveal={Z}/><WeeklyReview ja={ja} today={today} data={weekly} reveal={reveal}/>"
+      ]
+    ]
+  }
+]
