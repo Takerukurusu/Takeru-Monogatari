@@ -77,7 +77,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const frame=tick%[6,8,8,4,5,8,6,6][row]
  const k=walking?tick%8:pose===0&&rain?11:pose===0&&tick===12?8:pose===0&&tick>23?9:-1
  const wear=ride||loading?RIDING_OUTFIT:suit
- const hero=wear!==7?dress(wear,(ride===1 ? tick%3!==0 : walking&&tick%4<2)?"stride":"closet"):k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=20)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
+ const hero=wear!==7?dress(wear,(ride===1 ? tick%3!==0 : walking&&tick%4<2)?"stride":"closet"):k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
  const stroke=strokes[tick%strokes.length]
  const left=space===1||space===3
  return <div className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze?" frozen":"")}>

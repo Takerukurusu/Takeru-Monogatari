@@ -21,7 +21,7 @@ export function effect(id:string,volume:number){
 export function outfit(v:number,m:number){return v===8?m<3||m===12?5:m<6?6:m<10?7:1:v}
 // Every outfit cell is square. Keep the atlas cell ratio independent of its scene.
 export const RIDING_OUTFIT=4
-export const artUrl=(name:string)=>"/"+name+".webp?v=20"
+export const artUrl=(name:string)=>"/"+name+".webp?v=21"
 export const artBackground=(name:string)=>"url("+artUrl(name)+")"
 export function dress(i:number,file="closet"){
  const base={aspectRatio:"1 / 1",backgroundRepeat:"no-repeat"}

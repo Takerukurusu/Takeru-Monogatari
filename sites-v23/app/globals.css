@@ -50,7 +50,7 @@ body{max-width:540px;margin-inline:auto}
 .actors{position:absolute;left:3%;bottom:calc(100% + 8px);display:flex;align-items:flex-end;gap:0;height:clamp(64px,min(12dvh,26vw),122px);transition:transform 1500ms linear;filter:drop-shadow(0 3px 2px #02061680)}
 .actors button{display:block;min-width:44px;min-height:44px;padding:0;margin:0;background:none;border:0;touch-action:manipulation}
 .actors .walker{height:100%;aspect-ratio:25/40}
-.actors .motuan{height:59%;aspect-ratio:192/208;position:relative}.motuan span{display:block;width:100%;height:100%;background:url(/motuan.webp?v=20) 0 0/800% 1100% no-repeat;image-rendering:pixelated}
+.actors .motuan{height:59%;aspect-ratio:192/208;position:relative}.motuan span{display:block;width:100%;height:100%;background:url(/motuan.webp?v=21) 0 0/800% 1100% no-repeat;image-rendering:pixelated}
 .motuan:before{content:"";position:absolute;bottom:1%;left:8%;width:84%;height:9%;border-radius:50%;background:#10152588;z-index:-1}
 .actors.pose3{transform:translateX(clamp(36px,calc(84vw - 217px),170px))}
 .actors.pose4 .walker{transform:scaleX(-1)}
@@ -101,11 +101,11 @@ nav .on svg,.pad svg,.library svg{filter:drop-shadow(0 1px 0 #000b)}
 .castBase .track{height:7px;border-color:#876336}.castBase .track i{background:repeating-linear-gradient(90deg,transparent 0 19px,#07152e80 19px 20px),linear-gradient(#fff6bb,#e5b653 65%,#986124)}
 /* Portrait sprite atlas: 3 columns × 2 rows */
 .actors .walker{height:100%;aspect-ratio:458/572.5;position:relative}
-.heroSprite{display:block;width:100%;height:100%;background:url(/takeru.webp?v=20) 0 0/300% 200% no-repeat}
+.heroSprite{display:block;width:100%;height:100%;background:url(/takeru.webp?v=21) 0 0/300% 200% no-repeat}
 .actors .walker:before{content:"";position:absolute;z-index:-1;bottom:0;left:17%;width:66%;height:5%;background:#010a20a6;border-radius:50%}
 .actors .motuan{margin-left:-6px}
 .actors.pose3{transform:translateX(clamp(28px,calc(84vw - 255px),148px))}
-.portraitFace{width:52px;height:52px;flex:none;background:url(/takeru.webp?v=20) 6.4% 1.4%/555% auto no-repeat,#0b1b33;border-bottom:2px solid #e6bd62;clip-path:var(--steps)}
+.portraitFace{width:52px;height:52px;flex:none;background:url(/takeru.webp?v=21) 6.4% 1.4%/555% auto no-repeat,#0b1b33;border-bottom:2px solid #e6bd62;clip-path:var(--steps)}
 .castBase .portraitFace{height:41px;width:41px}
 @media(prefers-reduced-motion:no-preference){.moving .actors.pose0 .heroSprite{animation:resting 3.1s steps(2) infinite}.moving .actors.pose1 .heroSprite{animation:resting 2s steps(2) infinite}}
 @keyframes resting{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
@@ -129,16 +129,16 @@ nav .on{box-shadow:inset 0 2px #e6bd62,inset 0 4px #805f27}.deck .rail .on{backg
 .streetStage button{pointer-events:auto}.streetStage .actors{bottom:0;left:0;height:94%;transition-duration:1.25s}
 .streetStage .actors.pose3{transform:translateX(13vw)}.streetStage .motuan{margin-left:-1.7vw}.streetStage .extraPose{width:125%;margin-left:-12.5%}
 .streetStage .scooter{position:absolute;right:0;bottom:0;width:min(41vw,19dvh);aspect-ratio:850/675;border:0;padding:0;background:none;filter:drop-shadow(0 3px 2px #0009);display:block}
-.scooter span{position:absolute;inset:0;background:url(/park.webp?v=20) center bottom/contain no-repeat}
+.scooter span{position:absolute;inset:0;background:url(/park.webp?v=21) center bottom/contain no-repeat}
 .castBase .streetStage+.garageKey{bottom:calc(100% + min(41vw * .794,15.1dvh) + 9px);min-height:38px}
 .moving .pose6 .walker{animation:hopWin .6s ease-out;animation-iteration-count:2}
 @keyframes hopWin{50%{transform:translateY(-12px)}}
-.shopScene{width:100%;aspect-ratio:1.65;position:relative;display:block;overflow:hidden;background:url(/workshop.webp?v=20) center/cover;border:1px solid #a07b3e;margin-bottom:10px;clip-path:var(--steps)}
+.shopScene{width:100%;aspect-ratio:1.65;position:relative;display:block;overflow:hidden;background:url(/workshop.webp?v=21) center/cover;border:1px solid #a07b3e;margin-bottom:10px;clip-path:var(--steps)}
 .shopScene b{position:absolute;top:6%;left:4%;color:#ffe29c;background:#07152ecc;padding:3px 12px;letter-spacing:.1em}
 .shopScene span,.shopScene i,.shopScene em{position:absolute;bottom:3%;background-repeat:no-repeat;filter:drop-shadow(0 4px 2px #0009)}
-.shopScene span{right:6%;width:58%;aspect-ratio:850/675;background:url(/park.webp?v=20) center/contain no-repeat}
-.shopScene i{left:14%;height:63%;width:auto;aspect-ratio:458/572.5;transform:translateX(-50%);background:url(/takeru.webp?v=20) 0 0/300% 200% no-repeat}
-.shopScene em{left:23%;width:15%;aspect-ratio:192/208;background:url(/motuan.webp?v=20) 0 0/800% 1100%}
+.shopScene span{right:6%;width:58%;aspect-ratio:850/675;background:url(/park.webp?v=21) center/contain no-repeat}
+.shopScene i{left:14%;height:63%;width:auto;aspect-ratio:458/572.5;transform:translateX(-50%);background:url(/takeru.webp?v=21) 0 0/300% 200% no-repeat}
+.shopScene em{left:23%;width:15%;aspect-ratio:192/208;background:url(/motuan.webp?v=21) 0 0/800% 1100%}
 @media(max-height:680px){.castBase .streetStage+.garageKey{bottom:calc(100% + 16dvh);min-height:33px}}
 .home .art.p1 .land{background-image:url(/dawn.webp);filter:none}.home .art.p3 .land{background-image:url(/sunset.webp);filter:none}.home .art.p5 .land{background-image:url(/midnight.webp);filter:none}
 .fastEntry,.reverseNow{background:#06152def;border:1px solid #d5ac60;color:#ffdf97;min-height:44px;padding:0 10px;clip-path:var(--steps)}
@@ -155,13 +155,13 @@ nav .on{box-shadow:inset 0 2px #e6bd62,inset 0 4px #805f27}.deck .rail .on{backg
 .streetStage.reverseBay{transform:scaleX(-1)}
 .streetStage .scooter{right:var(--bay);width:var(--side);aspect-ratio:1;opacity:1!important}
 .streetStage .scooter span{height:auto;top:auto;aspect-ratio:850/675}
-.streetStage .scooter b{position:absolute;inset:0;aspect-ratio:1;background:url(/board.webp?v=20) 0 0/300% 200% no-repeat;opacity:0;translate:0 8%}
-.reverseBay .scooter span,.shopScene.port span{background:url(/left.webp?v=20) 0 0/100% 200% no-repeat;transform:scaleX(-1);aspect-ratio:1032/780}
+.streetStage .scooter b{position:absolute;inset:0;aspect-ratio:1;background:url(/board.webp?v=21) 0 0/300% 200% no-repeat;opacity:0;translate:0 8%}
+.reverseBay .scooter span,.shopScene.port span{background:url(/left.webp?v=21) 0 0/100% 200% no-repeat;transform:scaleX(-1);aspect-ratio:1032/780}
 .shopScene.port span{transform:none}
 .streetStage .actors{left:2%;height:min(94%,29cqw)}
 .castBase .streetStage .actors.pose3{transform:translateX(6cqw)}
 .streetStage .actors.pose5{width:min(42%,42cqw);height:100%;transition:none}
-.actors .stroke{position:absolute;bottom:0;left:5%;height:94%;aspect-ratio:1;background:url(/pet.webp?v=20) 0 0/200% 200%}
+.actors .stroke{position:absolute;bottom:0;left:5%;height:94%;aspect-ratio:1;background:url(/pet.webp?v=21) 0 0/200% 200%}
 .streetStage:not(.trip0) button{pointer-events:none}
 .trip1 .actors{transition:none;animation:walkUp 1050ms linear both}
 @keyframes walkUp{0%{left:2%}90%{opacity:1}100%{left:var(--walk);opacity:0}}
@@ -186,8 +186,8 @@ nav .on{box-shadow:inset 0 2px #e6bd62,inset 0 4px #805f27}.deck .rail .on{backg
 .memoryArt{background:url(/gallery.webp) 0 0/300% 300%}.lockedArt{display:grid;place-items:center;font-size:28px;color:#ac8957}
 .artDetail{animation:unveil .55s ease-out}.artDetail .memoryArt{border:2px solid #be995c}
 @keyframes unveil{from{opacity:0;transform:translateY(9px)}}
-.kitten{display:inline-block;width:54px;height:54px;background:url(/cats.webp?v=20) 0 0/300% 200%;vertical-align:middle}.deck .bar .kitten{width:34px;height:34px}
-.actors .motuan .kitten{width:115%;height:110%;background-image:url(/cats.webp?v=20);background-size:300% 200%}
+.kitten{display:inline-block;width:54px;height:54px;background:url(/cats.webp?v=21) 0 0/300% 200%;vertical-align:middle}.deck .bar .kitten{width:34px;height:34px}
+.actors .motuan .kitten{width:115%;height:110%;background-image:url(/cats.webp?v=21);background-size:300% 200%}
 .roaming .motuan{translate:9vw;transition:translate 2s ease-out}.roaming .actors{left:0!important;transform:none!important}
 
 .handheld .titleBrand{min-width:0;gap:4px;align-items:center}
@@ -219,7 +219,7 @@ nav .on{box-shadow:inset 0 2px #e6bd62,inset 0 4px #805f27}.deck .rail .on{backg
 .ward button{min-width:0}.ward span{background-repeat:no-repeat}
 @media(prefers-reduced-motion:no-preference){.fxbox .kitten{animation:hopWin .5s 3}.roaming .motuan .kitten{animation:resting 2s infinite}}
 /* Keep the final mounting image for departure: no costume, scale or vehicle silhouette jump. */
-.reverseBay .scooter b{background-image:url(/board-l.webp?v=20);transform:scaleX(-1)}
+.reverseBay .scooter b{background-image:url(/board-l.webp?v=21);transform:scaleX(-1)}
 .streetStage.trip2:not(.reverseBay) .scooter b{animation:mount 1560ms steps(1,end) both,clearFoot 1560ms steps(1,end) both}
 .streetStage.trip3:not(.reverseBay) .scooter b{clip-path:polygon(0 0,100% 0,100% 100%,49% 100%,49% 78.5%,42% 78.5%,42% 100%,0 100%)}
 @keyframes clearFoot{0%{clip-path:none}50%,100%{clip-path:polygon(0 0,100% 0,100% 100%,49% 100%,49% 78.5%,42% 78.5%,42% 100%,0 100%)}}
@@ -251,8 +251,8 @@ nav .on{box-shadow:inset 0 2px #e6bd62,inset 0 4px #805f27}.deck .rail .on{backg
 
 @media(prefers-reduced-motion:no-preference){
 .arriving .shopScene :is(i,span,em,u),.arriving .bolt{visibility:hidden}
-.dismount{position:absolute;bottom:-8%;right:5%;width:62%;aspect-ratio:1;background:url(/board.webp?v=20) 100% 100%/300% 200% no-repeat;animation:unmountBike 1120ms steps(1,end) both;filter:drop-shadow(0 3px 2px #0009)}
-.port .dismount{background-image:url(/board-l.webp?v=20)}
+.dismount{position:absolute;bottom:-8%;right:5%;width:62%;aspect-ratio:1;background:url(/board.webp?v=21) 100% 100%/300% 200% no-repeat;animation:unmountBike 1120ms steps(1,end) both;filter:drop-shadow(0 3px 2px #0009)}
+.port .dismount{background-image:url(/board-l.webp?v=21)}
 @keyframes unmountBike{0%{background-position:100% 100%}16%{background-position:50% 100%}33%{background-position:0 100%}50%{background-position:100% 0}67%{background-position:50% 0}83%,100%{background-position:0 0}}
 }
 .reverseBay.trip2 .standArm{display:block;left:45%;bottom:12%;animation:foldStand 1560ms linear both}
