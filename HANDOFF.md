@@ -13,3 +13,4 @@
 | ID | Actor | Action | SHA | Note |
 |---|---|---|---|---|
 | OPS-001 | 拾音 | archive | 8abc9559a5470416823227b1baf1c76e0c4f919c | 旧任务登记转固定历史；未完成工作保持独立 HOLD、未变更真实数据。 |
+| OPS-001 | 拾音 | main merge | 4a52893654ff84e73a87f871c409a6ce14a49269 | #115 与 #116 经制作人批准合入 main；#113 重复 draft 关闭。线上 V31 不变，#14 HOLD。 |

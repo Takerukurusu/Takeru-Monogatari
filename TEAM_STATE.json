@@ -8,9 +8,8 @@
     "rollback": "23796d1831546b5d908fd100120c8c6563fc5505"
   },
   "bases": {
-    "main": "82f78e4d6cc4e174b88c56693934a3313fd96478",
-    "muse/v62-sunday-candidate-20261222": "72e1b87d337ce2c91768b7c0dc24a24df703928e",
-    "shiyin/v31-qa20-source-align-20261222": "6a44cde643c62fb772063e8408a25fb99e2b1bdf"
+    "main": "4a52893654ff84e73a87f871c409a6ce14a49269",
+    "shiyin/asset-slim-20261222": "85f95ef71d144b49461adc11a44bba5492daddc4"
   },
   "release": {
     "hold": true,
@@ -24,6 +23,13 @@
       "archive",
       "8abc9559a5470416823227b1baf1c76e0c4f919c",
       "旧任务登记转固定历史；未完成工作保持独立 HOLD、未变更真实数据。"
+    ],
+    [
+      "OPS-001",
+      "拾音",
+      "main merge",
+      "4a52893654ff84e73a87f871c409a6ce14a49269",
+      "#115 与 #116 经制作人批准合入 main；#113 重复 draft 关闭。线上 V31 不变，#14 HOLD。"
     ]
   ],
   "archive": {
@@ -78,16 +84,10 @@
       "next": "#92 已并入；源码、资源、文档、旧分支/CI 清理按证据推进。"
     },
     {
-      "issue": 113,
-      "title": "6.2 源码对齐 / Candidate",
-      "state": "review",
-      "next": "Muse QA20 最新 reader 修复 6a44cde；独立合成试验 11/11、原专项20/20，仍待主线合并批准。"
-    },
-    {
-      "issue": 115,
-      "title": "防臃肿规范 / Shared rules",
+      "issue": 117,
+      "title": "资源压缩候选 / Art slim",
       "state": "awaiting approval",
-      "next": "仅 AGENTS.md 一处，等待制作人合并确认。"
+      "next": "15 素材省 3,246,250 B，门禁37/37、tsc/lint/build PASS；已保留旧路径，等待单独合并与发布批准。"
     }
   ]
 }
