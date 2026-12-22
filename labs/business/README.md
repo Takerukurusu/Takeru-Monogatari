@@ -1,10 +1,11 @@
 # Business QA · index · 2026-12-22 JST
 
-Latest / 最新 / 最新: [QA23](QA23.md) · main `7ea96ed972bd21b72ee7af1ee63a953ff8f5833b` · #117/#121/#122 checked through 2026-12-22T14:02:59Z.
+Latest / 最新 / 最新: [QA24](QA24.md) · main `7ea96ed972bd21b72ee7af1ee63a953ff8f5833b` · 52 visible branch histories checked through 2026-12-22T14:14:27Z.
 
-- 6.3 on main is a preflight candidate: 12/12 target blobs are before-state, 0/12 applied. Keep HOLD.
-- MCP owner-gate synthetic behavior model 5/5; actual gateway header authenticity remains unverified.
+- B04/B10 synthetic wiring failure regression: 12/12 assertions, including 2 negative controls. Interrupted write or failed rollback leaves mixed 5/7; reconstruct a fresh disposable copy instead of retrying.
+- No new Muse implementation. Main remains 12/12 preflight, 0/12 applied. HOLD; see [QA23](QA23.md) for owner-gate and 5-minute phone checklist.
 - Prior controls and limitations remain in [QA22](QA22.md); branch retirement evidence is in [branch retention](branch-retention-20261222.md).
+
 
 ---
 
