@@ -41,7 +41,7 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 ## Shipped in 6.2
 
 - [x] Ten read-only outlooks: week, growth, finance, garage, year, saves, exploration, achievements, memoir and history
-- [x] Night Ride Narita (夜行成田) 8-bit remix BGM; silent by default, manually started, loops
+- [x] Night Ride Narita (夜行成田) 8-bit remix BGM with a navy-and-gold record HUD; silent by default, manually started, keeps looping when collapsed
 - [x] Offline-copy removal and stale snapshot write protection
 - [x] Original 6.1 features and save safeguards retained
 

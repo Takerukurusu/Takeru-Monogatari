@@ -2,6 +2,12 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
+## 6.2 · Sites V31 · 2026-12-22
+
+- Compact navy-and-gold record HUD. Collapsed by default; expand for cover, title, play, pause and stop. Collapsing keeps playback running.
+- Player UI and styles only. The audio controller, storage logic and identity bindings are unchanged. Isolated browser interactions and 9/9 music regression tests passed; TypeScript/build passed; ESLint zero errors and zero warnings.
+- Successfully published on the original Sites project, with V30 retained for rollback. Physical iPhone and screen reader verification remain pending.
+
 ## 6.2 · Sites V30 · 2026-12-22
 
 - Ten read-only outlooks, the Night Ride Narita 8-bit remix BGM (off by default, looping), and protection against offline-copy deletion and stale writes.
