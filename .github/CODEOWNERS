@@ -1,0 +1,10 @@
+# Code owners (Issue #95).
+# The producer reviews everything; the paths below are spelled out so
+# review requests stay explicit even if the default line ever changes.
+# Ownership requests a review only: merging and publishing still need
+# the producer's separate approval.
+* @Takerukurusu
+/.github/ @Takerukurusu
+/tools/ @Takerukurusu
+/docs/governance/ @Takerukurusu
+/sites-v23/ @Takerukurusu
