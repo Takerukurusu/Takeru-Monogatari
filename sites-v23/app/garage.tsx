@@ -1,6 +1,6 @@
 import {Workshop} from "./Street"
 import {useState} from "react"
-import {Gauge,Droplet,Plus,ChevronRight,Camera,TriangleAlert,Check} from "lucide-react"
+import {Gauge,Droplet,Plus,ChevronRight,Camera,TriangleAlert} from "lucide-react"
 import {bike,Task,garageTypes,garageJa,expenseJa,expenseNames} from "./data"
 import {L,n,jp} from "./language"
 const service=[

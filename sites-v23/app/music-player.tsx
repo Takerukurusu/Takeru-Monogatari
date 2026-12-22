@@ -83,7 +83,6 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
   useEffect(() => {
     controller().revive()
     return () => controllerRef.current?.dispose()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   function toggle() {

@@ -1,6 +1,6 @@
 import {useState,useEffect} from "react"
-import {Camera,Plus,BookMarked,ChevronRight,MapPin,Flag,CloudSun,Shield} from "lucide-react"
-import {Task,EventRow,effective,seed,bike,blank,tokyo,spent,recurring} from "./data"
+import {Camera,Plus,ChevronRight,CloudSun} from "lucide-react"
+import {Task,effective,seed,bike,blank,tokyo,recurring} from "./data"
 import {jp,L,n} from "./language"
 import type {Props} from "./life"
 export const logs=["故障","库存","维修商","相册"],logsJ=["不具合","在庫","整備店","写真"]
