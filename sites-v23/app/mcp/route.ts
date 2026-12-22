@@ -10,10 +10,10 @@ export async function POST(req:Request){
  const {method,id,params}=await req.json() as {method?:string;id?:unknown;params:{protocolVersion?:string;name?:string;arguments:{rev:number;changes:Partial<Task>[];settle?:boolean}}}
  const ok=(result:unknown)=>Response.json({jsonrpc:"2.0",id,result})
  if(method==="server/discover"||method==="initialize")return ok({supportedVersions:["2026-07-28"],protocolVersion:params?.protocolVersion||"2026-07-28",serverInfo:{name:"Takeru Monogatari",version:"1.0.0"},capabilities:{tools:{}}})
- if(method==="tools/list")return ok({tools})
  if(method?.startsWith("notifications/"))return new Response(null,{status:202})
  const owner=req.headers.get("oai-authenticated-user-id")
  if(!owner)return new Response(null,{status:401})
+ if(method==="tools/list")return ok({tools})
  if(method==="tools/call"&&params?.name==="verify_mou_identity")return Response.json({jsonrpc:"2.0",id,result:{content:[{type:"text",text:JSON.stringify({siteUserId:owner})}]}},{headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
  if(method!=="tools/call"||!tools.some(t=>t.name===params?.name))return Response.json({jsonrpc:"2.0",id,error:{code:-32601,message:"Unknown method"}})
  try{
