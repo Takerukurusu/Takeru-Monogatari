@@ -1,10 +1,10 @@
 # Business QA · index · 2026-12-22 JST
 
-Latest / 最新 / 最新: [QA27](QA27.md) · 53 visible branches through 2026-12-22T16:04:44Z (Dec 23 JST).
+Latest / 最新 / 最新: [QA28](QA28.md) · 53 visible branches through 2026-12-22T17:10:00Z (Dec 23 JST).
 
-- #123 draft `0bd826dcd46b61f43fe136d4360a3961b04e5ee1` public sample now applied 13/13, 72 anchors. Whole tree independently reconstructed; 36 changes vs main. New scope differs from QA26 exact-only prediction, 3 repinned targets +16 other differences. No actual source/privacy or full build claim.
-- New inverse metadata root `f0d4c81dac1465a0ceb385486861a622615b3215`, confirmed with Git mktree. Public sample must not overwrite private live source. Muse author-reported review retained; no merge/release approval.
-- QA25 service worker blob unchanged; cache transition HOLD and phone checklist remain. [QA26](QA26.md), [QA25](QA25.md), [QA24](QA24.md), [QA23](QA23.md), [handover evidence](branch-retention-20261222.md).
+- No new Muse/#123 implementation. #123 public sample `0bd826dcd46b61f43fe136d4360a3961b04e5ee1` remains applied draft, QA27 metadata evidence only.
+- B03/B10 cache version-pair model 5/5 including 3 negative controls: valid MIME stale HTML/JS or runtime refill can create mixed pair with offline 200. Extend QA25 existing HOLD; require same-version resource identity before readiness.
+- [QA27](QA27.md) re-pinned scope, [QA26](QA26.md) tree contract, [QA25](QA25.md) cache interruption/phone checklist, [QA24](QA24.md) mixed wiring, [QA23](QA23.md) owner-gate, [handover evidence](branch-retention-20261222.md).
 
 
 ---
