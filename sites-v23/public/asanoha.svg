@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="83.138" viewBox="0 0 48 83.138">
+<defs><g id="petal" fill="none" stroke="#9bbbea" stroke-opacity=".105" stroke-width=".74"><path d="M0 0L24 13.856V41.569L0 55.426L-24 41.569V13.856Z M0 0V55.426M-24 13.856L24 41.569M24 13.856L-24 41.569M0 27.713L-8 13.856H8L0 27.713L16 27.713L8 13.856M16 27.713L8 41.569L0 27.713L-8 41.569H8M-8 41.569L-16 27.713L0 27.713M-16 27.713L-8 13.856"/></g></defs>
+<use href="#petal"/><use href="#petal" x="48"/><use href="#petal" x="24" y="41.569"/><use href="#petal" x="24" y="-41.569"/>
+</svg>
