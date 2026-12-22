@@ -25,7 +25,7 @@ export function Chronicle({all,log,today,l,ja,open,exp,save,initial=0}:{save:(ch
  const [inc,out]=funds(all,today).cashflow(month)
  const notes=all.filter(t=>t.section===15&&!t.arch&&t.date.startsWith(month))
  const cards=l("取得驾照 购入V161S 结婚登记 新居钥匙 肉肉来日 大学院录取 正式工作 长期在留 初到成田","免許取得 V161S購入 婚姻届 新居の鍵 来日 入学合格 正社員 長期在留 成田到着").split(" ")
- const unlocked=["q25","bike","q27","q30","s5","","","","q24"].map((id,i)=>id==="bike"?"2026-09-02":dates.get(id)||"")
+ const unlocked=["q25","bike","q27","q30","s5","","","","q24"].map(id=>id==="bike"?"2026-09-02":dates.get(id)||"")
  const art=(i:number)=>i===4?<img src="/rourou.webp" className="memoryArt" alt="肉肉"/>:<span className="memoryArt" style={{backgroundPosition:i%3*50+"% "+Math.floor(i/3)*50+"%"}}/>
  const manual=cards.map((_,i)=>all.find(t=>t.id==="memory-link-"+i)?.next||"")
  const associated=manual.map(id=>tasks.find(t=>t.id===id&&t.status===2))

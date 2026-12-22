@@ -68,6 +68,8 @@ export function GlobalSearch({
             "クエスト・実績・ガレージ・記録… 日中両言語・番号・日付",
           )}
           aria-label={l("搜索全部记录", "全記録を検索")}
+          role="combobox"
+          aria-controls="search-results"
           aria-expanded={hits.length > 0}
           aria-activedescendant={hits.length ? "search-hit-" + active : undefined}
           onChange={(e) => { setQ(e.target.value); setActive(0) }}
@@ -98,7 +100,7 @@ export function GlobalSearch({
         {q.trim() && !hits.length && (
           <small role="status">{l("没有找到匹配的记录", "一致する記録はありません")}</small>
         )}
-        <div role="listbox" aria-label={l("搜索结果", "検索結果")}>
+        <div id="search-results" role="listbox" aria-label={l("搜索结果", "検索結果")}>
           {hits.map(({ task: t }, i) => (
             <button
               key={t.id}
