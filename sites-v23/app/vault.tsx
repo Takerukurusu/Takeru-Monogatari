@@ -1,19 +1,20 @@
-import {pack,unpack,restorePhotos} from "./portable"
+import {pack,unpack,restorePhotos,type BackupSource} from "./portable"
 import {useState,useEffect,useRef} from "react"
 import {Download,Upload,Undo2,Lock,Clock,ShieldCheck} from "lucide-react"
 import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school} from "./data"
 import {L,dateJ,jp,n} from "./language"
 const key="mou-offline-1",genKey=key+"-gen"
+type RestoreRequest={op:"import";source:BackupSource}|{op:"undo";source:null}|{op:"daily";source:string}|{op:"version";source:number}
+type Pending=RestoreRequest&{label:string;rev:number}
 export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventRow[])=>void,refresh:()=>void,ja:boolean}){
- const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<{op:string,source:unknown,label:string,rev:number}|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(()=>{try{return JSON.parse(localStorage.getItem(key)||"null")?.when||""}catch{return ""}}),[version,V]=useState(""),[status,H]=useState(0)
+ const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<Pending|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
  const file=useRef<HTMLInputElement>(null),gen=useRef(0),chain=useRef<Promise<void>>(Promise.resolve())
  useEffect(()=>{const on=(e:StorageEvent)=>{if(e.key===genKey){gen.current++;return}if(e.key!==key)return;if(!e.newValue){gen.current++;Z("")}else try{Z(JSON.parse(e.newValue)?.when||"")}catch{}};window.addEventListener("storage",on);return()=>window.removeEventListener("storage",on)},[])
  const rev=log.length,last=lastAward(log)
- const [cachedRev,setCachedRev]=useState(rev)
- if(cachedRev!==rev){setCachedRev(rev);try{Z(JSON.parse(localStorage.getItem(key)||"null")?.when||"")}catch{}}
- useEffect(()=>{let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b=await r.json() as typeof days;if(live){B(b);H(1)}}).catch(()=>H(-1))
- return()=>{live=false}},[rev])
- const ask=(op:string,source:unknown,label:string)=>{N("");P({op,source,label,rev})}
+ useEffect(()=>{let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b=await r.json() as typeof days;if(live){B(b);H(1)}}).catch(()=>{if(live)H(-1)})
+ const timer=window.setTimeout(()=>{try{Z(JSON.parse(localStorage.getItem(key)||"null")?.when||"")}catch{}},0)
+ return()=>{live=false;clearTimeout(timer)}},[rev])
+ const ask=(request:RestoreRequest,label:string)=>{N("");P({...request,label,rev})}
  async function confirm(){
  if(!pending||working)return
  W(true)
@@ -36,7 +37,7 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  try{W(true)
  const b=await unpack(f),s=b.data
  if(s?.format!=="MOU-001/1"||await hash(s)!==b.digest||!Array.isArray(s.log)||s.log.some((e:EventRow)=>e.snap)||restore(s.log).exp!==s.exp)throw Error()
- ask("import",b,(b.files?l("含照片 ","写真付き ")+b.files.length:l("仅记录，照片依赖原站点","記録のみ"))+" REV "+s.revision+" · "+s.records.length+l(" 条"," 件")+" · "+n(s.exp)+" EXP")
+ ask({op:"import",source:b},(b.files?l("含照片 ","写真付き ")+b.files.length:l("仅记录，照片依赖原站点","記録のみ"))+" REV "+s.revision+" · "+s.records.length+l(" 条"," 件")+" · "+n(s.exp)+" EXP")
  }catch{P(null);N(l("无法验证文件。请检查备份格式和完整性。","ファイルが不正です。SLOT 001のバックアップを確認してください。"))}finally{W(false)}
  }
  function offline(){const g=gen.current,sg=localStorage.getItem(genKey),run=chain.current.then(()=>offlineOnce(g,sg));chain.current=run.catch(()=>{});return run}
@@ -66,12 +67,12 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  <button className="add" disabled={working} onClick={()=>download(true)}>{l("完整导出 · 含照片","写真付きで保存")}</button><small>{l("备份未加密，含个人资料和账本。含照片请选 .tgbackup，妥善保管。","暗号化されていません。写真付きは .tgbackup を選択し、安全に保管してください。")}</small>
  <input ref={file} type="file" accept=".json,.tgbackup,.mou,application/json,application/octet-stream" hidden style={{display:"none"}} onChange={e=>{const f=e.target.files?.[0];if(f)inspect(f);e.target.value=""}}/>
  <details><summary><Undo2/>{l("撤销上次经验结算","前回の精算を取り消す")}</summary>
- {last.length?<button className="add" onClick={()=>ask("undo",null,last.map(e=>(ja?jp(e.task,"title"):e.task.title)+" −"+e.award+" EXP").join(" / "))}>{last.length} {l("项","件")} · −{last.reduce((a,b)=>a+(b.award||0),0)} EXP</button>:<small>{l("没有可撤销的新增奖励。旧存档的已结算经验受保护。","取り消せる追加報酬なし。過去の初期経験値は保護されています。")}</small>}</details>
+ {last.length?<button className="add" onClick={()=>ask({op:"undo",source:null},last.map(e=>(ja?jp(e.task,"title"):e.task.title)+" −"+e.award+" EXP").join(" / "))}>{last.length} {l("项","件")} · −{last.reduce((a,b)=>a+(b.award||0),0)} EXP</button>:<small>{l("没有可撤销的新增奖励。旧存档的已结算经验受保护。","取り消せる追加報酬なし。過去の初期経験値は保護されています。")}</small>}</details>
  <details><summary><Clock/>{l("按日期或版本恢复","日付・バージョンで復元")}</summary>
  <select aria-label={l("选择恢复点","復元先")} value={version} onChange={e=>V(e.target.value)}><option value="">{l("选择恢复点","復元先を選択")}</option>
  {days.filter(a=>a.rev<rev).map(a=><option value={a.day} key={a.day}>{a.day} · REV {a.rev}</option>)}
  {log.map((e,i)=>({e,i})).reverse().filter(({e,i})=>i<rev-1&&e.stamp!==log[i+1].stamp).map(({e,i})=><option key={i} value={i+1}>REV {i+1} · {dateJ(new Date(e.stamp))} · {ja?jp(e.task,"title"):e.task.title}</option>)}</select>
- {version&&<button className="add" onClick={()=>ask(version.includes("-")?"daily":"version",version.includes("-")?version:+version,l("恢复到 ","復元先 ")+(version.includes("-")?version:"REV "+version))}>{l("预览恢复","復元を確認")}</button>}</details>
+ {version&&<button className="add" onClick={()=>ask(version.includes("-")?{op:"daily",source:version}:{op:"version",source:+version},l("恢复到 ","復元先 ")+(version.includes("-")?version:"REV "+version))}>{l("预览恢复","復元を確認")}</button>}</details>
  {pending&&<div className="warning"><strong>{pending.label}</strong><p>{l("将改变当前进度、任务及经验，恢复前的历史仍保留。","現在の進捗と経験値が変わります。復元前の履歴は残ります。")}</p><div className="between"><button disabled={working} onClick={()=>P(null)}>{l("取消","取消")}</button><button className="gold" disabled={working} onClick={confirm}>{l("确认执行","実行")}</button></div></div>}
  <details><summary><Lock/>{l("本机离线查看","オフラインで見る")}</summary><small>{l("可选。用本机专用口令加密保存等级、未完成任务和保养里程。手动更新，只读，不上传口令。请勿使用银行或登录密码。","任意。レベル・未完了の予定と整備距離を端末専用の合言葉で暗号化。手動更新、閲覧のみ。合言葉は送信されません。")}</small><input type="password" autoComplete="new-password" placeholder={l("单独设置至少 8 位口令","専用の合言葉・8文字以上")} value={pin} onChange={e=>K(e.target.value)}/><button className="add" disabled={working||pin.length<8} onClick={offline}>{l("加密保存到本机","暗号化して保存")}</button>
  {cached&&<><a href="/reader.html">{cached} · {l("打开","開く")}</a><button onClick={()=>{gen.current++;try{localStorage.setItem(genKey,String((Number(localStorage.getItem(genKey))||0)+1))}catch{}localStorage.removeItem(key);Z("")}}>{l("移除本机副本","端末のコピーを削除")}</button></>}</details>

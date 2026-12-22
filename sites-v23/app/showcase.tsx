@@ -1,18 +1,23 @@
 "use client"
+import SiteImage from "next/image"
 import {Sprites,Workshop} from "./Street"
 import {Emblem} from "./Emblem"
-import {useState,useSyncExternalStore} from "react"
+import {useSyncExternalStore,useState} from "react"
 import {Camera,Lock,MonitorPlay,ChevronLeft,Check,Sun,Medal,BookMarked,Bike} from "lucide-react"
 import {Scene} from "./widgets"
 import {hash} from "./data"
 const tag="mou-private-demo"
-let lastJp=false
-function gateSnapshot(){try{const mode=localStorage.getItem(tag)||"play";lastJp=document.documentElement.lang==="ja";return mode+"|"+(lastJp?1:0)}catch{return "play|"+(lastJp?1:0)}}
-function subscribeGate(notify:()=>void){window.addEventListener("storage",notify);window.addEventListener("pageshow",notify);window.addEventListener("mou-demo",notify);return()=>{window.removeEventListener("storage",notify);window.removeEventListener("pageshow",notify);window.removeEventListener("mou-demo",notify)}}
+function subscribeGate(sync:()=>void){
+ const events=["storage","pageshow","mou-demo"]
+ for(const event of events)window.addEventListener(event,sync)
+ return()=>{for(const event of events)window.removeEventListener(event,sync)}
+}
+function demoMode(){try{return localStorage.getItem(tag)||"play"}catch{return "play"}}
+function demoLanguage(){return document.documentElement.lang==="ja"}
 export function Gate({children}:{children:React.ReactNode}){
- const snap=useSyncExternalStore(subscribeGate,gateSnapshot,()=>"")
- const mode=snap?snap.slice(0,-2):"",jp=snap.endsWith("|1")
- if(!mode)return <div className="splash"><img src="/takeru-title.webp" width="226" alt="猛物語"/></div>
+ const mode=useSyncExternalStore(subscribeGate,demoMode,()=>"")
+ const jp=useSyncExternalStore(subscribeGate,demoLanguage,()=>false)
+ if(!mode)return <div className="splash"><SiteImage unoptimized width={226} height={75} loading="eager" style={{height:"auto"}} src="/takeru-title.webp"  alt="猛物語"/></div>
  return mode==="play"?children:<Tour pass={mode} jp={jp}/>
 }
 export function StartTour({ja}:{ja:boolean}){
@@ -26,7 +31,7 @@ function Tour({pass,jp}:{pass:string,jp:boolean}){
  const l=(a:string,b:string)=>jp?b:a
  const menus=l("体验任务 角色 车库 回忆录","クエスト キャラ ガレージ 思い出").split(" ")
  const missions=l("拍摄一组夜景 挑选三张作品 完成摄影集封面","夜景を撮影 作品を3枚選ぶ 表紙を仕上げる").split(" ")
- return <div className="home handheld tour"><Scene hour={19} month={4} theme={sun} motion={true} weather={1}/><div className="top"><div className="brand titleBrand"><img src="/takeru-title.webp" alt="猛物語"/><span>6.0</span></div><button onClick={()=>V(5)}><Lock/>DEMO</button></div>
+ return <div className="home handheld tour"><Scene hour={19} month={4} theme={sun} motion={true} weather={1}/><div className="top"><div className="brand titleBrand"><SiteImage unoptimized width={1200} height={400} loading="eager" style={{height:"auto"}} src="/takeru-title.webp" alt="猛物語"/><span>6.2</span></div><button onClick={()=>V(5)}><Lock/>DEMO</button></div>
  <div className="scene"><div className="chapter">DEMO • 01</div><h1>{l("第一章 · 夜色收集者","第一章・夜景の記憶")}</h1><button onClick={()=>S(sun%5+1)}><Sun/>{l("切换时段","時間帯")}</button></div>
  <div className="controls castBase moving">{!page&&<Sprites motion={true} ja={jp} profile={()=>V(3)}/>}<section><div className="between"><b>PLAYER 01　 Lv. 8</b><em>{320+80*done.length} / 800 EXP</em></div><div className="track"><i style={{width:(40+10*done.length)+"%"}}/></div><small>{l("展示模式 · 仅示例，退出即清空","展示用・保存されません")}</small>
  {page>0&&<button onClick={()=>{V(0);P("");H(false)}}><ChevronLeft/>{l("返回","戻る")}</button>}

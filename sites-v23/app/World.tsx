@@ -1,3 +1,4 @@
+import SiteImage from "next/image"
 import {useEffect,useState} from "react"
 import type {L} from "./language"
 let ctx:AudioContext|undefined
@@ -37,7 +38,7 @@ export function Opening(){
  const [on,S]=useState(true)
  useEffect(()=>{const t=setTimeout(()=>S(false),1980);return()=>clearTimeout(t)},[])
  return on?<button className="opening" aria-label="猛物語 · Takeru Monogatari · 跳过 / スキップ" onClick={()=>S(false)}>
- <span className="titleArt" aria-hidden><img src="/takeru-title.webp" alt=""/><img src="/takeru-title.webp" alt=""/><i/></span>
+ <span className="titleArt" aria-hidden><SiteImage unoptimized width={1200} height={400} loading="eager" src="/takeru-title.webp" alt=""/><SiteImage unoptimized width={1200} height={400} loading="eager" src="/takeru-title.webp" alt=""/><i/></span>
  <span className="signature">Takeru Monogatari<b role="img" aria-label="来栖"/></span>
  </button>:null
 }

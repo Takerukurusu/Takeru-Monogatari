@@ -1,6 +1,6 @@
+import type {Task} from "../data"
 import {getChatGPTUser} from "../chatgpt-auth"
 import {read,write,checkpoint,daily,recover} from "../store"
-import type {Task} from "../data"
 export const dynamic="force-dynamic"
 async function id(){return (await getChatGPTUser())?.userId || (process.env.NODE_ENV==="development"?"local":null)}
 const json=(x:unknown)=>Response.json(x,{headers:{"Cache-Control":"no-store"}})
@@ -20,6 +20,6 @@ export async function GET(req:Request){
 export async function POST(r:Request){
  const owner=await id()
  if(!owner||!r.headers.get("content-type")?.startsWith("application/json"))return new Response(null,{status:403})
- const {rev,changes,settle,op,source}=await r.json() as {rev:number,changes:Partial<Task>[],settle?:unknown,op?:string,source?:unknown}
+ const {rev,changes,settle,op,source}=await r.json() as {rev:number;changes:Partial<Task>[];settle?:boolean;op?:string;source?:unknown}
  try{return json(op?await recover(owner,rev,op,source):await write(owner,rev,changes,settle===true))}catch(e){const message=(e as Error).message;if(message==="storage")return new Response("storage",{status:503});return new Response(message==="sp"?"sp":"invalid",{status:message==="conflict"?409:400})}
 }
