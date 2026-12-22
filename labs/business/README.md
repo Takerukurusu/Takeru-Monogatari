@@ -1,10 +1,10 @@
 # Business QA · index · 2026-12-22 JST
 
-Latest / 最新 / 最新: [QA24](QA24.md) · main `7ea96ed972bd21b72ee7af1ee63a953ff8f5833b` · 52 visible branch histories checked through 2026-12-22T14:14:27Z.
+Latest / 最新 / 最新: [QA25](QA25.md) · 53 visible branches through 2026-12-22T15:06:27Z (Dec 23 JST).
 
-- B04/B10 synthetic wiring failure regression: 12/12 assertions, including 2 negative controls. Interrupted write or failed rollback leaves mixed 5/7; reconstruct a fresh disposable copy instead of retrying.
-- No new Muse implementation. Main remains 12/12 preflight, 0/12 applied. HOLD; see [QA23](QA23.md) for owner-gate and 5-minute phone checklist.
-- Prior controls and limitations remain in [QA22](QA22.md); branch retirement evidence is in [branch retention](branch-retention-20261222.md).
+- #123 draft `6f210b3197e11ac56dd727b1e7a6970e35be116c` supersedes #121 readiness; 13/13 before and 72 anchors, not applied. Author reports V2/reader/UI isolated fixes; Muse and device checks pending.
+- B03/B10 versioned cache transition model: 7/7 including four negative controls; incomplete install/rollback evicts prior working reader, 503. Review safe transition before release.
+- [QA24](QA24.md) mixed wiring recovery and [QA23](QA23.md) MCP owner-gate remain reference; branch retirement [handover evidence](branch-retention-20261222.md).
 
 
 ---
