@@ -1,11 +1,10 @@
 # Business QA · index · 2026-12-22 JST
 
-Latest / 最新 / 最新: [QA29](QA29.md) · 53 visible branches through 2026-12-22T18:12:58Z (Dec 23 JST).
+Latest / 最新 / 最新: [QA30](QA30.md) · 53 visible branches through 2026-12-22T19:09:33Z (Dec 23 JST).
 
-- Consolidated B01–B10 handover: 27 prior numbered reports, nine exact commit pins and 17 relative evidence targets checked; no new Muse implementation or #123 review.
-- #123 public sample `0bd826dcd46b61f43fe136d4360a3961b04e5ee1` applied draft. All six old QA19 save/UI/API source blobs differ at this pin, so historical B01/B02/B07 tests need repinning, not promotion.
-- Current priority: QA25/28 cache readiness; authorized private differential application and save/undo/backup regression; device/gateway; dependencies last. No automatic publication.
-- [QA28](QA28.md), [QA27](QA27.md), [QA26](QA26.md), [QA25](QA25.md), [QA24](QA24.md), [QA23](QA23.md), [handover evidence](branch-retention-20261222.md).
+- No new Muse/#123 implementation. [QA29](QA29.md) B01–B10 handover and fixed candidate matrix remain the main transfer index.
+- New prerequisite chain pressure 5/5 incl. 3 complexity negative controls: flat 7,305 reads, worst 20-year chain 26,685,165 reads; homeFocus resolves 1,024 chains to return only 3. Synthetic host, not iPhone; require focused performance review, no added dependencies.
+- #123 `0bd826dcd46b61f43fe136d4360a3961b04e5ee1` applied public draft; [QA28](QA28.md)/[QA25](QA25.md) cache HOLD, [QA27](QA27.md) repin, [QA26](QA26.md) contract, [QA24](QA24.md) mixed wiring, [QA23](QA23.md) owner gate. [handover evidence](branch-retention-20261222.md).
 
 
 ---
