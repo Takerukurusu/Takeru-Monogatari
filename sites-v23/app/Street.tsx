@@ -4,57 +4,53 @@ type Props={ambient?:number,motor?:number,suit?:number,motion:boolean,ja:boolean
 const poses=[6200,3000,3200,1350,1350,2100,1300]
 const next=[1,2,3,4,5,0,0]
 const strokes=[0,1,2,3,2,1,0,1,2,3,2,1]
-function readBay(){try{return Number(sessionStorage.getItem("mou-bay")||0)%4}catch{return 0}}
 export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,win=false,place=0,paused=false}:Props){
- const [pose,P]=useState(0),[tickState,F]=useState({key:"",value:0}),[ride,R]=useState(0),[hidden,H]=useState(false)
+ const [pose,P]=useState(0),[tick,F]=useState(0),[ride,R]=useState(0),[hidden,H]=useState(false)
  const [loading,Loading]=useState(false)
- const [space,S]=useState(()=>(readBay()+place)%4)
+ const [space,S]=useState(0)
  useEffect(()=>{
  if(!motion||paused||hidden)return
  const preload=window.setTimeout(()=>{for(const file of ["rider",space%2?"board-l":"board",suit===7?"pet":"crouch",suit===7?"action":"stride"]){const img=new Image();img.src=artUrl(file);void img.decode().catch(()=>{})}},750)
  return()=>clearTimeout(preload)
  },[motion,paused,hidden,suit,space])
- const [napState,N]=useState({key:"",value:-1}),[roamState,Roam]=useState({key:"",value:false})
- const napKey=[motion,ride,place,loading,paused,hidden].join("/"),napGuard=!motion||!!ride||loading||paused||hidden
- const nap=napState.key===napKey?napState.value:napGuard?-1:place===5?1:-1
- const roam=roamState.key===napKey?roamState.value:false
+ const [nap,N]=useState(-1),[roam,Roam]=useState(false)
  useEffect(()=>{
- if(napGuard)return
+ if(!motion||ride||loading||paused||hidden){const timer=window.setTimeout(()=>{N(-1);Roam(false)},0);return()=>clearTimeout(timer)}
  let t=0,u=0
- function schedule(){clearTimeout(t);clearTimeout(u)
- t=window.setTimeout(()=>{Roam({key:napKey,value:true});N({key:napKey,value:5});u=window.setTimeout(()=>N({key:napKey,value:0}),2500)},place===5?12000:35000)}
- function reset(){N({key:napKey,value:-1});Roam({key:napKey,value:false});schedule()}
- schedule();if(place===5){u=window.setTimeout(()=>N({key:napKey,value:-1}),1600)}
+ function reset(){N(-1);Roam(false);clearTimeout(t);clearTimeout(u)
+ t=window.setTimeout(()=>{Roam(true);N(5);u=window.setTimeout(()=>N(0),2500)},place===5?12000:35000)}
+ const frame=requestAnimationFrame(()=>{reset();if(place===5){N(1);u=window.setTimeout(()=>N(-1),1600)}})
  window.addEventListener("pointerdown",reset)
- return()=>{clearTimeout(t);clearTimeout(u);window.removeEventListener("pointerdown",reset)}
- },[motion,ride,place,loading,paused,hidden,napKey,napGuard])
- const motorRef=useRef(motor)
- useEffect(()=>{motorRef.current=motor})
- useEffect(()=>{if(hidden||paused)return;if(ride===2)effect("engine",motorRef.current);if(ride===3){const id=setTimeout(()=>effect("stop",motorRef.current),1100);return()=>clearTimeout(id)}},[ride,hidden,paused])
+ return()=>{cancelAnimationFrame(frame);clearTimeout(t);clearTimeout(u);window.removeEventListener("pointerdown",reset)}
+ },[motion,ride,place,loading,paused,hidden])
+ const currentMotor=useRef(motor)
+ useEffect(()=>{currentMotor.current=motor},[motor])
+ useEffect(()=>{if(hidden||paused)return;const volume=currentMotor.current;if(ride===2)effect("engine",volume);if(ride===3){const id=setTimeout(()=>effect("stop",volume),1100);return()=>clearTimeout(id)}},[ride,hidden,paused])
  const latest=useRef(profile),clock=useRef({key:"",remaining:0})
 
  useEffect(()=>{if(!loading||!motion||hidden||paused)return
  let alive=true
  const assets=["rider",space%2?"board-l":"board","workshop"].map(file=>{const img=new Image();img.src=artUrl(file);return img.decode()})
  const limit=setTimeout(()=>{if(alive){alive=false;Loading(false);latest.current(true)}},4000)
- Promise.all(assets).then(()=>{if(alive){clearTimeout(limit);Loading(false);P(0);F({key:"",value:0});R(1)}}).catch(()=>{if(alive){clearTimeout(limit);Loading(false);latest.current(true)}})
+ Promise.all(assets).then(()=>{if(alive){clearTimeout(limit);Loading(false);P(0);F(0);R(1)}}).catch(()=>{if(alive){clearTimeout(limit);Loading(false);latest.current(true)}})
  return()=>{alive=false;clearTimeout(limit)}
  },[loading,motion,hidden,paused,space])
  useEffect(()=>{latest.current=profile})
- const wasActive=useRef(false)
- useEffect(()=>{if(!motion&&wasActive.current)latest.current(true);wasActive.current=!!(ride||loading)})
  useEffect(()=>{function check(){H(document.hidden)}check();document.addEventListener("visibilitychange",check);return()=>document.removeEventListener("visibilitychange",check)},[])
- const [spaceKey,setSpaceKey]=useState(place+"/"+ride+"/"+loading)
- if(spaceKey!==place+"/"+ride+"/"+loading){setSpaceKey(place+"/"+ride+"/"+loading);if(!ride&&!loading)S((readBay()+place)%4)}
+ useEffect(()=>{
+   if(ride||loading)return
+   let n=0
+   try{n=Number(sessionStorage.getItem("mou-bay")||0)%4}catch{}
+   const frame=requestAnimationFrame(()=>S((n+place)%4));return()=>cancelAnimationFrame(frame)
+ },[place,ride,loading])
  const freeze=hidden||paused||loading||roam&&!ride
  const walking=pose===3||pose===4||ride===1
  const row=walking?pose===4&&ride!==1?2:1:pose===1?7:pose===6?4:pose===2?6:0
- const [prevWin,setPrevWin]=useState(false),[prevMotion,setPrevMotion]=useState(motion)
- if(prevWin!==win){setPrevWin(win);if(win&&motion&&!ride&&!loading)P(6)}
- if(prevMotion!==motion){setPrevMotion(motion);if(!motion){R(0);Loading(false);P(0)}}
- const tickKey=[motion,walking,pose,ride,freeze].join("/"),tick=tickState.key===tickKey?tickState.value:0
+ const winContext=useRef({motion,ride,loading})
+ useEffect(()=>{winContext.current={motion,ride,loading}},[motion,ride,loading])
+ useEffect(()=>{const {motion,ride,loading}=winContext.current;if(win&&motion&&!ride&&!loading){const frame=requestAnimationFrame(()=>P(6));return()=>cancelAnimationFrame(frame)}},[win])
  useEffect(()=>{
-  if(!motion){clock.current.key="";return}
+  if(!motion){clock.current.key="";const timer=window.setTimeout(()=>{if(ride||loading){R(0);Loading(false);latest.current(true)}P(0)},0);return()=>clearTimeout(timer)}
   if(freeze)return
   const key=pose+"-"+ride
   if(clock.current.key!==key)clock.current={key,remaining:ride?[0,1050,1560,1360][ride]:poses[pose]}
@@ -68,15 +64,15 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
   return()=>{clearTimeout(id);if(clock.current.key===key)clock.current.remaining=Math.max(0,clock.current.remaining-(performance.now()-start))}
  },[motion,pose,ride,loading,freeze,space])
  useEffect(()=>{
-  if(!motion||freeze||ride>=2)return
-  const id=setInterval(()=>F(s=>({key:tickKey,value:((s.key===tickKey?s.value:0)+1)%840})),ride===2?260:walking?130:170)
-  return()=>clearInterval(id)
- },[motion,walking,pose,ride,freeze,tickKey])
+  const frame=requestAnimationFrame(()=>F(0));if(!motion||freeze||ride>=2)return()=>cancelAnimationFrame(frame)
+  const id=setInterval(()=>F(f=>(f+1)%840),walking?130:170)
+  return()=>{cancelAnimationFrame(frame);clearInterval(id)}
+ },[motion,walking,pose,ride,freeze])
  function depart(){
    if(ride||loading||paused||hidden)return
    try{sessionStorage.setItem("mou-bay",String((Number(sessionStorage.getItem("mou-bay")||0)+1)%4))}catch{}
    if(!motion)return profile(true)
-   P(0);F({key:"",value:0});N({key:napKey,value:-1});Roam({key:napKey,value:false});clock.current.key="";Loading(true)
+   P(0);F(0);N(-1);Roam(false);clock.current.key="";Loading(true)
  }
  const frame=tick%[6,8,8,4,5,8,6,6][row]
  const k=walking?tick%8:pose===0&&rain?11:pose===0&&tick===12?8:pose===0&&tick>23?9:-1
@@ -91,7 +87,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  <div className={"actors pose"+(ride||loading?0:pose)}>
  {pose===5&&!ride&&!loading&&!roam?<button className={suit===7?"stroke":"stroke pat"} aria-label={ja?"墨団をなでる":"摸摸墨团"} style={suit!==7?dress(suit,"crouch"):{backgroundPosition:stroke%2*100+"% "+Math.floor(stroke/2)*100+"%"}} onClick={()=>P(6)}/>:<>
  <button disabled={!!ride||loading||!motion} className="walker" aria-label={ja?"動きを変える":"切换角色动作"} onClick={()=>P((pose+1)%6)}><span className={"heroSprite"+(k>=0||wear!==7?" extraPose":"")} style={hero}/></button>
- <button disabled={!!ride||loading} className="motuan" aria-label={ja?"墨団":"墨团"} onClick={()=>{effect("cat",ambient);if(!motion)return;F({key:"",value:0});P(5);N({key:napKey,value:-1})}}>{nap>=0&&!ride?<Kitty index={nap}/>:<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</button></>}
+ <button disabled={!!ride||loading} className="motuan" aria-label={ja?"墨団":"墨团"} onClick={()=>{effect("cat",ambient);if(!motion)return;F(0);P(5);N(-1)}}>{nap>=0&&!ride?<Kitty index={nap}/>:<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</button></>}
  </div></div>
 }
 export function Workshop({arrival,open,ja,parts,suit=7,motor=0}:{arrival?:"left"|"right",suit?:number,motor?:number,parts?:(index?:number)=>void,open:()=>void,ja:boolean}){

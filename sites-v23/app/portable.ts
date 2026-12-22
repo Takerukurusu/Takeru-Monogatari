@@ -1,4 +1,4 @@
-import {hash,snapshot,type EventRow,type Task} from "./data"
+import {hash,snapshot,type EventRow} from "./data"
 const photoIds=(rows:EventRow[])=>[...new Set(rows.map(e=>e.task).filter(t=>[15,16].includes(t.section)&&/^[a-f0-9-]{36}$/.test(t.next)).map(t=>t.next))]
 async function digest(b:Blob){
  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await b.arrayBuffer())),v=>v.toString(16).padStart(2,"0")).join("")
@@ -16,7 +16,8 @@ export async function pack(log:EventRow[]){
  const len=new DataView(new ArrayBuffer(4));len.setUint32(0,header.size)
  return new Blob(["MOU2",len.buffer,header,...parts],{type:"application/octet-stream"})
 }
-export async function unpack(f:File){
+export type BackupSource=Awaited<ReturnType<typeof snapshot>>&{files?:{id:string;b:Blob;sha:string}[]}
+export async function unpack(f:File):Promise<BackupSource>{
  if(await f.slice(0,4).text()!=="MOU2")return JSON.parse(await f.text())
  let pos=8+new DataView(await f.slice(4,8).arrayBuffer()).getUint32(0)
  if(pos>f.size)throw Error()
@@ -33,11 +34,10 @@ export async function unpack(f:File){
  if(pos!==f.size)throw Error()
  return {...backup,files}
 }
-export async function restorePhotos(source:unknown){
- const src=source as {files?:{id:string,b:Blob,sha:string}[],data:{records:Task[],log:EventRow[]}}
- if(!src.files)return source
- const data=structuredClone(src.data)
- for(const {id,b,sha} of src.files){
+export async function restorePhotos(source:BackupSource){
+ if(!source.files)return source
+ const data=structuredClone(source.data)
+ for(const {id,b,sha} of source.files){
  const r=await fetch("/media?id="+id,{cache:"no-store"})
  if(r.ok&&await digest(await r.blob())===sha)continue
  if(!r.ok&&r.status!==404)throw Error()

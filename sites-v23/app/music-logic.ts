@@ -4,15 +4,13 @@
 // off, and nothing autoplays — browsers require a tap anyway, and
 // the producer asked for default-off.
 //
-// Assets ship as base64 text under public/ because the GitHub
-// connector route can only push UTF-8 files, not binaries. The
-// player lazily fetches and decodes them to Blob URLs on first
-// play. When a full clone is available, drop the real
-// yoru-narita-8bit.mp3 / yoru-narita-cover.webp into public/ and
-// point these constants at them (and drop the decode step).
+// Assets ship as real binary files under public/ (restored with
+// the 44-asset recovery; previously base64 text because the
+// GitHub connector route could only push UTF-8). The player
+// lazily fetches them to Blob URLs on first play.
 export const MUSIC_STORAGE_KEY = "mou-music"
-export const MUSIC_AUDIO_SRC = "/yoru-narita-8bit.mp3.b64.txt"
-export const MUSIC_COVER_SRC = "/yoru-narita-cover.webp.b64.txt"
+export const MUSIC_AUDIO_SRC = "/yoru-narita-8bit.mp3"
+export const MUSIC_COVER_SRC = "/yoru-narita-cover.webp"
 export const MUSIC_TITLE = "夜行成田 8-BIT REMIX"
 export const MUSIC_ARTIST = "クルス タケル"
 
@@ -75,6 +73,11 @@ export class MusicController {
   cover = ""
   private audio: MusicAudioHandle | null = null
   private generation = 0
+  // Which attempt last called play() on the retained handle. A
+  // stale play() resolution may only pause the handle while it is
+  // still the latest caller; after a rapid reopen the newer
+  // attempt owns the handle and must not be stopped (QA10/QA20).
+  private playOwner = 0
   private disposed = false
   private deps: MusicControllerDeps
 
@@ -133,7 +136,7 @@ export class MusicController {
         .loadCover()
         .then((url) => {
           if (!current()) {
-            this.deps.revoke(url)
+            if (url !== this.cover) this.deps.revoke(url)
             return
           }
           this.cover = url
@@ -145,19 +148,29 @@ export class MusicController {
       if (!this.audio) {
         const handle = await this.deps.loadAudio()
         if (!current()) {
-          handle.pause()
-          this.deps.revoke(handle.url)
+          // Only clean up a handle no newer attempt has adopted.
+          if (this.audio !== handle) {
+            handle.pause()
+            this.deps.revoke(handle.url)
+          }
           return this.state
         }
         this.audio = handle
       }
-      await this.audio.play()
+      const handle = this.audio
+      this.playOwner = attempt
+      await handle.play()
       if (!current()) {
         // Closed/cancelled/unmounted while play() was pending:
-        // stay silent, keep the remembered choice as the user
-        // last set it, and release if fully closed/disposed.
-        this.audio?.pause()
-        if (this.state === "off" || this.disposed) this.releaseLoaded()
+        // stay silent and keep the remembered choice as the user
+        // last set it — but only touch the handle while this
+        // attempt still owns it. A rapid reopen reuses the same
+        // handle (or loads a new one); pausing/releasing then
+        // would stop the current playback (QA10/QA20).
+        if (this.audio === handle && this.playOwner === attempt) {
+          handle.pause()
+          if (this.state === "off" || this.disposed) this.releaseLoaded()
+        }
         return this.state
       }
       this.setState("playing")
@@ -184,21 +197,5 @@ export class MusicController {
     this.disposed = true
     // No remember() here: unmount must not rewrite the choice,
     // and a stale load arriving later finds disposed and revokes.
-  }
-}
-
-// Decode base64 text (possibly wrapped in newlines) into bytes.
-// Returns null on anything that is not plausible base64.
-export function decodeBase64(text: string): Uint8Array | null {
-  const clean = text.replace(/\s+/g, "")
-  if (!clean || clean.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(clean))
-    return null
-  try {
-    const bin = atob(clean)
-    const bytes = new Uint8Array(bin.length)
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
-    return bytes
-  } catch {
-    return null
   }
 }

@@ -1,3 +1,5 @@
+import SiteImage from "next/image"
+import {memoryKind} from "./visual-core"
 import {useState,useEffect} from "react"
 import {Camera,Plus,ChevronRight,CloudSun} from "lucide-react"
 import {Task,effective,seed,bike,blank,tokyo,recurring} from "./data"
@@ -21,7 +23,7 @@ export function Photo({t,change,l}:{t:Task,change:(v:Partial<Task>)=>void,l:L}){
    if(form?.isConnected)change({next:id})
    S("")
   }catch{S(l("照片上传失败，可重选或只保存文字","写真を保存できません"))}finally{if(submit)submit.disabled=false}
- }}/></label><small>{status||l("选择后即上传到私人空间。请先遮挡车牌和证件。备份照片请选择完整导出。","選択すると非公開領域に送信。番号等は事前に隠してください。写真付き保存を選択してください。")}</small>{t.next&&<><img className="album" src={"/media?id="+t.next} alt=""/><button type="button" onClick={()=>change({next:""})}>{l("解除关联","リンクを外す")}</button></>}</>
+ }}/></label><small>{status||l("选择后即上传到私人空间。请先遮挡车牌和证件。备份照片请选择完整导出。","選択すると非公開領域に送信。番号等は事前に隠してください。写真付き保存を選択してください。")}</small>{t.next&&<><SiteImage unoptimized width={1} height={1} loading="eager" style={{height:"auto",aspectRatio:"auto"}} className="album" src={"/media?id="+t.next} alt=""/><button type="button" onClick={()=>change({next:""})}>{l("解除关联","リンクを外す")}</button></>}</>
 }
 export function Memoir({all,open,today,l,ja,log}:Props){
  const completedIds=new Set(log.filter(e=>e.task.status===2).map(e=>e.task.id))
@@ -34,8 +36,18 @@ export function Memoir({all,open,today,l,ja,log}:Props){
  for(const [d,title,jTitle] of marks)if(!entries.some(t=>t.date===d&&t.title===title))events.push({d,t:{...blank,section:15,date:d,title,jTitle}})
  const [part,Part]=useState(0)
  const chapter=(d:string)=>d<"2026-06-29"?1:d<"2026-10-29"?2:d<"2026-12-19"?3:4
- const sorted=events.filter(e=>!part||chapter(e.d)===part).sort((a,b)=>b.d.localeCompare(a.d))
- return <><button className="add" onClick={()=>open({...blank,section:15,date:today})}><Camera/>{l("写回忆 · 添加照片","思い出を記録")}</button><div className="rail">{l("全部 来日前 初到成田 成家与搬迁 猛物語上线后","すべて 来日前 成田到着 結婚と引越し 公開以降").split(" ").map((x,i)=><button className={i===part?"on":""} key={i} onClick={()=>Part(i)}>{x}</button>)}</div>{(!part||part===1)&&all.filter(t=>t.section===4&&!t.arch&&["澳洲求学","澳洲生活","职业经历"].includes(t.title)).map(t=><button className="line" key={t.id} onClick={()=>open(t)}>{ja?jp(t,"title"):t.title}<ChevronRight/></button>)}<div className="timeline">{sorted.map(({t,d},i)=><div key={t.id||d}>{d.slice(0,7)!==sorted[i-1]?.d.slice(0,7)&&<h3>{d.slice(0,7).replace("-"," / ")}</h3>}<button onClick={()=>open(t)}><span>{d.slice(8)}</span><div className="grow">{ja?jp(t,"title"):t.title}{t.section===15&&<><small>{t.code}　{ja?jp(t,"note"):t.note}</small>{t.next&&<img loading="lazy" src={"/media?id="+t.next} className="album" alt=""/>}</>}</div><ChevronRight/></button></div>)}</div></>
+ const [month,Month]=useState(""),[kind,Kind]=useState("")
+ const awards=new Set(journal.filter(e=>(e.award||0)>=200).map(e=>e.task.id))
+ const options=Array.from(new Set(events.map(e=>e.d.slice(0,7)).filter(d=>/^\d{4}-\d{2}$/.test(d)))).sort().reverse()
+ const sorted=events.filter(e=>(!part||chapter(e.d)===part)&&(!month||e.d.startsWith(month))&&(!kind||memoryKind(e.t,awards)===kind)).sort((a,b)=>b.d.localeCompare(a.d))
+ return <><button className="add" onClick={()=>open({...blank,section:15,date:today})}><Camera/>{l("写回忆 · 添加照片","思い出を記録")}</button><div className="rail">{l("全部 来日前 初到成田 成家与搬迁 猛物語上线后","すべて 来日前 成田到着 結婚と引越し 公開以降").split(" ").map((x,i)=><button className={i===part?"on":""} key={i} onClick={()=>Part(i)}>{x}</button>)}</div>{(!part||part===1)&&all.filter(t=>t.section===4&&!t.arch&&["澳洲求学","澳洲生活","职业经历"].includes(t.title)).map(t=><button className="line" key={t.id} onClick={()=>open(t)}>{ja?jp(t,"title"):t.title}<ChevronRight/></button>)}<div className="vArchive">
+ <select aria-label={l("年月","年月")} value={month} onChange={e=>Month(e.target.value)}>
+ <option value="">{l("全部月份","すべての月")}</option>{options.map(d=><option key={d}>{d}</option>)}</select>
+ <select aria-label={l("记录类型","記録の種類")} value={kind} onChange={e=>Kind(e.target.value)}>
+ {["","photo","milestone","memo","task"].map((k,i)=><option value={k} key={k}>{l("全部 照片 里程碑 回忆 任务","すべて 写真 節目 思い出 任務").split(" ")[i]}</option>)}</select>
+ <button className="add" onClick={()=>{Month("");Kind("");Part(0)}}>{l("重置","リセット")}</button></div>
+ {!sorted.length&&<p role="status">{l("没有符合条件的记录","該当する記録はありません")}</p>}
+ <div className="timeline">{sorted.map(({t,d},i)=><div key={t.id||d}>{d.slice(0,7)!==sorted[i-1]?.d.slice(0,7)&&<h3>{d.slice(0,7).replace("-"," / ")}</h3>}<button onClick={()=>open(t)}><span>{d.slice(8)}</span><div className="grow">{memoryKind(t,awards)==="milestone"&&<small className="vMark">◆ {l("里程碑","節目")}</small>}{ja?jp(t,"title"):t.title}{t.section===15&&<><small>{t.code}　{ja?jp(t,"note"):t.note}</small>{t.next&&<SiteImage unoptimized width={1} height={1} style={{height:"auto",aspectRatio:"auto"}} loading="lazy" src={"/media?id="+t.next} className="album" alt={l("回忆照片","思い出の写真")}/>}</>}</div><ChevronRight/></button></div>)}</div></>
 }
 export function GarageExtras({all,today,open,l,ja}:Props){
  const [group,G]=useState(0),b=bike(all)
@@ -54,8 +66,8 @@ export function GarageExtras({all,today,open,l,ja}:Props){
  <details className="panel"><summary>{l("月内已记录里程","月内の記録距離")}</summary>{Array.from(monthly).sort().reverse().map(([m,v])=><div key={m} className="line">{m}<em>{v.length>1?Math.max(...v)-Math.min(...v)+" km":"—"}</em></div>)}<small>{l("仅计算月内最大与最小表显差。","月内の最大・最小の差のみ。")}</small></details>
  <div className="rail">{(ja?logsJ:logs).map((x,i)=><button key={i} className={i===group?"on":""} onClick={()=>G(i)}>{x}</button>)}</div>
  <button className="add" onClick={()=>open({...blank,section:16,kind:group,date:today,km:b.km})}><Plus/>{(ja?logsJ:logs)[group]}</button>
- {rows.map(t=><section key={t.id} onClick={()=>open(t)}><small>{t.date} · {n(t.km)} km</small><h3>{ja?jp(t,"title"):t.title}<em>{group===0?(t.status===2?l("已解决","解決"):l("跟进中","確認中")):t.code}</em></h3><p>{ja?jp(t,"note"):t.note}</p>{t.next&&<img className="album" src={"/media?id="+t.next} alt=""/>}</section>)}
- {group===3&&<img className="album" src="/v161s.jpg" alt="V161S"/>}
+ {rows.map(t=><section key={t.id} onClick={()=>open(t)}><small>{t.date} · {n(t.km)} km</small><h3>{ja?jp(t,"title"):t.title}<em>{group===0?(t.status===2?l("已解决","解決"):l("跟进中","確認中")):t.code}</em></h3><p>{ja?jp(t,"note"):t.note}</p>{t.next&&<SiteImage unoptimized width={1} height={1} loading="eager" style={{height:"auto",aspectRatio:"auto"}} className="album" src={"/media?id="+t.next} alt=""/>}</section>)}
+ {group===3&&<SiteImage unoptimized width={1080} height={1440} loading="eager" style={{height:"auto"}} className="album" onError={e=>{e.currentTarget.style.display="none"}} src="/v161s.jpg" alt="V161S"/>}
  {group===0&&<small>{l("历史备忘 · 怠速熄火、急加速异响，排查结果待核。","過去のメモ・エンストと加速時の異音。結果未確認。")}</small>}
  {group===1&&<small>{l("12/05 旧记录 · R9000 约余 3 L，当前库存待盘点。","12/05時点 R9000 約3 L。要棚卸し。")}</small>}
  {group===2&&<small>CF モーターサイクル · 161 cc / CVT<br/>元輝君 · YSS / D307</small>}</>

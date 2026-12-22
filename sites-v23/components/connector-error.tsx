@@ -1,5 +1,4 @@
 import { LinkIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { connectorErrorRecovery } from "@/lib/connector-errors.mjs";
 
 /** Render in the affected feature, leaving the rest of the Site usable. */
@@ -16,20 +15,21 @@ export function ConnectorError({
   return (
     <div
       role="alert"
-      className="flex min-w-0 flex-col items-start gap-3 text-sm"
+      style={{
+        display: "flex",
+        minWidth: 0,
+        flexDirection: "column",
+        alignItems: "flex-start",
+        gap: 12,
+        fontSize: "0.875rem",
+      }}
     >
-      <p className="break-words">{recovery.message}</p>
+      <p style={{ overflowWrap: "break-word" }}>{recovery.message}</p>
       {recovery.action && (
-        <Button
-          asChild
-          variant="outline"
-          className="h-auto min-h-9 max-w-full whitespace-normal text-left"
-        >
-          <a href={recovery.action.href} target="_top">
-            <LinkIcon aria-hidden="true" />
-            <span className="min-w-0 break-words">{recovery.action.label}</span>
-          </a>
-        </Button>
+        <a href={recovery.action.href} target="_top">
+          <LinkIcon aria-hidden="true" />
+          <span>{recovery.action.label}</span>
+        </a>
       )}
     </div>
   );

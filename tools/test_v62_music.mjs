@@ -10,7 +10,6 @@ import {
   MUSIC_COVER_SRC,
   MUSIC_STORAGE_KEY,
   MUSIC_TITLE,
-  decodeBase64,
   nextMusicState,
   parseMusicPref,
   prefForState,
@@ -41,27 +40,15 @@ test("toggle transitions and remembered pref", () => {
   assert.deepEqual(prefForState("loading"), { on: false })
 })
 
-test("base64 decode accepts wrapped text, rejects garbage", () => {
-  const bytes = decodeBase64("aGVs\nbG8=")
-  assert.equal(new TextDecoder().decode(bytes), "hello")
-  assert.equal(decodeBase64(""), null)
-  assert.equal(decodeBase64("!!!"), null)
-  assert.equal(decodeBase64("abc"), null)
-})
-
-test("shipped assets decode to a real mp3 and webp", () => {
-  const audio = decodeBase64(
-    readFileSync("sites-v23/public/yoru-narita-8bit.mp3.b64.txt", "utf8"),
-  )
+test("shipped assets are a real mp3 and webp", () => {
+  const audio = readFileSync("sites-v23/public/yoru-narita-8bit.mp3")
   assert.ok(audio.length > 1_000_000)
   // MP3 frame sync or ID3 header.
   assert.ok(
     (audio[0] === 0xff && (audio[1] & 0xe0) === 0xe0) ||
       String.fromCharCode(...audio.slice(0, 3)) === "ID3",
   )
-  const cover = decodeBase64(
-    readFileSync("sites-v23/public/yoru-narita-cover.webp.b64.txt", "utf8"),
-  )
+  const cover = readFileSync("sites-v23/public/yoru-narita-cover.webp")
   assert.equal(String.fromCharCode(...cover.slice(0, 4)), "RIFF")
   assert.equal(String.fromCharCode(...cover.slice(8, 12)), "WEBP")
   console.log(
@@ -87,8 +74,8 @@ test("player wiring: loop, localStorage, cover card, no autoplay", () => {
   assert.match(page, /<MusicPlayer ja=\{ja\}\/>/)
   assert.equal(MUSIC_STORAGE_KEY, "mou-music")
   assert.equal(MUSIC_TITLE, "夜行成田 8-BIT REMIX")
-  assert.match(MUSIC_AUDIO_SRC, /yoru-narita-8bit/)
-  assert.match(MUSIC_COVER_SRC, /yoru-narita-cover/)
+  assert.equal(MUSIC_AUDIO_SRC, "/yoru-narita-8bit.mp3")
+  assert.equal(MUSIC_COVER_SRC, "/yoru-narita-cover.webp")
 })
 
 // --- Business #86 race retest: deferred invented loads ---
@@ -197,4 +184,79 @@ test("normal play/pause/close still works and close releases both URLs", async (
   assert.equal(controller.state, "off")
   assert.deepEqual(calls.revoked.sort(), ["blob:audio", "blob:cover"])
   assert.deepEqual(calls.remembered, [true, false, false])
+})
+
+// --- QA10/QA20: rapid reopen, stale play() must not stop current ---
+function reopenHarness() {
+  const calls = { play: 0, pause: 0, revoked: [], remembered: [] }
+  const playGates = []
+  const handle = {
+    url: "blob:audio",
+    play: () => { calls.play++; const g = deferred(); playGates.push(g); return g.promise },
+    pause: () => { calls.pause++ },
+  }
+  let loads = 0
+  const controller = new MusicController({
+    loadAudio: () => { loads++; return Promise.resolve(handle) },
+    loadCover: () => Promise.resolve("blob:cover-" + loads),
+    revoke: (url) => calls.revoked.push(url),
+    remember: (on) => calls.remembered.push(on),
+  })
+  return { controller, calls, handle, playGates }
+}
+
+test("QA10 cancel then reopen: stale play() resolution does not pause current", async () => {
+  const { controller, calls, playGates } = reopenHarness()
+  const first = controller.toggle()
+  await tick(); await tick()
+  assert.equal(calls.play, 1)
+  await controller.toggle() // cancel while play() pending
+  const second = controller.toggle() // rapid reopen, same handle
+  await tick(); await tick()
+  assert.equal(calls.play, 2)
+  const pausesBefore = calls.pause
+  playGates[0].resolve() // stale attempt resolves late
+  await first; await tick()
+  assert.equal(calls.pause, pausesBefore)
+  playGates[1].resolve()
+  await second; await tick()
+  assert.equal(controller.state, "playing")
+  assert.deepEqual(calls.remembered, [false, true])
+})
+
+test("QA10 close then reopen: stale play() resolution does not pause or release current", async () => {
+  const { controller, calls, playGates } = reopenHarness()
+  const first = controller.toggle()
+  await tick(); await tick()
+  controller.close()
+  const second = controller.toggle()
+  await tick(); await tick()
+  assert.equal(calls.play, 2)
+  const pausesBefore = calls.pause
+  const revokedBefore = calls.revoked.length
+  playGates[0].resolve()
+  await first; await tick()
+  assert.equal(calls.pause, pausesBefore)
+  assert.equal(calls.revoked.length, revokedBefore)
+  playGates[1].resolve()
+  await second; await tick()
+  assert.equal(controller.state, "playing")
+})
+
+test("QA10 dispose/revive remount: stale play() resolution does not stop current", async () => {
+  const { controller, calls, playGates } = reopenHarness()
+  const first = controller.toggle()
+  await tick(); await tick()
+  controller.dispose()
+  controller.revive()
+  const second = controller.toggle()
+  await tick(); await tick()
+  assert.equal(calls.play, 2)
+  const pausesBefore = calls.pause
+  playGates[0].resolve()
+  await first; await tick()
+  assert.equal(calls.pause, pausesBefore)
+  playGates[1].resolve()
+  await second; await tick()
+  assert.equal(controller.state, "playing")
 })

@@ -29,12 +29,13 @@ export function GlobalSearch({
   close: () => void
 }) {
   const [q, setQ] = useState("")
-  const [active, setActive] = useState(0)
+  const [selectedIndex, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const hits = useMemo(() => searchRecords(records, q), [records, q])
   useEffect(() => {
     input.current?.focus()
   }, [])
+  const active = Math.max(0, Math.min(selectedIndex, hits.length - 1))
   const pick = (t: Task) => {
     close()
     open(t)
@@ -62,14 +63,15 @@ export function GlobalSearch({
         <input
           ref={input}
           type="search"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="global-search-results"
           value={q}
           placeholder={l(
             "任务 / 成就 / 车库 / 档案… 中日文、编号、日期",
             "クエスト・実績・ガレージ・記録… 日中両言語・番号・日付",
           )}
           aria-label={l("搜索全部记录", "全記録を検索")}
-          role="combobox"
-          aria-controls="search-results"
           aria-expanded={hits.length > 0}
           aria-activedescendant={hits.length ? "search-hit-" + active : undefined}
           onChange={(e) => { setQ(e.target.value); setActive(0) }}
@@ -79,10 +81,10 @@ export function GlobalSearch({
               close()
             } else if (e.key === "ArrowDown") {
               e.preventDefault()
-              setActive((a) => Math.min(hits.length - 1, a + 1))
+              setActive(Math.max(0, Math.min(hits.length - 1, active + 1)))
             } else if (e.key === "ArrowUp") {
               e.preventDefault()
-              setActive((a) => Math.max(0, a - 1))
+              setActive(Math.max(0, active - 1))
             } else if (e.key === "Enter" && hits[active]) {
               e.preventDefault()
               pick(hits[active].task)
@@ -100,7 +102,7 @@ export function GlobalSearch({
         {q.trim() && !hits.length && (
           <small role="status">{l("没有找到匹配的记录", "一致する記録はありません")}</small>
         )}
-        <div id="search-results" role="listbox" aria-label={l("搜索结果", "検索結果")}>
+        <div id="global-search-results" role="listbox" aria-label={l("搜索结果", "検索結果")}>
           {hits.map(({ task: t }, i) => (
             <button
               key={t.id}

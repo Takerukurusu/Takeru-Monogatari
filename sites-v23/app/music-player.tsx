@@ -7,37 +7,25 @@ import {
   MUSIC_STORAGE_KEY,
   MUSIC_TITLE,
   MusicController,
-  decodeBase64,
-  parseMusicPref,
   serializeMusicPref,
   type MusicState,
 } from "./music-logic"
 
-// 6.2 homepage background music: fixed bottom-right button playing
-// the producer's own Suno 8-bit 《夜行成田》 on loop, with a small
-// cover card (夜行成田 8-BIT REMIX) while open. Default off, never
-// autoplays; the on/off choice is remembered in localStorage only
-// and never touches SAVE SLOT 001. Rendered globally so playback
-// survives page switches; the button sits above the bottom nav.
-// Audio/cover are base64 text assets (see music-logic.ts), fetched
-// and decoded lazily on first play so the homepage stays light.
+// 6.2 music HUD: panel visibility is independent of playback. The
+// record launcher stays small; dismissing its card never stops BGM.
+// Only explicit play/pause/stop controls touch the existing controller.
 async function loadBlobUrl(src: string, type: string): Promise<string> {
   const res = await fetch(src)
   if (!res.ok) throw new Error(`music asset ${res.status}`)
-  const bytes = decodeBase64(await res.text())
-  if (!bytes) throw new Error("music asset decode")
-  return URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer], { type }))
+  const blob = await res.blob()
+  if (!blob.size) throw new Error("music asset empty")
+  return URL.createObjectURL(new Blob([blob], { type }))
 }
 
 export function MusicPlayer({ ja = false }: { ja?: boolean }) {
   const [state, setState] = useState<MusicState>("off")
-  const [open, setOpen] = useState(() => {
-    try {
-      return parseMusicPref(localStorage.getItem(MUSIC_STORAGE_KEY)).on
-    } catch {
-      return false
-    }
-  })
+  const [open, setOpen] = useState(false)
+  const launcherRef = useRef<HTMLButtonElement | null>(null)
   const [cover, setCover] = useState<string>("")
   const controllerRef = useRef<MusicController | null>(null)
   const t = (c: string, j: string) => (ja ? j : c)
@@ -75,133 +63,83 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
     return controllerRef.current
   }
 
-  // Restore the remembered choice as a hint only: if it was on, the
-  // card shows ready-to-play, but playback still needs a tap
-  // (browser autoplay policy + producer's default-off request).
-  // Cleanup disposes the controller: pending loads are cancelled
-  // and audio/cover object URLs released (Business #86).
+  // Never auto-play on mount: the player starts quiet and folded.
+  // Keep the existing controller's cleanup and remembered preference.
   useEffect(() => {
     controller().revive()
     return () => controllerRef.current?.dispose()
   }, [])
 
-  function toggle() {
-    setOpen(true)
-    void controller().toggle()
-  }
-
-  function close() {
-    controller().close()
+  function collapse() {
     setOpen(false)
+    launcherRef.current?.focus()
   }
 
-  const label =
-    state === "playing"
-      ? t("暂停背景音乐", "BGMを一時停止")
-      : t("播放背景音乐", "BGMを再生")
+  const playing = state === "playing"
+  const loading = state === "loading"
+  const label = playing
+    ? t("暂停背景音乐", "BGMを一時停止")
+    : loading
+      ? t("取消加载", "読込を中止")
+      : state === "error"
+        ? t("重试播放背景音乐", "BGMを再試行")
+        : t("播放背景音乐", "BGMを再生")
+  const status = playing
+    ? t("循环播放", "ループ再生")
+    : loading
+      ? t("正在加载", "読込中")
+      : state === "error"
+        ? t("加载失败 · 重试", "読込失敗 · 再試行")
+        : state === "paused"
+          ? t("已暂停", "一時停止")
+          : t("等待播放", "再生待ち")
+
   return (
-    <div
-      style={{
-        position: "fixed",
-        right: 14,
-        bottom: "calc(86px + env(safe-area-inset-bottom))",
-        zIndex: 60,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-end",
-        gap: 8,
-      }}
+    <aside
+      className="mouMusic"
+      data-playing={playing}
+      aria-label={t("背景音乐", "BGM")}
+      onKeyDown={e => { if (e.key === "Escape" && open) collapse() }}
     >
       {open && (
-        <section
-          aria-label={t("背景音乐", "BGM")}
-          style={{
-            display: "flex",
-            gap: 10,
-            alignItems: "center",
-            maxWidth: "min(78vw, 320px)",
-            padding: 10,
-            borderRadius: 14,
-            border: "1px solid #806337",
-            background: "rgba(16,35,66,.94)",
-            color: "#F5D78A",
-            boxShadow: "0 10px 28px rgba(0,0,0,.45)",
-          }}
-        >
-          {cover ? (
-            <img
-              src={cover}
-              alt={MUSIC_TITLE}
-              width={56}
-              height={56}
-              style={{ borderRadius: 10, objectFit: "cover", flex: "none" }}
-            />
-          ) : (
-            <div
-              aria-hidden
-              style={{
-                width: 56,
-                height: 56,
-                borderRadius: 10,
-                flex: "none",
-                display: "grid",
-                placeItems: "center",
-                background: "#07152E",
-                fontSize: 22,
-              }}
-            >
-              ♪
-            </div>
-          )}
-          <div style={{ minWidth: 0 }}>
-            <strong style={{ display: "block", fontSize: 14 }}>{MUSIC_TITLE}</strong>
-            <small style={{ opacity: 0.85 }}>{MUSIC_ARTIST}</small>
-            <small style={{ display: "block", opacity: 0.75 }}>
-              {state === "playing"
-                ? t("播放中 · 循环", "再生中 · ループ")
-                : state === "loading"
-                  ? t("加载中…", "読込中…")
-                  : state === "error"
-                    ? t("加载失败，点按钮重试", "読込失敗、再試行")
-                    : t("已暂停", "一時停止中")}
-            </small>
+        <section id="mou-music-panel" className="mouMusic__panel" aria-label={t("唱片播放器", "レコードプレーヤー")}>
+          <div className="mouMusic__header">
+            <span className="mouMusic__mark">BGM <i/> 01</span>
+            <span className="mouMusic__status" role="status"><i/>{status}</span>
+            <button className="mouMusic__collapse" type="button" aria-label={t("收起播放器", "プレーヤーを閉じる")} onClick={collapse}>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </button>
           </div>
-          <button
-            aria-label={t("关闭背景音乐", "BGMを閉じる")}
-            onClick={close}
-            style={{
-              flex: "none",
-              border: "1px solid #806337",
-              borderRadius: 999,
-              background: "transparent",
-              color: "#F5D78A",
-              width: 30,
-              height: 30,
-              cursor: "pointer",
-            }}
-          >
-            ×
-          </button>
+          <div className="mouMusic__body">
+            <div className="mouMusic__cover" aria-hidden="true" style={{ backgroundImage: `url("${cover || MUSIC_COVER_SRC}")` }}/>
+            <div className="mouMusic__info">
+              <strong>{MUSIC_TITLE.split(" 8-BIT")[0]}</strong>
+              <small>8-BIT REMIX</small>
+              <small>{MUSIC_ARTIST}</small>
+            </div>
+            <button className="mouMusic__play" type="button" aria-label={label} aria-pressed={playing} onClick={() => void controller().toggle()}>
+              {playing || loading
+                ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                : <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l12-7z"/></svg>}
+            </button>
+            <button className="mouMusic__stop" type="button" aria-label={t("停止背景音乐", "BGMを停止")} disabled={state === "off"} onClick={() => controller().close()}>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.2"/></svg>
+            </button>
+          </div>
         </section>
       )}
       <button
-        aria-label={label}
-        aria-pressed={state === "playing"}
-        onClick={toggle}
-        style={{
-          width: 52,
-          height: 52,
-          borderRadius: 999,
-          border: "1px solid #E6BD62",
-          background: state === "playing" ? "#E6BD62" : "rgba(16,35,66,.94)",
-          color: state === "playing" ? "#07152E" : "#F5D78A",
-          fontSize: 22,
-          cursor: "pointer",
-          boxShadow: "0 8px 22px rgba(0,0,0,.45)",
-        }}
+        ref={launcherRef}
+        className="mouMusic__launcher"
+        type="button"
+        aria-label={open ? t("收起背景音乐", "BGMを折りたたむ") : t("展开背景音乐", "BGMを開く")}
+        aria-expanded={open}
+        aria-controls={open ? "mou-music-panel" : undefined}
+        onClick={() => setOpen(v => !v)}
       >
-        {state === "loading" ? "…" : state === "playing" ? "❚❚" : "♪"}
+        <span className="mouMusic__disc" aria-hidden="true"><i/><b/></span>
+        <span className="mouMusic__light" aria-hidden="true"/>
       </button>
-    </div>
+    </aside>
   )
 }

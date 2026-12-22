@@ -183,6 +183,6 @@ test("page wiring: garage view renders outlook with ready-gated data", () => {
   assert.match(page, /ready\?garageData\(all,log\):undefined/)
   assert.match(
     page,
-    /view===6\?<><GarageOutlook ja=\{ja\} today=\{today\} data=\{garageOutlookData\}\/><Garage /,
+    /view===6\?<><GarageOutlook ja=\{ja\} today=\{today\} data=\{garageOutlookData\}\/><GaragePanel /,
   )
 })

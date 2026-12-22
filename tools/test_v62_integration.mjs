@@ -35,8 +35,8 @@ test("music player coexists with achievement outlook (sibling branches unified)"
   assert.equal(page.split("<MusicPlayer ja={ja}/>").length - 1, 1)
   assert.ok(page.includes("<AchievementOutlook "))
   assert.ok(existsSync("sites-v23/app/music-logic.ts"))
-  assert.ok(existsSync("sites-v23/public/yoru-narita-8bit.mp3.b64.txt"))
-  assert.ok(existsSync("sites-v23/public/yoru-narita-cover.webp.b64.txt"))
+  assert.ok(existsSync("sites-v23/public/yoru-narita-8bit.mp3"))
+  assert.ok(existsSync("sites-v23/public/yoru-narita-cover.webp"))
   // No autoplay anywhere in the player wiring.
   const player = readFileSync("sites-v23/app/music-player.tsx", "utf8")
   assert.ok(!player.includes("autoPlay"))
