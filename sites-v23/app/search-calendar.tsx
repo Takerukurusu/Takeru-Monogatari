@@ -35,9 +35,6 @@ export function GlobalSearch({
   useEffect(() => {
     input.current?.focus()
   }, [])
-  useEffect(() => {
-    setActive(0)
-  }, [q])
   const pick = (t: Task) => {
     close()
     open(t)
@@ -73,7 +70,7 @@ export function GlobalSearch({
           aria-label={l("搜索全部记录", "全記録を検索")}
           aria-expanded={hits.length > 0}
           aria-activedescendant={hits.length ? "search-hit-" + active : undefined}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => { setQ(e.target.value); setActive(0) }}
           onKeyDown={(e) => {
             if (e.key === "Escape") {
               e.preventDefault()

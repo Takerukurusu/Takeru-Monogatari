@@ -31,7 +31,13 @@ async function loadBlobUrl(src: string, type: string): Promise<string> {
 
 export function MusicPlayer({ ja = false }: { ja?: boolean }) {
   const [state, setState] = useState<MusicState>("off")
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(() => {
+    try {
+      return parseMusicPref(localStorage.getItem(MUSIC_STORAGE_KEY)).on
+    } catch {
+      return false
+    }
+  })
   const [cover, setCover] = useState<string>("")
   const controllerRef = useRef<MusicController | null>(null)
   const t = (c: string, j: string) => (ja ? j : c)
@@ -76,10 +82,6 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
   // and audio/cover object URLs released (Business #86).
   useEffect(() => {
     controller().revive()
-    try {
-      if (parseMusicPref(localStorage.getItem(MUSIC_STORAGE_KEY)).on)
-        setOpen(true)
-    } catch {}
     return () => controllerRef.current?.dispose()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

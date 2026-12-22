@@ -1,4 +1,4 @@
-import {hash,snapshot,type EventRow} from "./data"
+import {hash,snapshot,type EventRow,type Task} from "./data"
 const photoIds=(rows:EventRow[])=>[...new Set(rows.map(e=>e.task).filter(t=>[15,16].includes(t.section)&&/^[a-f0-9-]{36}$/.test(t.next)).map(t=>t.next))]
 async function digest(b:Blob){
  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await b.arrayBuffer())),v=>v.toString(16).padStart(2,"0")).join("")
@@ -33,10 +33,11 @@ export async function unpack(f:File){
  if(pos!==f.size)throw Error()
  return {...backup,files}
 }
-export async function restorePhotos(source:any){
- if(!source.files)return source
- const data=structuredClone(source.data)
- for(const {id,b,sha} of source.files){
+export async function restorePhotos(source:unknown){
+ const src=source as {files?:{id:string,b:Blob,sha:string}[],data:{records:Task[],log:EventRow[]}}
+ if(!src.files)return source
+ const data=structuredClone(src.data)
+ for(const {id,b,sha} of src.files){
  const r=await fetch("/media?id="+id,{cache:"no-store"})
  if(r.ok&&await digest(await r.blob())===sha)continue
  if(!r.ok&&r.status!==404)throw Error()
