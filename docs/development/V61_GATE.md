@@ -5,12 +5,14 @@
 ## 用法
 
 ```sh
-TZ=Asia/Tokyo node tools/run_v61_gate.mjs            # 全部
+cd sites-v23 && npm test                             # 全部（脚本自动切回仓库根）
+TZ=Asia/Tokyo node tools/run_v61_gate.mjs            # 全部（仓库根目录）
 TZ=Asia/Tokyo node tools/run_v61_gate.mjs --list     # 只列出
 TZ=Asia/Tokyo node tools/run_v61_gate.mjs --only panel
 TZ=Asia/Tokyo node tools/run_v61_gate.mjs --json
 ```
 
+- 多个测试以仓库根为 cwd 读取 `sites-v23/...` 相对路径，必须从仓库根运行；`sites-v23/package.json` 的 `test` 脚本已用 `cd ..` 处理，直接 `node ../tools/run_v61_gate.mjs` 会有 3 个文件因路径不存在失败（2026-12-22 实测）。
 - 同目录有 `ts-resolve-hook.mjs` 时自动以 `node --import <hook> --test <file>` 运行（仓库既有约定）；普通脚本型测试在 `--test` 下同样可运行。
 - 子进程继承 `TZ`，未设置时默认 `Asia/Tokyo`（多个套件断言东京日界）。
 - 退出码：0 全过；1 有失败；2 未发现任何测试（配置错误，绝不当作通过）。

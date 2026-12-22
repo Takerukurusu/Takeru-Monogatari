@@ -165,9 +165,10 @@ async function load(){
  }catch{if(request.current===token&&!lock.current)W(true)}finally{clearTimeout(timer)}
 }
 useEffect(()=>{if(location.hash==="#garage")V(6);if(location.hash==="#settings")V(7);try{Opt({...def,motion:!matchMedia("(prefers-reduced-motion: reduce)").matches,...JSON.parse(localStorage.getItem("mou5")||"{}")})}catch{};if("serviceWorker"in navigator&&process.env.NODE_ENV==="production")navigator.serviceWorker.register("/mou-sw.js",{updateViaCache:"none"}).catch(()=>{});Year(+dateJ().slice(0,4))},[])
-useEffect(()=>{document.documentElement.lang=ja?"ja":"zh-CN";document.body.classList.toggle("still",!opts.motion)},[opts])
+useEffect(()=>{document.documentElement.lang=ja?"ja":"zh-CN";document.body.classList.toggle("still",!opts.motion)},[opts,ja])
 useEffect(()=>{let t=0;function refresh(){clearTimeout(t);if(document.hidden)return;D(Date.now());if(!lock.current)load();t=window.setTimeout(refresh,60000)}refresh();window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("focus",refresh)}},[])
-useEffect(()=>{if(edit||report)modal.current?.showModal();else modal.current?.close()},[!!edit,report])
+const editOpen=!!edit
+useEffect(()=>{if(editOpen||report)modal.current?.showModal();else modal.current?.close()},[editOpen,report])
 useEffect(()=>{if(toast||rewardFx){const id=setTimeout(()=>{T("");FX("")},2400);return()=>clearTimeout(id)}},[toast,rewardFx])
 useEffect(()=>{
  if(offline||!ready||!opts.alerts||!reminders||warn||!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator))return
