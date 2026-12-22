@@ -185,3 +185,78 @@ test("normal play/pause/close still works and close releases both URLs", async (
   assert.deepEqual(calls.revoked.sort(), ["blob:audio", "blob:cover"])
   assert.deepEqual(calls.remembered, [true, false, false])
 })
+
+// --- QA10/QA20: rapid reopen, stale play() must not stop current ---
+function reopenHarness() {
+  const calls = { play: 0, pause: 0, revoked: [], remembered: [] }
+  const playGates = []
+  const handle = {
+    url: "blob:audio",
+    play: () => { calls.play++; const g = deferred(); playGates.push(g); return g.promise },
+    pause: () => { calls.pause++ },
+  }
+  let loads = 0
+  const controller = new MusicController({
+    loadAudio: () => { loads++; return Promise.resolve(handle) },
+    loadCover: () => Promise.resolve("blob:cover-" + loads),
+    revoke: (url) => calls.revoked.push(url),
+    remember: (on) => calls.remembered.push(on),
+  })
+  return { controller, calls, handle, playGates }
+}
+
+test("QA10 cancel then reopen: stale play() resolution does not pause current", async () => {
+  const { controller, calls, playGates } = reopenHarness()
+  const first = controller.toggle()
+  await tick(); await tick()
+  assert.equal(calls.play, 1)
+  await controller.toggle() // cancel while play() pending
+  const second = controller.toggle() // rapid reopen, same handle
+  await tick(); await tick()
+  assert.equal(calls.play, 2)
+  const pausesBefore = calls.pause
+  playGates[0].resolve() // stale attempt resolves late
+  await first; await tick()
+  assert.equal(calls.pause, pausesBefore)
+  playGates[1].resolve()
+  await second; await tick()
+  assert.equal(controller.state, "playing")
+  assert.deepEqual(calls.remembered, [false, true])
+})
+
+test("QA10 close then reopen: stale play() resolution does not pause or release current", async () => {
+  const { controller, calls, playGates } = reopenHarness()
+  const first = controller.toggle()
+  await tick(); await tick()
+  controller.close()
+  const second = controller.toggle()
+  await tick(); await tick()
+  assert.equal(calls.play, 2)
+  const pausesBefore = calls.pause
+  const revokedBefore = calls.revoked.length
+  playGates[0].resolve()
+  await first; await tick()
+  assert.equal(calls.pause, pausesBefore)
+  assert.equal(calls.revoked.length, revokedBefore)
+  playGates[1].resolve()
+  await second; await tick()
+  assert.equal(controller.state, "playing")
+})
+
+test("QA10 dispose/revive remount: stale play() resolution does not stop current", async () => {
+  const { controller, calls, playGates } = reopenHarness()
+  const first = controller.toggle()
+  await tick(); await tick()
+  controller.dispose()
+  controller.revive()
+  const second = controller.toggle()
+  await tick(); await tick()
+  assert.equal(calls.play, 2)
+  const pausesBefore = calls.pause
+  playGates[0].resolve()
+  await first; await tick()
+  assert.equal(calls.pause, pausesBefore)
+  playGates[1].resolve()
+  await second; await tick()
+  assert.equal(controller.state, "playing")
+})

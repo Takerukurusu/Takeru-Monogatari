@@ -73,6 +73,11 @@ export class MusicController {
   cover = ""
   private audio: MusicAudioHandle | null = null
   private generation = 0
+  // Which attempt last called play() on the retained handle. A
+  // stale play() resolution may only pause the handle while it is
+  // still the latest caller; after a rapid reopen the newer
+  // attempt owns the handle and must not be stopped (QA10/QA20).
+  private playOwner = 0
   private disposed = false
   private deps: MusicControllerDeps
 
@@ -131,7 +136,7 @@ export class MusicController {
         .loadCover()
         .then((url) => {
           if (!current()) {
-            this.deps.revoke(url)
+            if (url !== this.cover) this.deps.revoke(url)
             return
           }
           this.cover = url
@@ -143,19 +148,29 @@ export class MusicController {
       if (!this.audio) {
         const handle = await this.deps.loadAudio()
         if (!current()) {
-          handle.pause()
-          this.deps.revoke(handle.url)
+          // Only clean up a handle no newer attempt has adopted.
+          if (this.audio !== handle) {
+            handle.pause()
+            this.deps.revoke(handle.url)
+          }
           return this.state
         }
         this.audio = handle
       }
-      await this.audio.play()
+      const handle = this.audio
+      this.playOwner = attempt
+      await handle.play()
       if (!current()) {
         // Closed/cancelled/unmounted while play() was pending:
-        // stay silent, keep the remembered choice as the user
-        // last set it, and release if fully closed/disposed.
-        this.audio?.pause()
-        if (this.state === "off" || this.disposed) this.releaseLoaded()
+        // stay silent and keep the remembered choice as the user
+        // last set it — but only touch the handle while this
+        // attempt still owns it. A rapid reopen reuses the same
+        // handle (or loads a new one); pausing/releasing then
+        // would stop the current playback (QA10/QA20).
+        if (this.audio === handle && this.playOwner === attempt) {
+          handle.pause()
+          if (this.state === "off" || this.disposed) this.releaseLoaded()
+        }
         return this.state
       }
       this.setState("playing")
