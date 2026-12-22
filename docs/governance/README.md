@@ -2,7 +2,7 @@
 
 [简体中文](../../README.md) · [English](../../README.en.md) · [日本語](../../README.ja.md)
 
-正式版 / Live / 公開版　**6.1 · V29**　|　[版本记录](../../CHANGELOG.md)
+正式版 / Live / 公開版　[当前产品版本](../../README.md)　|　[版本记录](../../CHANGELOG.md)
 
 | 步骤 | English | 日本語 |
 |---|---|---|

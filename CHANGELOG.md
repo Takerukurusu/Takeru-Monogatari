@@ -2,6 +2,14 @@
 
 **简体中文** · [English](CHANGELOG.en.md) · [日本語](CHANGELOG.ja.md)
 
+## 6.2 · Sites V30 · 2026-12-22
+
+- 十个只读展望、《夜行成田》8-bit REMIX 背景音乐（默认关闭、循环）、离线副本移除与旧版本写回竞态保护。
+- 已按原站 V29 做差异集成，保留其已有功能及身份、存储绑定和回退点。正式部署确认成功；未经读取或修改真实存档。
+- 候选与最终集成的隔离回归均为 37/37 文件通过；独立 QA17 测试 8 个场景通过；TypeScript、构建通过，ESLint 0 错误、1 个图片提示。iPhone 实机、读屏、持续运行验收仍待完成。
+- GitHub [PR #113](https://github.com/Takerukurusu/Takeru-Monogatari/pull/113) 是研发候选，非原 Sites 完全一致源码。未合并该 PR。
+- 制作人确认拾音加入联合研发及维护；Muse 继续共同开发与独立审查。[团队分工](docs/governance/TEAM.md)
+
 ## 6.1 · Sites V29 · 发布记录日期 2026-12-22
 
 - 模块面板与到期提醒

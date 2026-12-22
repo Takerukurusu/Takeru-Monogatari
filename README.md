@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**当前公开版 6.1 对应 Sites V29。V26 和 V28 是 6.0 的历史构建。**
+**当前发布版 6.2。**
 
 <p align="center"><strong>◆ 简体中文</strong>　 · 　<a href="./README.en.md">English</a>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>把今天做过的事，写进自己的冒险。</strong></p>
 
-<p align="center"><a href="CHANGELOG.md"><strong>6.1 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
+<p align="center"><a href="CHANGELOG.md"><strong>6.2 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
 
 《猛物語》从同名自传式音乐专辑走到手机屏幕上。在这款个人生活 RPG 里，完成一项委托、给车加一次油、写下一段回忆，都会成为以后能查到的记录。
 
@@ -48,7 +48,14 @@
 | 回忆录 | 历史轨迹、年度回顾、故事记录 |
 | 界面显示 | 中文 / 日本語 / 日中对照（两种语言，三种显示模式） |
 
-## 6.1 发布范围
+## 6.2 发布范围
+
+- [x] 十个只读展望：本周、成长、财务、车库、年度、存档、探索、成就、回忆、历史
+- [x] 《夜行成田》8-bit REMIX 背景音乐，默认关闭、手动播放、循环
+- [x] 本机离线阅读器移除与旧快照写回竞态保护
+- [x] 继承 6.1 原站功能与存档安全边界
+
+## 6.1 已发布功能
 
 - [x] 模块面板与到期提醒
 - [x] 搜索、日历和快速新增支出
@@ -61,7 +68,7 @@
 
 ## 版本与开发
 
-6.1（V29）已发布。GitHub 保留版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
+6.2 已在原 Sites 发布。GitHub 保留公开安全的版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
 
 [历史记录 · 6.0 · V26](docs/zh-CN/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [产品档案](docs/product) · [实验模块](labs/README.md)
 
@@ -70,7 +77,7 @@
 <details>
 <summary>开发协作</summary>
 
-仅在隔离副本使用虚构数据。Business 与 Muse 共同开发、交叉验收，随后由 Muse 接管研发。制作人批准后由 Personal 发布。
+仅在隔离副本使用虚构数据。拾音与 Muse 联合开发、交叉验收；拾音负责获准的原 Sites 发布及日常维护。制作人保留最终合并和发布审批权。现行分工见团队文档。
 
 [交接指南](docs/governance/HANDOVER.md) · [团队分工](docs/governance/TEAM.md) · [验收清单](docs/governance/QA.md) · [安全规范](SECURITY.md) · [作品署名](COPYRIGHT.md) · [协作看板](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
 
