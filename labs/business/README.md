@@ -1,9 +1,9 @@
-# Business QA · index · 2026-12-22 JST
+# Business QA · index · 2026-12-23 JST
 
-Latest / 最新 / 最新: [QA31](QA31.md) · 53 visible branches through 2026-12-22T20:04:10Z (Dec 23 JST).
+Latest / 最新 / 最新: [QA32](QA32.md) · 53 visible branches through 2026-12-22T21:08:11Z (Dec 23 JST).
 
 - No new Muse/#123 implementation. [QA29](QA29.md) main B01–B10 handover index.
-- QA-only prerequisite validity memo oracle 5/5, 200 deterministic graphs exact choice equivalence; 7,305-chain reference needs 7,305 reads vs [QA30](QA30.md) 26,685,165. No product patch or real device result.
+- QA-only homeFocus prefix oracle 6/6, 250 deterministic graphs exact output parity; QA30 1,024 ascending chains: 3 vs 523,776 reads, reverse 7,305 deepest three: 21,909. [QA31](QA31.md) picker validity oracle 5/5; no product patch or real device result.
 - #123 `0bd826dcd46b61f43fe136d4360a3961b04e5ee1` applied public draft; [QA28](QA28.md)/[QA25](QA25.md) cache HOLD, [QA27](QA27.md) repin, [QA26](QA26.md) contract, [QA24](QA24.md) mixed wiring, [QA23](QA23.md) owner gate. [handover evidence](branch-retention-20261222.md).
 
 
