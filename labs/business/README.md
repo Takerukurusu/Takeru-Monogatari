@@ -1,10 +1,11 @@
 # Business QA · index · 2026-12-22 JST
 
-Latest / 最新 / 最新: [QA28](QA28.md) · 53 visible branches through 2026-12-22T17:10:00Z (Dec 23 JST).
+Latest / 最新 / 最新: [QA29](QA29.md) · 53 visible branches through 2026-12-22T18:12:58Z (Dec 23 JST).
 
-- No new Muse/#123 implementation. #123 public sample `0bd826dcd46b61f43fe136d4360a3961b04e5ee1` remains applied draft, QA27 metadata evidence only.
-- B03/B10 cache version-pair model 5/5 including 3 negative controls: valid MIME stale HTML/JS or runtime refill can create mixed pair with offline 200. Extend QA25 existing HOLD; require same-version resource identity before readiness.
-- [QA27](QA27.md) re-pinned scope, [QA26](QA26.md) tree contract, [QA25](QA25.md) cache interruption/phone checklist, [QA24](QA24.md) mixed wiring, [QA23](QA23.md) owner-gate, [handover evidence](branch-retention-20261222.md).
+- Consolidated B01–B10 handover: 27 prior numbered reports, nine exact commit pins and 17 relative evidence targets checked; no new Muse implementation or #123 review.
+- #123 public sample `0bd826dcd46b61f43fe136d4360a3961b04e5ee1` applied draft. All six old QA19 save/UI/API source blobs differ at this pin, so historical B01/B02/B07 tests need repinning, not promotion.
+- Current priority: QA25/28 cache readiness; authorized private differential application and save/undo/backup regression; device/gateway; dependencies last. No automatic publication.
+- [QA28](QA28.md), [QA27](QA27.md), [QA26](QA26.md), [QA25](QA25.md), [QA24](QA24.md), [QA23](QA23.md), [handover evidence](branch-retention-20261222.md).
 
 
 ---
