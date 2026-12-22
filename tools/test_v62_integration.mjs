@@ -48,10 +48,10 @@ test("outlook data only derives after ready (real records, no mock fallback)", (
   }
 })
 
-test("candidate carries 6.2 version marks", () => {
-  assert.ok(page.includes("<span>6.2</span>"))
+test("candidate carries 6.3 version marks", () => {
+  assert.ok(page.includes("<span>6.3</span>"))
   const layout = readFileSync("sites-v23/app/layout.tsx", "utf8")
-  assert.ok(layout.includes("猛物語 6.2"))
+  assert.ok(layout.includes("猛物語 6.3"))
 })
 
 test("explore preset label fix and memoir coexist with music (unified candidate)", () => {

@@ -93,3 +93,27 @@ test("vault checks both reader resources before saving (QA06/QA20)",()=>{
  assert.match(vault,/离线阅读资源未就绪/)
  assert.match(vault,/原副本保留/)
 })
+test("QA22 failure completion does not erase a newly typed passphrase",async()=>{
+ const snap=await fixtureSnapshot(),h=readerHarness(snap)
+ h.input.value="wrong";const pending=h.form.onsubmit({preventDefault(){}})
+ h.input.value="new-fixture-secret";h.input.oninput?.()
+ await pending
+ assert.equal(h.input.value,"new-fixture-secret");assert.equal(h.form.hidden,false)
+})
+test("QA22 success completion cannot show stale content after editing same input",async()=>{
+ const snap=await fixtureSnapshot(),h=readerHarness(snap)
+ h.input.value="1234";const pending=h.form.onsubmit({preventDefault(){}})
+ h.input.value="new-fixture-secret";h.input.oninput?.()
+ await pending
+ assert.equal(h.input.value,"new-fixture-secret");assert.equal(h.form.hidden,false)
+ assert.doesNotMatch(h.out.textContent,/fixture-row/)
+})
+test("QA22 typing and deleting back to initial value still invalidates pending",async()=>{
+ const snap=await fixtureSnapshot(),h=readerHarness(snap)
+ h.input.value="1234";const pending=h.form.onsubmit({preventDefault(){}})
+ h.input.value="123";h.input.oninput?.()
+ h.input.value="1234";h.input.oninput?.()
+ await pending
+ assert.equal(h.input.value,"1234");assert.equal(h.form.hidden,false)
+ assert.doesNotMatch(h.out.textContent,/fixture-row/)
+})

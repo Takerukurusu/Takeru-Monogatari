@@ -2,11 +2,19 @@
   {
     "path": "sites-v23/app/data.ts",
     "before": "ae999444ac9ecd25ee5241495098be0e378220bb",
-    "after": "56586c54e112c85fd1c28f7961fdb992682c0434",
+    "after": "15fac533a427f34257dc10806d97d8779c29f89f",
     "replacements": [
       [
         "export type Task=typeof blank",
         "export type Task=typeof blank & { prerequisiteId?: string }"
+      ],
+      [
+        "export async function snapshot(log:EventRow[]){",
+        "// Version 2 prevents older importers from silently stripping new optional fields.\nexport const backupFormat=\"MOU-001/2\"\nexport const supportedBackupFormat=(value:unknown)=>value===\"MOU-001/1\"||value===backupFormat\nexport async function snapshot(log:EventRow[]){"
+      ],
+      [
+        "data={format:\"MOU-001/1\",revision:",
+        "data={format:backupFormat,revision:"
       ]
     ]
   },
@@ -117,7 +125,7 @@
   {
     "path": "sites-v23/app/page.tsx",
     "before": "09571bc1518a3820e89c4bcf21ae0961721c4b4f",
-    "after": "fa39b405551659aa18b54435394cfd1eab174829",
+    "after": "7402686168f8036a0f3e22bb79ff2b3d1ea0c4bf",
     "replacements": [
       [
         "import {ModulePanel} from \"./modules\"",
@@ -206,13 +214,49 @@
       [
         "{study&&t.note&&t.id!==cash.id&&<small>{t.note}</small>}",
         "{study&&t.note&&t.id!==cash.id&&(view!==3||reveal)&&<small>{t.note}</small>}"
+      ],
+      [
+        "showNotification(\"猛物語 6.2\"",
+        "showNotification(\"猛物語 6.3\""
+      ],
+      [
+        "<span>6.2</span>",
+        "<span>6.3</span>"
+      ],
+      [
+        "<h3>猛物語 6.2</h3>",
+        "<h3>猛物語 6.3</h3>"
+      ],
+      [
+        "useEffect(()=>{if(modalOpen)modal.current?.showModal();else modal.current?.close()},[modalOpen])",
+        "useEffect(()=>{if(modalOpen){modal.current?.showModal();modal.current?.querySelector<HTMLInputElement>('[data-quick-focus=\"true\"]')?.focus()}else modal.current?.close()},[modalOpen])"
+      ],
+      [
+        "<input autoFocus required inputMode=\"numeric\"",
+        "<input autoFocus data-quick-focus=\"true\" required inputMode=\"numeric\""
+      ],
+      [
+        "required autoFocus={!t.id&&t.kind>=6} value=",
+        "required autoFocus={!t.id&&t.kind>=6} data-quick-focus={!t.id&&t.kind>=6?\"true\":undefined} value="
+      ],
+      [
+        "required autoFocus={!t.id&&t.kind<=2} min=",
+        "required autoFocus={!t.id&&t.kind<=2} data-quick-focus={!t.id&&t.kind<=2?\"true\":undefined} min="
+      ],
+      [
+        "<small>{n(car.km)} km · {car.date}</small>",
+        "<small>{reveal?n(car.km)+\" km · \"+car.date:l(\"里程已隐藏\",\"走行距離は非表示\")}</small>"
+      ],
+      [
+        "{report?l(\"批量操作\",\"一括操作\"):edit?.section?menu[",
+        "{report?l(\"批量操作\",\"一括操作\"):edit&&isBudgetRecord(edit)?l(\"月度预算\",\"月間予算\"):edit?.section?menu["
       ]
     ]
   },
   {
     "path": "sites-v23/app/store.ts",
     "before": "99a4643181e39aa8bfea78090c948163b3102e37",
-    "after": "ea978f953eaf13de6a27e18e9abfac2638588d1e",
+    "after": "914ef3c1ac1463a32bc7c1b7234d845834f13732",
     "replacements": [
       [
         "import {env} from \"cloudflare:workers\"",
@@ -225,6 +269,14 @@
       [
         "function validate(t:Task){",
         "function validate(t:Task){\n if(t.prerequisiteId&&(t.section!==0||t.prerequisiteId===t.id))throw Error(\"invalid\")\n if(isBudgetRecord(t)&&!validBudgetRecord(t))throw Error(\"invalid\")"
+      ],
+      [
+        "effective,seed,school,EventRow,Task} from \"./data\"",
+        "effective,seed,school,EventRow,Task,supportedBackupFormat} from \"./data\""
+      ],
+      [
+        "if(data?.format!==\"MOU-001/1\"||digest",
+        "if(!data||!supportedBackupFormat(data.format)||digest"
       ]
     ]
   },
@@ -287,11 +339,42 @@
   {
     "path": "tools/test_v62_weekly_review.mjs",
     "before": "460dbde0241f87bb27c0c30d233cbba131f10883",
-    "after": "b2af73b2bd3bb556fc239302c2cfc3b32bc3097e",
+    "after": "0bab9fbc546cfb5e107c1bb0c31b4ccc38f5a410",
     "replacements": [
       [
         "<ModulePanel ja={ja} data={panelData}/><WeeklyReview ja={ja} today={today} data={weekly}/>",
         "<ModulePanel ja={ja} data={panelData} reveal={reveal} onReveal={Z}/><WeeklyReview ja={ja} today={today} data={weekly} reveal={reveal}/>"
+      ],
+      [
+        "<span>6.2</span>",
+        "<span>6.3</span>"
+      ],
+      [
+        "猛物語 6.2",
+        "猛物語 6.3"
+      ]
+    ]
+  },
+  {
+    "path": "sites-v23/app/vault.tsx",
+    "before": "b7d79887930cb24a8667aba710ea0c618bc3aada",
+    "after": "7ea2f71afd9640b8a01caefbc6aa4b75e2e71673",
+    "replacements": [
+      [
+        "snapshot,hash,tokyo,bike,school} from \"./data\"",
+        "snapshot,hash,tokyo,bike,school,supportedBackupFormat} from \"./data\""
+      ],
+      [
+        "if(s?.format!==\"MOU-001/1\"||await hash(s)",
+        "if(!s||!supportedBackupFormat(s.format)||await hash(s)"
+      ],
+      [
+        "备份未加密，含个人资料和账本。含照片请选 .tgbackup，妥善保管。",
+        "备份未加密，含个人资料和账本。6.3 导出仅支持 6.3 或更新的兼容版本导入；旧版备份仍可导入。含照片请选 .tgbackup，妥善保管。"
+      ],
+      [
+        "暗号化されていません。写真付きは .tgbackup を選択し、安全に保管してください。",
+        "暗号化されていません。6.3 のバックアップは 6.3 以降の対応版専用です。旧形式も読み込めます。写真付きは .tgbackup を選択し、安全に保管してください。"
       ]
     ]
   }

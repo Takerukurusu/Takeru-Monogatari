@@ -42,10 +42,10 @@ node --experimental-strip-types --test tools/test_v63_practical.mjs tools/test_p
 node tools/apply_v63_practical.mjs --reverse
 ```
 
-- 20/20 new tests passed; synthetic records, actual isolated briefing/finance algorithms, extracted restore control flow with empty synthetic seed/XP, mock selector callbacks, legacy field omission, snapshot, daily reset, cycle and missing links, budget isolation, simulated two-device revision conflict, 7,310 synthetic records.
+- 22/22 new tests passed (including backup format and quick-focus/privacy regressions); synthetic records, actual isolated briefing/finance algorithms, extracted restore control flow with empty synthetic seed/XP, mock selector callbacks, legacy field omission, snapshot, daily reset, cycle and missing links, budget isolation, simulated two-device revision conflict, 7,310 synthetic records.
 - 4/4 pre-existing privacy source tests and 5/5 extracted existing page/component source guards passed. Four existing test files' source expectations are updated in the wiring manifest, not weakened to skip real wiring. Complete old suites were not executed.
-- 12-file exact-hash source/test adjustment, rollback, repeat apply/reverse and source-drift rejection passed. No raw source copy included.
-- Remaining: no complete dependency installation or actual React browser render, server schema execution / full backup import-export, regression-suite build, ESLint, TypeScript compiler, root repository-wide checks, physical iPhone, or screen reader. Source-level and synthetic evidence do not replace these. Do not publish or merge; authorized operator reconciles against actual target after independent Muse review and separate producer approvals.
+- 13-file exact-hash source/test adjustment (including the backup-format guard), rollback, repeat apply/reverse and source-drift rejection passed. No raw source copy included.
+- Remaining: no complete dependency installation or actual React browser render, server schema execution / full backup import-export, regression-suite build, ESLint, TypeScript compiler, root repository-wide checks, physical iPhone, or screen reader. Source-level and synthetic evidence do not replace these. Authorized operator reconciles against actual target after independent Muse review and separate producer approvals.
 
 ## Five-minute acceptance / 五分钟验收 / 5分確認
 
@@ -60,3 +60,12 @@ Use fictional records only in the unbound fixture after the complete gate.
 | Set cap, enter fictional spend, clear cap / 预算、支出、清除 / 設定・支出・解除 | Correct remaining/status, no balance change or duplicate expense; 0 clears |
 
 Stop for premature write, missing task, XP change, mismatched amount or lost association. Preserve the original live source and save. No automatic deployment or fee.
+
+## 6.3 backup compatibility guard / 降级保护
+Exports now declare MOU-001/2; the 6.3 server and preview accept MOU-001/1 and MOU-001/2 only, and verify the digest before restoring. Old V31 only accepts MOU-001/1, so it rejects new backups instead of silently discarding prerequisite metadata. No D1 schema or log migration. Rollback of code must preserve existing live logs; do not export and re-import 6.3 state using the immutable old V31 importer. Keep an original V2 backup and restore it using a compatible application.
+
+## QA22 reader and version marks
+Typing a new passphrase independently invalidates a pending reader request; stale success/failure cannot hide the form, reveal content, or erase fresh input. Background and removal still clear. The cache is bumped to v63-1 and the PWA/product labels show 6.3; install ID, origin, schema and live bindings remain unchanged. A mixed interrupted wiring state must be rebuilt from a verified disposable baseline, not blindly reversed.
+
+## UI interaction follow-up
+Local fictional-data browser checks revealed that React autoFocus before showModal did not focus the numeric field. The dialog now explicitly focuses the marked field after opening, and the budget editor has its own heading. The asset-to-garage summary masks mileage when shared privacy is hidden. Physical iPhone keyboard behavior remains a separate gate.

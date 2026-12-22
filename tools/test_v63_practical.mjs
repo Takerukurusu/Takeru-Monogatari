@@ -20,7 +20,8 @@ const effectiveSnippet=extract(data,"export function effective(","export functio
 const recurringSnippet=extract(data,"export function recurring(","export function restore(")
 const weekStartSnippet=extract(data,'export const weekStart=','export function effective(')
 const fixture='const blank='+JSON.stringify(blank)+';const seed=[];const tokyo=()=>'+JSON.stringify(today)+';\n'+weekStartSnippet
-const mod=await import("data:text/javascript;charset=utf-8,"+encodeURIComponent(stripTypeScriptTypes(fixture+effectiveSnippet+recurringSnippet+restoreSnippet,{mode:"strip"})))
+const backupSnippet=extract(data,"export async function hash(","export const expenses=")
+const mod=await import("data:text/javascript;charset=utf-8,"+encodeURIComponent(stripTypeScriptTypes(fixture+effectiveSnippet+recurringSnippet+restoreSnippet+backupSnippet,{mode:"strip"})))
 const restore=mod.restore
 const event=(task,award=0)=>({task,stamp:today+"T12:00:00.000Z",award})
 // Reuse the production adapter's filter but with fictional rows only.
@@ -191,4 +192,23 @@ test("20-year synthetic projection remains bounded and read-only",()=>{
   const ix=map(all),snapshot=JSON.stringify(all)
   for(let i=0;i<8;i++)assert.equal(homeFocus([],all,ix)[0].t.id,action.id)
   assert.equal(JSON.stringify(all),snapshot)
+})
+
+// V31's exact-format gate accepts only V1; new backups must be rejected rather than silently downgraded.
+test("new backup format explicitly gates old readers while accepting V1",async()=>{
+  assert(mod.supportedBackupFormat("MOU-001/1"));assert(mod.supportedBackupFormat("MOU-001/2"));assert(!mod.supportedBackupFormat("MOU-001/3"));assert(!mod.supportedBackupFormat(undefined));
+  const input=[event(t("alpha")),event(t("beta",{prerequisiteId:"alpha"}))];
+  const backup=await mod.snapshot(input);assert.equal(backup.data.format,"MOU-001/2");assert.equal(backup.data.log[1].task.prerequisiteId,"alpha");assert.equal(backup.digest,await mod.hash(backup.data));
+  assert.notEqual(backup.data.format,"MOU-001/1");
+  assert(store.includes("!supportedBackupFormat(data.format)")&&source("vault.tsx").includes("!supportedBackupFormat(s.format)"));
+  assert(source("vault.tsx").includes("旧版备份仍可导入"));
+})
+
+test("quick entry focuses the numeric field after showModal, and summary marker hides vehicle mileage",()=>{
+  assert(page.includes("showModal();modal.current?.querySelector<HTMLInputElement>"));
+  assert(page.includes('data-quick-focus={!t.id&&t.kind>=6?"true":undefined}'));
+  assert(page.includes('data-quick-focus={!t.id&&t.kind<=2?"true":undefined}'));
+  assert(page.includes('data-quick-focus="true" required'));
+  assert(page.includes('reveal?n(car.km)+" km · "+car.date:l("里程已隐藏"'));
+  assert(page.includes('edit&&isBudgetRecord(edit)?l("月度预算"'));
 })
