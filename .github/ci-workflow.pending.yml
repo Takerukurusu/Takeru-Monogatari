@@ -8,12 +8,10 @@
 #   stay separate producer decisions.
 # - Zero added cost: public-repository standard runners only.
 #
-# main does not yet contain the app source (Issue #95, P1-1): the app job
-# detects sites-v23/ (or a future app/ or web/) and, until the unified
-# candidate lands on main, reports the skip explicitly instead of
-# pretending lint/tsc/test/build ran. Once the source is on the branch,
-# the same job runs install, lint, typecheck, tests, and build with no
-# workflow change needed.
+# main contains the app source since PR #97 (Issue #95, P1-1 resolved
+# for text source; 45 binary public assets still pending, see #95).
+# The app job detects sites-v23/ and runs install, lint, typecheck,
+# tests, and build; a missing app dir is reported as a skip, not a pass.
 name: CI
 
 "on":
@@ -112,7 +110,7 @@ jobs:
           shopt -s nullglob
           tool_tests=(tools/test_*.mjs tools/*.test.mjs)
           if [ "${#tool_tests[@]}" -gt 0 ]; then
-            node --test "${tool_tests[@]}"
+            TZ=Asia/Tokyo node --import ./tools/ts-resolve-hook.mjs --test "${tool_tests[@]}"
           else
             echo "No root tools/*.mjs tests on this branch."
           fi
