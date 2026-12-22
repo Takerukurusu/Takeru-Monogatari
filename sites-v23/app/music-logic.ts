@@ -4,15 +4,13 @@
 // off, and nothing autoplays — browsers require a tap anyway, and
 // the producer asked for default-off.
 //
-// Assets ship as base64 text under public/ because the GitHub
-// connector route can only push UTF-8 files, not binaries. The
-// player lazily fetches and decodes them to Blob URLs on first
-// play. When a full clone is available, drop the real
-// yoru-narita-8bit.mp3 / yoru-narita-cover.webp into public/ and
-// point these constants at them (and drop the decode step).
+// Assets ship as real binary files under public/ (restored with
+// the 44-asset recovery; previously base64 text because the
+// GitHub connector route could only push UTF-8). The player
+// lazily fetches them to Blob URLs on first play.
 export const MUSIC_STORAGE_KEY = "mou-music"
-export const MUSIC_AUDIO_SRC = "/yoru-narita-8bit.mp3.b64.txt"
-export const MUSIC_COVER_SRC = "/yoru-narita-cover.webp.b64.txt"
+export const MUSIC_AUDIO_SRC = "/yoru-narita-8bit.mp3"
+export const MUSIC_COVER_SRC = "/yoru-narita-cover.webp"
 export const MUSIC_TITLE = "夜行成田 8-BIT REMIX"
 export const MUSIC_ARTIST = "クルス タケル"
 
@@ -184,21 +182,5 @@ export class MusicController {
     this.disposed = true
     // No remember() here: unmount must not rewrite the choice,
     // and a stale load arriving later finds disposed and revokes.
-  }
-}
-
-// Decode base64 text (possibly wrapped in newlines) into bytes.
-// Returns null on anything that is not plausible base64.
-export function decodeBase64(text: string): Uint8Array | null {
-  const clean = text.replace(/\s+/g, "")
-  if (!clean || clean.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(clean))
-    return null
-  try {
-    const bin = atob(clean)
-    const bytes = new Uint8Array(bin.length)
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
-    return bytes
-  } catch {
-    return null
   }
 }

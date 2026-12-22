@@ -10,7 +10,6 @@ import {
   MUSIC_COVER_SRC,
   MUSIC_STORAGE_KEY,
   MUSIC_TITLE,
-  decodeBase64,
   nextMusicState,
   parseMusicPref,
   prefForState,
@@ -41,27 +40,15 @@ test("toggle transitions and remembered pref", () => {
   assert.deepEqual(prefForState("loading"), { on: false })
 })
 
-test("base64 decode accepts wrapped text, rejects garbage", () => {
-  const bytes = decodeBase64("aGVs\nbG8=")
-  assert.equal(new TextDecoder().decode(bytes), "hello")
-  assert.equal(decodeBase64(""), null)
-  assert.equal(decodeBase64("!!!"), null)
-  assert.equal(decodeBase64("abc"), null)
-})
-
-test("shipped assets decode to a real mp3 and webp", () => {
-  const audio = decodeBase64(
-    readFileSync("sites-v23/public/yoru-narita-8bit.mp3.b64.txt", "utf8"),
-  )
+test("shipped assets are a real mp3 and webp", () => {
+  const audio = readFileSync("sites-v23/public/yoru-narita-8bit.mp3")
   assert.ok(audio.length > 1_000_000)
   // MP3 frame sync or ID3 header.
   assert.ok(
     (audio[0] === 0xff && (audio[1] & 0xe0) === 0xe0) ||
       String.fromCharCode(...audio.slice(0, 3)) === "ID3",
   )
-  const cover = decodeBase64(
-    readFileSync("sites-v23/public/yoru-narita-cover.webp.b64.txt", "utf8"),
-  )
+  const cover = readFileSync("sites-v23/public/yoru-narita-cover.webp")
   assert.equal(String.fromCharCode(...cover.slice(0, 4)), "RIFF")
   assert.equal(String.fromCharCode(...cover.slice(8, 12)), "WEBP")
   console.log(
@@ -87,8 +74,8 @@ test("player wiring: loop, localStorage, cover card, no autoplay", () => {
   assert.match(page, /<MusicPlayer ja=\{ja\}\/>/)
   assert.equal(MUSIC_STORAGE_KEY, "mou-music")
   assert.equal(MUSIC_TITLE, "夜行成田 8-BIT REMIX")
-  assert.match(MUSIC_AUDIO_SRC, /yoru-narita-8bit/)
-  assert.match(MUSIC_COVER_SRC, /yoru-narita-cover/)
+  assert.equal(MUSIC_AUDIO_SRC, "/yoru-narita-8bit.mp3")
+  assert.equal(MUSIC_COVER_SRC, "/yoru-narita-cover.webp")
 })
 
 // --- Business #86 race retest: deferred invented loads ---

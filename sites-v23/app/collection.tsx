@@ -55,7 +55,7 @@ export function GarageExtras({all,today,open,l,ja}:Props){
  <div className="rail">{(ja?logsJ:logs).map((x,i)=><button key={i} className={i===group?"on":""} onClick={()=>G(i)}>{x}</button>)}</div>
  <button className="add" onClick={()=>open({...blank,section:16,kind:group,date:today,km:b.km})}><Plus/>{(ja?logsJ:logs)[group]}</button>
  {rows.map(t=><section key={t.id} onClick={()=>open(t)}><small>{t.date} · {n(t.km)} km</small><h3>{ja?jp(t,"title"):t.title}<em>{group===0?(t.status===2?l("已解决","解決"):l("跟进中","確認中")):t.code}</em></h3><p>{ja?jp(t,"note"):t.note}</p>{t.next&&<img className="album" src={"/media?id="+t.next} alt=""/>}</section>)}
- {group===3&&<img className="album" src="/v161s.jpg" alt="V161S"/>}
+ {group===3&&<img className="album" src="/v161s.jpg" alt="V161S" onError={e=>{e.currentTarget.style.display="none"}}/>}
  {group===0&&<small>{l("历史备忘 · 怠速熄火、急加速异响，排查结果待核。","過去のメモ・エンストと加速時の異音。結果未確認。")}</small>}
  {group===1&&<small>{l("12/05 旧记录 · R9000 约余 3 L，当前库存待盘点。","12/05時点 R9000 約3 L。要棚卸し。")}</small>}
  {group===2&&<small>CF モーターサイクル · 161 cc / CVT<br/>元輝君 · YSS / D307</small>}</>

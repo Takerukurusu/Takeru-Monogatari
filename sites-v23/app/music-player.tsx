@@ -7,7 +7,6 @@ import {
   MUSIC_STORAGE_KEY,
   MUSIC_TITLE,
   MusicController,
-  decodeBase64,
   parseMusicPref,
   serializeMusicPref,
   type MusicState,
@@ -19,14 +18,14 @@ import {
 // autoplays; the on/off choice is remembered in localStorage only
 // and never touches SAVE SLOT 001. Rendered globally so playback
 // survives page switches; the button sits above the bottom nav.
-// Audio/cover are base64 text assets (see music-logic.ts), fetched
-// and decoded lazily on first play so the homepage stays light.
+// Audio/cover are binary public assets (see music-logic.ts),
+// fetched lazily on first play so the homepage stays light.
 async function loadBlobUrl(src: string, type: string): Promise<string> {
   const res = await fetch(src)
   if (!res.ok) throw new Error(`music asset ${res.status}`)
-  const bytes = decodeBase64(await res.text())
-  if (!bytes) throw new Error("music asset decode")
-  return URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer], { type }))
+  const blob = await res.blob()
+  if (!blob.size) throw new Error("music asset empty")
+  return URL.createObjectURL(new Blob([blob], { type }))
 }
 
 export function MusicPlayer({ ja = false }: { ja?: boolean }) {
