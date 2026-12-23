@@ -1,8 +1,9 @@
-import {blank,fixtureBaseline,PUBLIC_FIXTURE_DATE,type Baseline} from "./data"
+import {fixtureBaseline,PUBLIC_FIXTURE_DATE} from "./data"
+import {parseBaseline,type BaselinePayload} from "./baseline-contract"
+export type {BaselinePayload} from "./baseline-contract"
 
 // Versioned transport contract; private deployments must keep their configured
 // source server-side. The default public build remains unconfigured.
-export type BaselinePayload = Baseline & {version:1, date:string}
 export type BaselineSource = {ownerId:string, load:()=>BaselinePayload|Promise<BaselinePayload>}
 const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"}
 type Resolution={ok:true,payload:BaselinePayload}|{ok:false,status:401|403|503}
@@ -14,22 +15,10 @@ export async function resolveBaseline(userId:string|null,source:BaselineSource|n
  // Exact, nonempty platform user ID only; never email, query, or client input.
  if(!source||!source.ownerId||userId!==source.ownerId)return {ok:false,status:403}
  try{
-  const payload=await source.load()
-  if(payload.version!==1||!Number.isSafeInteger(payload.xp)||payload.xp<0||!Array.isArray(payload.tasks)||!payload.tasks.length||!/^\d{4}-\d{2}-\d{2}$/.test(payload.date))throw Error("baseline")
-  const date=new Date(payload.date+"T00:00:00Z")
-  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==payload.date)throw Error("baseline")
-  const ids=new Set<string>()
-  for(const task of payload.tasks){
-   if(!task||typeof task.id!=="string"||!task.id||ids.has(task.id))throw Error("baseline")
-   for(const [key,value] of Object.entries(blank)){
-    const field=task[key as keyof typeof blank]
-    if(typeof field!==typeof value||(typeof field==="number"&&!Number.isFinite(field)))throw Error("baseline")
-   }
-   if(task.prerequisiteId!==undefined&&typeof task.prerequisiteId!=="string")throw Error("baseline")
-   ids.add(task.id)
-  }
+  const payload=parseBaseline(await source.load())
+  if(!payload)throw Error("baseline")
   // Never serialize the source object or owner ID.
-  return {ok:true,payload:{version:1,date:payload.date,xp:payload.xp,tasks:payload.tasks}}
+  return {ok:true,payload}
  }catch{return {ok:false,status:503}}
 }
 export async function baselineResponse(userId:string|null,source:BaselineSource|null):Promise<Response>{
