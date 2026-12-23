@@ -113,7 +113,7 @@ test("adapter: seed-completed pre-paid; empty log hides panel", () => {
 test("page wiring: real-data only, on character page", () => {
   const page = readFileSync(new URL("../sites-v23/app/page.tsx", import.meta.url), "utf8")
   assert.ok(page.includes('import {LevelOutlook} from "./level-outlook"'))
-  assert.ok(page.includes("ready?levelData(all,log):undefined"))
+  assert.ok(page.includes("ready?levelData(all,log,baseline):undefined"))
   assert.ok(page.includes("<LevelOutlook ja={ja} today={today} data={level}/>"))
   const comp = readFileSync(new URL("../sites-v23/app/level-outlook.tsx", import.meta.url), "utf8")
   assert.ok(comp.includes("if (!data) return null"))
