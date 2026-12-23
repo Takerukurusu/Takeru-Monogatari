@@ -42,7 +42,7 @@ test("only room picker can dispatch selection, no duplicated home and outdoor ca
  const room=read("home-room.tsx"),street=read("Street.tsx"),page=read("page.tsx"),gallery=read("companion-gallery.tsx"),layer=read("room-art-layer.tsx")
  assert.match(room,/伙伴跟随/);assert.match(room,/picker&&/);assert.match(room,/outside!=="rourou"/);assert.match(room,/outside!=="ruanruan"/);assert.match(room,/outside!=="motuan"/)
  assert.match(layer,/tabbyHome&&<Sprite/);assert.match(room,/angelVisible=corner&&angelHome/);assert.match(room,/visitorVisible=visitorHome/)
- assert.match(page,/<Sprites companionName=\{companionName\} companion=\{outside\}/);assert.match(page,/<GaragePanel companion=\{outside\}/);assert.match(page,/<MotuanAdvisor companionName=\{companionName\} companion=\{companion.selected\}/)
+ assert.match(page,/<Sprites companionName=\{companionName\} companion=\{outside\}/);assert.match(page,/<GaragePanel companion=\{outside\}/);assert.match(page,/<MotuanAdvisor tasks=\{live\} companionName=\{companionName\} companion=\{companion.selected\}/)
  assert.match(street,/legacy&&<b\/>/);assert.match(street,/legacy&&pose===5/);assert.match(street,/companionMotion\(companion,ride===2/);assert.doesNotMatch(gallery,/dispatchCompanion/)
 })
 
