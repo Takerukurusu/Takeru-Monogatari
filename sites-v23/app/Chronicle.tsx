@@ -29,7 +29,7 @@ export function Chronicle({all,log,today,l,ja,open,exp,save,baseline,initial=0}:
  const p=base.profilePresentation
  const cards=p?p.chronicleCards[ja?1:0]:Array.from({length:9},(_,i)=>l("示例里程碑 ","架空の節目 ")+(i+1))
  const unlocked=(p?.chronicleUnlockIds??["q25","bike","q27","q30","s5","","","","q24"]).map(id=>id==="bike"?p?.chronicleBikeDate??bike(all,base).date:dates.get(id)||"")
- const art=(i:number)=>p?i===4?<SiteImage unoptimized width={600} height={600} loading="lazy" style={{height:"auto"}} src="/rourou.webp" className="memoryArt" alt={cards[i]}/>:<span className="memoryArt" style={{backgroundPosition:i%3*50+"% "+Math.floor(i/3)*50+"%"}}/>:<span className="memoryArt" role="img" aria-label={l("示例纪念卡 ","架空の記念カード ")+(i+1)}>◇</span>
+ const art=(i:number)=>p?i===4?<SiteImage unoptimized width={600} height={600} loading="lazy" style={{height:"auto"}} src="/rourou.webp" className="memoryArt" alt={cards[i]}/>:<span className="memoryArt" role="img" aria-label={cards[i]} style={{backgroundPosition:i%3*50+"% "+Math.floor(i/3)*50+"%"}}/>:<span className="memoryArt" role="img" aria-label={l("示例纪念卡 ","架空の記念カード ")+(i+1)}>◇</span>
  const manual=cards.map((_,i)=>all.find(t=>t.id==="memory-link-"+i)?.next||"")
  const associated=manual.map(id=>tasks.find(t=>t.id===id&&t.status===2))
  return <section><div className="rail">{l("搜索 月报 待确认 检查 纪念画","検索 月報 要確認 点検 記念絵").split(" ").map((x,i)=><button key={i} className={tab===i?"on":""} onClick={()=>{T(i);B(-1)}}>{x}</button>)}</div>

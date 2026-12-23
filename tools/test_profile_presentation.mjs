@@ -55,3 +55,28 @@ test("old fuel series, historical monthly mileage and annual cost use authorized
  const publicData=vehicleHistory(car,"2035-01-04","2035")
  assert.deepEqual(publicData.data,[]);assert.equal(publicData.total,30);assert.equal(publicData.distance,200)
 })
+
+test("presentation rejects excessive text, row counts, and numeric values",()=>{
+ const cases=[
+  {...presentation,garageOilNote:"a".repeat(4097)},
+  {...presentation,vehicleIdentity:{...presentation.vehicleIdentity,description:"a".repeat(4097)}},
+  {...presentation,garageFuel:Array.from({length:513},()=>presentation.garageFuel[0])},
+  {...presentation,garageMemo:{...presentation.garageMemo,checks:Array.from({length:513},()=>["a","b","c"])}},
+  {...presentation,vehicleFuelStart:1e12+1},
+  {...presentation,fuelCost:{...presentation.fuelCost,priorCost:1e12+1}},
+  {...presentation,ageBirthYear:10000},
+  {...presentation,yearHistory:{...presentation.yearHistory,year:10000}},
+  {...presentation,ageBirthYear:0},
+  {...presentation,vehicleMonthlyHistory:Array(1)},
+  {...presentation,badgeLabels:Array(3)}
+ ]
+ for(const value of cases)assert.equal(parseBaseline({version:1,date:"2035-01-01",...base,profilePresentation:value}),null)
+ assert.ok(parseProfilePresentation({...presentation,garageOilNote:"a".repeat(4096),vehicleFuelStart:1e12,garageFuel:Array.from({length:512},()=>presentation.garageFuel[0])}))
+})
+test("historical record projection preserves legacy undated and zero-volume inclusion",()=>{
+ const car={km:200,cost:100,entries:[{kind:2,km:200,litres:0,full:true,date:"",cost:0}]}
+ const legacy=vehicleHistory(car,"2035-01-04","2035",presentation)
+ assert.deepEqual(legacy.monthly.get(""),[200])
+ assert.equal(legacy.data.every(point=>Number.isFinite(point.x)),true)
+ assert.equal(vehicleHistory(car,"2035-01-04","2035").monthly.has(""),false)
+})
