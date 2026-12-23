@@ -115,16 +115,17 @@ test("configured source guards all storage routes and passes the same baseline",
  try{
   globalThis.__owner="synthetic-other"
   const rpc={jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"sync_mou_save",arguments:{rev:0,changes:[]}}}
-  for(const r of [await api.GET(new Request("http://synthetic.local/api")),await api.POST(post({rev:0,changes:[]})),await mcp.POST(post(rpc,{"oai-authenticated-user-id":"synthetic-other"}))]){assert.equal(r.status,403);assertHeaders(r)}
+  for(const r of [await api.GET(new Request("http://synthetic.local/api?bootstrap=1")),await api.POST(post({rev:0,changes:[]})),await mcp.POST(post(rpc,{"oai-authenticated-user-id":"synthetic-other"}))]){assert.equal(r.status,403);assertHeaders(r)}
   assert.equal(loads,0);assert.equal(globalThis.__reads,priorReads);assert.equal(globalThis.__writes,priorWrites)
   globalThis.__owner="synthetic-owner"
+  const boot=await api.GET(new Request("http://synthetic.local/api?bootstrap=1&after=7"));assert.equal(boot.status,200);assertHeaders(boot);assert.deepEqual(await boot.json(),{baseline:payload,log:[],publicFixture:false})
   assert.equal((await api.POST(post({rev:0,changes:[]}))).status,200);assert.deepEqual(globalThis.__lastBase,payload)
   assert.equal((await api.POST(post({rev:0,op:"undo"}))).status,200);assert.deepEqual(globalThis.__lastBase,payload)
   const m=await mcp.POST(post(rpc));assert.equal(m.status,200);assert.deepEqual(globalThis.__lastBase,payload)
   assert.equal(JSON.parse((await m.json()).result.content[0].text).exp,550)
   globalThis.__baselineSource={ownerId:"synthetic-owner",load(){throw Error("synthetic failure")}}
   const writes=globalThis.__writes,reads=globalThis.__reads
-  assert.equal((await api.GET(new Request("http://synthetic.local/api"))).status,503)
+  assert.equal((await api.GET(new Request("http://synthetic.local/api?bootstrap=1"))).status,503)
   assert.equal((await api.POST(post({rev:0,changes:[]}))).status,503)
   assert.equal((await mcp.POST(post(rpc))).status,503)
   assert.equal(globalThis.__writes,writes);assert.equal(globalThis.__reads,reads)

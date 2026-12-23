@@ -1,5 +1,6 @@
 "use client"
 import SiteImage from "next/image"
+import {readEntry,type Entry,type EntryResult} from "./bootstrap"
 import {AchievementGallery} from "./medals"
 import {gallery} from "./medal-logic"
 import {Brief} from "./brief"
@@ -19,11 +20,11 @@ import {historyBefore} from "./history-before"
 import {reconcile} from "./reconcile"
 import {dress,effect,Ambience,Kitty,Opening,Wardrobe,outfit,wake,RIDING_OUTFIT} from "./World"
 import {Emblem} from "./Emblem"
-import {Gate,StartTour} from "./showcase"
+import {Gate,StartTour,PublicTour} from "./showcase"
 import {Pathways,Photo,Memoir,GarageExtras,Sprites,Weather,useSky} from "./collection"
 import {useEffect,useState,useRef,useMemo,useCallback} from "react"
 import {Swords,UserRound,Backpack,Trophy,BookMarked,Plus,X,Check,ChevronDown,ChevronRight,Archive,Eye,EyeOff,CalendarDays,MapPin,Save,Coins,Medal,Music,Users,History,Flag,Bike,ChevronLeft,SlidersHorizontal,Settings,Clock,Star,Compass,CloudCheck,RefreshCw,Volume2,TriangleAlert,Languages,House,Search} from 'lucide-react'
-import {Task,blank,seed,PUBLIC_FIXTURE_DATE,PUBLIC_FIXTURE_XP,EventRow,restore,cats,groups,actions,states,bike,garageJa,garageTypes,spent} from "./data"
+import {Task,blank,EventRow,restore,cats,groups,actions,states,bike,garageJa,garageTypes,spent} from "./data"
 import {stats,statsJ,dateJ,jp,n,cnPrefs,prefs} from "./language"
 import {Explore,Radar,Scene,timeSlot} from "./widgets"
 import {Vault} from "./vault"
@@ -72,12 +73,28 @@ const readings=["","クエスト","キャラクター","しょじひん","じっ
 function Select({items,v,set,label}:{items:string[],v:number,set:(i:number)=>void,label:string}){return <span className="sel"><select aria-label={label} value={v} onChange={e=>set(+e.target.value)}>{items.map((a,i)=><option key={i} value={i}>{a}</option>)}</select><ChevronDown/></span>}
 let audio:AudioContext|undefined
 function tap(volume=55,decay=240){try{audio??=new AudioContext();const b=audio.createBuffer(1,1200,44100),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.0025*volume*Math.exp(-i/decay);const s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start()}catch{}}
-export default function Page(){return <Gate><Opening/><Game/></Gate>}
-async function requestLog(init:RequestInit):Promise<EventRow[]>{
+export default function Page(){return <Gate><BootstrapGame/></Gate>}
+function BootstrapGame(){
+ const [state,Set]=useState<EntryResult|{kind:"loading"}>({kind:"loading"}),[attempt,Attempt]=useState(0)
+ useEffect(()=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000)
+  let live=true
+  readEntry((url,init)=>fetch(url,init),controller.signal).then(result=>{if(live)Set(result)}).finally(()=>clearTimeout(timer))
+  return()=>{live=false;controller.abort();clearTimeout(timer)}
+ },[attempt])
+ const retry=()=>{Set({kind:"loading"});Attempt(a=>a+1)}
+ const current=state.kind==="ready"?state.entry:null
+ const denied=useCallback(()=>Set(old=>old.kind==="ready"&&old.entry===current?{kind:"denied"}:old),[current])
+ if(state.kind==="denied")return <PublicTour retry={retry}/>
+ if(state.kind!=="ready")return <main className="deck"><section role="status" aria-busy={state.kind==="loading"}><h3>猛物語 6.3</h3><p>{state.kind==="loading"?"正在读取存档… / セーブ読込中…":"暂时无法读取存档 / セーブを読み込めません"}</p>{state.kind==="loading"?<LoadingSkeleton/>:<button className="gold" onClick={retry}>重新连接 / 再試行</button>}</section></main>
+ return <><Opening/><Game entry={state.entry} onDenied={denied}/></>
+}
+async function fetchLog(init:RequestInit,onDenied:()=>void):Promise<EventRow[]>{
  const controller=new AbortController()
  const timer=setTimeout(()=>controller.abort(),15000)
  try{
  const r=await fetch("/api",{...init,signal:controller.signal})
+ if(r.status===401||r.status===403)onDenied()
  if(!r.ok)throw Error(r.status===409?"conflict":r.status>=500?"storage":r.status===408?"network":"invalid")
  const rows=await r.json() as EventRow[]
  if(!Array.isArray(rows)||rows.some(row=>!row?.task?.id||!row.stamp))throw Error("network")
@@ -98,7 +115,9 @@ function LoadingSkeleton(){return <div className="readSkeleton" aria-hidden="tru
 function draftChanged(task:Task,original:string,linked:boolean,wasLinked:boolean){
  return JSON.stringify(task)!==original||(task.section===7&&linked!==wasLinked)
 }
-function Game(){
+function Game({entry,onDenied}:{entry:Entry,onDenied:()=>void}){
+const baseline=entry.baseline,seed=baseline.tasks
+const requestLog=(init:RequestInit)=>fetchLog(init,onDenied)
 const offline=useOffline()
 const [collision,Collision]=useState<{local:Task,fields:(keyof Task)[]}|null>(null)
 const request=useRef(0)
@@ -121,7 +140,7 @@ const [wide,Wide]=useState(false)
 const [garageRide,GarageRide]=useState(false)
 const [arrival,Arrival]=useState<"left"|"right"|undefined>(undefined)
 
-const [log,L]=useState<EventRow[]>([]),[now,D]=useState(0),[view,V]=useState(0),[f,F]=useState(0),[st,S]=useState(0),[cat,C]=useState(0),[q,Q]=useState(""),[edit,E]=useState<Task|null>(null),[busy,A]=useState(false),[err,H]=useState(""),[warn,W]=useState(false),[ready,R]=useState(false),[reveal,Z]=useState(false),[pick,P]=useState<string[]>([]),[report,Y]=useState(false),[toast,T]=useState(""),[drawer,G]=useState(false),[slide,J]=useState(0),[opts,Opt]=useState(def),[rewardFx,FX]=useState(""),[year,Year]=useState(2026),[more,More]=useState(false),[lastRead,Read]=useState("")
+const [log,L]=useState<EventRow[]>(entry.log),[now,D]=useState(()=>Date.now()),[view,V]=useState(0),[f,F]=useState(0),[st,S]=useState(0),[cat,C]=useState(0),[q,Q]=useState(""),[edit,E]=useState<Task|null>(null),[busy,A]=useState(false),[err,H]=useState(""),[warn,W]=useState(false),[ready,R]=useState(true),[reveal,Z]=useState(false),[pick,P]=useState<string[]>([]),[report,Y]=useState(false),[toast,T]=useState(""),[drawer,G]=useState(false),[slide,J]=useState(0),[opts,Opt]=useState(def),[rewardFx,FX]=useState(""),[year,Year]=useState(2026),[more,More]=useState(false),[lastRead,Read]=useState("")
 const stack=useRef<{v:number,y:number,f:number,st:number,q:string,cat:number,filterKind:number,drawer:boolean,more:boolean}[]>([]),gesture=useRef<{x:number,y:number,dialog:boolean}|null>(null),initial=useRef("")
 const initialLink=useRef(false)
 const [discard,Discard]=useState(false)
@@ -131,20 +150,20 @@ const indices=useMemo(()=>view===8?historyIndices(log,hist):[],[log,hist,view])
 const modal=useRef<HTMLDialogElement>(null), lock=useRef(false)
 const ja=opts.lang>0,study=opts.lang===2,l=useCallback((c:string,j:string)=>ja?j:c,[ja])
 const code=useSky(opts.sky),skyFx=code===null?opts.weather:code>=51&&code<=67||code>=80&&code<=82||code>=95?2:5
-const today=now?dateJ(new Date(now)):PUBLIC_FIXTURE_DATE,hour=now?(new Date(now).getUTCHours()+9)%24:18
+const today=now?dateJ(new Date(now)):baseline.date,hour=now?(new Date(now).getUTCHours()+9)%24:18
 const title=(t:Task)=>ja?jp(t,"title"):t.title,txt=(t:Task,k:"note"|"next")=>ja?jp(t,k):t[k]
 const menu=l("主界面 任务大厅 角色 资产 成就 档案 车库 设置 历史记录 音乐创作 关系图鉴 探索 年度回顾 存档中心 回忆录","ホーム クエスト キャラクター 所持品 実績 記録 ガレージ 設定 履歴 音楽 人物図鑑 探索 年間記録 セーブ 思い出").split(" ")
 const labels=ja?["在留・行政手続き","仕事・在留資格","日本語・学習","家族・ペット","住まい・引越し","バイク・整備","家計","進学・長期目標"]:cats
 const kinds=ja?["メイン","デイリー","ウィークリー","サブ","期間限定","発生待ち","計画","中止"]:groups
 const state=ja?["未着手","進行中","クリア","要確認"]:states,action=ja?["対応不要","手続き","要返信"]:actions
 const filters=l("全部 近期 即将到期 需我处理 逾期 已完成 已归档","すべて 直近 期限間近 要対応 期限超過 クリア 保管済み").split(" ")
-const {all,paid,exp,lv,progress,sp}=useMemo(()=>restore(log,today),[log,today]),byId=useMemo(()=>new Map(all.map(t=>[t.id,t])),[all]),at=(id:string)=>byId.get(id)!,car=bike(all),cash=at("r2-0"),profile=at("r1-0"),chapter=at("r1-3"),plan=at("sp-plan"),sync=at("sync-check"),free=sp-spent(plan).reduce((a,b)=>a+b,0)
+const {all,paid,exp,lv,progress,sp}=useMemo(()=>restore(log,today,baseline),[log,today,baseline]),byId=useMemo(()=>new Map(all.map(t=>[t.id,t])),[all]),at=(id:string)=>byId.get(id)!,car=bike(all),cash=at("r2-0"),profile=at("r1-0"),chapter=at("r1-3"),plan=at("sp-plan"),sync=at("sync-check"),free=sp-spent(plan).reduce((a,b)=>a+b,0)
 const tasks=useMemo(()=>all.filter(t=>!t.section&&(t.id!=="q8"||school(today,all)===1||t.arch)),[all,today])
 const live=useMemo(()=>tasks.filter(t=>t.kind!==7&&!t.arch&&t.status!==2),[tasks])
 const props={all,log,today,l,ja,open}
 const [backupDay,BackupDay]=useState<string|null>(null)
 useEffect(()=>{const hide=()=>{if(document.hidden)Z(false)};document.addEventListener("visibilitychange",hide);return()=>document.removeEventListener("visibilitychange",hide)},[])
-useEffect(()=>{if(!ready)return;let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const days=await r.json();if(live)BackupDay(latestBackupDay(days))}).catch(()=>{if(live)BackupDay(null)});return()=>{live=false}},[ready,log.length])
+useEffect(()=>{if(!ready)return;let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(live&&(r.status===401||r.status===403)){onDenied();return}if(!r.ok)throw Error();const days=await r.json();if(live)BackupDay(latestBackupDay(days))}).catch(()=>{if(live)BackupDay(null)});return()=>{live=false}},[ready,log.length,onDenied])
 const panelData=useMemo(()=>ready?moduleData(all,log,backupDay):undefined,[all,log,ready,backupDay])
 const weekly=useMemo(()=>ready?weeklyData(all,log):undefined,[all,log,ready])
 const level=useMemo(()=>ready?levelData(all,log):undefined,[all,log,ready])
@@ -170,7 +189,7 @@ const monthBudget=useMemo(()=>budgetDraft(blank,all,today.slice(0,7)),[all,today
 const receipt=offline||warn||!ready?l("未核实","未確認"):check.reset?l("恢复后待核","復元後未確認"):check.current?l("已核对","照合済"):check.checkedAt&&check.pending?l("待核 ","未確認 ")+check.pending:l("待核对","未照合")
 const group=(t:Task)=>t.status===2?4:t.arch?3:priorities.includes(t)?0:t.kind===5||t.kind===7?3:t.kind===0?1:2
 const focused=focus[slide%Math.max(1,focus.length)],mission=focused?.actionTask
-const selected=live.filter(t=>pick.includes(t.id)),reward=(t:Task)=>paid.has(t.id)||recurring(t)?0:t.xp
+const selected=live.filter(t=>pick.includes(t.id)),reward=(t:Task)=>paid.has(t.id)||recurring(t,baseline)?0:t.xp
 const paired=planToday.paired&&!q&&!f&&!cat&&!st&&!filterKind
 const list=tasks.filter(t=>(!paired||t.id!=="q6")&&(!filterKind||filterKind===1+t.kind)&&(f===6?t.arch:!t.arch)&&(!st||t.status===st-1)&&(!cat||t.cat===cat-1)&&(!f||f===6||(f===5?t.status===2:t.status!==2&&[false,soon(t.date)||soon(t.due),soon(t.due),!!t.action,delta(t.due)<0][f]))&&[t.title,t.next,t.note,t.code,jp(t,"title"),jp(t,"note"),jp(t,"next")].join(" ").toLowerCase().includes(q.trim().toLowerCase()))
 const week=new Date(today);week.setUTCDate(week.getUTCDate()-(week.getUTCDay()+6)%7)
@@ -185,6 +204,7 @@ async function load(){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000)
  try{
  const r=await fetch(after?"/api?after="+after:"/api",{cache:"no-store",signal:controller.signal})
+ if((r.status===401||r.status===403)&&request.current===token){onDenied();return}
  if(!r.ok)throw Error()
  const data=await r.json() as {after:number,delta:EventRow[]}|EventRow[]
  if(lock.current||request.current!==token)return
@@ -253,7 +273,7 @@ async function recheck(){
  A(true)
  try{
  const a=await requestLog({cache:"no-store"})
- const latest=restore(a),remote=latest.all.find(t=>t.id===edit.id),base=at(edit.id)
+ const latest=restore(a,today,baseline),remote=latest.all.find(t=>t.id===edit.id),base=at(edit.id)
  if(a.length<log.length||a.slice(log.length).some(e=>e.snap)||(!base&&remote)||(base&&!remote))throw Error()
  if(base&&remote){
  const {result,conflicts}=reconcile(base,edit,remote)
@@ -309,7 +329,7 @@ async function save(input:Task[]){
      e.task.date!==changes[i].date||e.task.due!==changes[i].due))))throw Error("network")
  const extra=a.length>end
  const boundary=!log.length||log[log.length-1].stamp!==own[0].stamp
- const saved=restore(a),gain=saved.exp-exp
+ const saved=restore(a,today,baseline),gain=saved.exp-exp
  Undo(!extra&&boundary?{rev:end,source:log.length}:null)
  W(false);L(a);E(null);Y(false);P([]);lock.current=false
  if(extra){
@@ -365,9 +385,9 @@ function book(){
  if(view===9){const count=Number(at("r6-0").note.match(/(\d+)\s*\/\s*12/)?.[1]||0);return <>{card(rows[0])}<section><h3><Music/>{title(rows[1])}<em>{count} / 12</em></h3><div className="track"><i style={{width:count/12*100+"%"}}/></div><button className="tracklist" onClick={()=>open(rows[1])}>{txt(rows[1],"note").split("｜").map((s,i)=><span key={i}><b>{String(i+1).padStart(2,"0")}</b>{s}</span>)}</button></section>{rows.slice(2).map(card)}</>}
  return rows.map(card)}
 function history(){const page=historyPage(indices,historyPageNo,limit),events=page.indices.map(index=>({...log[index],i:log.length-index-1}));return <><div className="rail">{l("全部 任务 车库 财务 存档","全て 任務 車庫 家計 セーブ").split(" ").map((x,i)=><button key={x} className={hist===i?"on":""} onClick={()=>{Hist(i);Limit(30);HistoryPageNo(0)}}>{x}</button>)}</div><button className="add" onClick={()=>Z(!reveal)}>{reveal?<EyeOff/>:<Eye/>}{l("财务金额","金額表示")}</button><button className="add" onClick={()=>{go(1);F(6)}}><Archive/>{filters[6]}</button>{page.paged?<div className="historyPager"><button className="add" disabled={page.current===0} onClick={()=>HistoryPageNo(Math.max(0,page.current-1))}>{l("上一页","前へ")}</button><span role="status">{page.start+1}–{page.start+events.length} / {indices.length}</span><button className="add" disabled={page.current>=page.pages-1} onClick={()=>HistoryPageNo(Math.min(page.pages-1,page.current+1))}>{l("下一页","次へ")}</button></div>:null}{events.map(({task:t,stamp,award,i})=>{const old=historyBefore(log,log.length-i-1,t.id),base=seed.find(a=>a.id===t.id),before=old?{...blank,...base,...old}:base
-return <details className="panel" key={stamp+":"+(log.length-i-1)}><summary><span className="grow">{title(t)} {award?" +"+award+" EXP":""}<small>{new Date(stamp).toLocaleString(ja?"ja-JP":"zh-CN",{timeZone:"Asia/Tokyo"})}</small></span><ChevronDown/></summary>{[before,t].map((a,j)=>a&&<p key={j}>{j?l("保存后","変更後"):l("保存前","変更前")}　{title(a)} {a.arch?filters[6]:""}　{a.section?"":[state[a.status],labels[a.cat],action[a.action],a.code,kinds[a.kind]].join(" · ")}　{a.date} {a.due}<br/>{a.id===cash.id&&!reveal?"••••••":txt(a,"note")} {a.section<15&&txt(a,"next")} {a.section===10&&(reveal?"¥"+n(a.cost):"¥ ••••••")} {a.section===11&&[a.km+" km",a.cost+" km",a.due].join(" · ")} {a.section===7&&[a.km+" km","¥"+a.cost,a.litres+" L"].join(" · ")}</p>)}{(t.section<8||t.section>=10&&t.section!==14)&&at(t.id)&&<button className="add" onClick={()=>open(at(t.id))}>{l("打开最新记录","最新の記録を開く")}</button>}</details>})}{!page.paged&&limit<indices.length&&<button className="add" onClick={()=>Limit(limit+30)}>{l('查看更多','もっと見る')}</button>}{hist<2&&<section><h3>{PUBLIC_FIXTURE_DATE} · DEMO</h3><p>{n(PUBLIC_FIXTURE_XP)} EXP</p>{seed.filter(t=>!t.section&&t.status===2).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>row(t))}</section>}</>}
+return <details className="panel" key={stamp+":"+(log.length-i-1)}><summary><span className="grow">{title(t)} {award?" +"+award+" EXP":""}<small>{new Date(stamp).toLocaleString(ja?"ja-JP":"zh-CN",{timeZone:"Asia/Tokyo"})}</small></span><ChevronDown/></summary>{[before,t].map((a,j)=>a&&<p key={j}>{j?l("保存后","変更後"):l("保存前","変更前")}　{title(a)} {a.arch?filters[6]:""}　{a.section?"":[state[a.status],labels[a.cat],action[a.action],a.code,kinds[a.kind]].join(" · ")}　{a.date} {a.due}<br/>{a.id===cash.id&&!reveal?"••••••":txt(a,"note")} {a.section<15&&txt(a,"next")} {a.section===10&&(reveal?"¥"+n(a.cost):"¥ ••••••")} {a.section===11&&[a.km+" km",a.cost+" km",a.due].join(" · ")} {a.section===7&&[a.km+" km","¥"+a.cost,a.litres+" L"].join(" · ")}</p>)}{(t.section<8||t.section>=10&&t.section!==14)&&at(t.id)&&<button className="add" onClick={()=>open(at(t.id))}>{l("打开最新记录","最新の記録を開く")}</button>}</details>})}{!page.paged&&limit<indices.length&&<button className="add" onClick={()=>Limit(limit+30)}>{l('查看更多','もっと見る')}</button>}{hist<2&&<section><h3>{baseline.date} · {entry.publicFixture?"DEMO":l("基线","基準")}</h3><p>{n(baseline.xp)} EXP</p>{seed.filter(t=>!t.section&&t.status===2).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>row(t))}</section>}</>}
 function annual(){const years=Array.from(new Set([+today.slice(0,4),2026,...log.map(e=>+dateJ(new Date(e.stamp)).slice(0,4))])).sort((a,b)=>b-a)
-const journal=effective(log),y=String(year),done=annualCompletions(log,y),gain=journal.filter(e=>dateJ(new Date(e.stamp)).startsWith(y)).reduce((a,b)=>a+(b.award||0),0)
+const journal=effective(log),y=String(year),done=annualCompletions(log,y,baseline),gain=journal.filter(e=>dateJ(new Date(e.stamp)).startsWith(y)).reduce((a,b)=>a+(b.award||0),0)
 return <><Select items={years.map(String)} v={years.indexOf(year)} set={i=>Year(years[i])} label={menu[12]}/><section><h3>{year} · {l("年度足迹","年間の歩み")}</h3><h2>{done.length} {l("项完成","件クリア")}</h2><p>{l("本站新增结算","サイトでの獲得分")}　+{n(gain)} EXP</p><small>{l("按完成时间或原始日期统计，未标日期的历史事项不计。历史经验已含在初始存档中。","完了日または元の記録日があるものを集計。過去の経験値は初期記録に含まれます。")}</small></section><AnnualOutlook ja={ja} today={today} year={year} labels={labels} data={annualOutlookData}/><AnnualPanel done={done} events={journal} entries={car.entries} year={year} l={l} ja={ja} cardKey={year+"-"+log.length+"-"+opts.lang}/><YearView log={log} year={year} ja={ja} l={l}/>{labels.map((c,i)=>done.some(a=>a.cat===i)&&<details className="panel" key={i}><summary>{c}<em>{done.filter(a=>a.cat===i).length}</em><ChevronDown/></summary>{done.filter(a=>a.cat===i).map((t,j)=><p key={t.id+j}>{t.date}　{title(t)}</p>)}</details>)}</>}
 function settings(){return <><Palette v={opts.palette} onPick={palette=>set({palette})} l={l}/><StartTour ja={ja}/><details className="panel"><summary>{l("环境与车辆音效","環境・車両音")}</summary>{(["amb","motor"] as const).map(k=><label key={k}>{k==="amb"?l("环境与墨团","環境と墨団"):l("DEMO SCOOTER 发动机","エンジン")} · {opts[k]}%<input type="range" min="0" max="100" value={opts[k]} onChange={e=>{wake();set({[k]:+e.target.value})}} onPointerUp={()=>effect(k==="amb"?"wind":"engine",opts[k])}/></label>)}</details>{opts.sound&&<section><label>{l("按键音量","音量")} · {opts.volume}%<input type="range" min="0" max="100" value={opts.volume} onChange={e=>set({volume:+e.target.value})} onPointerUp={()=>tap(opts.volume)}/></label></section>}<section><Weather on={opts.sky} set={()=>set({sky:!opts.sky})} l={l}/>{opts.sky&&<small>{code===null?l("本地场景","標準背景"):skyFx===2?l("雨景","雨"):l("普通街景","通常の街並み")}</small>}<button className="line" onClick={()=>set({sprites:!opts.sprites})}>{l("街头角色","街のキャラ")}<em>{opts.sprites?"ON":"OFF"}</em></button></section><details className="panel"><summary><Languages/>{l("语言","言語")}<em>{["中文","日本語","日本語＋中文"][opts.lang]}</em><ChevronDown/></summary><div className="chips">{["中文","日本語","日本語＋中文"].map((s,i)=><button key={i} className={opts.lang===i?"chosen":""} onClick={()=>set({lang:i})}>{s}</button>)}</div><small>{l("新文字未翻译时显示原文，已翻译内容即时切换。","翻訳のない項目は原文を表示します。")}</small>{study&&<p>実績（じっせき）· 成就<br/>期限（きげん）· 期限<br/>要確認（ようかくにん）· 待确认<br/>走行距離（そうこうきょり）· 行驶里程</p>}</details><section><h3>{l("成田场景","成田の風景")}</h3><div className="pair"><label>{l("时间","時間帯")}<Select items={l("东京时间 黎明·住宅区 白昼·机场 黄昏·站前 夜晚·便利店 深夜·表参道","東京時間 朝·住宅街 昼·空港 夕·駅前 夜·コンビニ 深夜·表参道").split(" ")} v={opts.theme} set={theme=>set({theme})} label="JST"/></label><label>{l("环境特效","エフェクト")}<Select items={l("季节 花瓣 雨 落叶 雪 关闭","季節 花びら 雨 落ち葉 雪 なし").split(" ")} v={opts.weather} set={weather=>set({weather,sky:false})} label={l("环境","天候")}/></label></div><small>{l("手动选择特效会关闭天气联动。","手動選択で天気連動を解除します。")}</small>
 {(["motion","sound"] as const).map((k,i)=><button key={k} className="line" onClick={()=>{set({[k]:!opts[k]});if(i&&!opts.sound)tap(opts.volume)}}>{i?<Volume2/>:<Star/>}{i?l("按键音","操作音"):l("场景动画","アニメーション")}<em>{opts[k]?"ON":"OFF"}</em></button>)}</section><section><button className="line" onClick={toggleAlerts}><Clock/>{l("本机提醒","端末通知")}<em>{opts.alerts?"ON":"OFF"}</em></button><small>{l("仅在应用打开检查时、存在明天前的日程或保养提醒时触发，每天最多一次。关闭应用后不推送。","起動中に翌日までの予定や整備があれば1日1回まで通知。終了中の配信はありません。")}</small></section></>}
