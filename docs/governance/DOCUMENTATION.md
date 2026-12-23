@@ -34,7 +34,7 @@ Issue #95 第 10 项：文档多头重复、过期。本页只定规则与索引
 | 路线图 | [docs/management/ROADMAP.md](../management/ROADMAP.md) | [docs/roadmap.md](../roadmap.md) 为早期实验路线，标历史或归档，不再双写 |
 | 已知问题 | [docs/management/KNOWN_ISSUES.md](../management/KNOWN_ISSUES.md) | 发布后复核更新，过期条目注明已解决版本 |
 | 决策记录 | [docs/management/DECISIONS.md](../management/DECISIONS.md) | 工单结论沉淀到这里，工单本身不是长期事实源 |
-| CI / 依赖 / 评审规则 | [ci-workflow.pending.yml](../../.github/ci-workflow.pending.yml)（移至 .github/workflows/ci.yml 后更新此链接）、[dependabot.yml](../../.github/dependabot.yml)、[CODEOWNERS](../../.github/CODEOWNERS) | CONTRIBUTING 只写用法与边界，细节以配置文件为准 |
+| CI / 依赖 / 评审规则 | [ci.yml](../../.github/workflows/ci.yml)、[dependabot.yml](../../.github/dependabot.yml)、[CODEOWNERS](../../.github/CODEOWNERS) | CONTRIBUTING 只写用法与边界，细节以配置文件为准 |
 | Node 版本 | 根目录 `.nvmrc` | CI 与本地都读它；engines / @types/node 与之对齐 |
 
 ## 已知重复（待逐项收敛，不在本分支删除）
