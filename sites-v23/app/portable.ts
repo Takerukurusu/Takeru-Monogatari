@@ -1,13 +1,23 @@
-import {hash,snapshot,type EventRow} from "./data"
+import {hash,snapshot,type Baseline,type EventRow} from "./data"
 import {safeText} from "./safe-text"
 const photoIds=(rows:EventRow[])=>[...new Set(rows.map(e=>e.task).filter(t=>[15,16].includes(t.section)&&/^[a-f0-9-]{36}$/.test(t.next)).map(t=>t.next))]
 async function digest(b:Blob){
  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await b.arrayBuffer())),v=>v.toString(16).padStart(2,"0")).join("")
 }
-export async function pack(log:EventRow[]){
- const backup=await snapshot(log),parts:Blob[]=[],photos=[]
+// Keep callers on the same authorized session across the photo/record requests.
+export function guardedVaultFetch(fetcher:typeof fetch,active:()=>boolean,deny:()=>void):typeof fetch{
+ return async (url,init)=>{
+  if(!active())throw Error()
+  const r=await fetcher(url,init)
+  if(!active())throw Error()
+  if(r.status===401||r.status===403){deny();throw Error()}
+  return r
+ }
+}
+export async function pack(log:EventRow[],baseline:Baseline,request:typeof fetch=fetch){
+ const backup=await snapshot(log,baseline),parts:Blob[]=[],photos=[]
  for(const id of photoIds(backup.data.log)){
- const r=await fetch("/media?id="+id,{cache:"no-store"})
+ const r=await request("/media?id="+id,{cache:"no-store"})
  if(!r.ok)throw Error()
  const b=await r.blob()
  if(!b.size||b.type!=="image/jpeg")throw Error()
@@ -35,17 +45,17 @@ export async function unpack(f:File):Promise<BackupSource>{
  if(pos!==f.size)throw Error()
  return {...backup,files}
 }
-export async function restorePhotos(source:BackupSource){
+export async function restorePhotos(source:BackupSource,request:typeof fetch=fetch){
  if(!source.files)return source
  const data=structuredClone(source.data)
  for(const {id,b,sha} of source.files){
- const r=await fetch("/media?id="+id,{cache:"no-store"})
+ const r=await request("/media?id="+id,{cache:"no-store"})
  // Keep an existing object only when its id can also be saved as text;
  // an older id the safe-text rule rejects is re-uploaded under a new
  // safe id below and remapped, instead of failing the whole restore.
  if(r.ok&&safeText(id)&&await digest(await r.blob())===sha)continue
  if(!r.ok&&r.status!==404)throw Error()
- const upload=await fetch("/media",{method:"POST",headers:{"Content-Type":"image/jpeg","x-mou":"photo"},body:b})
+ const upload=await request("/media",{method:"POST",headers:{"Content-Type":"image/jpeg","x-mou":"photo"},body:b})
  if(!upload.ok)throw Error()
  const next=(await upload.json() as {id:string}).id
  for(const t of [...data.records,...data.log.map((e:EventRow)=>e.task)])if([15,16].includes(t.section)&&t.next===id)t.next=next
