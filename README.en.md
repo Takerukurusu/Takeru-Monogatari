@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**The current release is 6.3 (Sites V32).**
+**The current release is 6.4 (Sites V34).**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<strong>◆ English</strong>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>Turn the things you do today into a story you can revisit.</strong></p>
 
-<p align="center"><a href="CHANGELOG.en.md"><strong>6.3 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
+<p align="center"><a href="CHANGELOG.en.md"><strong>6.4 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
 
 Takeru Monogatari began as an autobiographical album. In this personal life RPG, a finished quest, a fuel stop and a journal entry each leave a record you can find later.
 
@@ -38,6 +38,13 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 - **Cash flow and balances**　Review monthly income and spending. Linked vehicle costs enter cash flow. Record account balances separately to reconcile them with your statements.
 - **History and memories**　History tracks edits. The memoir captures what the day felt like. The web interface and GPT share an event history.
 
+## Shipped in 6.4
+
+- [x] Vinyl launcher displays the current album cover, spins during playback and freezes on pause; extensible track library and selection
+- [x] Motuan reacts to saving, review, synchronization and celebration without obscuring the offline notice
+- [x] Owner-only garage photo upload, viewing and replacement, with read-back verification and safe failure
+- [x] Private content isolation, stronger security regression tests, cache and offline recovery checks, and removal of unused assets
+
 ## Shipped in 6.3
 
 - [x] Real task prerequisites and daily action guidance; completion remains user-confirmed
@@ -65,7 +72,7 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 
 ## Versions and development
 
-6.3 is live on the original Sites project (V32), with V31 retained for rollback. GitHub contains public-safe release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
+6.4 is live on the original Sites project (V34), with V33 retained for rollback. GitHub contains public-safe release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
 
 [Archive · 6.0 · V26](docs/en/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
 

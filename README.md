@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**当前发布版 6.3（Sites V32）。**
+**当前发布版 6.4（Sites V34）。**
 
 <p align="center"><strong>◆ 简体中文</strong>　 · 　<a href="./README.en.md">English</a>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>把今天做过的事，写进自己的冒险。</strong></p>
 
-<p align="center"><a href="CHANGELOG.md"><strong>6.3 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
+<p align="center"><a href="CHANGELOG.md"><strong>6.4 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
 
 《猛物語》从同名自传式音乐专辑走到手机屏幕上。在这款个人生活 RPG 里，完成一项委托、给车加一次油、写下一段回忆，都会成为以后能查到的记录。
 
@@ -43,10 +43,18 @@
 | 模块 | 说明 |
 |---|---|
 | 任务大厅 | 主线/支线/等待触发，经验结算，角色成长 |
-| 像素车库 | 里程油耗、保养提醒、车辆档案 |
+| 像素车库 | 里程油耗、保养提醒、车辆档案与本人照片 |
+| 音乐与墨团 | 可扩展曲库、旋转黑胶、状态动作 |
 | 财务 | 收支流水、账户余额、月度报表 |
 | 回忆录 | 历史轨迹、年度回顾、故事记录 |
 | 界面显示 | 中文 / 日本語 / 日中对照（两种语言，三种显示模式） |
+
+## 6.4 发布范围
+
+- [x] 黑胶唱片显示当前专辑封面，播放时旋转、暂停冻结；新增可扩展曲库与选曲
+- [x] 墨团按保存、复核、等待同步及庆祝状态切换动作；不再遮挡离线提示
+- [x] 车库照片仅本人可上传、查看、替换；读回核对，失败保留原照片
+- [x] 继承 AS-01 私有内容隔离，增强安全回归测试、缓存一致性和离线恢复验证，精简未使用资源
 
 ## 6.3 发布范围
 
@@ -75,7 +83,7 @@
 
 ## 版本与开发
 
-6.3 已在原 Sites 发布（V32）；V31 保留回退点。GitHub 保留公开安全的版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
+6.4 已在原 Sites 发布（V34）；V33 保留回退点。GitHub 保留公开安全的版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
 
 [历史记录 · 6.0 · V26](docs/zh-CN/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [产品档案](docs/product) · [实验模块](labs/README.md)
 

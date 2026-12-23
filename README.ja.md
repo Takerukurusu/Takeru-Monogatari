@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**現在の公開版は 6.3（Sites V32）です。**
+**現在の公開版は 6.4（Sites V34）です。**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<a href="./README.en.md">English</a>　 · 　<strong>◆ 日本語</strong></p>
 
 <p align="center"><strong>今日やったことが、あとで読み返せる冒険になる。</strong></p>
 
-<p align="center"><a href="CHANGELOG.ja.md"><strong>6.3 公開済み</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
+<p align="center"><a href="CHANGELOG.ja.md"><strong>6.4 公開済み</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
 
 自伝的な同名アルバムから生まれた、日々の暮らしを記録する個人用 RPG です。依頼を終えた日も、給油した場所での出来事も、思い出と一緒に振り返れます。
 
@@ -38,6 +38,13 @@
 - **収支と残高**　毎月の収入と支出を確認。車両費は支出に連携でき、口座残高は明細と照合できるよう別に記録します。
 - **履歴と思い出**　変更内容は履歴に、その日の気持ちは回想録に。ウェブと GPT は同じイベント履歴を使います。
 
+## 6.4 で公開した機能
+
+- [x] レコードに現在のカバー画像を表示、再生中に回転・一時停止で停止。曲の選択と拡張可能な曲リスト
+- [x] 保存・確認・同期待ち・お祝いに応じて墨団が変化。オフライン通知を覆わない表示
+- [x] ガレージ写真の本人限定アップロード・閲覧・交換。読込確認と失敗時の写真保持
+- [x] 個人コンテンツの分離、セキュリティ回帰試験の強化、キャッシュとオフライン復元の検証、未使用素材の整理
+
 ## 6.3 で公開した機能
 
 - [x] 実際のタスクの前提条件と毎日の行動案内。完了は本人が確認
@@ -65,7 +72,7 @@
 
 ## バージョンと開発
 
-既存 Sites で 6.3（V32）を公開し、V31 を切り戻し点として保持しています。GitHub には公開可能なリリース記録、開発資料、独立した実験を収録しています。アーカイブで本番を上書きしないでください。
+既存 Sites で 6.4（V34）を公開し、V33 を切り戻し点として保持しています。GitHub には公開可能なリリース記録、開発資料、独立した実験を収録しています。アーカイブで本番を上書きしないでください。
 
 [過去の記録 · 6.0 · V26](docs/ja/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [製品資料](docs/product) · [実験](labs/README.md)
 
