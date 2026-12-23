@@ -9,13 +9,20 @@ import { readFileSync } from "node:fs"
 import { registerHooks } from "node:module"
 
 globalThis.__puts = []
+globalThis.__gets=0
+globalThis.__photoCalls=0
+globalThis.__who="synthetic-owner"
+globalThis.__source=null
+globalThis.__photo=null
 const stub = (code) => ({ url: "data:text/javascript," + encodeURIComponent(code), shortCircuit: true })
 registerHooks({
   resolve(spec, ctx, next) {
     if (spec === "cloudflare:workers")
-      return stub(`export const env={BUCKET:{put:async(k,b)=>{globalThis.__puts.push([k,b.length])},get:async()=>null}}`)
+      return stub(`export const env={BUCKET:{put:async(k,b)=>{globalThis.__puts.push([k,b.length])},get:async()=>{globalThis.__gets++;return null}}}`)
     if (spec.endsWith("/chatgpt-auth"))
-      return stub(`export const getChatGPTUser=async()=>({userId:"synthetic-owner"})`)
+      return stub(`export const getChatGPTUser=async()=>globalThis.__who?{userId:globalThis.__who}:null`)
+    if(spec==="../baseline/source")return stub(`export const configuredBaseline=()=>globalThis.__source`)
+    if(spec==="./source"&&ctx.parentURL?.includes("/media/route.ts"))return stub(`export const configuredVehiclePhoto=async()=>{globalThis.__photoCalls++;return globalThis.__photo}`)
     return next(spec, ctx)
   },
 })
@@ -164,4 +171,31 @@ test("store and media route share the one safe-text rule", () => {
   assert.doesNotMatch(store, /const safeText=/)
   assert.match(route, /newSafeMediaId\(\)/)
   assert.doesNotMatch(route, /crypto\.randomUUID/)
+})
+
+test("configured private media denies non-owner before any photo or bucket access",async()=>{
+ const request=q=>new Request("http://synthetic.local/media?"+q)
+ const puts=globalThis.__puts.length,gets=globalThis.__gets,calls=globalThis.__photoCalls
+ globalThis.__source={ownerId:"synthetic-owner"}
+ globalThis.__photo=jpeg
+ try{
+  for(const who of [null,"synthetic-other"]){
+   globalThis.__who=who
+   for(const r of [await media.GET(request("asset=vehicle")),await media.GET(request("id="+SAFE)),await media.POST(post())]){assert.equal(r.status,403);assert.match(r.headers.get("cache-control"),/no-store/);assert.equal(await r.text(),"")}
+  }
+  assert.equal(globalThis.__puts.length,puts);assert.equal(globalThis.__gets,gets);assert.equal(globalThis.__photoCalls,calls)
+  globalThis.__who="synthetic-owner"
+  const photo=await media.GET(request("asset=vehicle"));assert.equal(photo.status,200);assert.equal(photo.headers.get("content-type"),"image/jpeg");assert.match(photo.headers.get("cache-control"),/no-store/);assert.deepEqual(new Uint8Array(await photo.arrayBuffer()),jpeg);assert.equal(globalThis.__photoCalls,calls+1);assert.equal(globalThis.__gets,gets)
+  const fixedPost=new Request("http://synthetic.local/media?asset=vehicle",{method:"POST",headers:{"content-type":"image/jpeg","x-mou":"photo"},body:jpeg});assert.equal((await media.POST(fixedPost)).status,403);assert.equal(globalThis.__puts.length,puts)
+  assert.equal((await media.GET(request("asset=other"))).status,404);assert.equal((await media.GET(request("asset=vehicle&id="+SAFE))).status,404);assert.equal(globalThis.__photoCalls,calls+1)
+  globalThis.__photo=new Uint8Array([0,1]);assert.equal((await media.GET(request("asset=vehicle"))).status,503)
+  globalThis.__photo=null;assert.equal((await media.GET(request("asset=vehicle"))).status,404)
+  globalThis.__source=null;const oldCalls=globalThis.__photoCalls;assert.equal((await media.GET(request("asset=vehicle"))).status,403);assert.equal(globalThis.__photoCalls,oldCalls)
+ }finally{globalThis.__who="synthetic-owner";globalThis.__source=null;globalThis.__photo=null}
+})
+
+test("vehicle CSS no longer requests a private static file and service worker skips query routes",()=>{
+ const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")
+ const sw=readFileSync(new URL("../sites-v23/public/mou-sw.js",import.meta.url),"utf8")
+ assert.doesNotMatch(css,/v161s\.jpg/);assert.match(css,/url\(\/media\?asset=vehicle\).*url\(\/workshop\.webp\)/);assert.match(sw,/url\.search\)return/)
 })
