@@ -1,6 +1,7 @@
 // 6.5 map walking prototype entry (/map). Standalone route so this phase
 // does not touch app/page.tsx while #155/#159/#160 are in flight there;
 // linking it from the home screen is a later integration step.
+import Link from "next/link"
 import NaritaMap from "../narita-map"
 
 export default function MapPage() {
@@ -14,7 +15,7 @@ export default function MapPage() {
       </p>
       <NaritaMap />
       <p style={{ textAlign: "center", marginTop: 18 }}>
-        <a href="/">← 回到猛物語主页</a>
+        <Link href="/">← 回到猛物語主页</Link>
       </p>
     </main>
   )
