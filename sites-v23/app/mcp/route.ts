@@ -1,5 +1,7 @@
 import type {Task} from "../data"
 import {read,write,checkpoint} from "../store"
+import {resolveBaseline} from "../baseline-response"
+import {configuredBaseline} from "../baseline/source"
 import {parseMcpRequest} from "../request-shape"
 import {dailyPlan,audit,restore,bike,spent,effective,funds,maintenance,school,tokyo,garageTypes,cats,groups,states,actions,tabs} from "../data"
 export const dynamic="force-dynamic"
@@ -23,10 +25,12 @@ export async function POST(req:Request){
  if(method==="tools/list")return ok({tools})
  if(method==="tools/call"&&params?.name==="verify_mou_identity")return ok({content:[{type:"text",text:JSON.stringify({siteUserId:owner})}]})
  if(method!=="tools/call"||!params||!tools.some(t=>t.name===params.name))return Response.json({jsonrpc:"2.0",id,error:{code:-32601,message:"Unknown method"}},{headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
+ const access=await resolveBaseline(owner,configuredBaseline(),true)
+ if(!access.ok)return new Response(null,{status:access.status,headers})
  try{
  const a=params.arguments
- const log=params.name==="read_mou_save"?await read(owner):await write(owner,a.rev,a.changes,a.settle===true)
- const {all,paid,exp,lv,sp}=restore(log);const backup=await checkpoint(owner,log).then(()=>tokyo()).catch(()=>null);const f=funds(all)
+ const log=params.name==="read_mou_save"?await read(owner):await write(owner,a.rev,a.changes,a.settle===true,access.payload)
+ const {all,paid,exp,lv,sp}=restore(log,tokyo(),access.payload);const backup=await checkpoint(owner,log).then(()=>tokyo()).catch(()=>null);const f=funds(all)
  const data=params.name==="read_mou_save"?{rev:log.length,plan:dailyPlan(all),audit:audit(log),exp,lv,sp,backup,schoolToday:school(tokyo(),all),finance:{...f,flow:f.cashflow(tokyo().slice(0,7))},maintenance:maintenance(all).map(({kind,from,last,target,due,left,days,alert})=>({kind,from,last,target,due,left,days,alert})),garage:{...bike(all),entries:undefined},allocated:spent(all.find(t=>t.id==="sp-plan")),paid:[...paid],dictionary:{cat:cats,kind:groups,status:states,action:actions,section:tabs,garageKind:garageTypes},all:all.map(t=>Object.fromEntries(Object.entries(t).filter(([k,v])=>v!==""&&v!==false&&!(v===0&&["km","litres","cost"].includes(k))))),last:effective(log).slice(-8),lastRestore:[...log].reverse().find(x=>x.snap)?.stamp}:{rev:log.length,exp,lv,sp,changes:log.slice(a.rev)}
  return ok({content:[{type:"text",text:JSON.stringify(data,(key,v)=>v?.section>=15?{...v,next:undefined}:v)}]})
  }catch(error){return ok({isError:true,content:[{type:"text",text:(error as Error).message==="storage"?"存储暂不可用，先回读再决定是否重试。":(error as Error).message==="conflict"?"版本冲突，请先回读最新存档。":"未同步。请重读存档并检查版本、编号、日期与敏感字段。"}]})}
