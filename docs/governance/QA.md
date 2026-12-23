@@ -2,11 +2,11 @@
 
 [协作索引 / Collaboration / 共同作業](README.md) · [已知事项](../management/KNOWN_ISSUES.md)
 
-当前发布版为 6.1（V29）。逐项记录通过、失败、未验证或受阻。缺少设备或权限时，不能用真实数据补测。真机和读屏需独立验证。
+当前发布版为 6.3（V32）。逐项记录通过、失败、未验证或受阻。缺少设备或权限时，不能用真实数据补测。真机和读屏需独立验证，见 [#14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)。
 
-Current release 6.1 (V29). Record evidence and gaps separately. Mobile device and screen reader checks are pending.
+Current release 6.3 (V32). Record evidence and gaps separately. Mobile device and screen reader checks are pending.
 
-公開版は 6.1（V29）。実機と読み上げの確認は別途必要です。
+公開版は 6.3（V32）。実機と読み上げの確認は別途必要です。
 
 ## 历史用例 / Historical cases / 過去の検証例
 

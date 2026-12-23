@@ -7,9 +7,9 @@
 - 在仓库根运行 python3 -B tools/check.py 与 python3 -B tools/test_check.py。候选工程按对应测试指南执行，记录未测项和回退方案。协作角色本身不授予权限。
 - 拾音与 [Muse](MUSE.md) 参与研发与复核；现行授权分工见 [TEAM.md](docs/governance/TEAM.md)。
 
-制作人分别批准合并与原 Sites 正式发布。发布只在原站由获得明确授权且有权限的操作方执行，不由 GitHub 事件自动触发。现行分工以 [TEAM.md](docs/governance/TEAM.md) 为准。
+常规合并与正式发布的现行授权见 [TEAM.md](docs/governance/TEAM.md)。发布只在原站由获得明确单次授权且有权限的操作方执行，不由 GitHub 事件自动触发。
 
-See [Team](docs/governance/TEAM.md) for current roles. The producer approves merging and live publication separately. / 現行の分担は [Team](docs/governance/TEAM.md) に準拠し、統合と公開は個別に承認します。
+See [Team](docs/governance/TEAM.md) for current roles and merge rules; live publication needs explicit producer approval. / 現行の分担・統合規則は [Team](docs/governance/TEAM.md) に準拠し、本番公開は制作者が明示承認します。
 
 ## 防臃肿法则 / Repository hygiene / 肥大化防止
 
