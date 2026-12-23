@@ -1,6 +1,6 @@
 # Dependabot (Issue #95): weekly, grouped, low-noise updates.
-# Dependabot only opens pull requests; merging stays a producer decision
-# and every PR still has to pass CI. No auto-merge is configured here.
+# Dependabot only opens pull requests; every PR still has to pass CI and
+# independent review before merging. No auto-merge is configured here.
 #
 # Major-version updates are ignored at the source (2026-12-22): framework
 # majors (eslint, zod, typescript, raw-body, ...) must be scheduled as
