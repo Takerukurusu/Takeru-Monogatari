@@ -2,6 +2,14 @@
 
 **简体中文** · [English](CHANGELOG.en.md) · [日本語](CHANGELOG.ja.md)
 
+## 6.3 · Sites V32 · 2026-12-23
+
+- 实用性改造：任务前置、首页今日行动、财务与车库快速录入、统一摘要隐私、本月预算；不增加自动奖励。
+- MOU-001/2 备份兼容保护，修复离线阅读器与照片 ID 偶发失败，保留原有存档及认证边界。
+- 墨团统一素材、静态资源压缩、依赖升级与 GitHub Actions 自动检查。
+- 制作人批准后在原 Sites 发布成功；V31 为回退点。公开代码基线为 [8e53d594](https://github.com/Takerukurusu/Takeru-Monogatari/commit/8e53d5949b259515544c0a2f2b5e2ea5a0357a14)，脱敏仓库不得直接覆盖正式站。
+- 正式候选隔离专项 67/67、TypeScript、ESLint、构建，以及模拟 D1/R2 完整照片备份与恢复通过；制作人确认正式站标题 6.3。iPhone 完整交互、读屏和正式并发仍待验收。V31 不支持导入 MOU-001/2 新备份。[发布回执](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14#issuecomment-7977798244)
+
 ## 6.2 · Sites V31 · 2026-12-22
 
 - 音乐播放器改为深蓝金色唱片 HUD；默认收起，展开显示曲名、封面及播放、暂停、停止。收起时继续播放。
