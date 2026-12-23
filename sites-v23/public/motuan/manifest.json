@@ -1,0 +1,91 @@
+{
+  "name": "墨团 Motuan",
+  "version": "1.1.1",
+  "atlas": {
+    "file": "../motuan.webp",
+    "width": 1536,
+    "height": 2288,
+    "cellWidth": 192,
+    "cellHeight": 208,
+    "rows": [
+      {
+        "id": "idle",
+        "label": "待机",
+        "row": 0,
+        "frames": 6,
+        "neutralColumn": 6,
+        "neutralNote": "第7格（column 6）为静止参考帧，不在待机循环内"
+      },
+      {
+        "id": "run-right",
+        "label": "向右跑",
+        "row": 1,
+        "frames": 8
+      },
+      {
+        "id": "run-left",
+        "label": "向左跑",
+        "row": 2,
+        "frames": 8
+      },
+      {
+        "id": "wave",
+        "label": "挥爪",
+        "row": 3,
+        "frames": 4
+      },
+      {
+        "id": "jump",
+        "label": "跳跃",
+        "row": 4,
+        "frames": 5
+      },
+      {
+        "id": "sad",
+        "label": "难过",
+        "row": 5,
+        "frames": 8
+      },
+      {
+        "id": "waiting",
+        "label": "开心等待",
+        "row": 6,
+        "frames": 6
+      },
+      {
+        "id": "typing",
+        "label": "敲键盘工作",
+        "row": 7,
+        "frames": 6
+      },
+      {
+        "id": "review",
+        "label": "思考复核",
+        "row": 8,
+        "frames": 6
+      },
+      {
+        "id": "directions-a",
+        "label": "方向上半圈",
+        "row": 9,
+        "frames": 8
+      },
+      {
+        "id": "directions-b",
+        "label": "方向下半圈",
+        "row": 10,
+        "frames": 8
+      }
+    ],
+    "sizeNote": "图集本体 765,466 B。对 V31 线上旧版 2,212,850 B 省 1,447,384 B；对当前 main（#117 已压缩为 769,732 B）仅省 4,266 B。本 PR 新增预览等 309,086 B，对当前 main 总净增加 304,820 B，不声称仓库净省 1.44MB。无 motuan/atlas.webp 双份。"
+  },
+  "previews": {
+    "idle.gif": "7帧预览，其中第7帧为静止参考帧展示，待机循环只用前6帧",
+    "typing.gif": "6帧循环预览"
+  },
+  "usage": {
+    "game": "CSS sprite: background-image /motuan.webp?v=22 (bump from ?v=21 in sites-v23/app/globals.css, 2 places), background-size 800% 1100%, step frames per row; idle loop 6 frames, column 6 neutral only. SW cache bump handled by Shiyin after PR #124 lands, before merge.",
+    "muse": "母版形象与动作语义以本目录 manifest 为准，图集本体为 ../motuan.webp",
+    "shiyin": "图集行对应 Work V2 状态，27号重制键盘六帧后更新 ../motuan.webp 并 bump version 与 ?v=/SW 缓存名"
+  }
+}
