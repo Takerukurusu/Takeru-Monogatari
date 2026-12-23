@@ -2,7 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import {blank,fixtureBaseline} from "../sites-v23/app/data.ts"
 import {parseBaseline} from "../sites-v23/app/baseline-contract.ts"
-import {memoirChapter,parseProfilePresentation,vehicleHistory} from "../sites-v23/app/profile-presentation.ts"
+import {memoirChapter,parseProfilePresentation,vehicleHistory,expenseWithoutPurchase} from "../sites-v23/app/profile-presentation.ts"
 import {memoirData} from "../sites-v23/app/module-adapter.ts"
 import {memoirOutlook} from "../sites-v23/app/memoir-logic.ts"
 import {jp} from "../sites-v23/app/language.ts"
@@ -79,4 +79,14 @@ test("historical record projection preserves legacy undated and zero-volume incl
  assert.deepEqual(legacy.monthly.get(""),[200])
  assert.equal(legacy.data.every(point=>Number.isFinite(point.x)),true)
  assert.equal(vehicleHistory(car,"2035-01-04","2035").monthly.has(""),false)
+})
+
+test("legacy garage summary is optional, bounded and projected without extra fields",()=>{
+ const summary={modsNote:"fictional",costNote:pair,fuelTitle:"fixture",fuelBody:"fixture body",fuelChartNote:pair,distanceNote:pair,fuelDistanceNote:pair}
+ const p={...presentation,garageSummary:summary}
+ assert.deepEqual(parseProfilePresentation(p),p)
+ assert.deepEqual(parseProfilePresentation({...p,garageSummary:{...summary,unused:"fixture"}}),p)
+ for(const bad of [null,{}, {...summary,modsNote:"a".repeat(4097)}, {...summary,costNote:["a"]}, {...summary,fuelBody:3}])assert.equal(parseProfilePresentation({...p,garageSummary:bad}),null)
+ assert.equal(expenseWithoutPurchase(400,100),300)
+ assert.equal(expenseWithoutPurchase(400),400)
 })

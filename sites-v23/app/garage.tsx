@@ -1,3 +1,4 @@
+import {expenseWithoutPurchase} from "./profile-presentation"
 import SiteImage from "next/image"
 import {Workshop} from "./Street"
 import {useState} from "react"
@@ -15,7 +16,7 @@ function fuelRates(logs:Task[]){
  return rates
 }
 export function Garage({arrival,suit,motor,all,l,ja,edit,add,service:cycle,extras,baseline}:{arrival?:"left"|"right",suit:number,motor:number,extras:React.ReactNode,service:React.ReactNode,all:Task[],l:L,ja:boolean,edit:(t:Task)=>void,add:(kind:number)=>void,baseline?:Baseline}){
-const presentation=baseline?.profilePresentation,vehicle=presentation?.vehicleIdentity
+const presentation=baseline?.profilePresentation,vehicle=presentation?.vehicleIdentity,summary=presentation?.garageSummary
 const service=presentation?.garageService??[],mods=presentation?.garageMods??[],fuel=presentation?.garageFuel??[]
 const [side,Side]=useState(arrival)
 const [real,Real]=useState(false),[tab,T]=useState(0),[photo,F]=useState(false)
@@ -37,8 +38,8 @@ return <div className="garage">
 {cycle}<section><h3><TriangleAlert/>{presentation?l(...presentation.garageMemo.title):l("检查备忘","点検メモ")}</h3><p>{presentation?l(...presentation.garageMemo.body):l("按实际检查记录跟进保养。","実際の点検記録を確認。")}</p>{presentation&&<small>{presentation.garageMemo.checks.map(([c,j,range],i)=><span key={i}>{l(c,j)} {range}<br/></span>)}</small>}</section>
 <h3>{l("新增记录","追加記録")}</h3></>}
 {tab===1&&<><button className="add" onClick={()=>add(3)}><Plus/>{l("记录保养","整備記録")}</button>{active.map(log)}{service.map(([d,k,c,j,cost])=><section key={d}><small>{d}　{k} km　·　¥{n(cost)}</small><p>{l(c,j)}</p></section>)}</>}
-{tab===2&&<><button className="add" onClick={()=>add(4)}><Plus/>{l("记录改装","改造記録")}</button>{active.map(log)}{mods.map(([a,b,c,d])=><section key={a}><h3>{l(a,b)}</h3><p>{l(c,d)}</p></section>)}<small>{l("改装历史以记录为准","改造履歴は記録を参照")}</small></>}
-{tab===3&&<><button className="add" onClick={()=>add(5)}><Plus/>{l("记录开销","支出を記録")}</button><section><h3>{l("含归档，除车价外","車体代を除く")}<em>≈ ¥{n(cost)}</em></h3>{totals.map((a,i)=><div className="cost" key={i}><div className="between"><span>{(ja?expenseJa:expenseNames)[i]}</span><span>¥{n(a)}　{(cost>0?100*a/cost:0).toFixed(2)}%</span></div><div className="track"><i style={{width:(cost>0?a/cost*100:0)+"%"}}/></div></div>)}<small>{l("仅按已登记的金额汇总。","記録済みの金額のみ集計。")}</small></section>{active.map(log)}</>}
-{tab===4&&<><button className="add" onClick={()=>add(2)}><Plus/>{l("记录加油","給油記録")}</button>{logs.map(log)}<section><h3>{l("燃油记录","給油記録")}</h3><small>{l("末次升数反推，按中间无补油且每次加满估算。","最終給油量は逆算。途中給油なし・満タンを仮定。")}</small><table><thead><tr>{["Date","km","L","¥","km/L"].map(a=><th key={a}>{a}</th>)}</tr></thead><tbody>{fuel.map(row=><tr key={row[0]}>{row.map((s,i)=><td key={i}>{s}</td>)}</tr>)}</tbody></table></section></>}
+{tab===2&&<><button className="add" onClick={()=>add(4)}><Plus/>{l("记录改装","改造記録")}</button>{active.map(log)}{mods.map(([a,b,c,d])=><section key={a}><h3>{l(a,b)}</h3><p>{l(c,d)}</p></section>)}<small>{summary?.modsNote??l("改装历史以记录为准","改造履歴は記録を参照")}</small></>}
+{tab===3&&<><button className="add" onClick={()=>add(5)}><Plus/>{l("记录开销","支出を記録")}</button><section><h3>{l("含归档，除车价外","車体代を除く")}<em>≈ ¥{n(expenseWithoutPurchase(cost,baseline?.profileDefaults?.expenses[0]))}</em></h3>{totals.map((a,i)=><div className="cost" key={i}><div className="between"><span>{(ja?expenseJa:expenseNames)[i]}</span><span>¥{n(a)}　{(cost>0?100*a/cost:0).toFixed(2)}%</span></div><div className="track"><i style={{width:(cost>0?a/cost*100:0)+"%"}}/></div></div>)}<small>{summary?l(...summary.costNote):l("仅按已登记的金额汇总。","記録済みの金額のみ集計。")}</small></section>{active.map(log)}</>}
+{tab===4&&<><button className="add" onClick={()=>add(2)}><Plus/>{l("记录加油","給油記録")}</button>{logs.map(log)}<section><h3>{summary?.fuelTitle??l("燃油记录","給油記録")}</h3>{summary&&<p>{summary.fuelBody}</p>}<small>{l("末次升数反推，按中间无补油且每次加满估算。","最終給油量は逆算。途中給油なし・満タンを仮定。")}</small><table><thead><tr>{[presentation?.vehicleAnnualBaseYear??"Date","km","L","¥","km/L"].map(a=><th key={a}>{a}</th>)}</tr></thead><tbody>{fuel.map(row=><tr key={row[0]}>{row.map((s,i)=><td key={i}>{s}</td>)}</tr>)}</tbody></table></section></>}
 {tab===0&&active.map(log)}{tab===5&&extras}
 </div>}
