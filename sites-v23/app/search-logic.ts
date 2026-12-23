@@ -1,9 +1,10 @@
 // Pure read-only global search over the real records (6.1 suite: search).
 // Searches every section the player can see, in both languages, and ranks
 // exact code / title hits above note hits. Never writes the save, never
-// returns note text or amounts: results carry only the record itself so
-// the UI can show title + section + date (finance figures stay masked
-// behind the existing reveal toggles).
+// renders note text or amounts in the result list: hits carry the record
+// itself so the UI can open it on pick, while the list shows only
+// title + section + date (finance figures stay masked behind the
+// existing reveal toggles).
 import type { Task } from "./data"
 
 // Sections that are internal bookkeeping, not player-facing records:
@@ -76,7 +77,7 @@ function scoreRecord(t: Task, tokens: string[]): SearchHit | null {
 }
 
 export function searchRecords(records: Task[], query: string, limit = 30): SearchHit[] {
-  const tokens = normalizeQuery(query).split(/\s+/).filter(Boolean)
+  const tokens = [...new Set(normalizeQuery(query).split(/\s+/).filter(Boolean))]
   if (!tokens.length || !Array.isArray(records)) return []
   const hits: SearchHit[] = []
   for (const t of records) {

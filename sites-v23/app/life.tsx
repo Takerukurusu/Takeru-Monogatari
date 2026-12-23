@@ -30,7 +30,7 @@ export function Finance({all,today,ja,l,open,reveal=false,onReveal}:Props & {rev
  <small>{l("各项取最近一次余额。未填不视为零，现金和负债核实后显示净资产。","各項目の最終残高。未入力はゼロとせず、現金と負債を確認後に純資産を表示。")}</small>
  <details><summary><Wallet/>{l("账户与应付明细","口座と負債")}<ChevronRight/></summary>{names.slice(0,6).map((a,i)=><button key={a} className="line" onClick={()=>add(i)}><span className="grow">{a}<small>{dates[i]||"—"}</small></span><em>{money(amounts[i])}</em><ChevronRight/></button>)}
  </details>{!hide&&<details><summary><TrendingUp/>{l("资金变化","残高推移")}</summary>{datesAll.map((d,i)=><div key={d}><div className="between"><small>{d}</small><span>{money(points[i])} {i>0&&"  ("+(points[i]>=points[i-1]?"+":"")+n(points[i]-points[i-1])+")"}</span></div><div className="track"><i style={{width:points[i]/Math.max(max,1)*100+"%"}}/></div></div>)}{points.length===1&&<small>{l("第二次记录后显示变化。","次回記録から差額を表示。")}</small>}</details>}</section>
- <section><div className="between"><h3>{l("月度收支","月間収支")}</h3><input className="month" type="month" value={month} onChange={e=>{if(e.target.value)M(e.target.value)}}/></div>
+ <section><div className="between"><h3>{l("月度收支","月間収支")}</h3><input className="month" type="month" aria-label={l("月度收支月份","月間収支の月")} value={month} onChange={e=>{if(e.target.value)M(e.target.value)}}/></div>
  <div className="pair"><button className="add" onClick={()=>add(6)}><Plus/>{names[6]}</button><button className="add" onClick={()=>add(7)}><Plus/>{names[7]}</button></div>
  <div className="between"><span className="s2">{money(inc)}</span><span className="red">{money(out)}</span><b>{l("结余","差引")} {money(inc-out)}</b></div>
  {!hide&&<div className="bars">{bars.map(({m,v})=><button key={m} onClick={()=>M(m)}><div>{v.map((a,i)=><i key={i} style={{height:Math.max(1,a/high*78)}}/>)}</div><small>{m.slice(5)}</small></button>)}</div>}
@@ -51,7 +51,7 @@ export function Calendar({all,open,l,ja,today}:Props){
  const [day,D]=useState(today),v=school(day,all)
  return <details className="panel"><summary><CalendarDays/>{l("校历","登校日")}<em>{(ja?lessonsJ:lessons)[school(today,all)]}</em></summary>
  <small>{l("可按实际校历逐日指定。","実際の予定を個別に指定できます。")}</small>
- <input type="date" value={day} onChange={e=>D(e.target.value||today)}/>
+ <input type="date" aria-label={l("校历日期","登校日の日付")} value={day} onChange={e=>D(e.target.value||today)}/>
  <button className="line" onClick={()=>open(all.find(t=>t.id==="cal-"+day)||{...blank,section:13,kind:v,title:"校历",jTitle:"登校日",date:day,id:"cal-"+day})}>{day}<em>{(ja?lessonsJ:lessons)[v]}</em><ChevronRight/></button></details>
 }
 export function Contact({all,l,ja,open,today,person}:{person:Task}&Props){

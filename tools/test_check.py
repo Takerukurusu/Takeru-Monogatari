@@ -1,6 +1,6 @@
 import tempfile, unittest, zipfile, stat
 from pathlib import Path
-from check import intake
+from check import REPO_NAME_ALLOWLIST, intake, namecheck
 
 class ArchiveTests(unittest.TestCase):
     def test_intake(self):
@@ -57,5 +57,19 @@ class ArchiveTests(unittest.TestCase):
                 z.writestr('.github/workflows/ci.yml', 'x: '+'ghp_'+'a'*30)
             with self.assertRaises(ValueError):
                 intake(file)
+
+    def test_repo_name_allowlist_is_exact_only(self):
+        # Issue #95: allowlisted tracked paths still fail the raw name
+        # check (so archive intake stays strict); only repo() exempts
+        # these exact paths, never lookalikes.
+        for name in REPO_NAME_ALLOWLIST:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                namecheck(name)
+        for name in ['docs/development/OTHER_BACKUP.md','sites-v23/.npmrc.bak',
+                     'sites-v23/drizzle/0002_future.sql','x/session.mjs']:
+            with self.subTest(name=name):
+                self.assertNotIn(name, REPO_NAME_ALLOWLIST)
+                with self.assertRaises(ValueError):
+                    namecheck(name)
 
 if __name__=='__main__': unittest.main()
