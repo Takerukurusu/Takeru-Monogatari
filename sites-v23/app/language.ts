@@ -4,6 +4,8 @@ export type L=(cn:string,ja:string)=>string
 export function jp(t:Task,k:"title"|"note"|"next",base:Baseline=fixtureBaseline){
  const v=t[k]||""
  if(!v)return ""
+ const special=base.profilePresentation?.jpSpecial
+ if(special&&special.id===t.id&&special.key===k&&special.original===v)return special.translation
  const tr=t[k==="title"?"jTitle":k==="next"?"jNext":"jNote"]
  if(tr)return tr
  if(t.id==="r2-0"&&k==="note")return v

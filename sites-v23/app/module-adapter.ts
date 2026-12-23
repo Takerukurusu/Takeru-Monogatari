@@ -359,7 +359,7 @@ export function achievementData(
 ): AchievementInput | undefined {
   if (!log.length) return undefined
   const records = all.filter((t) => t.section === 3 && !t.arch)
-  const badges = badgeStates(all, restore(log, tokyo(), base).paid)
+  const badges = badgeStates(all, restore(log, tokyo(), base).paid,base)
   const stats = achievementStats(records, badges, effective(log), [])
   const years = records
     .filter((t) => validDay(t.date))
@@ -426,11 +426,11 @@ export function memoirData(
     written: t.section === 15,
     photo: t.section === 15 && !!t.next,
   }))
-  const marks: [string,string][] = []
+  const marks=base.profilePresentation?.adapterMarks??[]
   for (const [day, title] of marks)
     if (!entries.some((t) => t.date === day && t.title === title))
       events.push({ day, written: false, photo: false })
-  return { events: events.filter((e) => validDay(e.day)) }
+  return { events: events.filter((e) => validDay(e.day)),...(base.profilePresentation?{chapterBounds:base.profilePresentation.memoirChapters}:{}) }
 }
 
 // 6.2 history outlook input, same real-records-only contract. The

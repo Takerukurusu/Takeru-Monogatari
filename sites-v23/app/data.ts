@@ -1,4 +1,5 @@
 import type {ProfileDefaults} from "./profile-defaults"
+import type {ProfilePresentation} from "./profile-presentation"
 export const cats=["在留与行政手续","工作与签证规划","学习与日语训练","家庭与宠物来日","住房与搬家","车辆与保养","财务与预算","升学与长期目标"]
 export const states=["未开始","进行中","已完成","待确认"],actions=["无需处理","需办理","需回复"]
 export const blank={id:"",title:"",cat:0,status:0,action:1,date:"",due:"",next:"",note:"",arch:false,code:"",kind:0,xp:0,section:0,priority:false,jTitle:"",jNext:"",jNote:"",km:0,cost:0,litres:0,full:false,period:""}
@@ -37,7 +38,7 @@ export const seed:Task[]=[...sampleTasks,...exampleQuests,...profileSections]
 // legacy translations stay out of the task records themselves; the public
 // fixture omits it and behavior is unchanged.
 export type JaTranslation={jTitle?:string,jNext?:string,jNote?:string}
-export type Baseline={tasks:Task[],xp:number,jaTranslations?:Record<string,JaTranslation>,profileDefaults?:ProfileDefaults}
+export type Baseline={tasks:Task[],xp:number,jaTranslations?:Record<string,JaTranslation>,profileDefaults?:ProfileDefaults,profilePresentation?:ProfilePresentation}
 export const fixtureBaseline:Baseline={tasks:seed,xp:PUBLIC_FIXTURE_XP}
 export type EventRow={task:Task,stamp:string,award?:number,snap?:EventRow[]}
 export const tokyo=(stamp=Date.now())=>new Date(stamp+32400000).toISOString().slice(0,10)

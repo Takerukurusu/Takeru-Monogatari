@@ -4,7 +4,7 @@
 // the effective settlement log. It never writes the save, never awards
 // EXP, and never invents an unlock: a record counts as collected because
 // it exists, a badge counts only when its quest is settled/completed.
-import type { EventRow, Task } from "./data"
+import type { EventRow, Task, Baseline } from "./data"
 
 // kind on a section 3 record: 0 normal, 1 equippable title, 2 series,
 // 3 hidden. Anything else is treated as normal so a stray value can
@@ -73,12 +73,14 @@ export type BadgeState = {
   quest?: Task
 }
 
-export function badgeStates(all: Task[], paid: ReadonlySet<string>): BadgeState[] {
+export function badgeStates(all: Task[], paid: ReadonlySet<string>, base?:Baseline): BadgeState[] {
   const byId = new Map(all.map((t) => [t.id, t]))
-  return BADGES.map((b) => {
+  return BADGES.map((b,i) => {
+    const label=base?.profilePresentation?.badgeLabels[i]
     const quest = byId.get(b.id)
     return {
       ...b,
+      ...(label?{name:label[0],jName:label[1],desc:label[2],jDesc:label[3]}:{}),
       unlocked: paid.has(b.id) || quest?.status === 2,
       quest,
     }
