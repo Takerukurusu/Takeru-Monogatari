@@ -11,7 +11,8 @@ export type ProfilePresentation={
  titleOverride:{id:string,title:string},jpSpecial:{id:string,key:"title"|"note"|"next",original:string,translation:string},
  vehicleIdentity:{label:string,name:string,model:string,description:string,descriptionTail:Pair},
  garageOilNote:string,garageMemo:{title:Pair,body:Pair,checks:[string,string,string][]},
- maintenanceHistory:Pair[],garageFooter:Pair[]
+ maintenanceHistory:Pair[],garageFooter:Pair[],
+ garageSummary?:{modsNote:string,costNote:Pair,fuelTitle:string,fuelBody:string,fuelChartNote:Pair,distanceNote:Pair,fuelDistanceNote:Pair}
 }
 const obj=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==="object"&&!Array.isArray(x)
 // Bound historical configuration before it reaches the client or storage.
@@ -41,11 +42,17 @@ export function parseProfilePresentation(value:unknown):ProfilePresentation|null
  const {label,name,model,description,descriptionTail}=v.vehicleIdentity
  const {title,body,checks:reminders}=v.garageMemo
  if(!num(priorCost)||!num(cutoff)||!num(endFloor)||!num(start)||!yearNumber(y)||!num(distance)||!num(cost)||!str(titleId)||!str(titleText)||!str(id)||!(key==="title"||key==="note"||key==="next")||!str(original)||!str(translation)||!str(label)||!str(name)||!str(model)||!str(description)||!pair(descriptionTail)||!pair(title)||!pair(body)||!rows(reminders,str,str,str))return null
+ const summary=v.garageSummary
+ if(summary!==undefined&&(!obj(summary)||!str(summary.modsNote)||!pair(summary.costNote)||!str(summary.fuelTitle)||!str(summary.fuelBody)||!pair(summary.fuelChartNote)||!pair(summary.distanceNote)||!pair(summary.fuelDistanceNote)))return null
+ const garageSummary=summary as ProfilePresentation["garageSummary"]
  // Project only explicitly supported properties, including nested objects.
  const {initialDisplayDate,travelPrefix,badgeLabels,garageService,garageMods,garageFuel,memoirMarks,memoirChapters,adapterMarks,vehicleFuelPoints,vehicleFuelStart,vehicleFuelCutoff,vehicleMonthlyHistory,vehicleAnnualBaseYear,vehicleCostStart,chronicleCards,chronicleUnlockIds,chronicleBikeDate,chartInitialDate,ageBirthYear,ageBirthMonthDay,garageOilNote,maintenanceHistory,garageFooter}=checks
  return {initialDisplayDate,travelPrefix,badgeLabels,garageService,garageMods,garageFuel,memoirMarks,memoirChapters,adapterMarks,vehicleFuelPoints,vehicleFuelStart,vehicleFuelCutoff,vehicleMonthlyHistory,vehicleAnnualBaseYear,vehicleCostStart,chronicleCards,chronicleUnlockIds,chronicleBikeDate,chartInitialDate,ageBirthYear,ageBirthMonthDay,garageOilNote,maintenanceHistory,garageFooter,
+ ...(garageSummary?{garageSummary:{modsNote:garageSummary.modsNote,costNote:garageSummary.costNote,fuelTitle:garageSummary.fuelTitle,fuelBody:garageSummary.fuelBody,fuelChartNote:garageSummary.fuelChartNote,distanceNote:garageSummary.distanceNote,fuelDistanceNote:garageSummary.fuelDistanceNote}}:{}),
  fuelCost:{priorCost,cutoff,endFloor,start},yearHistory:{year:y,distance,cost},titleOverride:{id:titleId,title:titleText},jpSpecial:{id,key,original,translation},vehicleIdentity:{label,name,model,description,descriptionTail:descriptionTail as Pair},garageMemo:{title:title as Pair,body:body as Pair,checks:reminders as [string,string,string][]}}
 }
+// A subtotal excluding the purchase price must not display the full cost.
+export function expenseWithoutPurchase(total:number,purchase:number=0){return total-purchase}
 export function memoirChapter(day:string,bounds?:readonly string[]):number{
  return bounds?bounds.reduce((n,b)=>n+Number(day>=b),0):Math.floor((Number(day.slice(5,7))-1)/3)
 }
