@@ -106,6 +106,34 @@ class ClientAuditTests(unittest.TestCase):
         self.assertNotIn(self.marker,cli.stdout+cli.stderr)
         self.assertNotIn('plain.js',cli.stdout+cli.stderr)
         self.assertNotIn(hashlib.sha256(self.asset).hexdigest(),cli.stdout+cli.stderr)
+    def test_mixed_js_escapes_and_surrogate_pairs(self):
+        markers=['fixture-秘密界-123456','fixture-é-123456','fixture-猫😀-123456']
+        self.manifest.write_text(json.dumps({'version':1,'text':markers,'sha256':[]}))
+        encoded=[r'fixture-\u79d8密界-123456',r'fixture-\u79d8\u5bc6界-123456',
+                 r'fixture-\u{79d8}密界-123456',r'fixture-\xe9-123456',
+                 r'fixture-猫\uD83D\uDE00-123456',r'fixture-\u732b😀-123456']
+        for i, value in enumerate(encoded):
+            (self.root/f'mix{i}.js').write_text(value)
+        (self.root/'invalid.js').write_text(r'fixture-\u{ffffff}-\uD800-\xzz')
+        self.assertEqual(client_audit(self.root,self.manifest)['text_matches'],len(encoded))
+        self.assertNotEqual(self.run_cli().returncode,0)
+    def test_archive_magic_under_renamed_file(self):
+        samples=[b'\xfd7zXZ\x00',b'\x28\xb5\x2f\xfd',b'BZh9',b'7z\xbc\xaf\x27\x1c',
+                 b'Rar!\x1a\x07\x00',b'Rar!\x1a\x07\x01\x00',b'\0'*257+b'ustar',
+                 b'PK\x05\x06',b'PK\x07\x08']
+        for i, value in enumerate(samples):
+            (self.root/f'asset{i}.webp').write_bytes(value)
+        for ext in ('tar','tgz','7z','rar'):
+            (self.root/f'file.{ext}').write_bytes(b'fixture')
+        self.assertEqual(client_audit(self.root,self.manifest)['unsupported'],len(samples)+4)
+        self.assertNotEqual(self.run_cli().returncode,0)
+    def test_duplicate_inventory_keys_block_without_echo(self):
+        self.manifest.write_text('{"version":1,"text":["fixture-hidden-marker"],"text":["fixture"],"sha256":[]}')
+        cli=self.run_cli()
+        self.assertNotEqual(cli.returncode,0)
+        self.assertNotIn('fixture-hidden-marker',cli.stdout+cli.stderr)
+        self.manifest.write_text('{"version":1,"text":[{"x":1,"x":2}],"sha256":[]}')
+        with self.assertRaises(ValueError): client_audit(self.root,self.manifest)
     def test_source_maps_and_compression_block(self):
         (self.root/'x.js.map').write_text('{}')
         (self.root/'x.js').write_text('//# sourceMappingURL=data:fixture')

@@ -92,7 +92,13 @@ def client_audit(root, inventory):
     require(inventory.is_file() and not inventory.is_symlink() and
             not inventory.resolve().is_relative_to(root.resolve()), 'invalid inventory location')
     require(inventory.stat().st_size <= 4*1024**2, 'inventory limit')
-    data = json.loads(inventory.read_text(encoding='utf-8'))
+    def unique_keys(pairs):
+        obj={}
+        for key, value in pairs:
+            require(key not in obj, 'duplicate inventory key')
+            obj[key]=value
+        return obj
+    data = json.loads(inventory.read_text(encoding='utf-8'), object_pairs_hook=unique_keys)
     require(type(data) is dict and set(data)=={'version','text','sha256'} and
             type(data['version']) is int and data['version']==1, 'inventory format')
     texts, digests = data['text'], data['sha256']
@@ -107,6 +113,25 @@ def client_audit(root, inventory):
         variants.add(t.encode('utf-8'))
         escaped=json.dumps(t, ensure_ascii=True)[1:-1]
         variants.add(escaped.encode('ascii'))
+
+    # Decode only valid surrogate pairs together: two consecutive ordinary
+    # Unicode escapes must each be retained. JS \xNN denotes a Unicode
+    # codepoint, not an arbitrary UTF-8 byte. Invalid escapes stay untouched.
+    escape_re=re.compile(
+        rb'\\u([dD][89aAbB][0-9a-fA-F]{2})\\u([dD][c-fC-F][0-9a-fA-F]{2})'
+        rb'|\\u\{([0-9a-fA-F]{1,6})\}|\\u([0-9a-fA-F]{4})|\\x([0-9a-fA-F]{2})')
+    def decode_escapes(content):
+        if b'\\u' not in content and b'\\x' not in content:
+            return content
+        def decode(m):
+            high, low, brace, word, byte = m.groups()
+            try:
+                code=(0x10000+(int(high,16)-0xD800)*0x400+int(low,16)-0xDC00
+                      if high is not None else int(brace or word or byte,16))
+                return chr(code).encode('utf-8')
+            except (ValueError, UnicodeEncodeError):
+                return m.group(0)
+        return escape_re.sub(decode,content)
 
     digests={d.lower() for d in digests}
     counts={'files':0,'text_matches':0,'asset_matches':0,'unsupported':0}
@@ -123,10 +148,16 @@ def client_audit(root, inventory):
         counts['files']+=1
         relative_name=path.relative_to(root).as_posix().encode('utf-8')
         normalized=re.sub(rb'\\u([0-9a-fA-F]{4})',lambda m:b'\\u'+m[1].lower(),content) if b'\\u' in content else content
-        if any(marker in content or marker in normalized or marker in relative_name for marker in variants): counts['text_matches']+=1
+        decoded=decode_escapes(content)
+        if any(marker in content or marker in normalized or marker in decoded or
+               marker in relative_name for marker in variants): counts['text_matches']+=1
         if hashlib.sha256(content).hexdigest() in digests: counts['asset_matches']+=1
-        if (path.suffix.lower() in ('.map','.gz','.br','.zip','.xz','.bz2','.zst') or
-                content.startswith((b'\x1f\x8b',b'PK\x03\x04')) or
+        if (path.suffix.lower() in ('.map','.gz','.br','.zip','.xz','.bz2','.zst',
+                                    '.tgz','.tar','.7z','.rar') or
+                content.startswith((b'\x1f\x8b',b'PK\x03\x04',b'PK\x05\x06',b'PK\x07\x08',
+                                    b'\xfd7zXZ\x00',b'\x28\xb5\x2f\xfd',b'7z\xbc\xaf\x27\x1c',
+                                    b'Rar!\x1a\x07\x00',b'Rar!\x1a\x07\x01\x00')) or
+                re.match(rb'BZh[1-9]',content) or content[257:262]==b'ustar' or
                 re.search(rb'(?m)(?://[#@]|/\*[#@])\s*sourceMappingURL\s*=',content)):
             counts['unsupported']+=1
     require(counts['files']>0, 'empty client output')
