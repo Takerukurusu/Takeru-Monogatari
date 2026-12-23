@@ -142,7 +142,7 @@ test("equipped title matches with or without the SS suffix", () => {
 test("page wires the achievement hall and drops the old flat list", () => {
   const page = readFileSync(new URL("../sites-v23/app/page.tsx", import.meta.url), "utf8")
   assert.match(page, /import \{AchievementHall\} from "\.\/achievements"/)
-  assert.match(page, /<AchievementHall records=\{rows\} all=\{all\} paid=\{paid\} entries=\{effective\(log\)\}/)
+  assert.match(page, /<AchievementHall baseline=\{baseline\} records=\{rows\} all=\{all\} paid=\{paid\} entries=\{effective\(log\)\}/)
   assert.doesNotMatch(page, /function unlocks\(\)/)
   const hall = readFileSync(
     new URL("../sites-v23/app/achievements.tsx", import.meta.url),

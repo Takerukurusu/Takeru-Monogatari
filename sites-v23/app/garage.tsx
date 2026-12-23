@@ -34,7 +34,7 @@ return <div className="garage">
 <small>{presentation?.garageOilNote??l("按车辆保养计划","車両の整備計画に従う")}</small>
 <p>{l("按录入表显计算，剩余 200 km 内提醒。","入力した走行距離を基準に残り200kmから表示。")}</p></section>
 <div className="quick">{[0,1,2].map(i=><button key={i} onClick={()=>add(i)}><Plus/>{(ja?garageJa:garageTypes)[i]}</button>)}</div>
-{cycle}<section><h3><TriangleAlert/>{presentation?l(...presentation.garageMemo.title):l("检查备忘","点検メモ")}</h3><p>{presentation?l(...presentation.garageMemo.body):l("按实际检查记录跟进保养。","実際の点検記録を確認。")}</p>{presentation&&<small>{presentation.garageMemo.checks.map(([c,j,range],i)=><span key={i}>{l(c,j)} {range}<br/></span>)}</small></section>
+{cycle}<section><h3><TriangleAlert/>{presentation?l(...presentation.garageMemo.title):l("检查备忘","点検メモ")}</h3><p>{presentation?l(...presentation.garageMemo.body):l("按实际检查记录跟进保养。","実際の点検記録を確認。")}</p>{presentation&&<small>{presentation.garageMemo.checks.map(([c,j,range],i)=><span key={i}>{l(c,j)} {range}<br/></span>)}</small>}</section>
 <h3>{l("新增记录","追加記録")}</h3></>}
 {tab===1&&<><button className="add" onClick={()=>add(3)}><Plus/>{l("记录保养","整備記録")}</button>{active.map(log)}{service.map(([d,k,c,j,cost])=><section key={d}><small>{d}　{k} km　·　¥{n(cost)}</small><p>{l(c,j)}</p></section>)}</>}
 {tab===2&&<><button className="add" onClick={()=>add(4)}><Plus/>{l("记录改装","改造記録")}</button>{active.map(log)}{mods.map(([a,b,c,d])=><section key={a}><h3>{l(a,b)}</h3><p>{l(c,d)}</p></section>)}<small>{l("改装历史以记录为准","改造履歴は記録を参照")}</small></>}
