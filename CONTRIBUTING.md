@@ -11,8 +11,9 @@
   尤其不读取、不修改 SAVE SLOT 001。
 - 不提交密钥、凭证、会话、私人照片或私人常量；仓库门禁会拦截
   这类路径与内容（见下）。
-- 一项工单一位写入人，独立分支、小步验证。合并与发布是制作人
-  分别批准的两件事，CI 通过不等于可以合并或发布。
+- 一项工单一位写入人，独立分支、小步验证。独立复验通过且无阻塞
+  的代码 PR 可自主合并；正式发布仍须制作人拍板，CI 通过不等于
+  可以发布。
 - 新增费用必须为 0 日元，不开通付费服务。
 
 ## 开工前
@@ -71,6 +72,7 @@ Node 版本以根目录 `.nvmrc` 为唯一口径（CI 也读它）；`package.js
 
 English summary: fictional data only, never touch the live site,
 production database, or SAVE SLOT 001. Work on an isolated branch,
-run the checks above, let CI verify, and leave merging and publishing
-to the producer's separate approvals. Rights are reserved; see
+run the checks above, let CI verify; independently reviewed,
+unblocked code PRs may be merged, while publishing remains the
+producer's decision. Rights are reserved; see
 COPYRIGHT.md.
