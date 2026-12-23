@@ -78,6 +78,21 @@ test("player wiring: loop, localStorage, cover card, no autoplay", () => {
   assert.equal(MUSIC_COVER_SRC, "/yoru-narita-cover.webp")
 })
 
+test("record launcher uses album art and rotates only while actually playing", () => {
+  const player = readFileSync("sites-v23/app/music-player.tsx", "utf8")
+  const css = readFileSync("sites-v23/app/globals.css", "utf8")
+  assert.match(player, /const coverImage = .*cover \|\| MUSIC_COVER_SRC/)
+  assert.match(player, /mouMusic__disc" aria-hidden="true"><i className="mouMusic__recordCover" style=\{\{ backgroundImage: coverImage \}\}/)
+  assert.match(player, /const playing = state === "playing"/)
+  assert.match(player, /data-playing=\{playing\}/)
+  assert.match(css, /\.mouMusic__launcher\{[^}]*width:48px;height:48px/)
+  assert.match(css, /\.mouMusic__disc\{[^}]*animation:mouDiscSpin 7s linear infinite;animation-play-state:paused/)
+  assert.match(css, /\.mouMusic__recordCover\{[^}]*border-radius:50%[^}]*background-size:cover/)
+  assert.match(css, /\.mouMusic\[data-playing=true\] \.mouMusic__disc\{animation-play-state:running\}/)
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.mouMusic__disc[^}]*animation:none!important/)
+  assert.match(css, /body\.still \.mouMusic__disc[^}]*animation:none!important/)
+})
+
 // --- Business #86 race retest: deferred invented loads ---
 import { MusicController } from "../sites-v23/app/music-logic.ts"
 

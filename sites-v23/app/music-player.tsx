@@ -75,6 +75,7 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
     launcherRef.current?.focus()
   }
 
+  const coverImage = `url("${cover || MUSIC_COVER_SRC}")`
   const playing = state === "playing"
   const loading = state === "loading"
   const label = playing
@@ -111,7 +112,7 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
             </button>
           </div>
           <div className="mouMusic__body">
-            <div className="mouMusic__cover" aria-hidden="true" style={{ backgroundImage: `url("${cover || MUSIC_COVER_SRC}")` }}/>
+            <div className="mouMusic__cover" aria-hidden="true" style={{ backgroundImage: coverImage }}/>
             <div className="mouMusic__info">
               <strong>{MUSIC_TITLE.split(" 8-BIT")[0]}</strong>
               <small>8-BIT REMIX</small>
@@ -137,7 +138,7 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
         aria-controls={open ? "mou-music-panel" : undefined}
         onClick={() => setOpen(v => !v)}
       >
-        <span className="mouMusic__disc" aria-hidden="true"><i/><b/></span>
+        <span className="mouMusic__disc" aria-hidden="true"><i className="mouMusic__recordCover" style={{ backgroundImage: coverImage }}/></span>
         <span className="mouMusic__light" aria-hidden="true"/>
       </button>
     </aside>
