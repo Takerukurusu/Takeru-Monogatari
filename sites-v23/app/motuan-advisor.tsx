@@ -1,6 +1,7 @@
 "use client"
 import {useEffect,useMemo,useRef,useState} from "react"
 import type {Task} from "./data"
+import {DailyCheckBridge} from "./daily-check-bridge-panel"
 import {cloudInput,localAdvice,parseAdvisorResult,type AdvisorResult,type Capacity,type AdviceReason} from "./motuan-advisor-logic"
 
 export function MotuanAdvisor({tasks,all,today,rev,ja,privateMode,offline,title,open}:{
@@ -60,6 +61,7 @@ export function MotuanAdvisor({tasks,all,today,rev,ja,privateMode,offline,title,
   {plan.doNow.length?plan.doNow.map(({task,reason})=><button key={task.id} className="line" onClick={()=>open(task)}><span className="grow"><small>{reasons[reason]} {task.due}</small>{title(task)}</span></button>):<p>{l("没有现在必须办理的任务。","今すぐ対応が必要なタスクはありません。")}</p>}
   {!!plan.waiting.length&&<details><summary>{l("等待或未来事项","待機・今後の予定")} · {plan.waiting.length}</summary>{plan.waiting.map(t=><button className="line" key={t.id} onClick={()=>open(t)}>{title(t)}</button>)}</details>}
   {!!plan.review.length&&<details><summary>{l("前置或日期待核对","前提・日付の確認")} · {plan.review.length}</summary>{plan.review.map(t=><button className="line" key={t.id} onClick={()=>open(t)}>{title(t)}</button>)}</details>}
+  {privateMode&&<DailyCheckBridge tasks={tasks} all={all} today={today} rev={rev} ja={ja} title={title} open={open}/>}
   {privateMode&&<details>
    <summary>{l("可选云端 AI","クラウドAI（任意）")}</summary>
    <p>{l("云端功能仅在自有免费 AI 服务配置后可用；默认不会发送任务。","所有者の無料AI設定時のみ利用可能。初期状態ではタスクは送信されません。")}</p>
