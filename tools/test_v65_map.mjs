@@ -1,0 +1,138 @@
+// 6.5 map walking phase 1: Narita pixel mini-map logic + wiring.
+// Invented prototype data only; never touches a save.
+// Run: node --import ./tools/ts-resolve-hook.mjs --test tools/test_v65_map.mjs
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import {
+  LANDMARKS,
+  MAP_H,
+  MAP_ROWS,
+  MAP_W,
+  START,
+  companionPosition,
+  findPath,
+  isWalkable,
+  landmarkAt,
+  nearestWalkable,
+  resolveDestination,
+  tileAt,
+} from "../sites-v23/app/map-logic.ts"
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8")
+const adjacent = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1
+
+function assertValidPath(from, path, to) {
+  assert.ok(Array.isArray(path), "path exists")
+  let cur = from
+  for (const step of path) {
+    assert.ok(adjacent(cur, step), `step ${JSON.stringify(cur)}->${JSON.stringify(step)} adjacent`)
+    assert.ok(isWalkable(step.x, step.y), `step ${JSON.stringify(step)} walkable, got ${tileAt(step.x, step.y)}`)
+    cur = step
+  }
+  assert.deepEqual(cur, to)
+}
+
+test("map grid is rectangular and start/landmarks are walkable", () => {
+  assert.equal(MAP_W, 24)
+  assert.equal(MAP_H, 16)
+  for (const row of MAP_ROWS) assert.equal(row.length, MAP_W)
+  assert.ok(isWalkable(START.x, START.y))
+  assert.deepEqual(
+    LANDMARKS.map((l) => l.id),
+    ["station", "omotesando", "shinshoji", "airport"],
+  )
+  for (const l of LANDMARKS) {
+    assert.ok(isWalkable(l.x, l.y), `${l.id} walkable`)
+    assert.equal(landmarkAt(l.x, l.y)?.id, l.id)
+  }
+})
+
+test("every walkable tile is reachable from start (no sealed pockets)", () => {
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      if (!isWalkable(x, y)) continue
+      assert.ok(findPath(START, { x, y }), `(${x},${y}) reachable`)
+    }
+  }
+})
+
+test("station -> omotesando -> shinshoji and station -> airport paths never cross blocked tiles", () => {
+  const [station, omotesando, shinshoji, airport] = LANDMARKS
+  assertValidPath(station, findPath(station, omotesando), { x: omotesando.x, y: omotesando.y })
+  assertValidPath(omotesando, findPath(omotesando, shinshoji), { x: shinshoji.x, y: shinshoji.y })
+  assertValidPath(station, findPath(station, airport), { x: airport.x, y: airport.y })
+  // BFS shortest: omotesando to the temple gate is a straight road north.
+  assert.equal(findPath(omotesando, shinshoji).length, 3)
+})
+
+test("blocked tiles are never a direct path target (no walls, water, hills, rail)", () => {
+  for (const blocked of [
+    { x: 16, y: 2 }, // temple building
+    { x: 4, y: 9 }, // station building
+    { x: 5, y: 13 }, // river
+    { x: 22, y: 1 }, // hill
+    { x: 0, y: 10 }, // rail
+    { x: 2, y: 2 }, // forest
+  ]) {
+    assert.equal(isWalkable(blocked.x, blocked.y), false, JSON.stringify(blocked))
+    assert.equal(findPath(START, blocked), null)
+  }
+  assert.equal(findPath(START, { x: -1, y: 0 }), null)
+  assert.deepEqual(findPath(START, START), [])
+})
+
+test("clicking a blocked tile snaps to the nearest walkable tile with a valid path", () => {
+  // Temple building click -> nearest plaza/grass, flagged as redirected.
+  const dest = resolveDestination(START, { x: 16, y: 2 })
+  assert.equal(dest.kind, "path")
+  assert.equal(dest.redirected, true)
+  assert.ok(isWalkable(dest.target.x, dest.target.y))
+  assertValidPath(START, dest.path, dest.target)
+  // River click near the bridge snaps to a bank/bridge tile, never water.
+  const river = resolveDestination(START, { x: 15, y: 13 })
+  assert.equal(river.kind, "path")
+  assert.equal(river.redirected, true)
+  assert.notEqual(tileAt(river.target.x, river.target.y), "~")
+  assertValidPath(START, river.path, river.target)
+})
+
+test("clicking deep forest or out of bounds does not move", () => {
+  assert.deepEqual(resolveDestination(START, { x: 1, y: 1 }), {
+    kind: "blocked",
+    reason: "no-nearby-tile",
+  })
+  assert.equal(nearestWalkable(1, 1), null)
+  assert.deepEqual(resolveDestination(START, { x: 99, y: 99 }), {
+    kind: "blocked",
+    reason: "out-of-bounds",
+  })
+})
+
+test("landmark click resolves to that landmark for the arrival panel", () => {
+  for (const l of LANDMARKS) {
+    const dest = resolveDestination(START, { x: l.x, y: l.y })
+    assert.equal(dest.kind, "path")
+    assert.equal(dest.redirected, false)
+    assert.equal(dest.landmark?.id, l.id)
+    assertValidPath(START, dest.path, { x: l.x, y: l.y })
+  }
+})
+
+test("Motuan follows one tile behind the hero", () => {
+  assert.deepEqual(companionPosition([START]), { x: START.x - 1, y: START.y })
+  const history = [START, { x: 10, y: 10 }, { x: 11, y: 10 }]
+  assert.deepEqual(companionPosition(history), { x: 10, y: 10 })
+  assert.ok(isWalkable(companionPosition(history).x, companionPosition(history).y))
+})
+
+test("wiring: /map route renders the map; no save, storage or network access", () => {
+  const page = read("sites-v23/app/map/page.tsx")
+  assert.match(page, /NaritaMap/)
+  const component = read("sites-v23/app/narita-map.tsx")
+  assert.match(component, /resolveDestination/)
+  assert.match(component, /companionPosition/)
+  for (const src of [page, component, read("sites-v23/app/map-logic.ts")]) {
+    assert.doesNotMatch(src, /SAVE SLOT|localStorage|sessionStorage|fetch\(/)
+  }
+})
