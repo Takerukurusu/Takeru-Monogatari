@@ -56,21 +56,60 @@ test("client components and top-level app modules never import server-only code"
   }
 })
 
+// Delimit each exported HTTP handler: an import or a preceding handler is
+// not evidence of a gate. This is a source-order guard; runtime tests
+// remain responsible for actual authorization and side-effect behavior.
+function handlerBody(source, method) {
+  const exports = [...source.matchAll(/^export\s+async\s+function\s+(GET|POST)\s*\(/gm)]
+  const at = exports.findIndex((match) => match[1] === method)
+  assert.ok(at !== -1, "missing " + method + " handler")
+  return source.slice(exports[at].index, exports[at + 1]?.index ?? source.length)
+}
+
+function assertOwnerGate(body, label) {
+  const code = body.replace(/^\s*\/\/.*$/gm, "")
+  const gate = /\bawait\s+resolveBaseline\s*\(/.exec(code)
+  const rejection = /\bif\s*\(\s*!access\.ok\s*\)\s*return\b/.exec(code)
+  const storage = /\bawait\s+(?:read|write|recover|checkpoint|daily)\s*\(/.exec(code)
+  assert.ok(gate && rejection && storage &&
+    gate.index < rejection.index && rejection.index < storage.index,
+    label + " must resolve and deny before storage")
+}
+
 test("storage routes resolve the owner baseline before storage access", () => {
   const api = read(app, "api", "route.ts")
-  assert.ok(api.indexOf("resolveBaseline") > -1 && api.indexOf("resolveBaseline") < api.indexOf("await read("),
-    "api GET must gate before read")
-  assert.ok(api.lastIndexOf("resolveBaseline") < api.indexOf("await recover("),
-    "api POST must gate before recover/write")
   const mcp = read(app, "mcp", "route.ts")
-  assert.ok(mcp.indexOf("resolveBaseline") > -1 && mcp.indexOf("resolveBaseline") < mcp.indexOf("await read("),
-    "mcp must gate before read/write")
+  assertOwnerGate(handlerBody(api, "GET"), "api GET")
+  assertOwnerGate(handlerBody(api, "POST"), "api POST")
+  assertOwnerGate(handlerBody(mcp, "POST"), "mcp POST")
   const media = read(app, "media", "route.ts")
   assert.match(media, /if\(!who\|\|!privateMode\)return new Response\(null,\{status:403/,
     "vehicle asset must require owner + private mode")
   const baselineRoute = read(app, "baseline", "route.ts")
   assert.ok(!baselineRoute.includes(",true)"),
     "baseline route must not allow the public fixture")
+})
+
+
+test("storage guard rejects a missing or late gate in every handler", () => {
+  const api = read(app, "api", "route.ts")
+  const mcp = read(app, "mcp", "route.ts")
+  for (const [source, method, label] of [[api, "GET", "api GET"], [api, "POST", "api POST"], [mcp, "POST", "mcp POST"]]) {
+    const body = handlerBody(source, method)
+    const removed = body.replace(/\bawait\s+resolveBaseline\s*\(/, "removedGate(")
+    assert.notEqual(removed, body, label + " mutation must change source")
+    const mutatedSource = source.replace(body, removed)
+    assert.throws(() => assertOwnerGate(handlerBody(mutatedSource, method), label), /must resolve and deny before storage/)
+    const commented = body.replace(/^(\s*)(const access=await resolveBaseline.*)$/m, "$1// $2")
+    assert.notEqual(commented, body)
+    assert.throws(() => assertOwnerGate(commented, label), /must resolve and deny before storage/)
+    const earlyStorage = body.replace(/\bconst access=await resolveBaseline/, "await read(owner)\n const access=await resolveBaseline")
+    assert.notEqual(earlyStorage, body)
+    assert.throws(() => assertOwnerGate(earlyStorage, label), /must resolve and deny before storage/)
+    const noRejection = body.replace(/\bif\(!access\.ok\)return\b/, "if(false)return")
+    assert.notEqual(noRejection, body)
+    assert.throws(() => assertOwnerGate(noRejection, label), /must resolve and deny before storage/)
+  }
 })
 
 test("public fixture stays neutral and bootstrap has no fixture fallback", () => {
