@@ -51,14 +51,13 @@ Node 版本以根目录 `.nvmrc` 为唯一口径（CI 也读它）；`package.js
 
 ## CI 与依赖更新
 
-- CI（暂存于 [.github/ci-workflow.pending.yml](.github/ci-workflow.pending.yml)，
-  待制作人给 GitHub App 授予 workflows 权限后原样移至 `.github/workflows/ci.yml`）
+- CI（[.github/workflows/ci.yml](.github/workflows/ci.yml)）
   在 push 到 `main` 与每个 PR 上运行：
-  仓库门禁恒跑；应用的 lint / tsc / test / build 在源码目录存在时
-  自动启用，源码不在分支上时会明确标注跳过而不是假装通过。
+  仓库门禁与应用的 lint / tsc / test / build 必须成功；
+  应用源码或锁文件缺失会失败，不假装通过。
   CI 只读、无密钥、不连正式环境，不能合并、部署或发布。
 - [Dependabot](.github/dependabot.yml) 每周分组开依赖 PR
-  （GitHub Actions 与应用 npm 依赖）；不自动合并，仍走 CI 与制作人批准。
+  （GitHub Actions 与应用 npm 依赖）；不自动合并；常规 PR 测试通过且无阻塞可依制作人授权合并，正式发布单独批准。
 - [CODEOWNERS](.github/CODEOWNERS) 让制作人成为默认评审人。
 
 ## 提交与交接
