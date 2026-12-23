@@ -1,8 +1,8 @@
 {
   "name": "墨团 Motuan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "atlas": {
-    "file": "atlas.webp",
+    "file": "../motuan.webp",
     "width": 1536,
     "height": 2288,
     "cellWidth": 192,
@@ -74,11 +74,12 @@
         "row": 10,
         "frames": 8
       }
-    ]
+    ],
+    "replaces": "sites-v23/public/motuan.webp (2,212,850 B) with compressed atlas content (765,466 B), net save 1,447,384 B; no motuan/atlas.webp duplicate"
   },
   "usage": {
-    "game": "CSS sprite: background-image atlas.webp, background-size 800% 1100%, step frames per row",
-    "muse": "母版形象与动作语义以本目录为准",
-    "shiyin": "图集行对应 Work V2 状态，27号重制键盘六帧后更新 atlas 并 bump version"
+    "game": "CSS sprite: background-image /motuan.webp?v=22 (bump from ?v=21 in sites-v23/app/globals.css, 2 places), background-size 800% 1100%, step frames per row; SW cache name in sites-v23/public/mou-sw.js bump mou-art-takeru-monogatari-v63-1 -> v63-2, precache entry /motuan.webp unchanged",
+    "muse": "母版形象与动作语义以本目录 manifest 为准，图集本体为 ../motuan.webp",
+    "shiyin": "图集行对应 Work V2 状态，27号重制键盘六帧后更新 ../motuan.webp 并 bump version 与 ?v=/SW 缓存名"
   }
 }
