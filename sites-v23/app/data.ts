@@ -27,6 +27,12 @@ const notes:Record<string,string>={"r1-0":"虚构玩家｜示例","r1-1":Array(9
  "r6-1":"示例音轨"}
 for(const t of profileSections){if(notes[t.id]!==undefined){t.note=notes[t.id];t.jNote=notes[t.id]}}
 export const seed:Task[]=[...sampleTasks,...exampleQuests,...profileSections]
+// AS-01 isolation seam: the baseline (seed tasks + starting EXP) is injectable so a
+// private deployment can serve its real baseline only through the owner-gated API
+// and inject it at runtime, instead of compiling it into the static client bundle.
+// The default is the public fixture, so existing callers keep identical behavior.
+export type Baseline={tasks:Task[],xp:number}
+export const fixtureBaseline:Baseline={tasks:seed,xp:PUBLIC_FIXTURE_XP}
 export type EventRow={task:Task,stamp:string,award?:number,snap?:EventRow[]}
 export const tokyo=(stamp=Date.now())=>new Date(stamp+32400000).toISOString().slice(0,10)
 export const weekStart=(date:string)=>{const d=new Date(date);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}
@@ -39,14 +45,14 @@ export function school(date:string,all:Task[]){
  if(override)return override.kind
  return [0,6].includes(new Date(date).getUTCDay())?0:1
 }
-export function recurring(t:Task){return !t.section&&[1,2].includes(t.kind)&&!seed.some(x=>x.id===t.id&&x.status===2)}
-export function restore(log:EventRow[],date=tokyo()){
- const map=new Map(seed.map(t=>[t.id,t])),paid=new Set(seed.filter(t=>!t.section&&t.status===2).map(t=>t.id))
- let exp=PUBLIC_FIXTURE_XP
+export function recurring(t:Task,base:Baseline=fixtureBaseline){return !t.section&&[1,2].includes(t.kind)&&!base.tasks.some(x=>x.id===t.id&&x.status===2)}
+export function restore(log:EventRow[],date=tokyo(),base:Baseline=fixtureBaseline){
+ const map=new Map(base.tasks.map(t=>[t.id,t])),paid=new Set(base.tasks.filter(t=>!t.section&&t.status===2).map(t=>t.id))
+ let exp=base.xp
  const periods=new Map<string,string>()
  for(const e of effective(log)){
    const t={...blank,...map.get(e.task.id),...e.task}
-   if(recurring(t)&&t.status===2){
+   if(recurring(t,base)&&t.status===2){
      if(map.get(t.id)?.status!==2||!periods.has(t.id))periods.set(t.id,t.period||tokyo(Date.parse(e.stamp)))
    }else periods.delete(t.id)
    map.set(t.id,t)
@@ -64,16 +70,16 @@ export function lastAward(log:EventRow[]){
  const a=effective(log),e=[...a].reverse().find(x=>x.award&&x.award>0)
  return e?a.filter(x=>x.stamp===e.stamp&&x.award&&x.award>0):[]
 }
-export function rewind(log:EventRow[]){
+export function rewind(log:EventRow[],base:Baseline=fixtureBaseline){
  const a=effective(log),items=lastAward(log)
  if(!items.length)throw Error("empty")
- const prior=restore(a.slice(0,a.indexOf(items[0]))),affected=new Set(items.map(e=>e.task.id))
+ const prior=restore(a.slice(0,a.indexOf(items[0])),tokyo(),base),affected=new Set(items.map(e=>e.task.id))
  const out=a.map(e=>{
    if(!affected.has(e.task.id)||e.stamp<items[0].stamp||e.stamp!==items[0].stamp&&e.task.status!==2)return e
    const old=prior.all.find(x=>x.id===e.task.id)
    return {...e,award:0,task:{...e.task,status:old?.status??0,priority:old?.priority??false,action:old?.action??1}}
  })
- const {all,sp}=restore(out)
+ const {all,sp}=restore(out,tokyo(),base)
  if(spent(all.find(t=>t.id==="sp-plan")).reduce((s,n)=>s+n,0)>sp)throw Error("sp")
  return out
 }
@@ -109,8 +115,8 @@ export async function hash(data:unknown){
 // Version 2 prevents older importers from silently stripping new optional fields.
 export const backupFormat="MOU-001/2"
 export const supportedBackupFormat=(value:unknown)=>value==="MOU-001/1"||value===backupFormat
-export async function snapshot(log:EventRow[]){
- const s=restore(log),data={format:backupFormat,revision:log.length,exp:s.exp,lv:s.lv,sp:s.sp,records:s.all,log:effective(log)}
+export async function snapshot(log:EventRow[],base:Baseline=fixtureBaseline){
+ const s=restore(log,tokyo(),base),data={format:backupFormat,revision:log.length,exp:s.exp,lv:s.lv,sp:s.sp,records:s.all,log:effective(log)}
  return {data,digest:await hash(data)}
 }
 export const expenses=Array<number>(11).fill(0)
@@ -144,16 +150,16 @@ export function audit(log:EventRow[],today=tokyo()){
  return {checkedAt:last?.stamp,checkedRev:idx<0?null:idx,pending:changed.size,reset,current:!!last&&last.task.date===today&&idx===rev-1&&tokyo(Date.parse(last.stamp))===today}
 }
 
-export function annualCompletions(log:EventRow[],year:string){
+export function annualCompletions(log:EventRow[],year:string,base:Baseline=fixtureBaseline){
  const hits=new Map<string,Task>()
- const prev=new Map(seed.map(t=>[t.id,t]))
- for(const t of seed)if(!t.section&&t.status===2&&t.date.startsWith(year))hits.set(t.id,t)
+ const prev=new Map(base.tasks.map(t=>[t.id,t]))
+ for(const t of base.tasks)if(!t.section&&t.status===2&&t.date.startsWith(year))hits.set(t.id,t)
  for(const e of effective(log)){
  const t=e.task,old=prev.get(t.id);prev.set(t.id,t)
  if(t.section||t.kind===7||t.status!==2)continue
  const day=t.period||tokyo(Date.parse(e.stamp))
- if(!day.startsWith(year)||old?.status===2&&(!recurring(t)||old.period===t.period))continue
- const key=recurring(t)?t.id+"/"+(t.kind===1?day:t.id==="s8"?day.slice(0,7):weekStart(day)):t.id
+ if(!day.startsWith(year)||old?.status===2&&(!recurring(t,base)||old.period===t.period))continue
+ const key=recurring(t,base)?t.id+"/"+(t.kind===1?day:t.id==="s8"?day.slice(0,7):weekStart(day)):t.id
  hits.set(key,{...t,date:day})
  }
  return [...hits.values()]
