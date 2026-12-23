@@ -7,7 +7,7 @@ const pos=(b:ArtBox):CSSProperties=>({position:"absolute",left:b.x*100+"%",top:b
 function Sprite({src,box,alt,opacity=1,onError,playing=false,pet=false,manifest=false}:{src:string;box:ArtBox;alt:string;opacity?:number;onError:()=>void;playing?:boolean;pet?:boolean;manifest?:boolean}){
  return <img className={`${playing?"roomCatMove":pet?"roomCatPet":""} ${manifest?"angelManifestation":""}`.trim()} src={src} alt={alt} onError={onError} draggable={false} style={{...pos(box),opacity,objectFit:"contain",pointerEvents:"none",margin:0,maxWidth:"none",filter:"none"}}/>
 }
-export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,toggleMemorial,petCat,pet,playing,step,motion}:{art:RoomArtwork;hour:number;today:string;tabbyHome:boolean;angelVisible:boolean;visitor:boolean;ja:boolean;toggleMemorial:()=>void;petCat:(cat:"tabby"|"angel"|"visitor")=>void;pet:"tabby"|"angel"|"visitor"|null;playing:boolean;step:number;motion:boolean}){
+export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,toggleMemorial,petCat,pet,playing,step,motion,onCalendar,onMusic,onRest}:{onCalendar?:()=>void;onMusic?:()=>void;onRest?:()=>void;art:RoomArtwork;hour:number;today:string;tabbyHome:boolean;angelVisible:boolean;visitor:boolean;ja:boolean;toggleMemorial:()=>void;petCat:(cat:"tabby"|"angel"|"visitor")=>void;pet:"tabby"|"angel"|"visitor"|null;playing:boolean;step:number;motion:boolean}){
  const [failed,Fail]=useState(false)
  const fail=()=>Fail(true)
  if(!validRoomArtwork(art)||failed)return <p role="status">{ja?"部屋の美術素材を読み込めません。再度お試しください。":"房间美术素材暂未加载；请稍后再试。"}</p>
@@ -30,6 +30,9 @@ export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,t
   {!playing&&tabbyHome&&hit(tabbyBox,"tabby",ja?"茶トラ猫をなでる":"摸摸棕虎斑猫")}
   {!playing&&angelVisible&&hit(angelBox,"angel",ja?"天使の猫に触れる":"摸摸天使猫")}
   {!playing&&visitor&&hit(visitorBox,"visitor",ja?"墨団をなでる":"摸摸墨团")}
+  {onCalendar&&<button aria-label={ja?"壁のカレンダーで予定を見る":"点击挂历查看日程"} type="button" onClick={onCalendar} style={{...pos(art.calendarBox),zIndex:1,minWidth:44,minHeight:44,border:0,background:"transparent"}}/>}
+  {onMusic&&<button aria-label={ja?"音楽コーナー":"点击音乐角"} type="button" onClick={onMusic} style={{...pos({x:.69,y:.35,w:.29,h:.16}),zIndex:1,minWidth:44,minHeight:44,border:0,background:"transparent"}}/>}
+  {onRest&&<button aria-label={ja?"休息コーナー":"点击休息区"} type="button" onClick={onRest} style={{...pos({x:.54,y:.72,w:.44,h:.22}),zIndex:1,minWidth:44,minHeight:44,border:0,background:"transparent"}}/>}
   {/* The room art already depicts the urn. The separate large memorial art appears in the detail panel, not on top of it. */}
   <button aria-label={ja?"骨壺に触れる":"点击骨灰盒，呼唤天使猫"} aria-pressed={angelVisible} type="button" onClick={toggleMemorial} style={{...pos(art.memorialBox),minWidth:44,minHeight:44,zIndex:4,border:0,background:"transparent",padding:0,boxShadow:"none",cursor:"pointer"}}/>
  </div>

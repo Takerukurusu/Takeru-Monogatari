@@ -1,12 +1,14 @@
 "use client"
 import {useEffect,useMemo,useRef,useState} from "react"
-import type {Task} from "./data"
+import type {Task,EventRow,Baseline} from "./data"
+import {EveningSummaryPanel} from "./evening-summary-panel"
+import {OutingPanel} from "./outing-panel"
 import {companionLabel,type CompanionId} from "./companion-logic"
 import {DailyCheckBridge} from "./daily-check-bridge-panel"
 import {cloudInput,localAdvice,parseAdvisorResult,type AdvisorResult,type Capacity,type AdviceReason} from "./motuan-advisor-logic"
 
-export function MotuanAdvisor({tasks,all,today,rev,ja,privateMode,offline,title,open,companion="motuan",companionName}:{
- tasks:readonly Task[];all:readonly Task[];today:string;rev:number;ja:boolean
+export function MotuanAdvisor({tasks,all,today,rev,ja,privateMode,offline,title,open,log,baseline,companion="motuan",companionName}:{
+ tasks:readonly Task[];all:readonly Task[];today:string;rev:number;ja:boolean;log:EventRow[];baseline:Baseline
  companion?:CompanionId;companionName?:string;privateMode:boolean;offline:boolean;title:(t:Task)=>string;open:(t:Task)=>void
 }){
  const l=(cn:string,jp:string)=>ja?jp:cn
@@ -64,6 +66,8 @@ export function MotuanAdvisor({tasks,all,today,rev,ja,privateMode,offline,title,
   {!!plan.waiting.length&&<details><summary>{l("等待或未来事项","待機・今後の予定")} · {plan.waiting.length}</summary>{plan.waiting.map(t=><button className="line" key={t.id} onClick={()=>open(t)}>{title(t)}</button>)}</details>}
   {!!plan.review.length&&<details><summary>{l("前置或日期待核对","前提・日付の確認")} · {plan.review.length}</summary>{plan.review.map(t=><button className="line" key={t.id} onClick={()=>open(t)}>{title(t)}</button>)}</details>}
   {privateMode&&<DailyCheckBridge tasks={tasks} all={all} today={today} rev={rev} ja={ja} title={title} open={open}/>}
+  {privateMode&&<EveningSummaryPanel log={log} baseline={baseline} tasks={tasks} all={all} today={today} capacity={capacity} ja={ja} title={title} open={open} companionName={name}/>}
+  {privateMode&&<OutingPanel tasks={tasks} all={all} today={today} ja={ja} title={title} open={open}/>}
   {privateMode&&<details>
    <summary>{l("可选云端 AI","クラウドAI（任意）")}</summary>
    <p>{l("云端功能仅在自有免费 AI 服务配置后可用；默认不会发送任务。","所有者の無料AI設定時のみ利用可能。初期状態ではタスクは送信されません。")}</p>

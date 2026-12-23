@@ -73,6 +73,11 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
     return () => controllerRef.current?.dispose()
   }, [])
 
+  useEffect(()=>{
+    const openFromRoom=()=>setOpen(true)
+    window.addEventListener("mou:open-music",openFromRoom)
+    return ()=>window.removeEventListener("mou:open-music",openFromRoom)
+  },[])
   function collapse() {
     setOpen(false)
     launcherRef.current?.focus()
