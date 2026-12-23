@@ -17,6 +17,14 @@
 | Business | 终期交接 · Final handover · 最終引継ぎ | 保留历史贡献；仅交接任务 |
 
 
+## 版本与编号 / Versioning & numbering / バージョンと採番
+
+2026-12-23 制作人定：6.1、6.2、6.3 这类为小版本，任务/PR 内部编号延续现有序号一路往下（如 #132、#134）；7.0 这类为大版本，内部编号从头重新算起，格式 `V7-001`、`V7-002`…，后续大版本依次 `V8-001` 等。GitHub 平台 PR/Issue 号由平台自动分配、无法重置，与内部编号并行使用；大版本起内部编号写在 PR/Issue 标题前缀与登记/交接记录中（如 `[V7-001] …`），小版本不另起号。
+
+Producer rule (2026-12-23): 6.1/6.2/6.3 are minor versions — internal task/PR numbering continues the existing sequence. 7.0-class releases are major versions — internal numbering restarts as `V7-001`, `V7-002`… (then `V8-001`…). GitHub PR/Issue numbers cannot be reset and run in parallel; from a major version on, put the internal number in PR/Issue title prefixes and registry/handover records.
+
+制作者ルール（2026-12-23）：6.1/6.2/6.3 は小バージョンで内部採番は既存番号を継続。7.0 級は大バージョンで `V7-001` から再採番（次は `V8-001`）。GitHub の PR/Issue 番号はリセット不可で併用し、大バージョン以降は内部番号をタイトル接頭辞と登記・引継ぎ記録に記す。
+
 ## 交接边界 / Handover boundaries / 移管の範囲
 
 - 一项工单一位写入人；另一位核对同一提交与相关测试证据；已通过的检查无需重复，变更影响的检查须重新验证。未验不标通过。
