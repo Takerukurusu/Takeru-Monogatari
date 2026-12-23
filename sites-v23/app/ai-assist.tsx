@@ -21,7 +21,7 @@ export function AiQuest({save,today,ja,l,blocked}:Props){
  return <details className="panel"><summary>{l("AI 语音拆任务（6.5 原型）","AI音声クエスト分解（6.5）")}</summary>
  <p><small>{l("说出或输入目标，拆成每日任务草案；你确认后才进入任务大厅，完成仍须你确认才结算，不重复发奖。零费用、不用外部 AI。","目標を話すか入力すると日課の下書きになります。確認後にクエストへ入り、完了も確認後に精算されます。")}</small></p>
  <textarea aria-label={l("目标","目標")} maxLength={400} value={text} onChange={e=>setText(e.target.value)} placeholder={l("例如：整理车库，然后复习日语，准备材料","例：ガレージを片付ける、日本語を復習する")}/>
- <div className="buttons"><button type="button" onClick={listen} disabled={listening}>{listening?l("聆听中…","聞き取り中…"):l("🎙 语音输入","🎙 音声入力")}</button>
+ <div className="buttons"><button type="button" onClick={listen} disabled={listening}>{listening?l("聆听中…","聞き取り中…"):l("语音输入","音声入力")}</button>
  <button type="button" onClick={()=>setDrafts(splitGoal(text,today))} disabled={!text.trim()}>{l("拆成草案","下書きを作る")}</button></div>
  {msg&&<p role="status">{msg}</p>}
  {drafts.map((d,i)=><div className="row" key={i}><input aria-label={l("草案任务","下書き")} maxLength={80} value={d.title} onChange={e=>setDrafts(drafts.map((x,j)=>j===i?{...x,title:e.target.value}:x))}/><input aria-label={l("日期","日付")} type="date" value={d.due} onChange={e=>setDrafts(drafts.map((x,j)=>j===i?{...x,due:e.target.value}:x))}/><em>+{d.xp} EXP</em></div>)}
