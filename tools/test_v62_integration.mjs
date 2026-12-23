@@ -48,10 +48,18 @@ test("outlook data only derives after ready (real records, no mock fallback)", (
   }
 })
 
-test("candidate carries 6.3 version marks", () => {
-  assert.ok(page.includes("<span>6.3</span>"))
+test("candidate carries 6.4 version marks", () => {
+  assert.ok(page.includes("<span>6.4</span>"))
   const layout = readFileSync("sites-v23/app/layout.tsx", "utf8")
-  assert.ok(layout.includes("猛物語 6.3"))
+  assert.ok(layout.includes("猛物語 6.4"))
+  const manifest=JSON.parse(readFileSync("sites-v23/public/manifest.webmanifest","utf8"))
+  assert.ok(manifest.name.includes("6.4")&&manifest.short_name.includes("6.4"))
+  const sw=readFileSync("sites-v23/public/mou-sw.js","utf8")
+  assert.ok(sw.includes("v64-1")&&sw.includes("猛物語 6.4"))
+  assert.ok(readFileSync("sites-v23/public/reader.html","utf8").includes("猛物語 6.4"))
+  assert.equal(JSON.parse(readFileSync("sites-v23/package.json","utf8")).version,"6.4.0")
+  const banner=readFileSync("assets/brand/monogatari.svg","utf8")
+  assert.ok(!/aria-label="6\.\d+"/.test(banner)&&banner.includes('aria-label="TAKERU MONOGATARI"'))
 })
 
 test("explore preset label fix and memoir coexist with music (unified candidate)", () => {
