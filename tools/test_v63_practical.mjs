@@ -250,3 +250,27 @@ test("injected fictional baseline: EXP, paid seed, recurrence, snapshot, rewind,
   assert(mod.annualCompletions([],"2035",base).some(x=>x.id==="p1"))
   assert.equal(mod.annualCompletions([],"2035").length,0)
 })
+
+// AS-01 language seam: jp() falls back to the injected baseline's Japanese
+// only when the visible text still matches that baseline exactly.
+const language=source("language.ts")
+const jpSnippet=extract(language,"export function jp(","export const dateJ=")
+const langMod=await import("data:text/javascript;charset=utf-8,"+encodeURIComponent(stripTypeScriptTypes(
+  "const fixtureBaseline={tasks:[],xp:0};\n"+jpSnippet,{mode:"strip"})))
+test("jp: edited text never reuses the baseline translation; injected baseline supplies its own",()=>{
+  const base={xp:0,tasks:[t("x1",{title:"原文标题",jTitle:"元の題名",note:"原文备注",jNote:"元のメモ",next:"原文下一步",jNext:"元の次"})]}
+  // Same original text, explicit Japanese cleared: injected baseline wins.
+  assert.equal(langMod.jp(t("x1",{title:"原文标题",jTitle:""}),"title",base),"元の題名")
+  assert.equal(langMod.jp(t("x1",{note:"原文备注",jNote:""}),"note",base),"元のメモ")
+  assert.equal(langMod.jp(t("x1",{next:"原文下一步",jNext:""}),"next",base),"元の次")
+  // Edited text must not be dressed in the old translation.
+  assert.equal(langMod.jp(t("x1",{title:"改过的标题",jTitle:""}),"title",base),"改过的标题")
+  assert.equal(langMod.jp(t("x1",{note:"改过的备注",jNote:""}),"note",base),"改过的备注")
+  // Explicit Japanese on the task itself always has priority.
+  assert.equal(langMod.jp(t("x1",{title:"原文标题",jTitle:"明示の題名"}),"title",base),"明示の題名")
+  // r2-0 note exception is preserved even against an injected baseline.
+  const cash={xp:0,tasks:[t("r2-0",{note:"12345",jNote:"現金"})]}
+  assert.equal(langMod.jp(t("r2-0",{note:"12345",jNote:""}),"note",cash),"12345")
+  // Default (fixture) baseline knows nothing about fictional private ids.
+  assert.equal(langMod.jp(t("x1",{title:"原文标题",jTitle:""}),"title"),"原文标题")
+})
