@@ -110,7 +110,7 @@ test("normal requests do not regress", async () => {
 test("configured source guards all storage routes and passes the same baseline", async()=>{
  const priorReads=globalThis.__reads,priorWrites=globalThis.__writes
  let loads=0
- const payload={version:1,date:"2035-06-15",xp:550,tasks:[{id:"fictional"}]}
+ const payload={version:1,date:"2035-06-15",xp:550,tasks:["r1-0","r1-1","r1-3","r2-0","r2-8","r2-10","r2-11","r3-4","r6-0","r6-1"].map(id=>({id,section:Number(id[1])}))}
  globalThis.__baselineSource={ownerId:"synthetic-owner",load(){loads++;return payload}}
  try{
   globalThis.__owner="synthetic-other"
@@ -123,6 +123,19 @@ test("configured source guards all storage routes and passes the same baseline",
   assert.equal((await api.POST(post({rev:0,op:"undo"}))).status,200);assert.deepEqual(globalThis.__lastBase,payload)
   const m=await mcp.POST(post(rpc));assert.equal(m.status,200);assert.deepEqual(globalThis.__lastBase,payload)
   assert.equal(JSON.parse((await m.json()).result.content[0].text).exp,550)
+  // The old backend accepted a baseline the client refused to mount. Reject
+  // both absent and wrong-section anchors before touching any storage.
+  const beforeBadReads=globalThis.__reads,beforeBadWrites=globalThis.__writes
+  for(const tasks of [payload.tasks.slice(1),payload.tasks.map(t=>t.id==="r1-0"?{...t,section:0}:t)]){
+   globalThis.__baselineSource={ownerId:"synthetic-owner",load:()=>({...payload,tasks})}
+   for(const q of ["bootstrap=1","after=7","backups=1",""]){
+    assert.equal((await api.GET(new Request("http://synthetic.local/api?"+q))).status,503)
+   }
+   assert.equal((await api.POST(post({rev:0,changes:[]}))).status,503)
+   assert.equal((await api.POST(post({rev:0,op:"undo"}))).status,503)
+   assert.equal((await mcp.POST(post(rpc))).status,503)
+  }
+  assert.equal(globalThis.__reads,beforeBadReads);assert.equal(globalThis.__writes,beforeBadWrites)
   globalThis.__baselineSource={ownerId:"synthetic-owner",load(){throw Error("synthetic failure")}}
   const writes=globalThis.__writes,reads=globalThis.__reads
   assert.equal((await api.GET(new Request("http://synthetic.local/api?bootstrap=1"))).status,503)
