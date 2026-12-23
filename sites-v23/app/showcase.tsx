@@ -32,7 +32,7 @@ function Tour({pass,jp,retry}:{pass:string,jp:boolean,retry?:()=>void}){
  const l=(a:string,b:string)=>jp?b:a
  const menus=l("体验任务 角色 车库 回忆录","クエスト キャラ ガレージ 思い出").split(" ")
  const missions=l("拍摄一组夜景 挑选三张作品 完成摄影集封面","夜景を撮影 作品を3枚選ぶ 表紙を仕上げる").split(" ")
- return <div className="home handheld tour"><Scene hour={19} month={4} theme={sun} motion={true} weather={1}/><div className="top"><div className="brand titleBrand"><SiteImage unoptimized width={1200} height={400} loading="eager" style={{height:"auto"}} src="/takeru-title.webp" alt="猛物語"/><span>6.3</span></div><button onClick={()=>V(5)}><Lock/>{retry?"登录 / ログイン":"DEMO"}</button></div>
+ return <div className="home handheld tour"><Scene hour={19} month={4} theme={sun} motion={true} weather={1}/><div className="top"><div className="brand titleBrand"><SiteImage unoptimized width={1200} height={400} loading="eager" style={{height:"auto"}} src="/takeru-title.webp" alt="猛物語"/><span>6.4</span></div><button onClick={()=>V(5)}><Lock/>{retry?"登录 / ログイン":"DEMO"}</button></div>
  <div className="scene"><div className="chapter">DEMO • 01</div><h1>{l("第一章 · 夜色收集者","第一章・夜景の記憶")}</h1><button onClick={()=>S(sun%5+1)}><Sun/>{l("切换时段","時間帯")}</button></div>
  <div className="controls castBase moving">{!page&&<Sprites motion={true} ja={jp} profile={()=>V(3)}/>}<section><div className="between"><b>PLAYER 01　 Lv. 8</b><em>{320+80*done.length} / 800 EXP</em></div><div className="track"><i style={{width:(40+10*done.length)+"%"}}/></div><small>{l("展示模式 · 仅示例，退出即清空","展示用・保存されません")}</small>
  {page>0&&<button onClick={()=>{V(0);P("");H(false)}}><ChevronLeft/>{l("返回","戻る")}</button>}

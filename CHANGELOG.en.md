@@ -2,6 +2,23 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
+## 6.4 · Sites V34 · 2026-12-24
+
+### New
+- Rotating vinyl cover, track selection, synchronized play/pause state and an extensible music library.
+- Motuan reacts to saving, review, synchronization and celebration, respecting reduced motion.
+- Owner-only vehicle photo upload, viewing and replacement, with verified read-back and a separate photo download.
+
+### Fixes and quality
+- Prevent stale asynchronous audio from interrupting a new track; remove duplicate idle Motuan and offline notice overlap.
+- Isolate private content, remove the old public photo route, and strengthen owner-gate regression tests. Existing saves, offline recovery and reward rules remain.
+- Remove 12 unreferenced assets (about 7.19 MB); align version labels and PWA cache. The brand banner no longer embeds a version number.
+
+### Release and verification
+- Published on the original Sites project with producer approval; V33 is the rollback point. Public fixture source: [669f6c58](https://github.com/Takerukurusu/Takeru-Monogatari/commit/669f6c584b03fc3b2ab1246ebd8d0e789b509a96).
+- Isolated build, TypeScript, cross-review, CI and 161/161 simulated HTTP checks passed, including fictional saves, reconnect, recovery, photo replacement and non-owner denial. The private-build client and public fixture matched 65/65 files. No real save was accessed or written.
+- Physical iPhone, screen-reader and live concurrency checks are not fully verified. Simulation is not device acceptance. The 6.5 AI and dependency upgrades are excluded.
+
 ## 6.3 · Sites V32 · 2026-12-23
 
 - Practical improvements: real task prerequisites, today's actions, faster numeric entry, shared summary privacy and a monthly budget; no new automatic rewards.

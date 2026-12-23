@@ -1,4 +1,4 @@
-const name="mou-art-takeru-monogatari-v63-2",files=["/takeru-title.webp","/rourou.webp","/rider.webp","/board-l.webp","/tunic-flap.webp","/closet.webp","/stride.webp","/cats.webp","/gallery.webp","/crouch.webp","/board.webp","/pet.webp","/left.webp","/park.webp","/ride.webp","/workshop.webp","/action.webp","/dawn.webp","/sunset.webp","/midnight.webp",'/takeru.webp','/asanoha.svg','/motuan.webp','/day.webp','/dusk.webp','/kurusu.png','/crest.svg','/takeru-monogatari-192.png','/takeru-monogatari-180.png','/takeru-monogatari-512.png','/reader.html','/reader.js']
+const name="mou-art-takeru-monogatari-v64-1",files=["/takeru-title.webp","/rourou.webp","/rider.webp","/board-l.webp","/tunic-flap.webp","/closet.webp","/stride.webp","/cats.webp","/gallery.webp","/crouch.webp","/board.webp","/pet.webp","/left.webp","/park.webp","/ride.webp","/workshop.webp","/action.webp","/dawn.webp","/sunset.webp","/midnight.webp",'/takeru.webp','/asanoha.svg','/motuan.webp','/day.webp','/dusk.webp','/kurusu.png','/crest.svg','/takeru-monogatari-192.png','/takeru-monogatari-180.png','/takeru-monogatari-512.png','/reader.html','/reader.js']
 // Only exact same-origin public asset paths. Never cache API/profile/private media or navigation.
 const readerPaths=["/reader.html","/reader.js"]
 function eligible(response,path){
@@ -28,7 +28,7 @@ async function asset(request,path){
 async function offlineDocument(){
  const [html,script]=await Promise.all(readerPaths.map(cached))
  if(html&&script)return html
- return new Response("猛物語 6.3 · 当前离线，离线阅读器不可用。请联网重试。 / オフライン。再接続してください。",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}})
+ return new Response("猛物語 6.4 · 当前离线，离线阅读器不可用。请联网重试。 / オフライン。再接続してください。",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}})
 }
 self.addEventListener("install",e=>e.waitUntil((async()=>{
  for(const path of readerPaths){
