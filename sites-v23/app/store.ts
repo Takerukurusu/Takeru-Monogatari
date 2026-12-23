@@ -8,7 +8,7 @@ const title=z.string().trim().min(1).max(80).refine(safeText)
 import {getDb} from "../db"
 import {events,backups} from "../db/schema"
 import {eq,and,gt,desc} from "drizzle-orm"
-import {blank,spent,restore,hash,recurring,tokyo,rewind,effective,seed,school,EventRow,Task,supportedBackupFormat} from "./data"
+import {blank,spent,restore,hash,recurring,tokyo,rewind,effective,fixtureBaseline,school,EventRow,Task,Baseline,supportedBackupFormat} from "./data"
 const schema=z.object({id:z.string().regex(/^[a-z0-9-]{1,50}$/),title,cat:z.number().int().min(0).max(7),status:z.number().int().min(0).max(3),action:z.number().int().min(0).max(2),date,due:date,next:safe,note:safe,arch:z.boolean(),code:safe.and(z.string().max(50)),kind:z.number().int().min(0).max(7),xp:z.number().refine(n=>[0,10,30,80,200,500,2000].includes(n)),section:z.number().int().min(0).max(16),period:date,km:z.number().int().min(0).max(999999),cost:z.number().int().min(0).max(99999999),litres:z.number().min(0).max(100),full:z.boolean(),jTitle:safe,jNext:safe,jNote:safe,priority:z.boolean(),prerequisiteId:z.union([z.literal(""),z.string().regex(/^[a-z0-9-]{1,50}$/)]).optional()})
 async function putSnapshot(owner:string,snap:EventRow[]){
  const key=owner+"/snapshots/"+await hash(snap)
@@ -37,10 +37,10 @@ export async function read(owner:string,after=0):Promise<EventRow[]>{
  }
  return log
 }
-export async function write(owner:string,rev:number,changes:Partial<Task>[],settle:boolean){
+export async function write(owner:string,rev:number,changes:Partial<Task>[],settle:boolean,base:Baseline=fixtureBaseline){
  const log=await read(owner);if(log.length!==rev)throw Error("conflict")
  if(!Array.isArray(changes)||!changes.length||changes.length>60)throw Error("invalid")
- const {all,paid,sp}=restore(log),seen=new Set<string>(),stamp=new Date().toISOString()
+ const {all,paid,sp}=restore(log,tokyo(),base),seen=new Set<string>(),stamp=new Date().toISOString()
  for(const patch of [...changes]){
  const old=all.find(t=>t.id===patch.id)
  if(old?.section===7&&all.some(t=>t.id==="linked-"+old.id&&t.code!=="detached")&&!changes.some(t=>t.id==="linked-"+old.id)){
@@ -59,9 +59,9 @@ export async function write(owner:string,rev:number,changes:Partial<Task>[],sett
  if(!task.section&&task.code&&all.some(t=>!t.section&&t.id!==task.id&&t.code&&t.code.split(" / ").some(c=>task.code.split(" / ").includes(c))))throw Error("duplicate")
  if(!old)all.push(task)
  seen.add(task.id)
- if(recurring(task)){task.period=task.status===2?old?.status===2&&old.period?old.period:tokyo():"";if(task.id==="q8"&&task.status===2&&old?.status!==2&&school(tokyo(),all)!==1)throw Error("calendar")}
+ if(recurring(task,base)){task.period=task.status===2?old?.status===2&&old.period?old.period:tokyo():"";if(task.id==="q8"&&task.status===2&&old?.status!==2&&school(tokyo(),all)!==1)throw Error("calendar")}
  validate(task)
- const award=settle&&task.kind!==7&&!task.arch&&!recurring(task)&&!task.section&&task.status===2&&!paid.has(task.id)?task.xp:0
+ const award=settle&&task.kind!==7&&!task.arch&&!recurring(task,base)&&!task.section&&task.status===2&&!paid.has(task.id)?task.xp:0
  return {owner,rev:rev+i+1,stamp,body:JSON.stringify({...task,award})}
  })
  try{const db=getDb();const [first,...rest]=values.map(v=>db.insert(events).values(v));await db.batch([first,...rest])}catch{if((await read(owner,rev)).length)throw Error("conflict");throw Error("storage")}
@@ -89,12 +89,12 @@ export async function checkpoint(owner:string,log:EventRow[]){
 export async function daily(owner:string){
  return getDb().select({day:backups.day,rev:backups.rev}).from(backups).where(eq(backups.owner,owner)).orderBy(desc(backups.day))
 }
-export async function recover(owner:string,rev:number,op:string,source:unknown){
+export async function recover(owner:string,rev:number,op:string,source:unknown,base:Baseline=fixtureBaseline){
  const log=await read(owner)
  if(rev!==log.length)throw Error("conflict")
  let snap:EventRow[],title="版本恢复",jTitle="復元"
  if(op==="undo"){
-  snap=rewind(log);title="撤销上次经验结算";jTitle="前回の精算を取り消し"
+  snap=rewind(log,base);title="撤销上次经验结算";jTitle="前回の精算を取り消し"
  }else if(op==="version"&&typeof source==="number"&&Number.isInteger(source)&&source>=0&&source<rev&&(!source||log[source-1].stamp!==log[source].stamp)){
   snap=effective(log.slice(0,source));title+=" · REV "+source;jTitle+=" · REV "+source
  }else if(op==="daily"){
@@ -104,7 +104,7 @@ export async function recover(owner:string,rev:number,op:string,source:unknown){
  }else if(op==="import"){
   const {data,digest}=source as {data:{format?:string,log?:unknown,exp?:number,lv?:number,records?:unknown[],revision?:number},digest?:string}
   if(!data||!supportedBackupFormat(data.format)||digest!==await hash(data)||!Array.isArray(data.log))throw Error("invalid")
-  const map=new Map(seed.map(t=>[t.id,t]))
+  const map=new Map(base.tasks.map(t=>[t.id,t]))
   snap=(data.log as {task:unknown,stamp:unknown,award?:number}[]).map(e=>{
    const t=schema.parse({...blank,...(e.task as object)}),old=map.get(t.id)
    validate(t)
@@ -112,14 +112,14 @@ export async function recover(owner:string,rev:number,op:string,source:unknown){
    map.set(t.id,t)
    return {task:t,stamp:z.string().datetime().parse(e.stamp),award:e.award||0}
   })
-  const result=restore(snap)
+  const result=restore(snap,tokyo(),base)
   if(result.exp!==data.exp||result.lv!==data.lv||result.all.length!==data.records?.length)throw Error("invalid")
   title="导入 JSON · REV "+data.revision;jTitle="読込 · REV "+data.revision
  }else throw Error("invalid")
- if(spent(restore(snap).all.find(x=>x.id==="sp-plan")).reduce((a,b)=>a+b,0)>restore(snap).sp)throw Error("sp")
+ if(spent(restore(snap,tokyo(),base).all.find(x=>x.id==="sp-plan")).reduce((a,b)=>a+b,0)>restore(snap,tokyo(),base).sp)throw Error("sp")
  await checkpoint(owner,log)
  const stamp=new Date().toISOString()
- const body=JSON.stringify({...blank,id:"restore-"+(rev+1),section:14,title,jTitle,note:"EXP "+restore(log).exp+" → "+restore(snap).exp,date:tokyo(),snapshotKey:await putSnapshot(owner,snap)})
+ const body=JSON.stringify({...blank,id:"restore-"+(rev+1),section:14,title,jTitle,note:"EXP "+restore(log,tokyo(),base).exp+" → "+restore(snap,tokyo(),base).exp,date:tokyo(),snapshotKey:await putSnapshot(owner,snap)})
 
  const res=await getDb().insert(events).values({owner,rev:rev+1,stamp,body}).onConflictDoNothing().returning({rev:events.rev})
  if(!res.length)throw Error("conflict")

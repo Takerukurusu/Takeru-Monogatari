@@ -5,19 +5,25 @@ import assert from "node:assert/strict"
 import { registerHooks } from "node:module"
 
 globalThis.__writes = 0
+globalThis.__reads = 0
+globalThis.__owner = "synthetic-owner"
+globalThis.__baselineSource = null
+globalThis.__lastBase = null
 const stub = (code) => ({ url: "data:text/javascript," + encodeURIComponent(code), shortCircuit: true })
 registerHooks({
   resolve(spec, ctx, next) {
     if (spec.endsWith("/store")) return stub(`
-      export const read=async()=>[]
-      export const write=async()=>{globalThis.__writes++;return {ok:true}}
+      export const read=async()=>{globalThis.__reads++;return []}
+      export const write=async(owner,rev,changes,settle,base)=>{globalThis.__writes++;globalThis.__lastBase=base;return []}
       export const checkpoint=async()=>{}
       export const daily=async()=>({})
-      export const recover=async()=>{globalThis.__writes++;return {ok:true}}`)
-    if (spec.endsWith("/chatgpt-auth")) return stub(`export const getChatGPTUser=async()=>({userId:"synthetic-owner"})`)
+      export const recover=async(owner,rev,op,source,base)=>{globalThis.__writes++;globalThis.__lastBase=base;return []}`)
+    if (spec.endsWith("/chatgpt-auth")) return stub(`export const getChatGPTUser=async()=>({userId:globalThis.__owner})`)
+    if (spec.endsWith("/baseline/source")) return stub(`export const configuredBaseline=()=>globalThis.__baselineSource`)
     if (spec.endsWith("/data")) return stub(`
       const f=()=>({}); const o=()=>({});
-      export const dailyPlan=o,audit=o,restore=()=>({all:[],paid:[],exp:0,lv:1,sp:0}),bike=o,spent=()=>0,
+      export const blank={id:""},fixtureBaseline={xp:150,tasks:[]},PUBLIC_FIXTURE_DATE="2035-01-01";
+      export const dailyPlan=o,audit=o,restore=(log,date,base)=>({all:[],paid:[],exp:base?.xp??0,lv:1,sp:0}),bike=o,spent=()=>0,
       effective=()=>[],funds=()=>({cashflow:()=>({})}),maintenance=()=>[],school=o,tokyo=()=>"2035-06-15",
       garageTypes=[],cats=[],groups=[],states=[],actions=[],tabs=[]`)
     return next(spec, ctx)
@@ -97,4 +103,30 @@ test("normal requests do not regress", async () => {
   const okRes = await api.POST(post({ rev: 0, changes: [] }))
   assert.equal(okRes.status, 200)
   assert.equal(globalThis.__writes, before + 1, "valid api write reaches stub once")
+})
+
+// Configured private baseline gates both ordinary and MCP storage; source failure
+// must fail closed rather than silently settle from the public fixture.
+test("configured source guards all storage routes and passes the same baseline", async()=>{
+ const priorReads=globalThis.__reads,priorWrites=globalThis.__writes
+ let loads=0
+ const payload={version:1,date:"2035-06-15",xp:550,tasks:[{id:"fictional"}]}
+ globalThis.__baselineSource={ownerId:"synthetic-owner",load(){loads++;return payload}}
+ try{
+  globalThis.__owner="synthetic-other"
+  const rpc={jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"sync_mou_save",arguments:{rev:0,changes:[]}}}
+  for(const r of [await api.GET(new Request("http://synthetic.local/api")),await api.POST(post({rev:0,changes:[]})),await mcp.POST(post(rpc,{"oai-authenticated-user-id":"synthetic-other"}))]){assert.equal(r.status,403);assertHeaders(r)}
+  assert.equal(loads,0);assert.equal(globalThis.__reads,priorReads);assert.equal(globalThis.__writes,priorWrites)
+  globalThis.__owner="synthetic-owner"
+  assert.equal((await api.POST(post({rev:0,changes:[]}))).status,200);assert.deepEqual(globalThis.__lastBase,payload)
+  assert.equal((await api.POST(post({rev:0,op:"undo"}))).status,200);assert.deepEqual(globalThis.__lastBase,payload)
+  const m=await mcp.POST(post(rpc));assert.equal(m.status,200);assert.deepEqual(globalThis.__lastBase,payload)
+  assert.equal(JSON.parse((await m.json()).result.content[0].text).exp,550)
+  globalThis.__baselineSource={ownerId:"synthetic-owner",load(){throw Error("synthetic failure")}}
+  const writes=globalThis.__writes,reads=globalThis.__reads
+  assert.equal((await api.GET(new Request("http://synthetic.local/api"))).status,503)
+  assert.equal((await api.POST(post({rev:0,changes:[]}))).status,503)
+  assert.equal((await mcp.POST(post(rpc))).status,503)
+  assert.equal(globalThis.__writes,writes);assert.equal(globalThis.__reads,reads)
+ }finally{globalThis.__owner="synthetic-owner";globalThis.__baselineSource=null}
 })

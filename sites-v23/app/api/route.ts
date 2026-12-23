@@ -1,6 +1,8 @@
 import type {Task} from "../data"
 import {getChatGPTUser} from "../chatgpt-auth"
 import {read,write,checkpoint,daily,recover} from "../store"
+import {resolveBaseline} from "../baseline-response"
+import {configuredBaseline} from "../baseline/source"
 import {isRecord} from "../request-shape"
 export const dynamic="force-dynamic"
 async function id(){return (await getChatGPTUser())?.userId || (process.env.NODE_ENV==="development"?"local":null)}
@@ -8,6 +10,8 @@ const json=(x:unknown)=>Response.json(x,{headers:{"Cache-Control":"private, no-s
 export async function GET(req:Request){
  const owner=await id()
  if(!owner)return new Response(null,{status:401,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
+ const access=await resolveBaseline(owner,configuredBaseline(),true)
+ if(!access.ok)return new Response(null,{status:access.status,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
  const after=Number(new URL(req.url).searchParams.get("after"))
  if(Number.isSafeInteger(after)&&after>0){
  const delta=await read(owner,after)
@@ -25,5 +29,7 @@ export async function POST(r:Request){
  try{parsed=await r.json()}catch{return new Response("invalid",{status:400,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})}
  if(!isRecord(parsed))return new Response("invalid",{status:400,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
  const {rev,changes,settle,op,source}=parsed as {rev:number;changes:Partial<Task>[];settle?:boolean;op?:string;source?:unknown}
- try{return json(op?await recover(owner,rev,op,source):await write(owner,rev,changes,settle===true))}catch(e){const message=(e as Error).message;if(message==="storage")return new Response("storage",{status:503,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});return new Response(message==="sp"?"sp":"invalid",{status:message==="conflict"?409:400,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})}
+ const access=await resolveBaseline(owner,configuredBaseline(),true)
+ if(!access.ok)return new Response(null,{status:access.status,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
+ try{return json(op?await recover(owner,rev,op,source,access.payload):await write(owner,rev,changes,settle===true,access.payload))}catch(e){const message=(e as Error).message;if(message==="storage")return new Response("storage",{status:503,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});return new Response(message==="sp"?"sp":"invalid",{status:message==="conflict"?409:400,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})}
 }
