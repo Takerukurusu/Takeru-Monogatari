@@ -4,7 +4,7 @@
 // Hero + Motuan walk tile by tile along the BFS path from map-logic;
 // blocked tiles never get stepped on. Prototype only: fictional state,
 // nothing is read from or written to any save.
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import {
   LANDMARKS,
   MAP_H,
@@ -49,14 +49,8 @@ export default function NaritaMap() {
   const [path, setPath] = useState<Point[]>([])
   const [hint, setHint] = useState("点击地图任意位置，人物和墨团会走过去。")
   const [panel, setPanel] = useState<Landmark | null>(null)
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null)
+  const [pending, setPending] = useState<{ target: Point; redirected: boolean } | null>(null)
   const motuan = companionPosition(history)
-
-  const stopTimer = () => {
-    if (timer.current) clearInterval(timer.current)
-    timer.current = null
-  }
-  useEffect(() => stopTimer, [])
 
   const arrive = (target: Point, redirected: boolean) => {
     const landmark = landmarkAt(target.x, target.y)
@@ -74,10 +68,10 @@ export default function NaritaMap() {
   }
 
   const walk = (steps: Point[], target: Point, redirected: boolean) => {
-    stopTimer()
     setPanel(null)
     if (!steps.length) {
       setPath([])
+      setPending(null)
       arrive(target, redirected)
       return
     }
@@ -88,24 +82,31 @@ export default function NaritaMap() {
       setHistory((h) => [...h.slice(-8), ...steps.slice(-2)])
       setHero(target)
       setPath([])
+      setPending(null)
       arrive(target, redirected)
       return
     }
+    setPending({ target, redirected })
     setPath(steps)
     setHint(redirected ? "那里走不过去，改走最近的可行走点…" : "出发！墨团跟上。")
-    let i = 0
-    timer.current = setInterval(() => {
-      const step = steps[i]
-      i += 1
+  }
+
+  // One tile per tick; retargeting mid-walk just replaces `path`, and the
+  // effect cleanup cancels the previous tick.
+  useEffect(() => {
+    if (!path.length || !pending) return
+    const step = path[0]
+    const id = setTimeout(() => {
       setHero(step)
       setHistory((h) => [...h.slice(-8), step])
-      setPath(steps.slice(i))
-      if (i >= steps.length) {
-        stopTimer()
-        arrive(target, redirected)
+      setPath(path.slice(1))
+      if (path.length === 1) {
+        setPending(null)
+        arrive(pending.target, pending.redirected)
       }
     }, STEP_MS)
-  }
+    return () => clearTimeout(id)
+  }, [path, pending])
 
   const onTile = (x: number, y: number) => {
     const dest = resolveDestination(hero, { x, y })
