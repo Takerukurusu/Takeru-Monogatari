@@ -129,5 +129,8 @@ test("page.tsx fetches real backup days only after ready, failure = unknown", ()
   // Fetch failure clears to null (未记录), never a guessed date.
   assert.match(page, /\.catch\(\(\)=>\{if\(live\)BackupDay\(null\)\}\)/)
   // Refetch when the save revision changes, like vault.tsx does on rev.
-  assert.match(page, /\},\[ready,log\.length\]\)/)
+  assert.match(page, /\},\[ready,log\.length,onDenied\]\)/)
+  // A definite authorization denial must unmount the current private game.
+  assert.match(page, /if\(live&&\(r\.status===401\|\|r\.status===403\)\)\{onDenied\(\);return\}/)
+  assert.match(page, /old\.kind==="ready"&&old\.entry===current\?\{kind:"denied"\}:old/)
 })

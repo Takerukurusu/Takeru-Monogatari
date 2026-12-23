@@ -10,9 +10,16 @@ const json=(x:unknown)=>Response.json(x,{headers:{"Cache-Control":"private, no-s
 export async function GET(req:Request){
  const owner=await id()
  if(!owner)return new Response(null,{status:401,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
- const access=await resolveBaseline(owner,configuredBaseline(),true)
+ const sourceConfig=configuredBaseline()
+ const access=await resolveBaseline(owner,sourceConfig,true)
  if(!access.ok)return new Response(null,{status:access.status,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
- const after=Number(new URL(req.url).searchParams.get("after"))
+ const query=new URL(req.url).searchParams
+ if(query.has("bootstrap")){
+  const log=await read(owner)
+  await checkpoint(owner,log).catch(()=>{})
+  return json({baseline:access.payload,log,publicFixture:sourceConfig===null})
+ }
+ const after=Number(query.get("after"))
  if(Number.isSafeInteger(after)&&after>0){
  const delta=await read(owner,after)
  return json({after,delta})
