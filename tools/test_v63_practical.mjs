@@ -14,14 +14,20 @@ const source=file=>readFileSync(new URL("../sites-v23/app/"+file,import.meta.url
 const data=source("data.ts"),page=source("page.tsx"),store=source("store.ts")
 const extract=(s,a,b)=>{const start=s.indexOf(a),end=s.indexOf(b,start+1);assert(start>=0&&end>start);return s.slice(start,end)}
 // Extract just the restore algorithm and general helper functions from the pinned
-// source. Replace the personal seed and initial XP with synthetic empty fixtures.
-const restoreSnippet=extract(data,"export function restore(","export function lastAward(").replace(/let exp=(?:\d+|PUBLIC_FIXTURE_XP)/,"let exp=0")
+// source. The injectable baseline defaults to a synthetic empty fixture (seed=[]
+// and 0 XP), so no personal seed or initial XP enters these tests.
+const restoreSnippet=extract(data,"export function restore(","export function lastAward(")
 const effectiveSnippet=extract(data,"export function effective(","export function school(")
 const recurringSnippet=extract(data,"export function recurring(","export function restore(")
 const weekStartSnippet=extract(data,'export const weekStart=','export function effective(')
-const fixture='const blank='+JSON.stringify(blank)+';const seed=[];const tokyo=()=>'+JSON.stringify(today)+';\n'+weekStartSnippet
+const lastAwardSnippet=extract(data,"export function lastAward(","export function rewind(")
+const rewindSnippet=extract(data,"export function rewind(","export const accounts=")
+const spentSnippet=extract(data,"export function spent(","export function dailyPlan(")
+const annualSnippet=data.slice(data.indexOf("export function annualCompletions("))
+assert(annualSnippet.length>0)
+const fixture='const blank='+JSON.stringify(blank)+';const seed=[];const fixtureBaseline={tasks:seed,xp:0};const tokyo=()=>'+JSON.stringify(today)+';\n'+weekStartSnippet
 const backupSnippet=extract(data,"export async function hash(","export const expenses=")
-const mod=await import("data:text/javascript;charset=utf-8,"+encodeURIComponent(stripTypeScriptTypes(fixture+effectiveSnippet+recurringSnippet+restoreSnippet+backupSnippet,{mode:"strip"})))
+const mod=await import("data:text/javascript;charset=utf-8,"+encodeURIComponent(stripTypeScriptTypes(fixture+effectiveSnippet+recurringSnippet+restoreSnippet+lastAwardSnippet+rewindSnippet+spentSnippet+annualSnippet+backupSnippet,{mode:"strip"})))
 const restore=mod.restore
 const event=(task,award=0)=>({task,stamp:today+"T12:00:00.000Z",award})
 // Reuse the production adapter's filter but with fictional rows only.
@@ -211,4 +217,36 @@ test("quick entry focuses the numeric field after showModal, and summary marker 
   assert(page.includes('data-quick-focus="true" required'));
   assert(page.includes('reveal?n(car.km)+" km · "+car.date:l("里程已隐藏"'));
   assert(page.includes('edit&&isBudgetRecord(edit)?l("月度预算"'));
+})
+
+// AS-01 seed isolation seam: an injected fictional baseline drives starting EXP,
+// paid-seed protection, recurrence, snapshot, rewind and annual completions,
+// while the default fixture baseline above stays empty at 0 XP.
+test("injected fictional baseline: EXP, paid seed, recurrence, snapshot, rewind, annual",async()=>{
+  const base={xp:1000,tasks:[t("p1",{status:2,date:"2035-06-10",xp:50}),t("p2",{kind:1})]}
+  assert.equal(restore([],today).exp,0)
+  assert.equal(restore([],today).all.length,0)
+  const seeded=restore([],today,base)
+  assert.equal(seeded.exp,1000)
+  assert(seeded.all.some(x=>x.id==="p1"&&x.status===2))
+  // A baseline task already paid in the seed is never paid again from the log.
+  assert.equal(restore([event(t("p1",{status:2}),500)],today,base).exp,1000)
+  // Recurrence follows the injected baseline, and yesterday's daily completion resets.
+  assert.equal(mod.recurring(t("p2",{kind:1}),base),true)
+  assert.equal(mod.recurring(t("p1",{kind:1}),base),false)
+  const daily=restore([event(t("p2",{kind:1,status:2,period:"2035-06-14"}),10)],today,base)
+  assert.equal(daily.all.find(x=>x.id==="p2").status,0)
+  assert.equal(daily.exp,1010)
+  // Snapshot and rewind honor the same injected baseline.
+  const backup=await mod.snapshot([event(t("q",{status:2}),30)],base)
+  assert.equal(backup.data.exp,1030)
+  assert(backup.data.records.some(x=>x.id==="p1"))
+  assert.equal(backup.digest,await mod.hash(backup.data))
+  const rewound=mod.rewind([event(t("q",{status:2}),30)],base)
+  assert.equal(rewound[0].award,0)
+  assert.equal(rewound[0].task.status,0)
+  assert.equal(restore(rewound,today,base).exp,1000)
+  // Annual completions come from the injected baseline only.
+  assert(mod.annualCompletions([],"2035",base).some(x=>x.id==="p1"))
+  assert.equal(mod.annualCompletions([],"2035").length,0)
 })
