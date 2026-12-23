@@ -8,7 +8,13 @@ export function jp(t:Task,k:"title"|"note"|"next",base:Baseline=fixtureBaseline)
  if(tr)return tr
  if(t.id==="r2-0"&&k==="note")return v
  const b=base.tasks.find(a=>a.id===t.id)
- if(b?.[k]===v)return b[k==="title"?"jTitle":k==="next"?"jNext":"jNote"]||v
+ if(b?.[k]===v){
+  const jKey=k==="title"?"jTitle":k==="next"?"jNext":"jNote"
+  // Independent translation table wins over the baseline task's own j-field;
+  // both require the visible text to still match the baseline original, so
+  // edited text is never dressed in a stale translation.
+  return base.jaTranslations?.[t.id]?.[jKey]||b[jKey]||v
+ }
  return v
 }
 export const dateJ=(d=new Date())=>d.toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"})

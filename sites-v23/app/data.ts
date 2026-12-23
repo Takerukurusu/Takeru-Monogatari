@@ -31,7 +31,12 @@ export const seed:Task[]=[...sampleTasks,...exampleQuests,...profileSections]
 // private deployment can serve its real baseline only through the owner-gated API
 // and inject it at runtime, instead of compiling it into the static client bundle.
 // The default is the public fixture, so existing callers keep identical behavior.
-export type Baseline={tasks:Task[],xp:number}
+// Optional independent Japanese translations keyed by task ID. A private
+// deployment may deliver this table only inside the owner-gated baseline so
+// legacy translations stay out of the task records themselves; the public
+// fixture omits it and behavior is unchanged.
+export type JaTranslation={jTitle?:string,jNext?:string,jNote?:string}
+export type Baseline={tasks:Task[],xp:number,jaTranslations?:Record<string,JaTranslation>}
 export const fixtureBaseline:Baseline={tasks:seed,xp:PUBLIC_FIXTURE_XP}
 export type EventRow={task:Task,stamp:string,award?:number,snap?:EventRow[]}
 export const tokyo=(stamp=Date.now())=>new Date(stamp+32400000).toISOString().slice(0,10)

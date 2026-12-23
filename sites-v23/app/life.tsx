@@ -62,7 +62,7 @@ export function Contact({all,l,ja,open,today,person,baseline}:{person:Task}&Prop
 }
 export function Growth({log,l,ja,baseline}:Props){
  const base=baseline??fixtureBaseline
- const rows=[{task:base.tasks.find(t=>t.id==="r1-1")!,stamp:base.date??PUBLIC_FIXTURE_DATE},...effective(log).filter(e=>e.task.id==="r1-1")]
+ const rows=[{task:base.tasks.find(t=>t.id==="r1-1")!,stamp:baseline?.date??PUBLIC_FIXTURE_DATE},...effective(log).filter(e=>e.task.id==="r1-1")]
  const grade=(t:Task)=>t.note.split("｜").map(s=>s.trim().split(" ").pop())
  return <details className="panel"><summary><TrendingUp/>{l("属性变化","ランク履歴")}</summary><small>{l("以已保存评级为准，缺少记录不推测。","保存した評価のみ表示。")}</small>
  {rows.map((e,i)=>{const a=grade(e.task),b=i?grade(rows[i-1].task):[];return <article className="line" key={i}><span><small>{e.stamp.slice(0,10)}　{i===0&&l("初始记录","初期記録")}</small>{a.map((k,j)=>k!==b[j]?(ja?statsJ:stats)[j]+" "+(b[j]?b[j]+" → ":"")+k:"").filter(Boolean).join(" · ")||"—"}</span></article>})}</details>
