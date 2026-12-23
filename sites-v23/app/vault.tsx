@@ -1,42 +1,54 @@
-import {pack,unpack,restorePhotos,type BackupSource} from "./portable"
-import {useState,useEffect,useRef} from "react"
+import {pack,unpack,restorePhotos,guardedVaultFetch,type BackupSource} from "./portable"
+import {useState,useEffect,useRef,useCallback} from "react"
 import {Download,Upload,Undo2,Lock,Clock,ShieldCheck} from "lucide-react"
-import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school,supportedBackupFormat} from "./data"
+import {type Baseline,EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school,supportedBackupFormat} from "./data"
 import {L,dateJ,jp,n} from "./language"
 const key="mou-offline-1",genKey=key+"-gen"
 type RestoreRequest={op:"import";source:BackupSource}|{op:"undo";source:null}|{op:"daily";source:string}|{op:"version";source:number}
 type Pending=RestoreRequest&{label:string;rev:number}
-export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventRow[])=>void,refresh:()=>void,ja:boolean}){
+export function Vault({l,log,done,refresh,ja,baseline,onDenied}:{l:L,log:EventRow[],done:(a:EventRow[])=>void,refresh:()=>void,ja:boolean,baseline:Baseline,onDenied:()=>void}){
  const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<Pending|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
  const file=useRef<HTMLInputElement>(null),gen=useRef(0),chain=useRef<Promise<void>>(Promise.resolve())
  useEffect(()=>{const on=(e:StorageEvent)=>{if(e.key===genKey){gen.current++;return}if(e.key!==key)return;if(!e.newValue){gen.current++;Z("")}else try{Z(JSON.parse(e.newValue)?.when||"")}catch{}};window.addEventListener("storage",on);return()=>window.removeEventListener("storage",on)},[])
+ const active=useRef(true),session=useRef(0)
+ const invalidate=useCallback(()=>{active.current=false;session.current++;gen.current++},[])
+ useEffect(()=>{active.current=true;return invalidate},[invalidate])
+ // Construct the guard only on request, never during React render. Capture
+ // this effect lifetime as well as liveness to reject late StrictMode replies.
+ const request=useCallback<typeof fetch>((url,init)=>{
+ const epoch=session.current
+ return guardedVaultFetch(fetch,()=>active.current&&session.current===epoch,()=>{invalidate();onDenied()})(url,init)
+ },[invalidate,onDenied])
  const rev=log.length,last=lastAward(log)
- useEffect(()=>{let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b=await r.json() as typeof days;if(live){B(b);H(1)}}).catch(()=>{if(live)H(-1)})
+ useEffect(()=>{let live=true;request("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b=await r.json() as typeof days;if(live){B(b);H(1)}}).catch(()=>{if(live)H(-1)})
  const timer=window.setTimeout(()=>{try{Z(JSON.parse(localStorage.getItem(key)||"null")?.when||"")}catch{}},0)
- return()=>{live=false;clearTimeout(timer)}},[rev])
+ return()=>{live=false;clearTimeout(timer)}},[rev,request])
  const ask=(request:RestoreRequest,label:string)=>{N("");P({...request,label,rev})}
  async function confirm(){
  if(!pending||working)return
  W(true)
  try{
- const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pending.op==="import"?{...pending,source:await restorePhotos(pending.source)}:pending)})
+ const r=await request("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pending.op==="import"?{...pending,source:await restorePhotos(pending.source,request)}:pending)})
  if(r.status===409){refresh();throw Error(l("存档有新变动，已停止。请重新核对。","更新があります。もう一度確認してください。"))}
  if(r.status>=500)throw Error(l("存储服务不可用，请重新读取后核对。","保存先に接続できません。再読込してください。"))
  if(!r.ok){if(await r.text()==="sp")throw Error(l("请先收回超出原等级的 SP 再撤销。","先に余分なSPを戻してください。"));throw Error(l("恢复失败，请检查备份格式或网络。","復元できません。形式や接続をご確認ください。"))}
- const x=await r.json() as EventRow[];done(x);N(l("已恢复，原版本仍可找回。","復元しました。以前の版も残ります。"))
+ const x=await r.json() as EventRow[];if(!active.current)return;done(x);N(l("已恢复，原版本仍可找回。","復元しました。以前の版も残ります。"))
  }catch(e){N((e as Error).message)}finally{P(null);W(false)}
  }
  async function download(full=false){
  W(true);N("");try{
- const data=full?null:await snapshot(log)
- const url=URL.createObjectURL(full?await pack(log):new Blob([JSON.stringify(data)],{type:"application/json"}))
+ const data=full?null:await snapshot(log,baseline)
+ const blob=full?await pack(log,baseline,request):new Blob([JSON.stringify(data)],{type:"application/json"})
+ if(!active.current)return
+ const url=URL.createObjectURL(blob)
  const el=document.createElement("a");el.href=url;el.download="Takeru_Monogatari_SLOT001_REV"+rev+(full?".tgbackup":".json");document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),45000)
  }catch{N(l("导出未完成，请检查网络和照片。","書き出しに失敗しました。"))}finally{W(false)}
  }
  async function inspect(f:File){
  try{W(true)
  const b=await unpack(f),s=b.data
- if(!s||!supportedBackupFormat(s.format)||await hash(s)!==b.digest||!Array.isArray(s.log)||s.log.some((e:EventRow)=>e.snap)||restore(s.log).exp!==s.exp)throw Error()
+ if(!s||!supportedBackupFormat(s.format)||await hash(s)!==b.digest||!Array.isArray(s.log)||s.log.some((e:EventRow)=>e.snap)||restore(s.log,tokyo(),baseline).exp!==s.exp)throw Error()
+ if(!active.current)return
  ask({op:"import",source:b},(b.files?l("含照片 ","写真付き ")+b.files.length:l("仅记录，照片依赖原站点","記録のみ"))+" REV "+s.revision+" · "+s.records.length+l(" 条"," 件")+" · "+n(s.exp)+" EXP")
  }catch{P(null);N(l("无法验证文件。请检查备份格式和完整性。","ファイルを確認できません。バックアップの形式と完全性を確認してください。"))}finally{W(false)}
  }
@@ -45,11 +57,11 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  W(true)
  try{
  const before=localStorage.getItem(key)
- const stale=()=>{if(g!==gen.current||localStorage.getItem(genKey)!==sg||(before&&!localStorage.getItem(key)))return true;try{return (Number(JSON.parse(localStorage.getItem(key)||"null")?.when?.split("REV ")[1])||0)>rev}catch{return false}}
+ const stale=()=>{if(!active.current||g!==gen.current||localStorage.getItem(genKey)!==sg||(before&&!localStorage.getItem(key)))return true;try{return (Number(JSON.parse(localStorage.getItem(key)||"null")?.when?.split("REV ")[1])||0)>rev}catch{return false}}
  if(!("serviceWorker" in navigator)||!navigator.serviceWorker.controller)throw Error()
  const [readerHtml,readerJs]=await Promise.all([caches.match("/reader.html"),caches.match("/reader.js")])
  if(!readerHtml||!readerJs){N(l("离线阅读资源未就绪（页面或脚本未缓存），本机副本未更新，原副本保留。请联网重新打开后再试。","オフライン閲覧の準備ができていません（ページまたはスクリプト未保存）。コピーは更新せず、元の版を保持しました。再度開いてお試しください。"));return}
- const {all,exp,lv}=restore(log),b=bike(all)
+ const {all,exp,lv}=restore(log,tokyo(),baseline),b=bike(all)
  const rows=all.filter(t=>!t.arch&&t.section===0&&t.kind!==7&&t.status!==2&&(t.id!=="q8"||school(tokyo(),all)===1)).map(t=>[t.code,ja?jp(t,"title"):t.title,t.due||t.date,ja?jp(t,"next"):t.next])
  const when=tokyo()+" · REV "+rev,plain={when,exp,lv,km:b.km,due:b.due,rows}
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),enc=new TextEncoder()
