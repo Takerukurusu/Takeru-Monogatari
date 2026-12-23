@@ -1,12 +1,12 @@
 export function SkyLight({phase,season,fx,motion}:{phase:number,season:number,fx:number,motion:boolean}){
  const evening=phase>=4
  const winter=season===3
- const clear=fx!==2&&fx!==4
+ const clear=fx!==2&&fx!==4&&fx!==6
  const fireflies=season===2&&evening&&fx===0
  return <div aria-hidden="true" className={"vSky vPhase"+phase+(motion?" vAlive":"")}>
    {clear&&<div className={evening?"vMoon":"vSun"}/>}
    {winter&&evening&&clear&&<span className="vAurora"/>}
-   {fx===2&&<span className="vMist"/>}
+   {(fx===2||fx===6)&&<span className="vMist"/>}
    {motion&&(fireflies||fx===4||evening&&clear)&&Array.from({length:fx===4?26:14},(_,i)=>
      <span className={fx===4?"vSnow":fireflies?"vFirefly":"vStar"} key={i}
        style={{left:(17*i+11)%99+"%",top:fx===4?"-4%":(fireflies?28:3)+(i*47%28)+"%",

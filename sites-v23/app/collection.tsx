@@ -1,6 +1,7 @@
 import SiteImage from "next/image"
 import {memoirChapter,vehicleHistory} from "./profile-presentation"
 import {memoryKind} from "./visual-core"
+import {parseWeather,WEATHER_REFRESH_MS,type WeatherReading} from "./weather-logic"
 import {useState,useEffect} from "react"
 import {Camera,Plus,ChevronRight,CloudSun} from "lucide-react"
 import {Task,effective,fixtureBaseline,bike,blank,tokyo,recurring} from "./data"
@@ -71,12 +72,32 @@ export function GarageExtras({all,today,open,l,ja,baseline}:Props){
 }
 export {Sprites} from "./Street"
 export function Weather({on,set,l}:{on:boolean,set:()=>void,l:L}){
- return <><button className="line" onClick={set}><CloudSun/>{l("成田天气联动","成田の天気")}<em>{on?"ON":"OFF"}</em></button><small>{l("固定城市，不申请定位。获取失败使用原场景。","位置情報なし。失敗時は元の演出。")} <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></small></>
+ return <><button className="line" onClick={set}><CloudSun/>{l("成田天气联动","成田の天気")}<em>{on?"ON":"OFF"}</em></button><small>{l("固定成田，不申请定位。离线、获取失败或过期时使用季节场景。","成田固定・位置情報なし。オフライン・失敗・期限切れ時は季節表示。")} <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></small></>
 }
-export function useSky(on:boolean){
- const [code,C]=useState<number|null>(null)
- useEffect(()=>{if(!on)return;let valid=true;const check=()=>fetch("/sky").then(r=>r.json() as Promise<{code:number|null}>).then(a=>{if(valid)C(a.code)}).catch(()=>{if(valid)C(null)});check();const t=setInterval(check,1800000);return()=>{valid=false;clearInterval(t)}},[on])
- return on?code:null
+export function useSky(on:boolean,now:number){
+ const [reading,C]=useState<WeatherReading|null>(null)
+ useEffect(()=>{
+  if(!on)return
+  let active=true,controller:AbortController|null=null
+  let timer:ReturnType<typeof setTimeout>|undefined
+  function refresh(){
+   clearTimeout(timer);controller?.abort()
+   if(document.hidden)return
+   if(!navigator.onLine){queueMicrotask(()=>{if(active)C(null)});return}
+   const request=new AbortController();controller=request
+   const timeout=setTimeout(()=>request.abort(),5500)
+   fetch("/sky",{signal:request.signal}).then(async r=>r.ok?parseWeather(await r.json(),Date.now()):null).then(value=>{
+    if(active&&controller===request)C(value)
+   }).catch(()=>{if(active&&controller===request)C(null)}).finally(()=>{
+    clearTimeout(timeout)
+    if(active&&controller===request&&!document.hidden)timer=setTimeout(refresh,WEATHER_REFRESH_MS)
+   })
+  }
+  function disconnected(){clearTimeout(timer);controller?.abort();controller=null;C(null)}
+  refresh();document.addEventListener("visibilitychange",refresh);window.addEventListener("online",refresh);window.addEventListener("offline",disconnected)
+  return()=>{active=false;clearTimeout(timer);controller?.abort();document.removeEventListener("visibilitychange",refresh);window.removeEventListener("online",refresh);window.removeEventListener("offline",disconnected)}
+ },[on])
+ return on&&reading?parseWeather(reading,now)?.code??null:null
 }
 export function Pathways({all,open,ja,l,log,baseline}:Props){
  const routes=[["职业","仕事","s21","s1","q6"],["安居","住まい","q28","q30","s17","s6"],["车辆","車両","q25","q40","s16","s9"],["宠物来日","ペット","q39","q22","s0","s5"]]

@@ -9,7 +9,7 @@ import {Batch} from "./batch"
 import {Health} from "./health"
 import {Mobile} from "./mobile"
 import {RouteCard} from "./route-card"
-import {paintWeather} from "./visual-core"
+import {sceneEffect} from "./weather-logic"
 import {Palette} from "./visual-theme"
 import {UnlockNotice} from "./visual-unlock"
 import {GrowthTrace} from "./visual-growth"
@@ -70,7 +70,7 @@ function fieldLabel(key:keyof Task,ja:boolean,study:boolean){
  const [cn,jp]=labels[key]
  return study&&cn!==jp?jp+" / "+cn:ja?jp:cn
 }
-const def={palette:0,wear:7,amb:0,motor:0,lang:0,theme:0,weather:0,motion:true,sound:false,volume:55,alerts:false,sky:false,sprites:true}
+const def={palette:0,wear:7,amb:0,motor:0,lang:0,theme:0,weather:0,motion:true,sound:false,volume:55,alerts:false,sky:true,sprites:true}
 const readings=["","クエスト","キャラクター","しょじひん","じっせき","きろく","ガレージ","せってい","りれき","おんがく","じんぶつ","たんさく","にってい","セーブ"]
 function Select({items,v,set,label}:{items:string[],v:number,set:(i:number)=>void,label:string}){return <span className="sel"><select aria-label={label} value={v} onChange={e=>set(+e.target.value)}>{items.map((a,i)=><option key={i} value={i}>{a}</option>)}</select><ChevronDown/></span>}
 let audio:AudioContext|undefined
@@ -151,8 +151,9 @@ const [hist,Hist]=useState(0),[limit,Limit]=useState(30),[historyPageNo,HistoryP
 const indices=useMemo(()=>view===8?historyIndices(log,hist):[],[log,hist,view])
 const modal=useRef<HTMLDialogElement>(null), lock=useRef(false)
 const ja=opts.lang>0,study=opts.lang===2,l=useCallback((c:string,j:string)=>ja?j:c,[ja])
-const code=useSky(opts.sky),skyFx=code===null?opts.weather:code>=51&&code<=67||code>=80&&code<=82||code>=95?2:5
+const code=useSky(opts.sky&&!entry.publicFixture,now)
 const today=now?dateJ(new Date(now)):baseline.profilePresentation?.initialDisplayDate??baseline.date,hour=now?(new Date(now).getUTCHours()+9)%24:18
+const skyFx=sceneEffect(+today.slice(5,7),opts.weather,code)
 const display=baseline.profilePresentation,vehicleName=display?.vehicleIdentity.name??"DEMO SCOOTER"
 const age=display?Number(today.slice(0,4))-display.ageBirthYear-Number(today.slice(5)<display.ageBirthMonthDay):null
 const title=(t:Task)=>display&&t.id===display.titleOverride.id?display.titleOverride.title:ja?jp(t,"title",baseline):t.title,txt=(t:Task,k:"note"|"next")=>ja?jp(t,k,baseline):t[k]
@@ -360,7 +361,7 @@ function home(){
  const kind=i===2?2:0
  open({...blank,section:7,cat:5,kind,title:garageTypes[kind],jTitle:garageJa[kind],km:car.km,date:today})
  }
- return <div className={"home handheld"+(wide?" admire":"")+(opts.motion&&dir<0?" slideBack":"")}><Scene theme={opts.theme} weather={paintWeather(+today.slice(5,7),skyFx,code)} month={+today.slice(5,7)} hour={hour} motion={opts.motion}/><Ambience motion={opts.motion} rain={skyFx===2} volume={opts.amb}/>
+ return <div className={"home handheld"+(wide?" admire":"")+(opts.motion&&dir<0?" slideBack":"")}><Scene theme={opts.theme} weather={skyFx} month={+today.slice(5,7)} hour={hour} motion={opts.motion}/><Ambience motion={opts.motion} rain={skyFx===2} volume={opts.amb}/>
 {wide?<div className="viewer"><button onClick={()=>Wide(false)}><ChevronLeft/>{l("返回","戻る")}</button></div>:<>
 <div className="top"><div className="brand titleBrand"><SiteImage unoptimized width={1200} height={400} loading="eager" style={{height:"auto"}} src="/takeru-title.webp" alt="猛物語"/><span>6.4</span></div><button onClick={()=>go(13)}><Save/>{receipt}</button><button aria-label={l("全屏看景","風景を見る")} onClick={()=>Wide(true)}><Eye/></button><button aria-label={l("全局搜索","全体検索")} onClick={()=>SearchOpen(true)}><Search/></button><button aria-label={menu[7]} onClick={()=>go(7)}><Settings/></button></div>
 <button className="fastEntry" aria-label={l("快速记录与近期安排","記録と予定")} onClick={()=>Quick(true)}><Plus/><CalendarDays/></button>
