@@ -23,7 +23,7 @@ export function Gate({children}:{children:React.ReactNode}){
 export function StartTour({ja}:{ja:boolean}){
  const [pin,P]=useState(""),[msg,H]=useState("")
  return <details className="panel"><summary><MonitorPlay/>{ja?"展示モード":"隐私展示模式"}</summary><p>{ja?"架空データ専用。終了には下の一時コードが必要です。":"只展示虚构数据，演示操作不会写入正式存档。请记住临时退出码，刷新页面仍需输入。仅保护本界面，勿交出已解锁的私人设备。"}</p>
- <input type="password" autoComplete="new-password" inputMode="numeric" maxLength={8} placeholder={ja?"一時コード 6〜8桁":"设置 6–8 位临时退出码"} value={pin} onChange={e=>P(e.target.value)}/>
+ <input type="password" aria-label={ja?"一時コード 6〜8桁":"设置 6–8 位临时退出码"} autoComplete="new-password" inputMode="numeric" maxLength={8} placeholder={ja?"一時コード 6〜8桁":"设置 6–8 位临时退出码"} value={pin} onChange={e=>P(e.target.value)}/>
  <button className="gold" disabled={!/^\d{6,8}$/.test(pin)} onClick={async()=>{try{const salt=crypto.randomUUID();localStorage.setItem(tag,salt+":"+await hash(salt+pin));window.dispatchEvent(new Event("mou-demo"))}catch{H(ja?"開始できません":"此浏览器无法开启展示")}}}>{ja?"開始":"进入展示"}</button>{msg}</details>
 }
 function Tour({pass,jp}:{pass:string,jp:boolean}){
@@ -39,6 +39,6 @@ function Tour({pass,jp}:{pass:string,jp:boolean}){
  {page===2&&<><h3><Medal/>{l("旅人 · 见习摄影师","旅人・見習い写真家")}</h3><p>{l("创作 A · 生活 B · 探索 S","創作 A・生活 B・探索 S")}</p></>}
  {page===3&&<><Workshop ja={jp} open={()=>V(0)}/><h3><Bike/> DEMO</h3><p>8,200 km　·　{l("下次换油","次回交換")} 9,000 km</p><div className="track"><i style={{width:"47%"}}/></div></>}
  {page===4&&<p>{l("春日初行 · 第一次带上相机骑车去海边。","春の旅・カメラを持って海辺へ。")}</p>}
- {page===5&&<><input type="password" inputMode="numeric" autoComplete="off" placeholder={l("输入临时退出码","一時コード")} value={pin} onChange={e=>P(e.target.value)}/><button onClick={async()=>{const [salt,v]=pass.split(":");if(await hash(salt+pin)!==v)return H(true);localStorage.removeItem(tag);window.dispatchEvent(new Event("mou-demo"))}}>{l("结束展示","終了")}</button>{error&&l("退出码有误","コードが違います")}</>}
+ {page===5&&<><input type="password" aria-label={l("输入临时退出码","一時コード")} inputMode="numeric" autoComplete="off" placeholder={l("输入临时退出码","一時コード")} value={pin} onChange={e=>P(e.target.value)}/><button onClick={async()=>{const [salt,v]=pass.split(":");if(await hash(salt+pin)!==v)return H(true);localStorage.removeItem(tag);window.dispatchEvent(new Event("mou-demo"))}}>{l("结束展示","終了")}</button>{error&&l("退出码有误","コードが違います")}</>}
  </section>{!page&&<><button className="quest" onClick={()=>V(1)}>{menus[0]}</button><div className="pad">{[Medal,Bike,BookMarked].map((I,i)=><button key={i} onClick={()=>V(i+2)}><Emblem i={[2,6,14][i]}/>{menus[i+1]}</button>)}</div></>}</div></div>
 }

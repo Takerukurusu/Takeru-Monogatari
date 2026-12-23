@@ -58,7 +58,9 @@ export function annualOutlook(
       : today.slice(5)
   for (const c of Array.isArray(input.completions) ? input.completions : []) {
     const n = dayNum(c?.day)
-    if (n === null) continue
+    // A completion dated after today is a plan or bad data, not a result:
+    // it must not inflate the total or the year-end projection.
+    if (n === null || n > t) continue
     const y = +c.day.slice(0, 4)
     if (y === year) {
       total++

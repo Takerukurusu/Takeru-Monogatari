@@ -41,6 +41,10 @@ def classify(key, data):
         require(all(re.fullmatch(r'\s*(?:#.*|[A-Za-z_]\w*\s*=\s*(?:""|\x27\x27)?)?\s*', line)
                     for line in body.splitlines()), 'nonempty template')
         return 'REVIEW'
+    if key.split('/')[-1]=='.npmrc':
+        require(not re.search(r'(?i)auth|token|password|secret', body),
+                'credential config')
+        return 'REVIEW'
     if re.search(r'(?:example|sample|template|config)', key):
         return 'REVIEW'
     return 'SOURCE' if suffix in ('.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.css', '.html', '.py', '.md') else 'REVIEW'
@@ -79,15 +83,32 @@ def intake(path):
     return counts
 
 
+# Exact tracked paths whose names trip the archive-oriented blocked
+# patterns (backup/session/.npmrc/.sql) but are reviewed docs, code,
+# config and schema-only migrations. This allowlist applies only to the
+# repo() name check: contents still get the secret scan below plus the
+# classify() guards, and archive intake() keeps blocking these names.
+REPO_NAME_ALLOWLIST={
+    'docs/development/PANEL_BACKUP.md',
+    'sites-v23/.npmrc',
+    'sites-v23/drizzle/0000_sparkling_amphibian.sql',
+    'sites-v23/drizzle/0001_thick_sumo.sql',
+    'sites-v23/scripts/connector-preview/connector-preview-session.mjs',
+}
+
+
 def repo():
     root=Path.cwd()
     names=set(subprocess.check_output(['git','ls-files','-z']).decode().split('\0'))-{''}
     for name in names:
-        namecheck(name)
+        if name not in REPO_NAME_ALLOWLIST:
+            namecheck(name)
         p=Path(name)
         require(not p.is_symlink() and p.resolve().is_relative_to(root) and p.is_file(),'unexpected file')
         data=p.read_bytes()
         require(not secret.search(data),'possible credential')
+        if name in REPO_NAME_ALLOWLIST:
+            classify(name,data)
         if p.suffix=='.md':
             for link in re.findall(r'(?:\]\(|(?:href|src)=")([^")]+)',data.decode()):
                 if link.startswith(('https://','http://','#')):continue

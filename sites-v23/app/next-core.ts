@@ -68,7 +68,7 @@ export function months(done:Task[], events:EventRow[], entries:Task[], year:numb
   for (const e of events) {
     if (!Number.isFinite(Date.parse(e.stamp))) continue
     const m=row(tokyo(Date.parse(e.stamp)))
-    if (m && Number.isFinite(e.award)) m.exp+=e.award ?? 0
+    if (m && Number.isFinite(e.award) && (e.award ?? 0)>0) m.exp+=e.award ?? 0
   }
   for (const t of entries) {
     const m=row(t.date)
