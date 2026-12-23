@@ -1,0 +1,72 @@
+# Takeru Monogatari / 猛物語 CI. Fictional fixtures only (#95).
+# Standard public-repository runners; no production bindings, secrets, merge or publish.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TM_CI_FIXTURE: "1"
+  CI: "true"
+  TZ: Asia/Tokyo
+  DO_NOT_TRACK: "1"
+
+jobs:
+  repo-checks:
+    name: Repository checks (tools + labs, fictional data)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: python3 -B tools/check.py
+      - run: python3 -B tools/test_check.py
+
+  app:
+    name: App lint / typecheck / test / build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: sites-v23/package-lock.json
+      - name: Prepare isolated fixture bindings
+        working-directory: sites-v23
+        run: |
+          test -f package-lock.json
+          mkdir -p .openai
+          printf '%s\n' '{"capabilities":[],"d1":"DB","r2":"BUCKET"}' > .openai/hosting.json
+      - name: Install locked dependencies
+        working-directory: sites-v23
+        run: npm run install:ci
+      - name: Lint
+        working-directory: sites-v23
+        run: npm run lint
+      - name: Typecheck
+        working-directory: sites-v23
+        run: npm run typecheck
+      - name: Unified test gate
+        working-directory: sites-v23
+        run: npm test
+      - name: Build isolated app
+        working-directory: sites-v23
+        run: npm run build
