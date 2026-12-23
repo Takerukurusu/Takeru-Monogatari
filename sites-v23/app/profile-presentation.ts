@@ -1,7 +1,9 @@
+import {parseCompanionProfiles,type CompanionProfile} from "./companion-profiles"
 // Immutable historical display inputs, delivered only inside the authorized
 // baseline. Public fixture has none. Never put actual values in this file.
 type Pair=[string,string]
 export type ProfilePresentation={
+ companionProfiles?:CompanionProfile[],
  initialDisplayDate:string,travelPrefix:Pair,badgeLabels:[string,string,string,string][],garageService:[string,string,string,string,number][],garageMods:[string,string,string,string][],garageFuel:[string,string,string,string,string][],
  memoirMarks:[string,string,string][],memoirChapters:[string,string,string],adapterMarks:Pair[],
  vehicleFuelPoints:[number,number][],vehicleFuelStart:number,vehicleFuelCutoff:number,vehicleMonthlyHistory:[string,number][],vehicleAnnualBaseYear:string,vehicleCostStart:number,
@@ -45,9 +47,12 @@ export function parseProfilePresentation(value:unknown):ProfilePresentation|null
  const summary=v.garageSummary
  if(summary!==undefined&&(!obj(summary)||!str(summary.modsNote)||!pair(summary.costNote)||!str(summary.fuelTitle)||!str(summary.fuelBody)||!pair(summary.fuelChartNote)||!pair(summary.distanceNote)||!pair(summary.fuelDistanceNote)))return null
  const garageSummary=summary as ProfilePresentation["garageSummary"]
+ const companionProfiles=v.companionProfiles===undefined?undefined:parseCompanionProfiles(v.companionProfiles)
+ // Malformed optional presentation data cannot block access to the existing baseline.
  // Project only explicitly supported properties, including nested objects.
  const {initialDisplayDate,travelPrefix,badgeLabels,garageService,garageMods,garageFuel,memoirMarks,memoirChapters,adapterMarks,vehicleFuelPoints,vehicleFuelStart,vehicleFuelCutoff,vehicleMonthlyHistory,vehicleAnnualBaseYear,vehicleCostStart,chronicleCards,chronicleUnlockIds,chronicleBikeDate,chartInitialDate,ageBirthYear,ageBirthMonthDay,garageOilNote,maintenanceHistory,garageFooter}=checks
  return {initialDisplayDate,travelPrefix,badgeLabels,garageService,garageMods,garageFuel,memoirMarks,memoirChapters,adapterMarks,vehicleFuelPoints,vehicleFuelStart,vehicleFuelCutoff,vehicleMonthlyHistory,vehicleAnnualBaseYear,vehicleCostStart,chronicleCards,chronicleUnlockIds,chronicleBikeDate,chartInitialDate,ageBirthYear,ageBirthMonthDay,garageOilNote,maintenanceHistory,garageFooter,
+ ...(companionProfiles?{companionProfiles}:{}),
  ...(garageSummary?{garageSummary:{modsNote:garageSummary.modsNote,costNote:garageSummary.costNote,fuelTitle:garageSummary.fuelTitle,fuelBody:garageSummary.fuelBody,fuelChartNote:garageSummary.fuelChartNote,distanceNote:garageSummary.distanceNote,fuelDistanceNote:garageSummary.fuelDistanceNote}}:{}),
  fuelCost:{priorCost,cutoff,endFloor,start},yearHistory:{year:y,distance,cost},titleOverride:{id:titleId,title:titleText},jpSpecial:{id,key,original,translation},vehicleIdentity:{label,name,model,description,descriptionTail:descriptionTail as Pair},garageMemo:{title:title as Pair,body:body as Pair,checks:reminders as [string,string,string][]}}
 }

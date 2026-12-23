@@ -1,6 +1,7 @@
 import {expenseWithoutPurchase} from "./profile-presentation"
 import SiteImage from "next/image"
 import {Workshop} from "./Street"
+import type {CompanionId} from "./companion-logic"
 import {useState} from "react"
 import {GarageVehicleUpload} from "./garage-vehicle-photo"
 import {Gauge,Droplet,Plus,ChevronRight,Camera,TriangleAlert} from "lucide-react"
@@ -16,7 +17,7 @@ function fuelRates(logs:Task[]){
  }
  return rates
 }
-export function Garage({arrival,suit,motor,all,l,ja,edit,add,service:cycle,extras,baseline}:{arrival?:"left"|"right",suit:number,motor:number,extras:React.ReactNode,service:React.ReactNode,all:Task[],l:L,ja:boolean,edit:(t:Task)=>void,add:(kind:number)=>void,baseline?:Baseline}){
+export function Garage({arrival,suit,motor,all,l,ja,edit,add,service:cycle,extras,baseline,companion}:{companion?:CompanionId|null;arrival?:"left"|"right",suit:number,motor:number,extras:React.ReactNode,service:React.ReactNode,all:Task[],l:L,ja:boolean,edit:(t:Task)=>void,add:(kind:number)=>void,baseline?:Baseline}){
 const presentation=baseline?.profilePresentation,vehicle=presentation?.vehicleIdentity,summary=presentation?.garageSummary
 const service=presentation?.garageService??[],mods=presentation?.garageMods??[],fuel=presentation?.garageFuel??[]
 const [side,Side]=useState(arrival)
@@ -28,7 +29,7 @@ const rates=fuelRates(logs)
 function log(t:Task){const rate=rates.get(t)
 return <button className="line" key={t.id} onClick={()=>edit(t)}><span className="grow"><small>{t.date}　{t.km?n(t.km)+" km":""}　{t.cost?"¥"+n(t.cost):""}</small>{ja?jp(t,"title",baseline):t.title}{t.kind===2&&<small>{t.litres} L　{rate!==undefined?"≈ "+rate.toFixed(2)+" km/L":l("未计油耗","燃費未計算")}</small>}</span><ChevronRight/></button>}
 return <div className="garage">
-<div className="chips"><button className={!real?"chosen":""} onClick={()=>Real(false)}>{l("像素车库","ガレージ")}</button><button className={real?"chosen":""} onClick={()=>{Side(undefined);Real(true)}}><Camera/>{l("实车","実車")}</button></div>{!real?<Workshop arrival={side} parts={i=>{T(0);requestAnimationFrame(()=>{const group=document.getElementById("service-parts");if(i===undefined)group?.scrollIntoView({block:"center"});else group?.querySelectorAll("button")[i]?.click()})}} suit={suit} motor={motor} ja={ja} open={()=>{T(0);document.querySelector(".garage .metrics")?.scrollIntoView({block:"center"})}}/>:<div className="photo">{vehicle?<SiteImage unoptimized width={1080} height={1440} loading="eager" onError={e=>{e.currentTarget.style.display="none"}} key={photoRevision} src={"/media?asset=vehicle&v="+photoRevision} alt={vehicle.name} className={photo?"expand":""}/>:<span className="lockedArt" role="img" aria-label={l("真实图片未公开","実車写真は非公開")}>◇</span>}<div><small>{vehicle?.label??"DEMO　/　VEHICLE"}</small><h1>{vehicle?.name??"DEMO SCOOTER"}</h1><small>{vehicle?.model??"Example model"}</small><small>{vehicle?vehicle.description+l(...vehicle.descriptionTail):l("虚构示例","架空の例")}</small></div><button aria-label={l("查看原图","写真を表示")} onClick={()=>F(!photo)}><Camera/></button></div>}
+<div className="chips"><button className={!real?"chosen":""} onClick={()=>Real(false)}>{l("像素车库","ガレージ")}</button><button className={real?"chosen":""} onClick={()=>{Side(undefined);Real(true)}}><Camera/>{l("实车","実車")}</button></div>{!real?<Workshop companion={companion} arrival={side} parts={i=>{T(0);requestAnimationFrame(()=>{const group=document.getElementById("service-parts");if(i===undefined)group?.scrollIntoView({block:"center"});else group?.querySelectorAll("button")[i]?.click()})}} suit={suit} motor={motor} ja={ja} open={()=>{T(0);document.querySelector(".garage .metrics")?.scrollIntoView({block:"center"})}}/>:<div className="photo">{vehicle?<SiteImage unoptimized width={1080} height={1440} loading="eager" onError={e=>{e.currentTarget.style.display="none"}} key={photoRevision} src={"/media?asset=vehicle&v="+photoRevision} alt={vehicle.name} className={photo?"expand":""}/>:<span className="lockedArt" role="img" aria-label={l("真实图片未公开","実車写真は非公開")}>◇</span>}<div><small>{vehicle?.label??"DEMO　/　VEHICLE"}</small><h1>{vehicle?.name??"DEMO SCOOTER"}</h1><small>{vehicle?.model??"Example model"}</small><small>{vehicle?vehicle.description+l(...vehicle.descriptionTail):l("虚构示例","架空の例")}</small></div><button aria-label={l("查看原图","写真を表示")} onClick={()=>F(!photo)}><Camera/></button></div>}
 {real&&vehicle&&<GarageVehicleUpload l={l} onVerified={()=>PhotoRevision(v=>v+1)}/>}
 <div className="metrics"><button onClick={()=>add(0)}><small><Gauge/>{l("表显","走行距離")} · {date.slice(5)}</small><b>{n(km)}</b> km</button><button onClick={()=>T(3)}><small>{l("累计支出 · 约","累計支出・約")}</small><b>¥{n(cost)}</b></button></div>
 <div className="rail">{l("车况,保养,改装,费用,油耗,车档","状態,整備,改造,費用,燃費,記録").split(",").map((a,i)=><button key={i} className={i===tab?"on":""} onClick={()=>T(i)}>{a}</button>)}</div>

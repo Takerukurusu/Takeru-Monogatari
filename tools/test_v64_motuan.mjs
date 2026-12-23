@@ -86,15 +86,17 @@ test("labels exist in both languages", () => {
 
 test("page wires real app state into the companion and the reward box", () => {
   const page = read("sites-v23/app/page.tsx")
-  assert.match(page, /import \{MotuanStatus\} from "\.\/motuan"/)
+  assert.match(page, /import \{CompanionAvatar\} from "\.\/companion-avatar"/)
+  const avatar=read("sites-v23/app/companion-avatar.tsx")
+  assert.match(avatar,/id==="motuan"\)return <DigitalMotuan[^>]+><MotuanStatus state=\{state\}/)
   assert.match(page, /import \{resolveMotuanState\} from "\.\/motuan-logic"/)
   // Companion shows only for non-idle busy/review and never over readNotice:
   // idle has no second resident cat, offline/warn waiting lives in the notice.
   assert.match(page, /\(busy\|\|uncertain\)&&!offline&&!warn&&<div className="motuanCompanion"/)
   assert.match(page, /resolveMotuanState\(\{busy,reviewing:uncertain\}\)/)
-  assert.match(page, /className="readNotice"><MotuanStatus state="waiting"/)
+  assert.match(page, /className="readNotice"><CompanionAvatar id=\{companion.selected\} state="waiting"/)
   // Reward / LEVEL UP box shows the celebrate row.
-  assert.match(page, /<MotuanStatus state="celebrate"/)
+  assert.match(page, /<CompanionAvatar id=\{companion.selected\} state="celebrate"/)
   // The companion must not intercept taps meant for the game.
   const css = read("sites-v23/app/globals.css")
   assert.match(css, /\.motuanCompanion\{[^}]*pointer-events:none/)
