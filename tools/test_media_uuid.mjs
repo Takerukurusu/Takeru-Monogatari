@@ -14,11 +14,13 @@ globalThis.__photoCalls=0
 globalThis.__who="synthetic-owner"
 globalThis.__source=null
 globalThis.__photo=null
+globalThis.__vehicleObjects=new Map()
+globalThis.__failVehiclePut=false
 const stub = (code) => ({ url: "data:text/javascript," + encodeURIComponent(code), shortCircuit: true })
 registerHooks({
   resolve(spec, ctx, next) {
     if (spec === "cloudflare:workers")
-      return stub(`export const env={BUCKET:{put:async(k,b)=>{globalThis.__puts.push([k,b.length])},get:async()=>{globalThis.__gets++;return null}}}`)
+      return stub(`export const env={BUCKET:{put:async(k,b)=>{if(k.endsWith("/vehicle/current.jpg")&&globalThis.__failVehiclePut)throw Error("fake");globalThis.__puts.push([k,b.length]);if(k.endsWith("/vehicle/current.jpg"))globalThis.__vehicleObjects.set(k,new Uint8Array(b));return {key:k}},get:async(k)=>{globalThis.__gets++;const b=globalThis.__vehicleObjects.get(k);return b?{size:b.length,arrayBuffer:async()=>Uint8Array.from(b).buffer}:null}}}`)
     if (spec.endsWith("/chatgpt-auth"))
       return stub(`export const getChatGPTUser=async()=>globalThis.__who?{userId:globalThis.__who}:null`)
     if(spec==="../baseline/source")return stub(`export const configuredBaseline=()=>globalThis.__source`)
@@ -185,13 +187,61 @@ test("configured private media denies non-owner before any photo or bucket acces
   }
   assert.equal(globalThis.__puts.length,puts);assert.equal(globalThis.__gets,gets);assert.equal(globalThis.__photoCalls,calls)
   globalThis.__who="synthetic-owner"
-  const photo=await media.GET(request("asset=vehicle"));assert.equal(photo.status,200);assert.equal(photo.headers.get("content-type"),"image/jpeg");assert.match(photo.headers.get("cache-control"),/no-store/);assert.deepEqual(new Uint8Array(await photo.arrayBuffer()),jpeg);assert.equal(globalThis.__photoCalls,calls+1);assert.equal(globalThis.__gets,gets)
+  const photo=await media.GET(request("asset=vehicle"));assert.equal(photo.status,200);assert.equal(photo.headers.get("content-type"),"image/jpeg");assert.match(photo.headers.get("cache-control"),/no-store/);assert.deepEqual(new Uint8Array(await photo.arrayBuffer()),jpeg);assert.equal(globalThis.__photoCalls,calls+1);assert.equal(globalThis.__gets,gets+1)
   const fixedPost=new Request("http://synthetic.local/media?asset=vehicle",{method:"POST",headers:{"content-type":"image/jpeg","x-mou":"photo"},body:jpeg});assert.equal((await media.POST(fixedPost)).status,403);assert.equal(globalThis.__puts.length,puts)
   assert.equal((await media.GET(request("asset=other"))).status,404);assert.equal((await media.GET(request("asset=vehicle&id="+SAFE))).status,404);assert.equal(globalThis.__photoCalls,calls+1)
   globalThis.__photo=new Uint8Array([0,1]);assert.equal((await media.GET(request("asset=vehicle"))).status,503)
   globalThis.__photo=null;assert.equal((await media.GET(request("asset=vehicle"))).status,404)
   globalThis.__source=null;const oldCalls=globalThis.__photoCalls;assert.equal((await media.GET(request("asset=vehicle"))).status,403);assert.equal(globalThis.__photoCalls,oldCalls)
  }finally{globalThis.__who="synthetic-owner";globalThis.__source=null;globalThis.__photo=null}
+})
+
+test("owner vehicle replacement is isolated, bounded and returns verified current bytes",async()=>{
+ const url="http://synthetic.local/media?asset=vehicle"
+ const req=(who,bytes,headers={})=>{globalThis.__who=who;return new Request(url,{method:"POST",headers:{"content-type":"image/jpeg","x-mou":"vehicle-photo",...headers},body:bytes})}
+ const first=new Uint8Array([255,216,255,1,2,255,217]),second=new Uint8Array([255,216,255,3,4,255,217])
+ globalThis.__source={ownerId:"synthetic-owner"};globalThis.__photo=jpeg;globalThis.__vehicleObjects.clear();globalThis.__puts=[]
+ try{
+  const gets=globalThis.__gets
+  for(const who of [null,"synthetic-other"]){
+   assert.equal((await media.POST(req(who,first))).status,403)
+   assert.equal((await media.GET(new Request(url))).status,403)
+  }
+  assert.deepEqual(globalThis.__puts,[]);assert.equal(globalThis.__gets,gets)
+  const owner="synthetic-owner"
+  assert.equal((await media.POST(req(owner,new Uint8Array([255,216,255,1,2,3])))).status,400)
+  assert.equal((await media.POST(req(owner,first,{"content-length":"3000001"}))).status,400)
+  const huge=new Uint8Array(3000001);huge.set([255,216,255]);huge.set([255,217],huge.length-2)
+  assert.equal((await media.POST(req(owner,huge))).status,400)
+  assert.deepEqual(globalThis.__puts,[])
+  assert.equal((await media.POST(req(owner,first))).status,200)
+  assert.deepEqual(globalThis.__puts,[[owner+"/vehicle/current.jpg",first.length]])
+  const actual=await media.GET(new Request(url))
+  assert.equal(actual.status,200);assert.equal(actual.headers.get("content-type"),"image/jpeg");assert.match(actual.headers.get("cache-control"),/no-store/)
+  assert.deepEqual(new Uint8Array(await actual.arrayBuffer()),first)
+  globalThis.__failVehiclePut=true
+  assert.equal((await media.POST(req(owner,second))).status,503)
+  assert.deepEqual(new Uint8Array(await (await media.GET(new Request(url))).arrayBuffer()),first)
+  globalThis.__failVehiclePut=false
+  assert.equal((await media.POST(req(owner,second))).status,200)
+  assert.deepEqual(new Uint8Array(await (await media.GET(new Request(url))).arrayBuffer()),second)
+  assert.equal(globalThis.__vehicleObjects.size,1)
+  assert.equal((await media.POST(new Request(url+"&id="+SAFE,{method:"POST",headers:{"content-type":"image/jpeg","x-mou":"vehicle-photo"},body:first}))).status,403)
+  globalThis.__source=null
+  assert.equal((await media.POST(req(owner,first))).status,403)
+ }finally{globalThis.__source=null;globalThis.__photo=null;globalThis.__who="synthetic-owner";globalThis.__vehicleObjects.clear();globalThis.__failVehiclePut=false}
+})
+
+test("garage only exposes explicit private photo replacement and verifies from server",()=>{
+ const garage=readFileSync(new URL("../sites-v23/app/garage.tsx",import.meta.url),"utf8")
+ const upload=readFileSync(new URL("../sites-v23/app/garage-vehicle-photo.tsx",import.meta.url),"utf8")
+ assert.match(garage,/real&&vehicle&&<GarageVehicleUpload/)
+ assert.match(garage,/key=\{photoRevision\} src=\{"\/media\?asset=vehicle&v="\+photoRevision\}/)
+ assert.match(upload,/onChange=\{e=>\{setFile/)
+ assert.match(upload,/onClick=\{\(\)=>void replace\(\)\}/)
+ assert.match(upload,/"x-mou":"vehicle-photo"/)
+ assert.match(upload,/await identical\(photo,await r.blob\(\)\)/)
+ assert.match(upload,/abort\(\)/)
 })
 
 test("vehicle CSS no longer requests a private static file and service worker skips query routes",()=>{
