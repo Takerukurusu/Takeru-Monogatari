@@ -1,5 +1,6 @@
 import {blank,type Task,type Baseline} from "./data"
 import {parseProfileDefaults} from "./profile-defaults"
+import {parseProfilePresentation} from "./profile-presentation"
 
 // The same versioned contract gates all server storage and browser mounting.
 // It contains structural IDs, never private values or provider credentials.
@@ -20,7 +21,7 @@ function jaTranslationsShape(value:unknown,ids:Set<string>):boolean{
 }
 export function parseBaseline(value:unknown):BaselinePayload|null{
  if(!value||typeof value!=="object")return null
- const {version,date,xp,tasks,jaTranslations,profileDefaults}=value as BaselinePayload
+ const {version,date,xp,tasks,jaTranslations,profileDefaults,profilePresentation}=value as BaselinePayload
  if(version!==1||typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isSafeInteger(xp)||xp<0||!Array.isArray(tasks)||!tasks.length||!tasks.every(taskShape)||new Set(tasks.map(t=>t.id)).size!==tasks.length)return null
  if(!jaTranslationsShape(jaTranslations,new Set(tasks.map(t=>t.id))))return null
  const sections=new Map(tasks.map(t=>[t.id,t.section]))
@@ -29,5 +30,8 @@ export function parseBaseline(value:unknown):BaselinePayload|null{
  if(!Number.isFinite(day.getTime())||day.toISOString().slice(0,10)!==date)return null
  const profile=profileDefaults===undefined?undefined:parseProfileDefaults(profileDefaults)
  if(profileDefaults!==undefined&&!profile)return null
- return {version:1,date,xp,tasks,...(jaTranslations===undefined?{}:{jaTranslations}),...(profile?{profileDefaults:profile}:{})}
+ const presentation=profilePresentation===undefined?undefined:parseProfilePresentation(profilePresentation)
+ if(profilePresentation!==undefined&&!presentation)return null
+ if(presentation&&(!tasks.some(t=>t.id===presentation.titleOverride.id)||!tasks.some(t=>t.id===presentation.jpSpecial.id)))return null
+ return {version:1,date,xp,tasks,...(jaTranslations===undefined?{}:{jaTranslations}),...(profile?{profileDefaults:profile}:{}),...(presentation?{profilePresentation:presentation}:{})}
 }

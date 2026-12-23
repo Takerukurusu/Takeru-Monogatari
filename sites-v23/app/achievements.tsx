@@ -1,7 +1,8 @@
 "use client"
+import SiteImage from "next/image"
 import { useMemo, useState, type ReactNode } from "react"
 import { Check, ChevronRight, Lock, Medal, Trophy } from "lucide-react"
-import type { EventRow, Task } from "./data"
+import type { EventRow, Task, Baseline } from "./data"
 import {
   RANKS,
   achievementStats,
@@ -41,8 +42,9 @@ export function AchievementHall({
   txt,
   fmtDate,
   open,
-  settledRow,
+  settledRow,baseline,
 }: {
+  baseline?:Baseline
   records: Task[]
   all: Task[]
   paid: ReadonlySet<string>
@@ -58,7 +60,7 @@ export function AchievementHall({
   settledRow: (t: Task) => ReactNode
 }) {
   const [filter, setFilter] = useState(-1)
-  const badges = useMemo(() => badgeStates(all, paid), [all, paid])
+  const badges = useMemo(() => badgeStates(all, paid,baseline), [all, paid,baseline])
   const stats = useMemo(
     () => achievementStats(records, badges, entries, settled),
     [records, badges, entries, settled],
@@ -243,7 +245,7 @@ export function AchievementHall({
             onClick={() => b.quest && open(b.quest)}
           >
             {b.id === "s5" ? (
-              <span className="lockedArt" role="img" aria-label={ja?"架空の記念カード":"示例纪念卡"}>◇</span>
+              baseline?.profilePresentation?<SiteImage unoptimized width={48} height={48} loading="lazy" src="/rourou.webp" alt={l(b.name,b.jName)}/>:<span className="lockedArt" role="img" aria-label={ja?"架空の記念カード":"示例纪念卡"}>◇</span>
             ) : b.unlocked ? (
               <Trophy />
             ) : (

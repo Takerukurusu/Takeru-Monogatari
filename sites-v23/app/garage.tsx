@@ -1,11 +1,9 @@
+import SiteImage from "next/image"
 import {Workshop} from "./Street"
 import {useState} from "react"
 import {Gauge,Droplet,Plus,ChevronRight,Camera,TriangleAlert} from "lucide-react"
 import {bike,Task,garageTypes,garageJa,expenseJa,expenseNames,type Baseline} from "./data"
 import {L,n,jp} from "./language"
-const service: [string,number,string,string,number][]=[]
-const mods: [string,string,string,string][]=[]
-const fuel: [string,string,string,string,string][]=[]
 function fuelRates(logs:Task[]){
  const rates=new Map<Task,number>()
  for(let i=0;i+1<logs.length;i++){
@@ -17,6 +15,8 @@ function fuelRates(logs:Task[]){
  return rates
 }
 export function Garage({arrival,suit,motor,all,l,ja,edit,add,service:cycle,extras,baseline}:{arrival?:"left"|"right",suit:number,motor:number,extras:React.ReactNode,service:React.ReactNode,all:Task[],l:L,ja:boolean,edit:(t:Task)=>void,add:(kind:number)=>void,baseline?:Baseline}){
+const presentation=baseline?.profilePresentation,vehicle=presentation?.vehicleIdentity
+const service=presentation?.garageService??[],mods=presentation?.garageMods??[],fuel=presentation?.garageFuel??[]
 const [side,Side]=useState(arrival)
 const [real,Real]=useState(false),[tab,T]=useState(0),[photo,F]=useState(false)
 const {km,date,remain,due,oil,totals,cost,entries}=bike(all,baseline)
@@ -26,15 +26,15 @@ const rates=fuelRates(logs)
 function log(t:Task){const rate=rates.get(t)
 return <button className="line" key={t.id} onClick={()=>edit(t)}><span className="grow"><small>{t.date}　{t.km?n(t.km)+" km":""}　{t.cost?"¥"+n(t.cost):""}</small>{ja?jp(t,"title",baseline):t.title}{t.kind===2&&<small>{t.litres} L　{rate!==undefined?"≈ "+rate.toFixed(2)+" km/L":l("未计油耗","燃費未計算")}</small>}</span><ChevronRight/></button>}
 return <div className="garage">
-<div className="chips"><button className={!real?"chosen":""} onClick={()=>Real(false)}>{l("像素车库","ガレージ")}</button><button className={real?"chosen":""} onClick={()=>{Side(undefined);Real(true)}}><Camera/>{l("实车","実車")}</button></div>{!real?<Workshop arrival={side} parts={i=>{T(0);requestAnimationFrame(()=>{const group=document.getElementById("service-parts");if(i===undefined)group?.scrollIntoView({block:"center"});else group?.querySelectorAll("button")[i]?.click()})}} suit={suit} motor={motor} ja={ja} open={()=>{T(0);document.querySelector(".garage .metrics")?.scrollIntoView({block:"center"})}}/>:<div className="photo"><span className="lockedArt" role="img" aria-label={l("真实图片未公开","実車写真は非公開")}>◇</span><div><small>DEMO　/　VEHICLE</small><h1>DEMO SCOOTER</h1><small>Example model</small><small>{l("虚构示例","架空の例")}</small></div><button aria-label={l("查看原图","写真を表示")} onClick={()=>F(!photo)}><Camera/></button></div>}
+<div className="chips"><button className={!real?"chosen":""} onClick={()=>Real(false)}>{l("像素车库","ガレージ")}</button><button className={real?"chosen":""} onClick={()=>{Side(undefined);Real(true)}}><Camera/>{l("实车","実車")}</button></div>{!real?<Workshop arrival={side} parts={i=>{T(0);requestAnimationFrame(()=>{const group=document.getElementById("service-parts");if(i===undefined)group?.scrollIntoView({block:"center"});else group?.querySelectorAll("button")[i]?.click()})}} suit={suit} motor={motor} ja={ja} open={()=>{T(0);document.querySelector(".garage .metrics")?.scrollIntoView({block:"center"})}}/>:<div className="photo">{vehicle?<SiteImage unoptimized width={1080} height={1440} loading="eager" onError={e=>{e.currentTarget.style.display="none"}} src="/media?asset=vehicle" alt={vehicle.name} className={photo?"expand":""}/>:<span className="lockedArt" role="img" aria-label={l("真实图片未公开","実車写真は非公開")}>◇</span>}<div><small>{vehicle?.label??"DEMO　/　VEHICLE"}</small><h1>{vehicle?.name??"DEMO SCOOTER"}</h1><small>{vehicle?.model??"Example model"}</small><small>{vehicle?vehicle.description+l(...vehicle.descriptionTail):l("虚构示例","架空の例")}</small></div><button aria-label={l("查看原图","写真を表示")} onClick={()=>F(!photo)}><Camera/></button></div>}
 <div className="metrics"><button onClick={()=>add(0)}><small><Gauge/>{l("表显","走行距離")} · {date.slice(5)}</small><b>{n(km)}</b> km</button><button onClick={()=>T(3)}><small>{l("累计支出 · 约","累計支出・約")}</small><b>¥{n(cost)}</b></button></div>
 <div className="rail">{l("车况,保养,改装,费用,油耗,车档","状態,整備,改造,費用,燃費,記録").split(",").map((a,i)=><button key={i} className={i===tab?"on":""} onClick={()=>T(i)}>{a}</button>)}</div>
 {tab===0&&<><section className={remain<=200?"danger":""}><h3><Droplet/>{l("机油及机滤","オイル・フィルター")}<em>{remain>0?l("还剩 ","残り ")+n(remain)+" km":l("已到保养里程","交換時期")}</em></h3>
 <div className="track"><i style={{width:Math.max(0,Math.min(100,(km-oil)/15))+"%"}}/></div><div className="between"><small>{n(oil)} km</small><b>{n(due)} km</b></div>
-<small>{l("按车辆保养计划","車両の整備計画に従う")}</small>
+<small>{presentation?.garageOilNote??l("按车辆保养计划","車両の整備計画に従う")}</small>
 <p>{l("按录入表显计算，剩余 200 km 内提醒。","入力した走行距離を基準に残り200kmから表示。")}</p></section>
 <div className="quick">{[0,1,2].map(i=><button key={i} onClick={()=>add(i)}><Plus/>{(ja?garageJa:garageTypes)[i]}</button>)}</div>
-{cycle}<section><h3><TriangleAlert/>{l("检查备忘","点検メモ")}</h3><p>{l("按实际检查记录跟进保养。","実際の点検記録を確認。")}</p></section>
+{cycle}<section><h3><TriangleAlert/>{presentation?l(...presentation.garageMemo.title):l("检查备忘","点検メモ")}</h3><p>{presentation?l(...presentation.garageMemo.body):l("按实际检查记录跟进保养。","実際の点検記録を確認。")}</p>{presentation&&<small>{presentation.garageMemo.checks.map(([c,j,range],i)=><span key={i}>{l(c,j)} {range}<br/></span>)}</small></section>
 <h3>{l("新增记录","追加記録")}</h3></>}
 {tab===1&&<><button className="add" onClick={()=>add(3)}><Plus/>{l("记录保养","整備記録")}</button>{active.map(log)}{service.map(([d,k,c,j,cost])=><section key={d}><small>{d}　{k} km　·　¥{n(cost)}</small><p>{l(c,j)}</p></section>)}</>}
 {tab===2&&<><button className="add" onClick={()=>add(4)}><Plus/>{l("记录改装","改造記録")}</button>{active.map(log)}{mods.map(([a,b,c,d])=><section key={a}><h3>{l(a,b)}</h3><p>{l(c,d)}</p></section>)}<small>{l("改装历史以记录为准","改造履歴は記録を参照")}</small></>}

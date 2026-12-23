@@ -7,6 +7,7 @@
 // are the timeline's own (来日前 / 初到成田 / 成家与搬迁 /
 // 猛物語上线后), so the outlook cannot disagree with the page
 // below it. Only days and flags enter here, never titles or notes.
+import {memoirChapter} from "./profile-presentation"
 export type MemoirEvent = {
   day: string
   // True for a hand-written section-15 entry, false for a completed
@@ -15,7 +16,7 @@ export type MemoirEvent = {
   // True only for a written entry carrying a photo (next = media id).
   photo: boolean
 }
-export type MemoirInput = { events: MemoirEvent[] }
+export type MemoirInput = { events: MemoirEvent[], chapterBounds?:readonly string[] }
 export type MemoirOutlook = {
   total: number
   written: number
@@ -49,8 +50,6 @@ const dayNum = (d: string) => {
   return t / DAY
 }
 // Same boundaries as collection.tsx Memoir's chapter().
-const chapterOf = (day: string) =>
-  Math.floor((Number(day.slice(5,7))-1)/3)
 
 export function memoirOutlook(
   input: MemoirInput,
@@ -60,6 +59,8 @@ export function memoirOutlook(
   const t = dayNum(today)
   if (t === null) return null
   if (!Array.isArray(input.events)) return null
+  const bounds=input.chapterBounds
+  if(bounds!==undefined&&(!Array.isArray(bounds)||bounds.length!==3||bounds.some((d,i)=>dayNum(d)===null||i>0&&d<bounds[i-1])))return null
   const days: number[] = []
   let written = 0
   let photos = 0
@@ -77,7 +78,7 @@ export function memoirOutlook(
     days.push(n)
     if (e.written) written++
     if (e.photo) photos++
-    chapters[chapterOf(e.day)]++
+    chapters[memoirChapter(e.day,bounds)]++
     const m = e.day.slice(0, 7)
     months.set(m, (months.get(m) || 0) + 1)
   }

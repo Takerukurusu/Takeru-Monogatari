@@ -1,4 +1,5 @@
 import SiteImage from "next/image"
+import {memoirChapter,vehicleHistory} from "./profile-presentation"
 import {memoryKind} from "./visual-core"
 import {useState,useEffect} from "react"
 import {Camera,Plus,ChevronRight,CloudSun} from "lucide-react"
@@ -33,10 +34,10 @@ export function Memoir({all,open,today,l,ja,log,baseline}:Props){
  for(const e of journal)if(e.task.status===2&&!firstDone.has(e.task.id))firstDone.set(e.task.id,tokyo(Date.parse(e.stamp)))
  const seedDone=new Set(base.tasks.filter(a=>a.status===2).map(a=>a.id))
  const events=entries.map(t=>({t,d:t.section===15?t.date:firstDone.has(t.id)&&!seedDone.has(t.id)?firstDone.get(t.id)!:t.date}))
- const marks: [string,string,string][]=[]
+ const marks=base.profilePresentation?.memoirMarks??[]
  for(const [d,title,jTitle] of marks)if(!entries.some(t=>t.date===d&&t.title===title))events.push({d,t:{...blank,section:15,date:d,title,jTitle}})
  const [part,Part]=useState(0)
- const chapter=(d:string)=>Math.floor((Number(d.slice(5,7))-1)/3)+1
+ const chapter=(d:string)=>memoirChapter(d,base.profilePresentation?.memoirChapters)+1
  const [month,Month]=useState(""),[kind,Kind]=useState("")
  const awards=new Set(journal.filter(e=>(e.award||0)>=200).map(e=>e.task.id))
  const options=Array.from(new Set(events.map(e=>e.d.slice(0,7)).filter(d=>/^\d{4}-\d{2}$/.test(d)))).sort().reverse()
@@ -51,29 +52,22 @@ export function Memoir({all,open,today,l,ja,log,baseline}:Props){
  <div className="timeline">{sorted.map(({t,d},i)=><div key={t.id||d}>{d.slice(0,7)!==sorted[i-1]?.d.slice(0,7)&&<h3>{d.slice(0,7).replace("-"," / ")}</h3>}<button onClick={()=>open(t)}><span>{d.slice(8)}</span><div className="grow">{memoryKind(t,awards)==="milestone"&&<small className="vMark">◆ {l("里程碑","節目")}</small>}{ja?jp(t,"title",baseline):t.title}{t.section===15&&<><small>{t.code}　{ja?jp(t,"note",baseline):t.note}</small>{t.next&&<SiteImage unoptimized width={1} height={1} style={{height:"auto",aspectRatio:"auto"}} loading="lazy" src={"/media?id="+t.next} className="album" alt={l("回忆照片","思い出の写真")}/>}</>}</div><ChevronRight/></button></div>)}</div></>
 }
 export function GarageExtras({all,today,open,l,ja,baseline}:Props){
- const [group,G]=useState(0),b=bike(all,baseline)
- const points=b.entries.filter(t=>t.kind===2&&t.km>0&&t.litres>0).sort((a,b)=>a.km-b.km).map(t=>[t.km,t.litres,+t.full])
- let start=points[0]?.[0]??0,volume=0
- const ratePoints:{km:number,x:number}[]=[]
- for(const [km,lt,full] of points.slice(1)){volume+=lt;if(!full)continue;const x=(km-start)/volume;start=km;volume=0;if(x>0)ratePoints.push({km,x})}
- const data=ratePoints.slice(-6)
- const monthly=new Map<string,number[]>()
- for(const [m,km] of b.entries.filter(t=>t.km>0&&t.date).map(t=>[t.date.slice(0,7),t.km]) as [string,number][])monthly.set(m,[...monthly.get(m)||[],km])
+ const [group,G]=useState(0),b=bike(all,baseline),p=baseline?.profilePresentation
+ const [year,Y]=useState(today.slice(0,4))
+ const {data,monthly,years,total,distance,fuelDistance,fuelTotal}=vehicleHistory(b,today,year,p)
  const rows=all.filter(t=>t.section===16&&t.kind===group&&!t.arch)
  const recent=data.at(-1),prior=data.slice(-4,-1),mean=prior.reduce((a,t)=>a+t.x,0)/prior.length
- const [year,Y]=useState(today.slice(0,4)),years=Array.from(new Set([today.slice(0,4),...b.entries.map(t=>t.date.slice(0,4))].filter(Boolean))).sort().reverse()
- const costs=b.entries.filter(t=>t.date.startsWith(year)),total=costs.reduce((a,t)=>a+t.cost,0)
- return <><section><h3>{l("车况简报","車両レポート")}</h3><p>{l("换油剩余","オイル交換まで")} {b.remain} km · {l("未解决故障","未解決")} {all.filter(t=>!t.arch&&t.section===16&&!t.kind&&t.status!==2).length}</p>{recent&&prior.length>=3&&recent.x<mean*.8&&<p className="red">{l("本次燃效低于前三次均值两成以上，请核对满箱记录和路况。","直近3回平均より燃費が2割以上低下。給油・走行条件を確認。")}</p>}<div className="chips">{years.map(y=><button key={y} className={y===year?"chosen":""} onClick={()=>Y(y)}>{y}</button>)}</div><p>{l("年度已记投入","年間記録額")}　¥{n(total)}</p><small>{year==="2026"?l("含购车与初始历史合计，后续按记录日期汇总。","購入費と初期合計を含み、追加分は記録日で集計。"):l("按记录日期汇总","記録日別")}</small></section><section><h3>{l("油耗走势","燃費推移")}<em>km/L</em></h3><div className="bars">{data.map(({km,x},i)=><div key={i}><small>{x.toFixed(2)}</small><div><i style={{height:80*x/Math.max(...data.map(a=>a.x)),width:18}}/></div><small>{km}</small></div>)}</div><small>{l("横轴为满箱表显，未加满时累计至下次加满。","満タン時の距離。途中給油分は次回に合算。")}</small>
- <p>{l("行驶成本","走行費用")} · {b.km>0?"¥"+(b.cost/b.km).toFixed(2)+"/km":"—"}</p>
- <p>{l("燃料成本","燃料費")} · {b.km>0?"¥"+(b.entries.filter(t=>t.kind===2).reduce((a,t)=>a+t.cost,0)/b.km).toFixed(2)+"/km":"—"}</p></section>
+ return <><section><h3>{l("车况简报","車両レポート")}</h3><p>{l("换油剩余","オイル交換まで")} {b.remain} km · {l("未解决故障","未解決")} {all.filter(t=>!t.arch&&t.section===16&&!t.kind&&t.status!==2).length}</p>{recent&&prior.length>=3&&recent.x<mean*.8&&<p className="red">{l("本次燃效低于前三次均值两成以上，请核对满箱记录和路况。","直近3回平均より燃費が2割以上低下。給油・走行条件を確認。")}</p>}<div className="chips">{years.map(y=><button key={y} className={y===year?"chosen":""} onClick={()=>Y(y)}>{y}</button>)}</div><p>{l("年度已记投入","年間記録額")}　¥{n(total)}</p><small>{year===(p?.vehicleAnnualBaseYear??"2026")?l("含购车与初始历史合计，后续按记录日期汇总。","購入費と初期合計を含み、追加分は記録日で集計。"):l("按记录日期汇总","記録日別")}</small></section><section><h3>{l("油耗走势","燃費推移")}<em>km/L</em></h3><div className="bars">{data.map(({km,x},i)=><div key={i}><small>{x.toFixed(2)}</small><div><i style={{height:80*x/Math.max(...data.map(a=>a.x)),width:18}}/></div><small>{km}</small></div>)}</div><small>{l("横轴为满箱表显，未加满时累计至下次加满。","満タン時の距離。途中給油分は次回に合算。")}</small>
+ <p>{l("行驶成本","走行費用")} · {distance>0?"¥"+(b.cost/distance).toFixed(2)+"/km":"—"}</p>
+ <p>{l("燃料成本","燃料費")} · {fuelDistance>0?"¥"+(fuelTotal/fuelDistance).toFixed(2)+"/km":"—"}</p></section>
  <details className="panel"><summary>{l("月内已记录里程","月内の記録距離")}</summary>{Array.from(monthly).sort().reverse().map(([m,v])=><div key={m} className="line">{m}<em>{v.length>1?Math.max(...v)-Math.min(...v)+" km":"—"}</em></div>)}<small>{l("仅计算月内最大与最小表显差。","月内の最大・最小の差のみ。")}</small></details>
  <div className="rail">{(ja?logsJ:logs).map((x,i)=><button key={i} className={i===group?"on":""} onClick={()=>G(i)}>{x}</button>)}</div>
  <button className="add" onClick={()=>open({...blank,section:16,kind:group,date:today,km:b.km})}><Plus/>{(ja?logsJ:logs)[group]}</button>
  {rows.map(t=><section key={t.id} onClick={()=>open(t)}><small>{t.date} · {n(t.km)} km</small><h3>{ja?jp(t,"title",baseline):t.title}<em>{group===0?(t.status===2?l("已解决","解決"):l("跟进中","確認中")):t.code}</em></h3><p>{ja?jp(t,"note",baseline):t.note}</p>{t.next&&<SiteImage unoptimized width={1} height={1} loading="eager" style={{height:"auto",aspectRatio:"auto"}} className="album" src={"/media?id="+t.next} alt=""/>}</section>)}
- {group===3&&<p>{l("真实图片不包含在公开示例中","実車写真は公開例に含まれません")}</p>}
- {group===0&&<small>{l("按检查记录跟进。","点検記録を確認。")}</small>}
- {group===1&&<small>{l("库存以实际记录为准。","在庫は実際の記録を参照。")}</small>}
- {group===2&&<small>{l("以改装记录为准","改造記録を参照")}</small>}</>
+ {group===3&&(p?<SiteImage unoptimized width={1080} height={1440} loading="lazy" style={{height:"auto"}} className="album" onError={e=>{e.currentTarget.style.display="none"}} src="/media?asset=vehicle" alt={p.vehicleIdentity.name}/>:<p>{l("真实图片不包含在公开示例中","実車写真は公開例に含まれません")}</p>)}
+ {group===0&&<small>{p?l(...p.garageFooter[0]):l("按检查记录跟进。","点検記録を確認。")}</small>}
+ {group===1&&<small>{p?l(...p.garageFooter[1]):l("库存以实际记录为准。","在庫は実際の記録を参照。")}</small>}
+ {group===2&&<small style={{whiteSpace:"pre-line"}}>{p?l(...p.garageFooter[2]):l("以改装记录为准","改造記録を参照")}</small>}</>
 }
 export {Sprites} from "./Street"
 export function Weather({on,set,l}:{on:boolean,set:()=>void,l:L}){
