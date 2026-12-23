@@ -199,10 +199,11 @@ export function financeData(
 export function garageData(
   all: Task[],
   log: EventRow[],
+  base: Baseline=fixtureBaseline,
 ): GarageInput | undefined {
   if (!log.length) return undefined
-  const b = bike(all)
-  const checks = maintenance(all)
+  const b = bike(all,base)
+  const checks = maintenance(all,tokyo(),base)
   const lefts = checks
     .map((c) => c.left)
     .filter((v): v is number => v !== null && Number.isFinite(v))
@@ -268,9 +269,10 @@ export function moduleData(
   all: Task[],
   log: EventRow[],
   lastBackupAt: string | null = null,
+  base: Baseline=fixtureBaseline,
 ): ModuleData | undefined {
   if (!log.length) return undefined
-  const b = bike(all)
+  const b = bike(all,base)
   const expenses = expenseRows(all)
   const reminders = all.flatMap((t) => {
     if (t.section || t.arch || t.status === 2 || t.kind === 7) return []

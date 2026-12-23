@@ -51,7 +51,7 @@ test("page.tsx wires the panel with real data only, memoized, language-aware", (
   // Only after a successful real load (ready), recomputed when records change.
   assert.match(
     page,
-    /const panelData=useMemo\(\(\)=>ready\?moduleData\(all,log,backupDay\):undefined,\[all,log,ready,backupDay\]\)/,
+    /const panelData=useMemo\(\(\)=>ready\?moduleData\(all,log,backupDay,baseline\):undefined,\[all,log,ready,backupDay,baseline\]\)/,
   )
   assert.match(page, /<ModulePanel ja=\{ja\} data=\{panelData\} reveal=\{reveal\} onReveal=\{Z\}\/>/)
   // Exactly one render site, at the top of the quests view.

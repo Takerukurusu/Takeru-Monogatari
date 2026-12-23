@@ -51,7 +51,7 @@ export function Memoir({all,open,today,l,ja,log,baseline}:Props){
  <div className="timeline">{sorted.map(({t,d},i)=><div key={t.id||d}>{d.slice(0,7)!==sorted[i-1]?.d.slice(0,7)&&<h3>{d.slice(0,7).replace("-"," / ")}</h3>}<button onClick={()=>open(t)}><span>{d.slice(8)}</span><div className="grow">{memoryKind(t,awards)==="milestone"&&<small className="vMark">◆ {l("里程碑","節目")}</small>}{ja?jp(t,"title",baseline):t.title}{t.section===15&&<><small>{t.code}　{ja?jp(t,"note",baseline):t.note}</small>{t.next&&<SiteImage unoptimized width={1} height={1} style={{height:"auto",aspectRatio:"auto"}} loading="lazy" src={"/media?id="+t.next} className="album" alt={l("回忆照片","思い出の写真")}/>}</>}</div><ChevronRight/></button></div>)}</div></>
 }
 export function GarageExtras({all,today,open,l,ja,baseline}:Props){
- const [group,G]=useState(0),b=bike(all)
+ const [group,G]=useState(0),b=bike(all,baseline)
  const points=b.entries.filter(t=>t.kind===2&&t.km>0&&t.litres>0).sort((a,b)=>a.km-b.km).map(t=>[t.km,t.litres,+t.full])
  let start=points[0]?.[0]??0,volume=0
  const ratePoints:{km:number,x:number}[]=[]

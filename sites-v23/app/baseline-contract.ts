@@ -1,4 +1,5 @@
 import {blank,type Task,type Baseline} from "./data"
+import {parseProfileDefaults} from "./profile-defaults"
 
 // The same versioned contract gates all server storage and browser mounting.
 // It contains structural IDs, never private values or provider credentials.
@@ -19,12 +20,14 @@ function jaTranslationsShape(value:unknown,ids:Set<string>):boolean{
 }
 export function parseBaseline(value:unknown):BaselinePayload|null{
  if(!value||typeof value!=="object")return null
- const {version,date,xp,tasks,jaTranslations}=value as BaselinePayload
+ const {version,date,xp,tasks,jaTranslations,profileDefaults}=value as BaselinePayload
  if(version!==1||typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isSafeInteger(xp)||xp<0||!Array.isArray(tasks)||!tasks.length||!tasks.every(taskShape)||new Set(tasks.map(t=>t.id)).size!==tasks.length)return null
  if(!jaTranslationsShape(jaTranslations,new Set(tasks.map(t=>t.id))))return null
  const sections=new Map(tasks.map(t=>[t.id,t.section]))
  if(Object.entries(requiredAnchors).some(([id,section])=>sections.get(id)!==section))return null
  const day=new Date(date+"T00:00:00Z")
  if(!Number.isFinite(day.getTime())||day.toISOString().slice(0,10)!==date)return null
- return jaTranslations===undefined?{version:1,date,xp,tasks}:{version:1,date,xp,tasks,jaTranslations}
+ const profile=profileDefaults===undefined?undefined:parseProfileDefaults(profileDefaults)
+ if(profileDefaults!==undefined&&!profile)return null
+ return {version:1,date,xp,tasks,...(jaTranslations===undefined?{}:{jaTranslations}),...(profile?{profileDefaults:profile}:{})}
 }

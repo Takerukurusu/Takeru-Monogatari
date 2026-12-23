@@ -180,7 +180,7 @@ test("page wiring: garage view renders outlook with ready-gated data", () => {
     "utf8",
   )
   assert.match(page, /import \{GarageOutlook\} from "\.\/garage-outlook"/)
-  assert.match(page, /ready\?garageData\(all,log\):undefined/)
+  assert.match(page, /ready\?garageData\(all,log,baseline\):undefined/)
   assert.match(
     page,
     /view===6\?<><GarageOutlook ja=\{ja\} today=\{today\} data=\{garageOutlookData\} reveal=\{reveal\} onReveal=\{Z\}\/><GaragePanel /,

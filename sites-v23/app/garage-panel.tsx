@@ -8,7 +8,7 @@ type Props=ComponentProps<typeof Garage>&{car:ReturnType<typeof bike>,today:stri
 export function GaragePanel({car,today,parts,service,...props}:Props){
   return <Garage {...props} service={<>
     <Instrument car={car} l={props.l}/>
-    <Drive all={props.all} entries={car.entries} today={today} l={props.l} parts={parts}/>
+    <Drive all={props.all} entries={car.entries} today={today} l={props.l} parts={parts} baseline={props.baseline}/>
     {service}
   </>}/>
 }

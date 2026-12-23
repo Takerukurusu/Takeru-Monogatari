@@ -19,7 +19,7 @@ function fuelRates(logs:Task[]){
 export function Garage({arrival,suit,motor,all,l,ja,edit,add,service:cycle,extras,baseline}:{arrival?:"left"|"right",suit:number,motor:number,extras:React.ReactNode,service:React.ReactNode,all:Task[],l:L,ja:boolean,edit:(t:Task)=>void,add:(kind:number)=>void,baseline?:Baseline}){
 const [side,Side]=useState(arrival)
 const [real,Real]=useState(false),[tab,T]=useState(0),[photo,F]=useState(false)
-const {km,date,remain,due,oil,totals,cost,entries}=bike(all)
+const {km,date,remain,due,oil,totals,cost,entries}=bike(all,baseline)
 const active=entries.filter(t=>[true,[1,3].includes(t.kind),t.kind===4,t.cost>0,t.kind===2][tab])
 const logs=entries.filter(t=>t.kind===2).sort((a,b)=>b.km-a.km)
 const rates=fuelRates(logs)
