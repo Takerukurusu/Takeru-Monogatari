@@ -1,6 +1,8 @@
 import SiteImage from "next/image"
 import {useEffect,useState} from "react"
 import type {L} from "./language"
+import {MEMORY_OUTFIT,memoryStyle} from "./outfit-nine"
+export {MEMORY_OUTFIT,MEMORY_ATLAS} from "./outfit-nine"
 let ctx:AudioContext|undefined
 export function wake(){try{ctx??=new AudioContext();if(ctx.state==="suspended")void ctx.resume()}catch{}}
 export function effect(id:string,volume:number){
@@ -23,14 +25,15 @@ export function outfit(v:number,m:number){return v===8?m<3||m===12?5:m<6?6:m<10?
 export const RIDING_OUTFIT=4
 export const artUrl=(name:string)=>"/"+name+".webp?v=21"
 export const artBackground=(name:string)=>"url("+artUrl(name)+")"
-export function dress(i:number,file="closet"){
+export function dress(i:number,file="closet",tick=0){
+ if(i===MEMORY_OUTFIT)return memoryStyle(file==="stride"?"stride":file==="crouch"?"crouch":"closet",tick)
  const base={aspectRatio:"1 / 1",backgroundRepeat:"no-repeat"}
  if(i===0||i===RIDING_OUTFIT)return {...base,backgroundImage:artBackground(i===RIDING_OUTFIT?"rider":"tunic-flap"),backgroundSize:"300% 100%",backgroundPosition:(file==="stride"?50:file==="crouch"?100:0)+"% 0%"}
  return {...base,backgroundImage:artBackground(file),backgroundSize:"400% 200%",backgroundPosition:i%4*100/3+"% "+Math.floor(i/4)*100+"%"}
 }
 export function Wardrobe({l,choice,set}:{l:L,choice:number,set:(i:number)=>void}){
- return <details className="panel"><summary>{l("衣柜","衣装")} <em>{l("人民服 绿色Gucci 昭和学生服 正装 骑行装 冬季装 休闲装 花衬衫 自动","人民服 緑のGucci 学ラン スーツ ライダー 冬服 パーカー アロハ 自動").split(" ")[choice]}</em></summary>
- <div className="ward">{l("人民服 Gucci绿 昭和 正装 骑行 冬季 休闲 花衬衫","人民服 Gucci緑 学ラン スーツ バイク 冬服 パーカー アロハ").split(" ").map((s,i)=><button key={i} aria-pressed={choice===i} onClick={()=>set(i)}><span style={dress(i)}/>{s}</button>)}</div>
+ return <details className="panel"><summary>{l("衣柜","衣装")} <em>{l("人民服 绿色Gucci 昭和学生服 正装 骑行装 冬季装 休闲装 花衬衫 自动 死去的回忆","人民服 緑のGucci 学ラン スーツ ライダー 冬服 パーカー アロハ 自動 失われた記憶").split(" ")[choice]}</em></summary>
+ <div className="ward">{l("人民服 Gucci绿 昭和 正装 骑行 冬季 休闲 花衬衫","人民服 Gucci緑 学ラン スーツ バイク 冬服 パーカー アロハ").split(" ").map((s,i)=><button key={i} aria-pressed={choice===i} onClick={()=>set(i)}><span style={dress(i)}/>{s}</button>)}<button type="button" aria-pressed={choice===MEMORY_OUTFIT} onClick={()=>set(MEMORY_OUTFIT)}><span style={dress(MEMORY_OUTFIT)}/>{l("死去的回忆","失われた記憶")}</button></div>
  <button className="line" onClick={()=>set(8)}>{l("随季节自动换装","季節に合わせる")}<em>{choice===8?"ON":"OFF"}</em></button></details>
 }
 export function Kitty({index}:{index:number}){return <span aria-hidden className="kitten" style={{backgroundPosition:index%3*50+"% "+Math.floor(index/3)*100+"%"}}/>}
