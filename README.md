@@ -56,6 +56,12 @@
 - [x] 车库照片仅本人可上传、查看、替换；读回核对，失败保留原照片
 - [x] 继承 AS-01 私有内容隔离，增强安全回归测试、缓存一致性和离线恢复验证，精简未使用资源
 
+### 6.4 实际界面（隔离环境）
+
+<p align="center"><a href="./assets/screens/v64-music.jpg"><img width="32%" src="./assets/screens/v64-music.jpg" alt="黑胶音乐与选曲"></a> <a href="./assets/screens/v64-motuan.jpg"><img width="32%" src="./assets/screens/v64-motuan.jpg" alt="墨团状态动作"></a> <a href="./assets/screens/v64-vehicle.jpg"><img width="32%" src="./assets/screens/v64-vehicle.jpg" alt="车库照片管理"></a></p>
+
+<sub>截图来自 6.4 正式组件在隔离浏览器中的运行演示；仅虚构数据，不含真实存档或私人照片，并非 iPhone 真机截图。</sub>
+
 ## 6.3 发布范围
 
 - [x] 真实任务前置关系与首页每日行动建议，任务完成仍由本人确认

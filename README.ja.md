@@ -45,6 +45,12 @@
 - [x] ガレージ写真の本人限定アップロード・閲覧・交換。読込確認と失敗時の写真保持
 - [x] 個人コンテンツの分離、セキュリティ回帰試験の強化、キャッシュとオフライン復元の検証、未使用素材の整理
 
+### 6.4 実際の画面（隔離環境）
+
+<p align="center"><a href="./assets/screens/v64-music.jpg"><img width="32%" src="./assets/screens/v64-music.jpg" alt="レコードプレーヤー・曲選択"></a> <a href="./assets/screens/v64-motuan.jpg"><img width="32%" src="./assets/screens/v64-motuan.jpg" alt="墨団の状態別アニメーション"></a> <a href="./assets/screens/v64-vehicle.jpg"><img width="32%" src="./assets/screens/v64-vehicle.jpg" alt="本人専用の車庫写真管理"></a></p>
+
+<sub>6.4 の実際のコンポーネントを隔離ブラウザで動作させた画面です。架空データのみを使用し、実際の保存データ・個人写真を含みません。iPhone 実機の撮影ではありません。</sub>
+
 ## 6.3 で公開した機能
 
 - [x] 実際のタスクの前提条件と毎日の行動案内。完了は本人が確認

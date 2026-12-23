@@ -45,6 +45,12 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 - [x] Owner-only garage photo upload, viewing and replacement, with read-back verification and safe failure
 - [x] Private content isolation, stronger security regression tests, cache and offline recovery checks, and removal of unused assets
 
+### 6.4 interface in action (isolated environment)
+
+<p align="center"><a href="./assets/screens/v64-music.jpg"><img width="32%" src="./assets/screens/v64-music.jpg" alt="Vinyl player and track selection"></a> <a href="./assets/screens/v64-motuan.jpg"><img width="32%" src="./assets/screens/v64-motuan.jpg" alt="Motuan status animations"></a> <a href="./assets/screens/v64-vehicle.jpg"><img width="32%" src="./assets/screens/v64-vehicle.jpg" alt="Owner-only garage photo controls"></a></p>
+
+<sub>Screenshots of the actual 6.4 components running in an isolated browser with fictional data only; no real saves or private photos. Not physical-iPhone captures.</sub>
+
 ## Shipped in 6.3
 
 - [x] Real task prerequisites and daily action guidance; completion remains user-confirmed
