@@ -1,7 +1,7 @@
 import {Workshop} from "./Street"
 import {useState} from "react"
 import {Gauge,Droplet,Plus,ChevronRight,Camera,TriangleAlert} from "lucide-react"
-import {bike,Task,garageTypes,garageJa,expenseJa,expenseNames} from "./data"
+import {bike,Task,garageTypes,garageJa,expenseJa,expenseNames,type Baseline} from "./data"
 import {L,n,jp} from "./language"
 const service: [string,number,string,string,number][]=[]
 const mods: [string,string,string,string][]=[]
@@ -16,7 +16,7 @@ function fuelRates(logs:Task[]){
  }
  return rates
 }
-export function Garage({arrival,suit,motor,all,l,ja,edit,add,service:cycle,extras}:{arrival?:"left"|"right",suit:number,motor:number,extras:React.ReactNode,service:React.ReactNode,all:Task[],l:L,ja:boolean,edit:(t:Task)=>void,add:(kind:number)=>void}){
+export function Garage({arrival,suit,motor,all,l,ja,edit,add,service:cycle,extras,baseline}:{arrival?:"left"|"right",suit:number,motor:number,extras:React.ReactNode,service:React.ReactNode,all:Task[],l:L,ja:boolean,edit:(t:Task)=>void,add:(kind:number)=>void,baseline?:Baseline}){
 const [side,Side]=useState(arrival)
 const [real,Real]=useState(false),[tab,T]=useState(0),[photo,F]=useState(false)
 const {km,date,remain,due,oil,totals,cost,entries}=bike(all)
@@ -24,7 +24,7 @@ const active=entries.filter(t=>[true,[1,3].includes(t.kind),t.kind===4,t.cost>0,
 const logs=entries.filter(t=>t.kind===2).sort((a,b)=>b.km-a.km)
 const rates=fuelRates(logs)
 function log(t:Task){const rate=rates.get(t)
-return <button className="line" key={t.id} onClick={()=>edit(t)}><span className="grow"><small>{t.date}　{t.km?n(t.km)+" km":""}　{t.cost?"¥"+n(t.cost):""}</small>{ja?jp(t,"title"):t.title}{t.kind===2&&<small>{t.litres} L　{rate!==undefined?"≈ "+rate.toFixed(2)+" km/L":l("未计油耗","燃費未計算")}</small>}</span><ChevronRight/></button>}
+return <button className="line" key={t.id} onClick={()=>edit(t)}><span className="grow"><small>{t.date}　{t.km?n(t.km)+" km":""}　{t.cost?"¥"+n(t.cost):""}</small>{ja?jp(t,"title",baseline):t.title}{t.kind===2&&<small>{t.litres} L　{rate!==undefined?"≈ "+rate.toFixed(2)+" km/L":l("未计油耗","燃費未計算")}</small>}</span><ChevronRight/></button>}
 return <div className="garage">
 <div className="chips"><button className={!real?"chosen":""} onClick={()=>Real(false)}>{l("像素车库","ガレージ")}</button><button className={real?"chosen":""} onClick={()=>{Side(undefined);Real(true)}}><Camera/>{l("实车","実車")}</button></div>{!real?<Workshop arrival={side} parts={i=>{T(0);requestAnimationFrame(()=>{const group=document.getElementById("service-parts");if(i===undefined)group?.scrollIntoView({block:"center"});else group?.querySelectorAll("button")[i]?.click()})}} suit={suit} motor={motor} ja={ja} open={()=>{T(0);document.querySelector(".garage .metrics")?.scrollIntoView({block:"center"})}}/>:<div className="photo"><span className="lockedArt" role="img" aria-label={l("真实图片未公开","実車写真は非公開")}>◇</span><div><small>DEMO　/　VEHICLE</small><h1>DEMO SCOOTER</h1><small>Example model</small><small>{l("虚构示例","架空の例")}</small></div><button aria-label={l("查看原图","写真を表示")} onClick={()=>F(!photo)}><Camera/></button></div>}
 <div className="metrics"><button onClick={()=>add(0)}><small><Gauge/>{l("表显","走行距離")} · {date.slice(5)}</small><b>{n(km)}</b> km</button><button onClick={()=>T(3)}><small>{l("累计支出 · 约","累計支出・約")}</small><b>¥{n(cost)}</b></button></div>

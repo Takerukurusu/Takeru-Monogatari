@@ -1,14 +1,20 @@
-import {seed,Task} from "./data"
-import {jaRows} from "./ja"
+import {fixtureBaseline} from "./data"
+import type {Baseline,Task} from "./data"
 export type L=(cn:string,ja:string)=>string
-const rows=new Map(seed.map((t,i)=>[t.id,jaRows[i]]))
-export function jp(t:Task,k:"title"|"note"|"next"){
+export function jp(t:Task,k:"title"|"note"|"next",base:Baseline=fixtureBaseline){
  const v=t[k]||""
  if(!v)return ""
  const tr=t[k==="title"?"jTitle":k==="next"?"jNext":"jNote"]
  if(tr)return tr
  if(t.id==="r2-0"&&k==="note")return v
- if(seed.find(a=>a.id===t.id)?.[k]===v)return rows.get(t.id)?.[k==="title"?0:k==="next"?1:2]||v
+ const b=base.tasks.find(a=>a.id===t.id)
+ if(b?.[k]===v){
+  const jKey=k==="title"?"jTitle":k==="next"?"jNext":"jNote"
+  // Independent translation table wins over the baseline task's own j-field;
+  // both require the visible text to still match the baseline original, so
+  // edited text is never dressed in a stale translation.
+  return base.jaTranslations?.[t.id]?.[jKey]||b[jKey]||v
+ }
  return v
 }
 export const dateJ=(d=new Date())=>d.toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"})

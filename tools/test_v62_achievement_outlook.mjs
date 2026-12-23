@@ -142,7 +142,7 @@ test("page wiring: achievement page renders outlook with real data only", () => 
   assert.ok(
     page.includes('import {AchievementOutlook} from "./achievement-outlook"'),
   )
-  assert.ok(page.includes("ready?achievementData(all,log):undefined"))
+  assert.ok(page.includes("ready?achievementData(all,log,baseline):undefined"))
   assert.ok(
     page.includes(
       "<AchievementOutlook ja={ja} today={today} data={achievementOutlookData}/><AchievementHall",

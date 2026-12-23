@@ -116,6 +116,6 @@ test("page wiring: annual page renders outlook with real data only", () => {
     "utf8",
   )
   assert.ok(page.includes('import {AnnualOutlook} from "./annual-outlook"'))
-  assert.ok(page.includes("ready?annualData(log):undefined"))
+  assert.ok(page.includes("ready?annualData(log,baseline):undefined"))
   assert.ok(page.includes("<AnnualOutlook ja={ja} today={today} year={year} labels={labels} data={annualOutlookData}/>"))
 })

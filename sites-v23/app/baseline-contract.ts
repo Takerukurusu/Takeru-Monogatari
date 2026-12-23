@@ -11,13 +11,20 @@ function taskShape(t:unknown):t is Task{
 // Required structural profile records used by the HUD and its views. These
 // are identifiers only, not default/private values. Dynamic quests stay optional.
 const requiredAnchors={"r1-0":1,"r1-1":1,"r1-3":1,"r2-0":2,"r2-8":2,"r2-10":2,"r2-11":2,"r3-4":3,"r6-0":6,"r6-1":6}
+const jaKeys=["jTitle","jNext","jNote"]
+function jaTranslationsShape(value:unknown,ids:Set<string>):boolean{
+ if(value===undefined)return true
+ if(!value||typeof value!=="object"||Array.isArray(value))return false
+ return Object.entries(value).every(([id,row])=>ids.has(id)&&!!row&&typeof row==="object"&&!Array.isArray(row)&&Object.entries(row).every(([k,v])=>jaKeys.includes(k)&&typeof v==="string"))
+}
 export function parseBaseline(value:unknown):BaselinePayload|null{
  if(!value||typeof value!=="object")return null
- const {version,date,xp,tasks}=value as BaselinePayload
+ const {version,date,xp,tasks,jaTranslations}=value as BaselinePayload
  if(version!==1||typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isSafeInteger(xp)||xp<0||!Array.isArray(tasks)||!tasks.length||!tasks.every(taskShape)||new Set(tasks.map(t=>t.id)).size!==tasks.length)return null
+ if(!jaTranslationsShape(jaTranslations,new Set(tasks.map(t=>t.id))))return null
  const sections=new Map(tasks.map(t=>[t.id,t.section]))
  if(Object.entries(requiredAnchors).some(([id,section])=>sections.get(id)!==section))return null
  const day=new Date(date+"T00:00:00Z")
  if(!Number.isFinite(day.getTime())||day.toISOString().slice(0,10)!==date)return null
- return {version:1,date,xp,tasks}
+ return jaTranslations===undefined?{version:1,date,xp,tasks}:{version:1,date,xp,tasks,jaTranslations}
 }

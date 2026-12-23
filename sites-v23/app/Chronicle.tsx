@@ -1,27 +1,28 @@
 import {useState} from "react"
-import {blank,effective,seed,PUBLIC_FIXTURE_XP,recurring,funds,bike,Task} from "./data"
+import {blank,effective,fixtureBaseline,recurring,funds,bike,Task} from "./data"
 import {dateJ,jp,n} from "./language"
 import type {Props} from "./life"
 
-export function Chronicle({all,log,today,l,ja,open,exp,save,initial=0}:{save:(changes:Task[])=>Promise<void>,exp:number,initial?:number}&Props){
+export function Chronicle({all,log,today,l,ja,open,exp,save,baseline,initial=0}:{save:(changes:Task[])=>Promise<void>,exp:number,initial?:number}&Props){
  const [tab,T]=useState(initial),[query,Q]=useState(""),[month,M]=useState(today.slice(0,7)),[money,Z]=useState(false),[big,B]=useState(-1)
  const journal=effective(log),tasks=all.filter(t=>!t.section&&!t.arch)
- const title=(t:Task)=>ja?jp(t,"title"):t.title
+ const base=baseline??fixtureBaseline
+ const title=(t:Task)=>ja?jp(t,"title",base):t.title
  const button=(t:Task)=><button className="line" key={t.id} onClick={()=>open(t)}><span className="grow">{title(t)}<small>{t.section===0?t.code:""} {t.date} {t.arch?l("已归档","保管"):""}</small></span>›</button>
  const active=tasks.filter(t=>t.status!==2&&t.kind!==7)
  const norm=(x:string)=>x.normalize("NFKC").toLowerCase().replace(/[\s、。]/g,"")
  const found=all.filter(t=>![8,9,14].includes(t.section)&&norm([t.title,t.note,t.jTitle,t.jNote,t.code,t.date,t.due,t.section<15?t.next:"",t.jNext].join(" ")).includes(norm(query)))
  const issues=active.filter((t,i)=>t.date&&t.due&&t.date>t.due||active.some((u,j)=>i!==j&&(norm(u.title)===norm(t.title)||t.code&&u.code===t.code)))
- const paid=new Set(seed.filter(t=>!t.section&&t.status===2).map(t=>t.id))
- let abnormal=0,calc=PUBLIC_FIXTURE_XP
- const dates=new Map(seed.filter(t=>!t.section&&t.status===2).map(t=>[t.id,t.date]))
+ const paid=new Set(base.tasks.filter(t=>!t.section&&t.status===2).map(t=>t.id))
+ let abnormal=0,calc=base.xp
+ const dates=new Map(base.tasks.filter(t=>!t.section&&t.status===2).map(t=>[t.id,t.date]))
  const monthly:string[]=[],seen=new Set(dates.keys())
  for(const e of journal){
  const t=e.task,d=dateJ(new Date(e.stamp))
- if(e.award){if(paid.has(t.id)||e.award!==t.xp||t.status!==2||t.section||recurring(t))abnormal++;else{paid.add(t.id);calc+=e.award}}
+ if(e.award){if(paid.has(t.id)||e.award!==t.xp||t.status!==2||t.section||recurring(t,base))abnormal++;else{paid.add(t.id);calc+=e.award}}
  if(!t.section&&t.status===2&&!seen.has(t.id)){dates.set(t.id,d);seen.add(t.id)}
  }
- for(const t of tasks)if(t.status===2&&!recurring(t)&&dates.get(t.id)?.startsWith(month))monthly.push(title(t))
+ for(const t of tasks)if(t.status===2&&!recurring(t,base)&&dates.get(t.id)?.startsWith(month))monthly.push(title(t))
  const [inc,out]=funds(all,today).cashflow(month)
  const notes=all.filter(t=>t.section===15&&!t.arch&&t.date.startsWith(month))
  const cards=Array.from({length:9},(_,i)=>l("示例里程碑 ","架空の節目 ")+(i+1))

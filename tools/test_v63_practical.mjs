@@ -250,3 +250,71 @@ test("injected fictional baseline: EXP, paid seed, recurrence, snapshot, rewind,
   assert(mod.annualCompletions([],"2035",base).some(x=>x.id==="p1"))
   assert.equal(mod.annualCompletions([],"2035").length,0)
 })
+
+// AS-01 language seam: jp() falls back to the injected baseline's Japanese
+// only when the visible text still matches that baseline exactly.
+const language=source("language.ts")
+const jpSnippet=extract(language,"export function jp(","export const dateJ=")
+const langMod=await import("data:text/javascript;charset=utf-8,"+encodeURIComponent(stripTypeScriptTypes(
+  "const fixtureBaseline={tasks:[],xp:0};\n"+jpSnippet,{mode:"strip"})))
+test("jp: edited text never reuses the baseline translation; injected baseline supplies its own",()=>{
+  const base={xp:0,tasks:[t("x1",{title:"原文标题",jTitle:"元の題名",note:"原文备注",jNote:"元のメモ",next:"原文下一步",jNext:"元の次"})]}
+  // Same original text, explicit Japanese cleared: injected baseline wins.
+  assert.equal(langMod.jp(t("x1",{title:"原文标题",jTitle:""}),"title",base),"元の題名")
+  assert.equal(langMod.jp(t("x1",{note:"原文备注",jNote:""}),"note",base),"元のメモ")
+  assert.equal(langMod.jp(t("x1",{next:"原文下一步",jNext:""}),"next",base),"元の次")
+  // Edited text must not be dressed in the old translation.
+  assert.equal(langMod.jp(t("x1",{title:"改过的标题",jTitle:""}),"title",base),"改过的标题")
+  assert.equal(langMod.jp(t("x1",{note:"改过的备注",jNote:""}),"note",base),"改过的备注")
+  // Explicit Japanese on the task itself always has priority.
+  assert.equal(langMod.jp(t("x1",{title:"原文标题",jTitle:"明示の題名"}),"title",base),"明示の題名")
+  // r2-0 note exception is preserved even against an injected baseline.
+  const cash={xp:0,tasks:[t("r2-0",{note:"12345",jNote:"現金"})]}
+  assert.equal(langMod.jp(t("r2-0",{note:"12345",jNote:""}),"note",cash),"12345")
+  // Default (fixture) baseline knows nothing about fictional private ids.
+  assert.equal(langMod.jp(t("x1",{title:"原文标题",jTitle:""}),"title"),"原文标题")
+})
+
+// AS-01 independent translation table: legacy translations may travel inside
+// the owner-gated baseline keyed by task ID instead of on the task records.
+// Fictional rows only; the public fixture carries no table.
+test("jp: independent translation table needs matching original; explicit wins; missing table stays compatible",()=>{
+  const base={xp:0,tasks:[t("x1",{title:"原文标题",jTitle:"基線の題名",note:"原文备注",jNote:"",next:"原文下一步",jNext:""})],
+    jaTranslations:{x1:{jTitle:"独立の題名",jNote:"独立のメモ",jNext:"独立の次"}}}
+  // Table wins over the baseline task's own j-field when originals match.
+  assert.equal(langMod.jp(t("x1",{title:"原文标题",jTitle:""}),"title",base),"独立の題名")
+  assert.equal(langMod.jp(t("x1",{note:"原文备注",jNote:""}),"note",base),"独立のメモ")
+  assert.equal(langMod.jp(t("x1",{next:"原文下一步",jNext:""}),"next",base),"独立の次")
+  // Edited originals never reuse the table translation.
+  assert.equal(langMod.jp(t("x1",{title:"改过的标题",jTitle:""}),"title",base),"改过的标题")
+  assert.equal(langMod.jp(t("x1",{note:"改过的备注",jNote:""}),"note",base),"改过的备注")
+  // Explicit Japanese on the task still has priority over the table.
+  assert.equal(langMod.jp(t("x1",{title:"原文标题",jTitle:"明示の題名"}),"title",base),"明示の題名")
+  // r2-0 note exception still beats a table entry.
+  const cash={xp:0,tasks:[t("r2-0",{note:"12345",jNote:""})],jaTranslations:{"r2-0":{jNote:"現金"}}}
+  assert.equal(langMod.jp(t("r2-0",{note:"12345",jNote:""}),"note",cash),"12345")
+  // No table: baseline j-field fallback is unchanged; empty table row too.
+  const {jaTranslations,...noTable}=base
+  assert.equal(langMod.jp(t("x1",{title:"原文标题",jTitle:""}),"title",noTable),"基線の題名")
+  assert.equal(langMod.jp(t("x1",{title:"原文标题",jTitle:""}),"title",{...base,jaTranslations:{x1:{}}}),"基線の題名")
+})
+
+// Transport: parseBaseline validates the optional table (shape + known IDs)
+// and retains it; malformed tables fail closed like any other bad baseline.
+const contract=source("baseline-contract.ts")
+const contractMod=await import("data:text/javascript;charset=utf-8,"+encodeURIComponent(stripTypeScriptTypes(
+  "const blank="+JSON.stringify(blank)+";\n"+contract.slice(contract.indexOf("function taskShape(")),{mode:"strip"})))
+test("parseBaseline: jaTranslations retained when valid, rejected when malformed",()=>{
+  const anchors=[["r1-0",1],["r1-1",1],["r1-3",1],["r2-0",2],["r2-8",2],["r2-10",2],["r2-11",2],["r3-4",3],["r6-0",6],["r6-1",6]]
+  const tasks=anchors.map(([id,section])=>t(id,{section}))
+  const payload={version:1,date:"2035-01-01",xp:0,tasks}
+  // Missing table stays valid and is not invented.
+  const plain=contractMod.parseBaseline(payload)
+  assert(plain&&!("jaTranslations" in plain))
+  // Valid fictional table round-trips through transport parsing.
+  const table={"r1-0":{jTitle:"架空の題名",jNext:"架空の次",jNote:"架空のメモ"}}
+  assert.deepEqual(contractMod.parseBaseline({...payload,jaTranslations:table}).jaTranslations,table)
+  // Unknown ID, wrong value type, unknown field, and non-object shapes fail.
+  for(const bad of [{nope:{jTitle:"x"}},{"r1-0":{jTitle:1}},{"r1-0":{title:"x"}},{"r1-0":"x"},[],"x",null])
+    assert.equal(contractMod.parseBaseline({...payload,jaTranslations:bad}),null,JSON.stringify(bad))
+})

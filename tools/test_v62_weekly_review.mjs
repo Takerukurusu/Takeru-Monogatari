@@ -128,7 +128,7 @@ test("adapter: seed-completed quests are pre-paid; empty log hides panel", () =>
 test("page wiring: real-data only, next to module panel, version 6.2", () => {
   const page = readFileSync(new URL("../sites-v23/app/page.tsx", import.meta.url), "utf8")
   assert.ok(page.includes('import {WeeklyReview} from "./weekly-review"'))
-  assert.ok(page.includes("ready?weeklyData(all,log):undefined"))
+  assert.ok(page.includes("ready?weeklyData(all,log,baseline):undefined"))
   assert.ok(page.includes("<ModulePanel ja={ja} data={panelData} reveal={reveal} onReveal={Z}/><WeeklyReview ja={ja} today={today} data={weekly} reveal={reveal}/>"))
   assert.ok(page.includes("<span>6.3</span>"))
   assert.ok(!page.includes("6.0"))

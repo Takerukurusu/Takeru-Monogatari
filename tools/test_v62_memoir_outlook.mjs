@@ -116,7 +116,7 @@ test("page wiring: memoir page renders outlook with real data only", () => {
     "utf8",
   )
   assert.ok(page.includes('import {MemoirOutlook} from "./memoir-outlook"'))
-  assert.ok(page.includes("ready?memoirData(all,log):undefined"))
+  assert.ok(page.includes("ready?memoirData(all,log,baseline):undefined"))
   assert.ok(
     page.includes(
       "<MemoirOutlook ja={ja} today={today} data={memoirOutlookData}/><Memoir {...props}/>",
