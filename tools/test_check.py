@@ -1,6 +1,6 @@
-import tempfile, unittest, zipfile, stat
+import hashlib, json, subprocess, sys, tempfile, unittest, zipfile, stat
 from pathlib import Path
-from check import REPO_NAME_ALLOWLIST, intake, namecheck
+from check import REPO_NAME_ALLOWLIST, client_audit, intake, namecheck
 
 class ArchiveTests(unittest.TestCase):
     def test_intake(self):
@@ -71,5 +71,65 @@ class ArchiveTests(unittest.TestCase):
                 self.assertNotIn(name, REPO_NAME_ALLOWLIST)
                 with self.assertRaises(ValueError):
                     namecheck(name)
+
+class ClientAuditTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name)/'client'
+        self.root.mkdir()
+        self.manifest=self.root.parent/'inventory.json'
+        self.marker='fixture-秘密-123456'
+        self.asset=b'fictional image bytes for testing'
+        self.manifest.write_text(json.dumps({'version':1,'text':[self.marker],
+                             'sha256':[hashlib.sha256(self.asset).hexdigest()]}))
+        (self.root/'index.html').write_text('public demo')
+    def run_cli(self):
+        return subprocess.run([sys.executable, '-B', str(Path(__file__).with_name('check.py')),
+                               '--client', str(self.root), str(self.manifest)],
+                              capture_output=True,text=True)
+    def test_clean_and_server_only(self):
+        (self.root.parent/'server.js').write_text(self.marker)
+        self.assertEqual(client_audit(self.root,self.manifest),
+                         {'files':1,'text_matches':0,'asset_matches':0,'unsupported':0})
+        self.assertEqual(self.run_cli().returncode,0)
+    def test_plain_escaped_and_asset_rename(self):
+        (self.root/'plain.js').write_text(self.marker)
+        (self.root/'escaped.js').write_text(json.dumps(self.marker,ensure_ascii=True))
+        (self.root/'upper.js').write_text(json.dumps(self.marker,ensure_ascii=True).replace('\\u79d8','\\u79D8'))
+        (self.root/(self.marker+'.txt')).write_text('public demo')
+        (self.root/'renamed.webp').write_bytes(self.asset)
+        result=client_audit(self.root,self.manifest)
+        self.assertEqual((result['text_matches'],result['asset_matches']),(4,1))
+        cli=self.run_cli()
+        self.assertNotEqual(cli.returncode,0)
+        self.assertNotIn(self.marker,cli.stdout+cli.stderr)
+        self.assertNotIn('plain.js',cli.stdout+cli.stderr)
+        self.assertNotIn(hashlib.sha256(self.asset).hexdigest(),cli.stdout+cli.stderr)
+    def test_source_maps_and_compression_block(self):
+        (self.root/'x.js.map').write_text('{}')
+        (self.root/'x.js').write_text('//# sourceMappingURL=data:fixture')
+        (self.root/'x.br').write_bytes(b'dummy')
+        self.assertEqual(client_audit(self.root,self.manifest)['unsupported'],3)
+        self.assertNotEqual(self.run_cli().returncode,0)
+    def test_inventory_missing_empty_invalid_or_inside_output(self):
+        for inventory in ({'version':1,'text':[],'sha256':[]},
+                          {'version':True,'text':['fixture'],'sha256':[]},
+                          {'version':1,'text':[''],'sha256':[]},
+                          {'version':1,'text':[],'sha256':['bad']}):
+            self.manifest.write_text(json.dumps(inventory))
+            self.assertNotEqual(self.run_cli().returncode,0)
+        self.manifest.unlink()
+        self.assertNotEqual(self.run_cli().returncode,0)
+        inside=self.root/'inventory.json'
+        inside.write_text('{}')
+        with self.assertRaises(ValueError): client_audit(self.root,inside)
+    def test_symlink_and_empty_client_block(self):
+        (self.root/'link').symlink_to(self.root.parent)
+        self.assertNotEqual(self.run_cli().returncode,0)
+        (self.root/'link').unlink()
+        (self.root/'index.html').unlink()
+        self.assertNotEqual(self.run_cli().returncode,0)
+
 
 if __name__=='__main__': unittest.main()

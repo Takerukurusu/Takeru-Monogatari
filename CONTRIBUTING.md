@@ -50,6 +50,18 @@ Node 版本以根目录 `.nvmrc` 为唯一口径（CI 也读它）；`package.js
 测试只能用虚构数据；跑不了的检查要在工单里写明未测项与原因，
 不要把模拟 / 隔离结果写成正式环境实测。
 
+正式候选的 AS-01 静态检查（仅在私有隔离环境执行）：
+
+```bash
+python3 -B tools/check.py --client dist/client /path/outside/repo/inventory.json
+```
+
+库存格式为 JSON 对象 `{"version":1,"text":[...],"sha256":[...]}`：列出已知
+不得公开的字符串、原始资产 SHA-256（至少一项）。清单与实际值只保存在
+制作人私有环境，禁止提交或发至公开 CI。命中、source map、压缩包、空目录或
+空/格式无效的清单均阻断；输出仅计数。不保证发现分段/重新编码数据，不替代实际网关、
+服务器数据隔离或发布人工核查；留在服务端且不进入 client 的数据不算命中。
+
 ## CI 与依赖更新
 
 - CI（[.github/workflows/ci.yml](.github/workflows/ci.yml)）

@@ -1,5 +1,5 @@
 """Offline checks. No extraction, network, hooks or package installation."""
-import hashlib, re, stat, subprocess, sys, unicodedata, zipfile
+import hashlib, json, re, stat, subprocess, sys, unicodedata, zipfile
 from pathlib import Path
 
 blocked = re.compile(r'(^|/)(\.git|\.env[^/]*|\.npmrc|\.netrc|\.ssh|\.aws|upload|intake|node_modules|[^/]*(?:credential|secret|session|cookie|savegame|save[-_ ]?slot|backup|存档|私钥)[^/]*|saves?|id_rsa|id_ed25519)(/|$)|\.(?:pem|key|p12|pfx|sqlite[^/]*|db|dump|sql|log|bak|sav|zip|tar|gz|xz|bz2|7z|rar|tgz|exe|dll|bin|jar|class|csv|jsonl|map)$',re.I)
@@ -83,6 +83,56 @@ def intake(path):
     return counts
 
 
+# Private release check, separate from the public-repository gate. The caller
+# supplies an untracked locally-held inventory; this function never prints its
+# values, the filenames of matched files, or their digests.
+def client_audit(root, inventory):
+    root, inventory = Path(root), Path(inventory)
+    require(root.is_dir() and not root.is_symlink(), 'missing client output')
+    require(inventory.is_file() and not inventory.is_symlink() and
+            not inventory.resolve().is_relative_to(root.resolve()), 'invalid inventory location')
+    require(inventory.stat().st_size <= 4*1024**2, 'inventory limit')
+    data = json.loads(inventory.read_text(encoding='utf-8'))
+    require(type(data) is dict and set(data)=={'version','text','sha256'} and
+            type(data['version']) is int and data['version']==1, 'inventory format')
+    texts, digests = data['text'], data['sha256']
+    require(type(texts) is list and type(digests) is list and
+            0 < len(texts)+len(digests) <= 2000, 'empty or invalid inventory')
+    require(all(type(t) is str and t.strip() and len(t)<=4096 for t in texts), 'text inventory')
+    require(all(type(d) is str and re.fullmatch(r'[0-9a-fA-F]{64}',d) for d in digests), 'hash inventory')
+    # Match literal UTF-8 plus JS/JSON Unicode escapes. No generic promise of
+    # detecting transformed, segmented, encrypted or re-encoded content.
+    variants = set()
+    for t in texts:
+        variants.add(t.encode('utf-8'))
+        escaped=json.dumps(t, ensure_ascii=True)[1:-1]
+        variants.add(escaped.encode('ascii'))
+
+    digests={d.lower() for d in digests}
+    counts={'files':0,'text_matches':0,'asset_matches':0,'unsupported':0}
+    total=0
+    for path in root.rglob('*'):
+        # Reject links including directory links (rglob does not follow them).
+        require(not path.is_symlink(), 'unexpected link')
+        if path.is_dir(): continue
+        require(path.is_file() and path.resolve().is_relative_to(root.resolve()), 'unexpected file')
+        size=path.stat().st_size
+        total+=size
+        require(size<=64*1024**2 and total<=512*1024**2, 'client output limit')
+        content=path.read_bytes()
+        counts['files']+=1
+        relative_name=path.relative_to(root).as_posix().encode('utf-8')
+        normalized=re.sub(rb'\\u([0-9a-fA-F]{4})',lambda m:b'\\u'+m[1].lower(),content) if b'\\u' in content else content
+        if any(marker in content or marker in normalized or marker in relative_name for marker in variants): counts['text_matches']+=1
+        if hashlib.sha256(content).hexdigest() in digests: counts['asset_matches']+=1
+        if (path.suffix.lower() in ('.map','.gz','.br','.zip','.xz','.bz2','.zst') or
+                content.startswith((b'\x1f\x8b',b'PK\x03\x04')) or
+                re.search(rb'(?m)(?://[#@]|/\*[#@])\s*sourceMappingURL\s*=',content)):
+            counts['unsupported']+=1
+    require(counts['files']>0, 'empty client output')
+    return counts
+
+
 # Exact tracked paths whose names trip the archive-oriented blocked
 # patterns (backup/session/.npmrc/.sql) but are reviewed docs, code,
 # config and schema-only migrations. This allowlist applies only to the
@@ -123,9 +173,14 @@ def repo():
 
 if __name__=='__main__':
     try:
-        if len(sys.argv)==2: intake(sys.argv[1])
+        if len(sys.argv)==4 and sys.argv[1]=='--client':
+            result=client_audit(sys.argv[2],sys.argv[3])
+            print('Client audit:',result)
+            if any(result[k] for k in ('text_matches','asset_matches','unsupported')):
+                sys.exit('BLOCK: client output requires private review.')
+        elif len(sys.argv)==2: intake(sys.argv[1])
         elif len(sys.argv)==1: repo()
-        else: sys.exit('Usage: python3 tools/check.py [archive.zip]')
+        else: sys.exit('Usage: python3 tools/check.py [archive.zip | --client DIST_CLIENT PRIVATE_INVENTORY]')
     except ValueError as err:
         sys.exit('STOP: '+(str(err) if type(err) is ValueError and not sys.argv[1:] else 'BLOCK: Review archive locally. No content exported.'))
     except Exception:
