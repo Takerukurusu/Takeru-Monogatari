@@ -23,10 +23,10 @@ export function Chronicle({all,log,today,l,ja,open,exp,save,baseline,initial=0}:
  if(!t.section&&t.status===2&&!seen.has(t.id)){dates.set(t.id,d);seen.add(t.id)}
  }
  for(const t of tasks)if(t.status===2&&!recurring(t,base)&&dates.get(t.id)?.startsWith(month))monthly.push(title(t))
- const [inc,out]=funds(all,today).cashflow(month)
+ const [inc,out]=funds(all,today,base).cashflow(month)
  const notes=all.filter(t=>t.section===15&&!t.arch&&t.date.startsWith(month))
  const cards=Array.from({length:9},(_,i)=>l("示例里程碑 ","架空の節目 ")+(i+1))
- const unlocked=["q25","bike","q27","q30","s5","","","","q24"].map(id=>id==="bike"?bike(all).date:dates.get(id)||"")
+ const unlocked=["q25","bike","q27","q30","s5","","","","q24"].map(id=>id==="bike"?bike(all,base).date:dates.get(id)||"")
  const art=(i:number)=><span className="memoryArt" role="img" aria-label={l("示例纪念卡 ","架空の記念カード ")+(i+1)}>◇</span>
  const manual=cards.map((_,i)=>all.find(t=>t.id==="memory-link-"+i)?.next||"")
  const associated=manual.map(id=>tasks.find(t=>t.id===id&&t.status===2))

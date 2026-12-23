@@ -1,11 +1,11 @@
-import { maintenance, type Task } from "./data"
+import { maintenance, type Task, type Baseline } from "./data"
 import { vehicle, type Localize } from "./next-core"
 
-export function Drive({all,entries,today,l,parts}:{
-  all:Task[], entries:Task[], today:string, l:Localize, parts:readonly string[]
+export function Drive({all,entries,today,l,parts,baseline}:{
+  all:Task[], entries:Task[], today:string, l:Localize, parts:readonly string[], baseline?:Baseline
 }) {
   const {cost,distance,perKm,intervals}=vehicle(entries,today)
-  const checks=maintenance(all,today).filter(x=>x.target||x.due)
+  const checks=maintenance(all,today,baseline).filter(x=>x.target||x.due)
   return <details className="panel">
     <summary>{l("用车分析","走行分析")} · 90 {l("天","日")} · ¥{cost.toLocaleString("ja-JP")}</summary>
     <p>{l("表显跨度","走行距離差")} {distance} km · {perKm===null?"—":"¥"+perKm.toFixed(1)+"/km"}</p>

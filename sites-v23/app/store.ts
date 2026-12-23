@@ -59,7 +59,7 @@ export async function write(owner:string,rev:number,changes:Partial<Task>[],sett
  if(!task.section&&task.code&&all.some(t=>!t.section&&t.id!==task.id&&t.code&&t.code.split(" / ").some(c=>task.code.split(" / ").includes(c))))throw Error("duplicate")
  if(!old)all.push(task)
  seen.add(task.id)
- if(recurring(task,base)){task.period=task.status===2?old?.status===2&&old.period?old.period:tokyo():"";if(task.id==="q8"&&task.status===2&&old?.status!==2&&school(tokyo(),all)!==1)throw Error("calendar")}
+ if(recurring(task,base)){task.period=task.status===2?old?.status===2&&old.period?old.period:tokyo():"";if(task.id==="q8"&&task.status===2&&old?.status!==2&&school(tokyo(),all,base)!==1)throw Error("calendar")}
  validate(task)
  const award=settle&&task.kind!==7&&!task.arch&&!recurring(task,base)&&!task.section&&task.status===2&&!paid.has(task.id)?task.xp:0
  return {owner,rev:rev+i+1,stamp,body:JSON.stringify({...task,award})}

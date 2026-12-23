@@ -10,17 +10,18 @@ const mm=(month:string,i:number)=>{const d=new Date(month+"-01");d.setUTCMonth(d
 export function Finance({all,today,ja,l,open,baseline,reveal=false,onReveal}:Props & {reveal?:boolean,onReveal?:(value:boolean)=>void}){
  const [localReveal,LocalReveal]=useState(false),[month,M]=useState(today.slice(0,7))
  const shown=onReveal?reveal:localReveal,hide=!shown,H=(value:boolean)=>{if(onReveal)onReveal(!value);else LocalReveal(!value)}
- const names=ja?acctJ:acct,rows=all.filter(t=>t.section===10&&(!t.arch||t.id.startsWith("linked-")&&t.code!=="detached"))
- const {asset,debt,net,amounts,dates,cashflow}=funds(all,today)
+ const accountNames=[...(baseline?.profileDefaults?.accounts??accounts),"收入","支出"],accountNamesJ=[...(baseline?.profileDefaults?.banksJa??banksJa),"収入","支出"]
+ const names=ja?accountNamesJ:accountNames,rows=all.filter(t=>t.section===10&&(!t.arch||t.id.startsWith("linked-")&&t.code!=="detached"))
+ const {asset,debt,net,amounts,dates,cashflow}=funds(all,today,baseline)
  const money=(a:number|null)=>a===null?l("未核实","未確認"):hide?"••••••":"¥"+n(a)
  function add(kind:number){
   const id=kind<6?"bal-"+kind+"-"+today:""
   const old=rows.find(t=>t.id===id)
-  open(old||{...blank,section:10,kind,id,title:acct[kind],jTitle:acctJ[kind],date:today,cost:amounts[kind]??0})
+  open(old||{...blank,section:10,kind,id,title:accountNames[kind],jTitle:accountNamesJ[kind],date:today,cost:amounts[kind]??0})
  }
  const [inc,out]=cashflow(month)
  const datesAll=[...new Set(rows.filter(t=>t.kind<6).map(t=>t.date))].filter(d=>d&&d<=today).sort().slice(-6)
- const points=datesAll.map(d=>funds(all,d).asset),max=Math.max(1,...points)
+ const points=datesAll.map(d=>funds(all,d,baseline).asset),max=Math.max(1,...points)
  const bars=Array.from({length:6},(_,i)=>mm(month,i-5)).map(m=>({m,v:cashflow(m)}))
  const high=Math.max(1,...bars.flatMap(a=>a.v))
  return <>
@@ -39,7 +40,7 @@ export function Finance({all,today,ja,l,open,baseline,reveal=false,onReveal}:Pro
  {!rows.some(t=>t.kind>=6&&t.date.startsWith(month))&&<small>{l("本月尚无流水","この月の入出金は未登録")}</small>}</section></>
 }
 export function Service({all,ja,l,today,open,baseline}:Props){
- const items=maintenance(all,today),b=bike(all)
+ const items=maintenance(all,today,baseline),b=bike(all,baseline)
  return <section id="service-parts"><h3><Activity/>{l("保养周期","整備サイクル")}</h3><small>{l("按原保养计划或自设节点提醒。点开更新检查记录，费用另记。","従来の計画・設定した時期で案内。タップで更新。費用は別途記録。")}</small>
  {items.map(({kind:k,from,last,target,due,left,days,alert,service})=>{
  const id="maint-"+k,old=all.find(t=>t.id===id&&!t.arch)
@@ -47,9 +48,9 @@ export function Service({all,ja,l,today,open,baseline}:Props){
  return <button key={id} className="line" onClick={()=>open({...blank,section:11,id,kind:k,title:parts[k],jTitle:partsJ[k],...old,date:last,km:from,due,cost:target})}><span className="grow"><strong>{ja?partsJ[k]:parts[k]}</strong><small>{last} · {from?l("约行驶 ","走行 約")+n(Math.max(0,b.km-from))+" km":(last?Math.max(0,Math.round((Date.parse(today)-Date.parse(last))/86400000)):0)+l(" 天"," 日")}</small><small>{service?service.title+" · "+l("请核对下次节点","次回時期を確認"):old?(ja?jp(old,"note",baseline):old.note):history}</small>{target>from&&from>0&&<progress aria-label={ja?partsJ[k]:parts[k]} value={Math.max(0,b.km-from)} max={target-from}/>}<small className={alert?"red":"s2"}>{target? n(target)+" km · "+(left!<=0?l("已到里程","点検時期"):l("余 ","残り ")+n(left!)+" km"):""} {due?due+" · "+(days!<=0?l("到期","期限到来"):days!+l(" 天","日")):""}{!target&&!due&&l("设置检查节点","点検時期を設定")}</small></span>{alert?<TriangleAlert/>:<ChevronRight/>}</button>
  })}</section>
 }
-export function Calendar({all,open,l,ja,today}:Props){
- const [day,D]=useState(today),v=school(day,all)
- return <details className="panel"><summary><CalendarDays/>{l("校历","登校日")}<em>{(ja?lessonsJ:lessons)[school(today,all)]}</em></summary>
+export function Calendar({all,open,l,ja,today,baseline}:Props){
+ const [day,D]=useState(today),v=school(day,all,baseline)
+ return <details className="panel"><summary><CalendarDays/>{l("校历","登校日")}<em>{(ja?lessonsJ:lessons)[school(today,all,baseline)]}</em></summary>
  <small>{l("可按实际校历逐日指定。","実際の予定を個別に指定できます。")}</small>
  <input type="date" aria-label={l("校历日期","登校日の日付")} value={day} onChange={e=>D(e.target.value||today)}/>
  <button className="line" onClick={()=>open(all.find(t=>t.id==="cal-"+day)||{...blank,section:13,kind:v,title:"校历",jTitle:"登校日",date:day,id:"cal-"+day})}>{day}<em>{(ja?lessonsJ:lessons)[v]}</em><ChevronRight/></button></details>
@@ -74,10 +75,10 @@ export function YearView({log,year,l,baseline}:Pick<Props,"log"|"l"|"ja"|"baseli
  const cars=restore(effective(log).filter(e=>+tokyo(Date.parse(e.stamp)).slice(0,4)<=year),tokyo(),baseline??fixtureBaseline).all
  const rows=cars.filter(t=>(!t.arch||t.id.startsWith("linked-")&&t.code!=="detached")&&t.date.startsWith(String(year)))
  const sums=[6,7].map(k=>rows.filter(t=>t.section===10&&t.kind===k).reduce((s,t)=>s+t.cost,0))
- const rides=cars.filter(t=>t.section===7&&t.date.startsWith(String(year))),prior=bike(cars.filter(t=>t.date<year+"-01-01")).km
+ const rides=cars.filter(t=>t.section===7&&t.date.startsWith(String(year))),prior=bike(cars.filter(t=>t.date<year+"-01-01"),baseline).km
  return <section><h3>{l("经验变化","経験値の推移")}</h3><div className="bars">{xp.map((x,i)=><div key={i}><div><i style={{height:Math.max(2,80*x/peak)}}/></div><small>{i+1}</small></div>)}</div>
  <small>{xp.map((x,i)=>x?(i+1)+"月 +"+x+" EXP":"").filter(Boolean).join(" · ")||l("本年度暂无新增经验","この年の追加経験値なし")}</small>
  <p>{l("新增成就","追加実績")} · {rows.filter(t=>t.section===3).length}　{l("互动","交流")} · {rows.filter(t=>t.section===12).length}</p>
- <p>{l("车辆","車両")} · {n(Math.max(0,bike(cars).km-prior))} km　≈ ¥{n(rides.reduce((s,t)=>s+t.cost,0))}</p>
+ <p>{l("车辆","車両")} · {n(Math.max(0,bike(cars,baseline).km-prior))} km　≈ ¥{n(rides.reduce((s,t)=>s+t.cost,0))}</p>
  <details><summary>{l("年度收支 · 已记流水","年間収支・記録分")}</summary><p>+ ¥{n(sums[0])}　− ¥{n(sums[1])}</p><small>{l("结余","差引")} ¥{n(sums[0]-sums[1])}</small></details></section>
 }

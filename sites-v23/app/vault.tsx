@@ -61,8 +61,8 @@ export function Vault({l,log,done,refresh,ja,baseline,onDenied}:{l:L,log:EventRo
  if(!("serviceWorker" in navigator)||!navigator.serviceWorker.controller)throw Error()
  const [readerHtml,readerJs]=await Promise.all([caches.match("/reader.html"),caches.match("/reader.js")])
  if(!readerHtml||!readerJs){N(l("离线阅读资源未就绪（页面或脚本未缓存），本机副本未更新，原副本保留。请联网重新打开后再试。","オフライン閲覧の準備ができていません（ページまたはスクリプト未保存）。コピーは更新せず、元の版を保持しました。再度開いてお試しください。"));return}
- const {all,exp,lv}=restore(log,tokyo(),baseline),b=bike(all)
- const rows=all.filter(t=>!t.arch&&t.section===0&&t.kind!==7&&t.status!==2&&(t.id!=="q8"||school(tokyo(),all)===1)).map(t=>[t.code,ja?jp(t,"title",baseline):t.title,t.due||t.date,ja?jp(t,"next",baseline):t.next])
+ const {all,exp,lv}=restore(log,tokyo(),baseline),b=bike(all,baseline)
+ const rows=all.filter(t=>!t.arch&&t.section===0&&t.kind!==7&&t.status!==2&&(t.id!=="q8"||school(tokyo(),all,baseline)===1)).map(t=>[t.code,ja?jp(t,"title",baseline):t.title,t.due||t.date,ja?jp(t,"next",baseline):t.next])
  const when=tokyo()+" · REV "+rev,plain={when,exp,lv,km:b.km,due:b.due,rows}
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),enc=new TextEncoder()
  const material=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveKey"])

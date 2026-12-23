@@ -1,3 +1,4 @@
+import type {ProfileDefaults} from "./profile-defaults"
 export const cats=["在留与行政手续","工作与签证规划","学习与日语训练","家庭与宠物来日","住房与搬家","车辆与保养","财务与预算","升学与长期目标"]
 export const states=["未开始","进行中","已完成","待确认"],actions=["无需处理","需办理","需回复"]
 export const blank={id:"",title:"",cat:0,status:0,action:1,date:"",due:"",next:"",note:"",arch:false,code:"",kind:0,xp:0,section:0,priority:false,jTitle:"",jNext:"",jNote:"",km:0,cost:0,litres:0,full:false,period:""}
@@ -36,7 +37,7 @@ export const seed:Task[]=[...sampleTasks,...exampleQuests,...profileSections]
 // legacy translations stay out of the task records themselves; the public
 // fixture omits it and behavior is unchanged.
 export type JaTranslation={jTitle?:string,jNext?:string,jNote?:string}
-export type Baseline={tasks:Task[],xp:number,jaTranslations?:Record<string,JaTranslation>}
+export type Baseline={tasks:Task[],xp:number,jaTranslations?:Record<string,JaTranslation>,profileDefaults?:ProfileDefaults}
 export const fixtureBaseline:Baseline={tasks:seed,xp:PUBLIC_FIXTURE_XP}
 export type EventRow={task:Task,stamp:string,award?:number,snap?:EventRow[]}
 export const tokyo=(stamp=Date.now())=>new Date(stamp+32400000).toISOString().slice(0,10)
@@ -45,9 +46,15 @@ export function effective(log:EventRow[]){
  for(let i=log.length-1;i>=0;i--)if(log[i].snap)return [...log[i].snap!,...log.slice(i+1)]
  return log
 }
-export function school(date:string,all:Task[]){
+export function school(date:string,all:Task[],base:Baseline=fixtureBaseline){
  const override=all.find(t=>t.id==="cal-"+date&&!t.arch)
  if(override)return override.kind
+ const policy=base.profileDefaults?.school
+ if(policy){
+  if(policy.specialUnknown.includes(date))return 2
+  if(date>policy.unknownAfter&&![0,6].includes(new Date(date).getUTCDay()))return 2
+  if(date>=policy.breakStart&&date<=policy.breakEnd)return 0
+ }
  return [0,6].includes(new Date(date).getUTCDay())?0:1
 }
 export function recurring(t:Task,base:Baseline=fixtureBaseline){return !t.section&&[1,2].includes(t.kind)&&!base.tasks.some(x=>x.id===t.id&&x.status===2)}
@@ -90,24 +97,24 @@ export function rewind(log:EventRow[],base:Baseline=fixtureBaseline){
 }
 export const accounts=["示例账户 A","示例账户 B","示例账户 C","示例负债 A","示例负债 B","示例负债 C"]
 export const banksJa=["架空口座 A","架空口座 B","架空口座 C","架空負債 A","架空負債 B","架空負債 C"]
-export function funds(all:Task[],date=tokyo()){
+export function funds(all:Task[],date=tokyo(),base:Baseline=fixtureBaseline){
  const rows=all.filter(t=>t.section===10&&(!t.arch||t.id.startsWith("linked-")&&t.code!=="detached")&&t.date<=date).sort((a,b)=>a.date.localeCompare(b.date))
- const start=[null,null,null,null,null,null] as (number|null)[]
- const dates=["","","","","",""]
+ const start=base.profileDefaults?.fundsStart.slice()??[null,null,null,null,null,null] as (number|null)[]
+ const dates=base.profileDefaults?.fundsDates.slice()??["","","","","",""]
  for(const t of rows)if(t.kind<6&&t.date>=dates[t.kind]){dates[t.kind]=t.date;start[t.kind]=t.cost}
  const sum=(a:(number|null)[])=>a.reduce<number>((s,b)=>s+(b??0),0)
  const asset=sum(start.slice(0,4)),debt=sum(start.slice(4)),net=start.includes(null)?null:asset-debt
  const cashflow=(month:string)=>[6,7].map(k=>rows.filter(t=>t.kind===k&&t.date.startsWith(month)).reduce((s,t)=>s+t.cost,0))
  return {amounts:start,dates,asset,debt,net,cashflow}
 }
-export function maintenance(all:Task[],date=tokyo()){
- const b=bike(all)
+export function maintenance(all:Task[],date=tokyo(),base:Baseline=fixtureBaseline){
+ const b=bike(all,base),defaults=base.profileDefaults?.maintenance
  const checks=Array.from({length:7},(_,kind)=>{
  const r=all.find(t=>!t.arch&&t.id==="maint-"+kind)
  const service=b.entries.find(t=>t.kind===3&&t.code==="part-"+kind&&t.date<=date&&(!r||t.date>r.date))
- const from=service?service.km:r?.km||0
- const last=service?.date||r?.date||""
- const target=r?r.cost:0,due=r?.due||""
+ const from=service?service.km:r?.km||(defaults?.from[kind]??0)
+ const last=service?.date||r?.date||defaults?.last[kind]||""
+ const target=r?r.cost:(defaults?.target[kind]??0),due=r?r.due:kind===6?defaults?.insuranceDue??"":""
  const left=target?target-b.km:null,days=due?(Date.parse(due)-Date.parse(date))/86400000:null
  return {kind,from,last,target,due,left,days,service,alert:left!==null&&left<=200||days!==null&&days<=30}
  })
@@ -129,19 +136,20 @@ export const expenseNames=["车价","维修保养","防盗","实用装备","外�
 export const expenseJa=["車体","整備","防犯","実用装備","外装","工具","ライディング用品","保険","燃料","性能改造","登録・税金"]
 export const garageTypes=["里程","换油和机滤","加油","维修保养","改装","其他支出"]
 export const garageJa=["走行距離","オイル・フィルター交換","給油","整備","カスタム","その他の支出"]
-export function bike(all:Task[]){
+export function bike(all:Task[],base:Baseline=fixtureBaseline){
  const entries=all.filter(t=>t.section===7&&!t.arch).sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km)
- const latest=entries.filter(t=>t.km>0).sort((a,b)=>b.km-a.km)[0]
- const km=latest?.km||0,oil=Math.max(0,...entries.filter(t=>t.kind===1).map(t=>t.km)),due=oil+1500
- const totals=expenses.slice()
+ const min=base.profileDefaults?.mileageMinimum
+ const latest=entries.filter(t=>min===undefined?t.km>0:t.km>=min).sort((a,b)=>b.km-a.km)[0]
+ const km=latest?.km||(base.profileDefaults?.vehicleStartKm??0),oil=Math.max(base.profileDefaults?.vehicleOilKm??0,...entries.filter(t=>t.kind===1).map(t=>t.km)),due=oil+1500
+ const totals=(base.profileDefaults?.expenses??expenses).slice()
  all.filter(t=>t.section===7).forEach(t=>totals[[1,1,8,1,9,3][t.kind]]+=t.cost)
  const cost=totals.reduce((s,a)=>s+a,0)
- return {km,date:latest?.date||"",oil,due,remain:due-km,cost,totals,entries}
+ return {km,date:latest?.date||base.profileDefaults?.vehicleStartDate||"",oil,due,remain:due-km,cost,totals,entries}
 }
 export function spent(t?:Task){return (t?.note||"0,0,0,0,0,0,0,0,0").split(",").map(Number)}
 
-export function dailyPlan(all:Task[],today=tokyo()){
- const live=all.filter(t=>!t.section&&!t.arch&&t.status!==2&&t.kind!==7&&(t.id!=="q8"||school(today,all)===1))
+export function dailyPlan(all:Task[],today=tokyo(),base:Baseline=fixtureBaseline){
+ const live=all.filter(t=>!t.section&&!t.arch&&t.status!==2&&t.kind!==7&&(t.id!=="q8"||school(today,all,base)===1))
  const waiting=(id:string)=>live.some(t=>t.id===id&&t.kind===5&&!t.action&&!t.due&&!t.date&&!t.priority)
  const paired=waiting("s1")&&waiting("q6")
  const days=(d:string)=>d?(Date.parse(d)-Date.parse(today))/86400000:Infinity

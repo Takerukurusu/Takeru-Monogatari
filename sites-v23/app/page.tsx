@@ -157,18 +157,18 @@ const labels=ja?["在留・行政手続き","仕事・在留資格","日本語�
 const kinds=ja?["メイン","デイリー","ウィークリー","サブ","期間限定","発生待ち","計画","中止"]:groups
 const state=ja?["未着手","進行中","クリア","要確認"]:states,action=ja?["対応不要","手続き","要返信"]:actions
 const filters=l("全部 近期 即将到期 需我处理 逾期 已完成 已归档","すべて 直近 期限間近 要対応 期限超過 クリア 保管済み").split(" ")
-const {all,paid,exp,lv,progress,sp}=useMemo(()=>restore(log,today,baseline),[log,today,baseline]),byId=useMemo(()=>new Map(all.map(t=>[t.id,t])),[all]),at=(id:string)=>byId.get(id)!,car=bike(all),cash=at("r2-0"),profile=at("r1-0"),chapter=at("r1-3"),plan=at("sp-plan"),sync=at("sync-check"),free=sp-spent(plan).reduce((a,b)=>a+b,0)
-const tasks=useMemo(()=>all.filter(t=>!t.section&&(t.id!=="q8"||school(today,all)===1||t.arch)),[all,today])
+const {all,paid,exp,lv,progress,sp}=useMemo(()=>restore(log,today,baseline),[log,today,baseline]),byId=useMemo(()=>new Map(all.map(t=>[t.id,t])),[all]),at=(id:string)=>byId.get(id)!,car=bike(all,baseline),cash=at("r2-0"),profile=at("r1-0"),chapter=at("r1-3"),plan=at("sp-plan"),sync=at("sync-check"),free=sp-spent(plan).reduce((a,b)=>a+b,0)
+const tasks=useMemo(()=>all.filter(t=>!t.section&&(t.id!=="q8"||school(today,all,baseline)===1||t.arch)),[all,today,baseline])
 const live=useMemo(()=>tasks.filter(t=>t.kind!==7&&!t.arch&&t.status!==2),[tasks])
 const props={all,log,today,l,ja,open,baseline}
 const [backupDay,BackupDay]=useState<string|null>(null)
 useEffect(()=>{const hide=()=>{if(document.hidden)Z(false)};document.addEventListener("visibilitychange",hide);return()=>document.removeEventListener("visibilitychange",hide)},[])
 useEffect(()=>{if(!ready)return;let live=true;fetch("/api?backups=1",{cache:"no-store"}).then(async r=>{if(live&&(r.status===401||r.status===403)){onDenied();return}if(!r.ok)throw Error();const days=await r.json();if(live)BackupDay(latestBackupDay(days))}).catch(()=>{if(live)BackupDay(null)});return()=>{live=false}},[ready,log.length,onDenied])
-const panelData=useMemo(()=>ready?moduleData(all,log,backupDay):undefined,[all,log,ready,backupDay])
+const panelData=useMemo(()=>ready?moduleData(all,log,backupDay,baseline):undefined,[all,log,ready,backupDay,baseline])
 const weekly=useMemo(()=>ready?weeklyData(all,log,baseline):undefined,[all,log,ready,baseline])
 const level=useMemo(()=>ready?levelData(all,log,baseline):undefined,[all,log,ready,baseline])
 const finance=useMemo(()=>ready?financeData(all,log):undefined,[all,log,ready])
-const garageOutlookData=useMemo(()=>ready?garageData(all,log):undefined,[all,log,ready])
+const garageOutlookData=useMemo(()=>ready?garageData(all,log,baseline):undefined,[all,log,ready,baseline])
 const annualOutlookData=useMemo(()=>ready?annualData(log,baseline):undefined,[log,ready,baseline])
 const saveOutlookData=useMemo(()=>ready?saveData(log,backupDay,today):undefined,[log,ready,backupDay,today])
 const exploreOutlookData=useMemo(()=>ready?exploreData(all,log):undefined,[all,log,ready])
@@ -181,7 +181,7 @@ useEffect(()=>{if(!opts.amb&&!opts.motor)return;const start=()=>wake();window.ad
 const delta=(s:string)=>(Date.parse(s)-Date.parse(today))/86400000,soon=(d:string)=>delta(d)>=0&&delta(d)<=7
 const agenda=useMemo(()=>live.flatMap(t=>[t.date,t.due].map((d,i)=>({t,d,i}))).filter(e=>e.d&&(e.i||Date.parse(e.d)>=Date.parse(today))).sort((a,b)=>a.d.localeCompare(b.d)),[live,today])
 const calItems=useMemo(()=>tasks.filter(t=>t.kind!==7).flatMap(t=>[...(t.date&&t.date!==t.due?[{t,d:t.date,due:false}]:[]),...(t.due?[{t,d:t.due,due:true}]:[])]).filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.d)),[tasks])
-const check=audit(log,today),planToday=useMemo(()=>dailyPlan(all,today),[all,today])
+const check=audit(log,today),planToday=useMemo(()=>dailyPlan(all,today,baseline),[all,today,baseline])
 const schedule=useMemo(()=>briefing(live,today,planToday.ids),[live,today,planToday])
 const focus=useMemo(()=>homeFocus(schedule.rows,live,byId),[schedule,live,byId])
 const priorities=focus.filter(r=>r.bucket<=2).map(r=>r.t)
@@ -193,7 +193,7 @@ const selected=live.filter(t=>pick.includes(t.id)),reward=(t:Task)=>paid.has(t.i
 const paired=planToday.paired&&!q&&!f&&!cat&&!st&&!filterKind
 const list=tasks.filter(t=>(!paired||t.id!=="q6")&&(!filterKind||filterKind===1+t.kind)&&(f===6?t.arch:!t.arch)&&(!st||t.status===st-1)&&(!cat||t.cat===cat-1)&&(!f||f===6||(f===5?t.status===2:t.status!==2&&[false,soon(t.date)||soon(t.due),soon(t.due),!!t.action,delta(t.due)<0][f]))&&[t.title,t.next,t.note,t.code,jp(t,"title",baseline),jp(t,"note",baseline),jp(t,"next",baseline)].join(" ").toLowerCase().includes(q.trim().toLowerCase()))
 const week=new Date(today);week.setUTCDate(week.getUTCDate()-(week.getUTCDay()+6)%7)
-const reminders=agenda.filter(a=>delta(a.d)<=1).length+maintenance(all,today).filter(t=>t.alert).length+Number(car.remain<=200)
+const reminders=agenda.filter(a=>delta(a.d)<=1).length+maintenance(all,today,baseline).filter(t=>t.alert).length+Number(car.remain<=200)
 const sub=[0,0,1,2,3,4,7,-1,-1,6,5,-1,-1,-1,15][view]
 const currentLog=useRef(log)
 currentLog.current=log
@@ -343,7 +343,7 @@ async function save(input:Task[]){
  if(edit&&!edit.id&&!edit.section){go(1);Q(edit.title)}else if(edit?.section===7&&view!==6){go(6)}
  }catch(e){const conflict=(e as Error).message==="conflict";if(edit||report)H(conflict?"conflict":(e as Error).message==="storage"?"storage":(e as Error).message==="invalid"?"invalid":"network");else{lock.current=false;T(l("保存未确认，请核对最新存档","保存結果を確認してください"));load()}}finally{saving.current=false;A(false)}
 }
-const money=<button className="money" aria-label={l("切换摘要隐私","概要プライバシー切替")} aria-pressed={reveal} onClick={()=>Z(!reveal)}><Coins/>{reveal?"¥"+n(funds(all,today).asset):"¥ ••••••"}{reveal?<EyeOff/>:<Eye/>}</button>
+const money=<button className="money" aria-label={l("切换摘要隐私","概要プライバシー切替")} aria-pressed={reveal} onClick={()=>Z(!reveal)}><Coins/>{reveal?"¥"+n(funds(all,today,baseline).asset):"¥ ••••••"}{reveal?<EyeOff/>:<Eye/>}</button>
 const button=(i:number)=>{return <button key={i} onClick={()=>go(i)}><Emblem i={i}/><span>{menu[i]}{study&&<small>{["","","角色","资产","成就","档案","车库","设置","历史","音乐","人物","探索","年度","存档","回忆录"][i]}</small>}</span></button>}
 function portrait(){return <button className="heroPlayer" onClick={()=>go(2)}><span aria-hidden className="portraitFace">{suit!==7&&<i style={dress(suit)}/>}</span><div className="grow"><div className="name">{title(profile)} <b>Lv. {lv}</b><small>{free} SP</small></div><small>{txt(profile,"note").replace("｜"," · ")}</small><div className="track"><i style={{width:progress/lv+"%"}}/></div><small>EXP　{n(progress)} / {n(lv*100)}　 ·　{l("还差 ","あと ")}{lv*100-progress}</small></div></button>}
 function home(){
@@ -362,7 +362,7 @@ function home(){
 <button className="fastEntry" aria-label={l("快速记录与近期安排","記録と予定")} onClick={()=>Quick(true)}><Plus/><CalendarDays/></button>
 {quick&&<div className="shade" onClick={()=>Quick(false)}><section role="dialog" aria-modal="true" aria-label={l("快速记录","クイック記録")} onClick={e=>e.stopPropagation()}><h3>{l("快速记录","クイック記録")}<button aria-label={l("关闭快速记录","クイック記録を閉じる")} style={{marginLeft:"auto"}} onClick={()=>Quick(false)}><X/></button></h3><div className="library">{l("任务 支出 加油 里程 回忆 照片","任務 支出 給油 距離 思い出 写真").split(" ").map((x,i)=><button key={i} onClick={()=>create(i)}><Emblem i={[1,3,6,11,14,5][i]}/>{x}</button>)}</div><Brief data={schedule} today={today} l={l} title={title} open={t=>{Quick(false);open(t)}}/></section></div>}
 <div className="scene"><div className="chapter">{chapter.code||"CHAPTER 06"}</div><h1>{txt(chapter,"note")}</h1><small><MapPin/>{l("成田 住宅区 机场外周 成田站前 便利店 表参道","成田 住宅街 空港外周 成田駅前 コンビニ 表参道").split(" ")[timeSlot(opts.theme,hour)]}　{today.replaceAll("-",".")}</small></div>
-<div className={"controls castBase"+(opts.motion?" moving":"")}>{opts.sprites&&<Sprites suit={suit} motor={opts.motor} ambient={opts.amb} place={timeSlot(opts.theme,hour)} paused={quick||!!edit||report} motion={opts.motion} ja={ja} profile={(ridden,side)=>{go(6,false,!!ridden);Arrival(side)}} rain={skyFx===2} win={!!rewardFx}/>}<button className="garageKey" onClick={()=>go(6)}><Emblem i={6}/>DEMO SCOOTER{(car.remain<=200||maintenance(all,today).some(a=>a.alert))&&<TriangleAlert/>}</button>
+<div className={"controls castBase"+(opts.motion?" moving":"")}>{opts.sprites&&<Sprites suit={suit} motor={opts.motor} ambient={opts.amb} place={timeSlot(opts.theme,hour)} paused={quick||!!edit||report} motion={opts.motion} ja={ja} profile={(ridden,side)=>{go(6,false,!!ridden);Arrival(side)}} rain={skyFx===2} win={!!rewardFx}/>}<button className="garageKey" onClick={()=>go(6)}><Emblem i={6}/>DEMO SCOOTER{(car.remain<=200||maintenance(all,today,baseline).some(a=>a.alert))&&<TriangleAlert/>}</button>
 {portrait()}
 <div className="focus"><button className="grow" onClick={()=>mission?open(mission):go(1)}><div><small>{l("逾期","超過")} {counts[0]} · {l("今天","今日")} {counts[1]} · {focused?focused.bucket===0?l("逾期事项","超過事項"):focused.bucket===1?l("今日事项","今日の予定"):focused.bucket===2?l("优先事项","優先事項"):focused.bucket===5?l("待处理","要対応"):l("下一日程","次の予定"):l("暂无行动","予定なし")} {focused?.day&&focused.day.slice(5).replace("-",".")}</small><strong>{mission?title(mission):menu[1]}</strong>{focused?.dependency.state==="waiting"&&<small>{focused.actionTask.id!==focused.t.id?l("目标：","目標：")+title(focused.t)+l("（先处理前置）","（前提を先に対応）"):l("前置任务未完成，请核对详情","前提が未完了・詳細を確認")}</small>}{focused?.dependency.state==="review"&&<small>{l("前置关系需核对","前提を要確認")}</small>}{study&&mission&&<small>{mission.title}</small>}</div></button>{focus.length>1&&<button aria-label={l("切换事项","次の予定")} onClick={()=>J((slide+1)%focus.length)}>{slide%focus.length+1}/{focus.length}<ChevronRight/></button>}</div>
 <button className="quest" onClick={()=>go(1)}><Emblem i={1}/>{menu[1]}</button><div className="pad">{[2,3,4,5].map(button)}</div></div></>}</div>}
