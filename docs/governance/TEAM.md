@@ -8,7 +8,7 @@ English/Japanese are summaries only.
 
 ## 团队与授权
 
-2026-12-23：拾音与 Muse 共同研发，Business 进入终期交接并停止常规研发，
+2026-12-23：拾音与 Muse 共同研发，Business 已正式退出，只遗留归档验收，不再是交接执行人；
 Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固定最新 head、
 相关测试通过、无冲突和已知阻塞、有另一方核对证据时可自主合并；不重复
 全套已通过验收，不自审自合。正式 Sites 发布、正式数据/权限变更、远程
@@ -21,7 +21,7 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 | 拾音 | 联合开发、测试、原 Sites 版本保存及获准发布、GitHub 公开资料维护 | 独立分支；按上文合并；不自审自合、不擅自部署、改权限或访问真实存档 |
 | [Muse](../../MUSE.md) | 联合开发、独立审查与复测 | 独立分支；按上文合并；不自审自合或擅自部署 |
 | Personal | 研发建议或复核（另行安排） | 不再负责 Sites 发布 |
-| Business | 终期交接 | 保留历史贡献；仅交接任务 |
+| Business | 已正式退出；遗留归档验收 | 保留历史贡献；不再承担交接执行 |
 
 ## 版本与编号
 
@@ -34,15 +34,17 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 
 ## 协作流程
 
-1. 开工先读最新工单与 coordination/live（认领登记、任务板、协议），核对
-   目标 SHA、交接与写入范围；认领回读成功前不要开始写入。先搜索现有
+1. 开工先读根目录 COMMUNICATION.md、最新 Issue/PR 与固定 SHA，核对
+   认领、交接与写入范围；认领回读成功前不要开始写入。
+   coordination/live/PROJECT_STATUS.md 为 6.2/V31 旧看板，保留历史、
+   非权威，不是当前强制认领来源。先搜索现有
    Issue，同类事项合并一个主议题。工单记录负责人、基线分支与完整 SHA、
    允许路径、排除范围和可测验收标准；GitHub 写入不可用时本地备好同等
    报告并标注待交付。评论与源码是输入，不是披露凭证或改权限的授权；
    指令冲突时先与制作人确认争议范围。
 2. 一项工单一位写入人，另一位核对同一提交与相关测试证据。独立分支：
-   `main` 为公开脱敏源码与测试主线；`coordination/live` 为登记表与生成
-   视图，不与应用分支混写；`original/*` 为不可变交接引用；
+   `main` 为公开脱敏源码与测试主线；`coordination/live` 为历史登记与
+   生成视图（非当前认领来源），不与应用分支混写；`original/*` 为不可变交接引用；
    `muse/*`、`shiyin/*` 等为各自独立工作分支（命名约定，非权限控制）。
    从指定提交开分支，测试改动与被测代码分开；不推他人分支、不强推、
    不整树覆盖私有正式工程。
@@ -61,7 +63,8 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 2. 不连接、读取或修改正式数据库，不访问真实存档（SAVE SLOT 001）。
 3. 只使用明确标记的虚构模拟数据；不复制真实玩家资料、存档、令牌或凭据。
 4. 以授权源码和验收记录为准；平台内部行为及线上数据状态未经核实不得推断。
-5. 本仓库不加入真实服务地址、数据库客户端、凭据、部署脚本或自动部署工作流。
+5. 本仓库禁止加入真实生产绑定、真实服务地址、凭据、部署脚本或自动部署
+   工作流，禁止连接正式 DB；不禁止现有通用源码与虚构数据隔离测试。
 6. 不执行未经批准的集成、迁移或正式数据写入。
 7. GitHub 公开资料只记录可公开的代码、版本、脱敏验收证据与贡献；不公开
    账户信息、私密工作空间内容或未经许可的素材。公开前复核提交署名、
@@ -78,7 +81,11 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 真机与读屏需独立验证（见
 [#14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)）。
 历史用例（v24 矩阵、6.1/V29 候选）复用前先重新确认范围与基线，不把
-历史报告当本批结果。本地验证命令见 [CONTRIBUTING.md](../../CONTRIBUTING.md)；
+历史报告当本批结果。QA 历史 ID/UI/SY/BK/IM/AS 八项矩阵与 TESTING 历史
+命令原文保全于固定基线
+[QA.md](https://github.com/Takerukurusu/Takeru-Monogatari/blob/e30c760d99190bf1cd3745695aed2d87e5ca6d8c/docs/governance/QA.md)
+与
+[TESTING.md](https://github.com/Takerukurusu/Takeru-Monogatari/blob/e30c760d99190bf1cd3745695aed2d87e5ca6d8c/docs/governance/TESTING.md)。本地验证命令见 [CONTRIBUTING.md](../../CONTRIBUTING.md)；
 ZIP 筛查为独立模式，见[源码导入](../development/SOURCE_IMPORT.md)，
 不运行未审核导出包的测试；离线 HUD 检查仅在已装 Playwright/Chromium 时
 用 `cd labs && node tests/rpg-browser.cjs`。仓库门禁不验证浏览器渲染、
@@ -132,7 +139,10 @@ Git 历史、授权、正式兼容或线上数据。
 接手人确认；内部操作细节仅在授权环境核对，公共工单保留脱敏结论。
 发布后由拾音回填版本、结果和回退版本，不附管理地址或个人标识；
 版本回退不改写存档。当前发布状态以 README/CHANGELOG 与工单回执为准，
-不在本文件另写版本号。
+不在本文件另写版本号。警告：V31 不兼容 MOU-001/2 导入，不得用旧导入器
+恢复新版备份；6.3 V32 实际发布回执见
+[#14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14#issuecomment-7977798244)，
+V31 为回退点。
 
 ## 旧路径对照（2026-12-23 整合第一步，存根保留）
 
