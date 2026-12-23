@@ -34,8 +34,9 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 
 ## 6.5 计划（2026-12-24 制作人定）
 
-6.4 马上发布，以下功能全部属 6.5，不塞进 6.4 发布范围；6.4 发布与
-验收流程不受 6.5 原型影响。6.5 必须包含八项，缺一不算 6.5 完成：
+6.4 V34 已发布，以下功能全部属 6.5。6.5 必须包含十一项，缺一不算
+6.5 完成。分工（2026-12-24 03:53 JST 制作人批准，交换第 6 与第 8
+模块负责人）：拾音负责 ①⑤⑧⑨⑩⑪，Muse 负责 ②③④⑥⑦。
 
 1. **墨团 AI 伙伴（拾音负责）：** 墨团按任务与游戏状态陪伴、说话与
    提醒。只用脱敏、经授权的状态输入，不把真实存档喂给外部服务；
@@ -46,7 +47,7 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 3. **日记/章节叙事（Muse 负责）：** 完成记录生成《猛物語》章节叙事
    草案，可编辑、制作人确认才存入；只用传入的完成记录，不编造
    未发生的完成。
-4. **地图行走（必须）：** 地区地图上人物与墨团一起移动，点击哪里
+4. **地图行走（必须，Muse 负责）：** 地区地图上人物与墨团一起移动，点击哪里
    走到哪里。地图须划分可行走区（道路、广场、建筑入口等）与禁行区
    （墙体、建筑内部、海面、天空等），寻路只走可行走区，不穿墙、
    不下海、不上天；点击禁行区不移动或走到最近可行走点并给出提示。
@@ -55,21 +56,30 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
    转二次元 RPG 像素风呈现，不用真实照片冒充、不含私人住址。
    先做一张小地图原型验证手感与寻路，再一点一点扩地区；验收须含禁行区点击、绕障到达、
    墨团跟随不脱队与真机触控。
-5. **成田天气与季节同步（必须）：** 游戏天气与成田实时天气自动同步
+5. **成田天气与季节同步（必须，拾音负责）：** 游戏天气与成田实时天气自动同步
    （晴、雨等状态对应呈现），季节按日期自动切换景色与节日装饰。
    只用免费天气接口、零费用；接口失败、离线或超时时回退默认天气，
    不卡游戏、不阻断存档读写；不上传真实存档或个人位置轨迹，
    地点固定为成田。验收须含同步成功、失败回退与季节切换边界。
 
-6. **音乐现场（进 6.5）：** 地图地点可播放对应曲目，黑胶收藏墙
-   展示专辑收藏；曲目与封面用已有授权素材，选曲不写死单曲，
+6. **音乐现场/收藏墙（进 6.5，Muse 负责）：** 地图地点可播放对应
+   曲目，黑胶收藏墙展示专辑收藏；复用已有可扩展曲库、与地图接口
+   整合，曲目与封面用已有授权素材，选曲不写死单曲，
    发布新歌等事项生成现实任务、确认完成才结算。
-7. **年度回顾（必须，进 6.5）：** 年底用真实完成数据生成可分享
+7. **年度回顾（必须，进 6.5，Muse 负责）：** 年底用真实完成数据生成可分享
    总结页；只汇总已确认完成记录，不编造数据，金额等敏感项可隐藏。
-8. **家里场景与现实任务：** 家里场景只有肉肉与灵魂天使状态的
-   软软，并设软软回忆角；不放其他家庭成员形象。任务一律是现实
+8. **家里场景与回忆角（拾音负责）：** 只做制作人的房间、不做全部
+   房间；家里场景只有肉肉与灵魂天使状态的软软，并设软软纪念角，
+   墨团也可以来玩；不放其他家庭成员形象。任务一律是现实
    任务（如接猫、办事、保养），不做花里胡哨的虚构互动任务，
    确认实际完成才结算。
+
+9. **出征准备（拾音负责）：** 同趟办事清单，一次备齐材料、费用、
+   地点、时间与交通；只用真实已知状态，不编造任务或完成。
+10. **GPT 核对桥（拾音负责）：** 与外部 AI 核对的交接桥，详细材料
+    放仓库、制作人只转发短话加链接；不外传私人存档或凭证。
+11. **晚间总结（拾音负责）：** 当日完成与等待回音分开汇总，外部
+    等待与当日行动分离；只汇总已确认记录，不编造完成。
 
 ## 7.0 方向（2026-12-24 制作人定）
 
@@ -211,18 +221,21 @@ separate approval. Minor versions (6.1/6.2/6.3) continue internal
 numbering; major versions restart as `V7-001`. Claim before editing,
 one writer per task, independent branches, fictional data only, never
 touch SAVE SLOT 001 or the live site/database. This file is the single
-source of collaboration rules; other files only point here. Version 6.5
-(not 6.4) must include: Motuan AI companion (Shiyin), voice task
-splitting with confirmed settlement and chapter narratives (Muse),
-click-to-walk map movement for the character and Motuan over walkable
-areas only, and Narita weather/season sync with a safe fallback.
+source of collaboration rules; other files only point here. Version 6.5 (6.4 V34
+released) must include eleven items: Motuan AI companion, Narita
+weather/season sync, home room with Rourou, angel Ruanruan and the
+memorial corner, outing preparation, GPT check bridge and evening
+summary (Shiyin); voice task splitting with confirmed settlement,
+chapter narratives, click-to-walk map movement, music venues/collection
+wall and the annual review (Muse).
 
 日本語要約：拾音と Muse が共同開発し、制作者が最終判断します。通常の
 PR は固定 head・テスト成功・他担当の確認で統合でき、本番公開・実データ
 変更・履歴改変・未承認削除は別途承認が必要です。小バージョンは採番を
 継続し、大バージョンは `V7-001` から再採番します。着手前に担当を登録し、
 架空データのみで検証し、実存档・本番 DB には触れません。本ファイルが
-共同作業ルールの単一情報源です。6.5（6.4 には入れない）必須：
-墨団 AI パートナー（拾音）、音声タスク分割と確認決済・章叙事
-（Muse）、人物と墨団のクリック移動（歩行可能区域のみ）、成田の
-天気・季節同期（失敗時は既定天気へフォールバック）。
+共同作業ルールの単一情報源です。6.5（6.4 V34 公開済み）必須11項目：
+墨団 AI パートナー、成田の天気・季節同期、自室（肉肉・天使の軟軟・
+記念コーナー）、出征準備、GPT 照合ブリッジ、夜のまとめ（拾音）；
+音声タスク分割と確認決済、章叙事、クリック移動、音楽現場／
+コレクション壁、年度回顧（Muse）。
