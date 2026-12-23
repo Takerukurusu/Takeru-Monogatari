@@ -1,5 +1,6 @@
 import {JapanTiles} from "./visual-map"
 import {ratings} from "./visual-core"
+import {seasonFor} from "./weather-logic"
 import {SkyLight} from "./visual-sky"
 import {useState} from "react"
 import {Minus,Plus,MapPin,Compass,Check} from "lucide-react"
@@ -34,6 +35,6 @@ export function timeSlot(theme:number,hour:number){
 }
 export function Scene({hour,month,theme,weather,motion}:{hour:number,month:number,theme:number,weather:number,motion:boolean}){
 const phase=timeSlot(theme,hour)
-const season=month<3||month===12?3:month<6?1:month<9?2:0
-const fx=weather>=5?0:weather||[3,1,0,4][season]
+const season=seasonFor(month)
+const fx=weather===5||weather===7?0:weather||[3,1,0,0][season]
 return <div className={"art p"+phase+" m"+season+(motion?" move":"")}><div className="land"/><div className="sky"/>{weather!==5&&<SkyLight phase={phase} fx={fx} season={season} motion={motion}/>}{motion&&<>{phase!==2&&phase!==5&&<div className="flight"/>}{fx>0&&fx<4&&Array.from({length:fx===2?36:14},(_,i)=><i key={i} className={"fx f"+fx} style={{left:(i*37%101)+"%",animationDelay:-i*1.67+"s",animationDuration:(fx===2?0.8+i%4*.14:8+i%6)+"s"}}/>)}</>}</div>}
