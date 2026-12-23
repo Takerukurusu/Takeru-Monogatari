@@ -1,5 +1,5 @@
 import {pack,unpack,restorePhotos,guardedVaultFetch,type BackupSource} from "./portable"
-import {useState,useEffect,useRef,useMemo} from "react"
+import {useState,useEffect,useRef,useCallback} from "react"
 import {Download,Upload,Undo2,Lock,Clock,ShieldCheck} from "lucide-react"
 import {type Baseline,EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school,supportedBackupFormat} from "./data"
 import {L,dateJ,jp,n} from "./language"
@@ -10,9 +10,15 @@ export function Vault({l,log,done,refresh,ja,baseline,onDenied}:{l:L,log:EventRo
  const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<Pending|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
  const file=useRef<HTMLInputElement>(null),gen=useRef(0),chain=useRef<Promise<void>>(Promise.resolve())
  useEffect(()=>{const on=(e:StorageEvent)=>{if(e.key===genKey){gen.current++;return}if(e.key!==key)return;if(!e.newValue){gen.current++;Z("")}else try{Z(JSON.parse(e.newValue)?.when||"")}catch{}};window.addEventListener("storage",on);return()=>window.removeEventListener("storage",on)},[])
- const active=useRef(true)
- useEffect(()=>{active.current=true;return()=>{active.current=false;gen.current++}},[])
- const request=useMemo(()=>guardedVaultFetch(fetch,()=>active.current,()=>{active.current=false;gen.current++;onDenied()}),[onDenied])
+ const active=useRef(true),session=useRef(0)
+ const invalidate=useCallback(()=>{active.current=false;session.current++;gen.current++},[])
+ useEffect(()=>{active.current=true;return invalidate},[invalidate])
+ // Construct the guard only on request, never during React render. Capture
+ // this effect lifetime as well as liveness to reject late StrictMode replies.
+ const request=useCallback<typeof fetch>((url,init)=>{
+ const epoch=session.current
+ return guardedVaultFetch(fetch,()=>active.current&&session.current===epoch,()=>{invalidate();onDenied()})(url,init)
+ },[invalidate,onDenied])
  const rev=log.length,last=lastAward(log)
  useEffect(()=>{let live=true;request("/api?backups=1",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();const b=await r.json() as typeof days;if(live){B(b);H(1)}}).catch(()=>{if(live)H(-1)})
  const timer=window.setTimeout(()=>{try{Z(JSON.parse(localStorage.getItem(key)||"null")?.when||"")}catch{}},0)

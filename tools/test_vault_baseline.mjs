@@ -30,6 +30,13 @@ test("late denial from unmounted Vault cannot deny the next session",async()=>{
  const pending=req("/api");active=false;finish(new Response(null,{status:403}))
  await assert.rejects(pending);assert.equal(denied,0)
 })
+test("an effect replay cannot deliver the previous lifetime's denial",async()=>{
+ let epoch=0,denied=0,finish
+ const captured=epoch
+ const req=guardedVaultFetch(()=>new Promise(resolve=>{finish=resolve}),()=>epoch===captured,()=>{denied++})
+ const pending=req("/api");epoch++;finish(new Response(null,{status:401}))
+ await assert.rejects(pending);assert.equal(denied,0)
+})
 test("photo restore stops before re-upload or record write on denial",async()=>{
  const id="00000000-0000-4000-8000-000000000001",b=new Blob([new Uint8Array([255,216,255])],{type:"image/jpeg"})
  let active=true,calls=0,denied=0
@@ -45,5 +52,6 @@ test("Vault is wired to the authorized Game and uses baseline on every snapshot/
  assert.match(vault,/restore\(s\.log,tokyo\(\),baseline\)/);assert.match(vault,/restore\(log,tokyo\(\),baseline\)/)
  assert.match(vault,/request\("\/api\?backups=1"/);assert.match(vault,/request\("\/api",\{/);assert.match(vault,/restorePhotos\(pending.source,request\)/)
  assert.match(vault,/if\(!active\.current\)return;done\(x\)/);assert.match(vault,/if\(!active\.current\)return\s+const url=URL.createObjectURL/)
+ assert.match(vault,/const epoch=session\.current/);assert.match(vault,/active\.current&&session\.current===epoch/)
  assert.match(vault,/stale=\(\)=>\{if\(!active\.current\|\|g!==gen.current/)
 })
