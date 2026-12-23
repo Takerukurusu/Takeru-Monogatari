@@ -1,12 +1,10 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
 import {
-  MUSIC_ARTIST,
-  MUSIC_AUDIO_SRC,
-  MUSIC_COVER_SRC,
+  MUSIC_TRACKS,
   MUSIC_STORAGE_KEY,
-  MUSIC_TITLE,
   MusicController,
+  parseMusicPref,
   serializeMusicPref,
   type MusicState,
 } from "./music-logic"
@@ -27,14 +25,18 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
   const [open, setOpen] = useState(false)
   const launcherRef = useRef<HTMLButtonElement | null>(null)
   const [cover, setCover] = useState<string>("")
+  const [track, setTrack] = useState(MUSIC_TRACKS[0])
   const controllerRef = useRef<MusicController | null>(null)
   const t = (c: string, j: string) => (ja ? j : c)
 
   function controller(): MusicController {
     if (!controllerRef.current) {
+      let initialTrackId: string | undefined
+      try { initialTrackId = parseMusicPref(localStorage.getItem(MUSIC_STORAGE_KEY)).trackId } catch {}
       controllerRef.current = new MusicController({
-        loadAudio: async () => {
-          const url = await loadBlobUrl(MUSIC_AUDIO_SRC, "audio/mpeg")
+        initialTrackId,
+        loadAudio: async (selected) => {
+          const url = await loadBlobUrl(selected.audioSrc, selected.audioType)
           const audio = new Audio(url)
           audio.loop = true
           audio.preload = "auto"
@@ -44,19 +46,20 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
             pause: () => audio.pause(),
           }
         },
-        loadCover: () => loadBlobUrl(MUSIC_COVER_SRC, "image/webp"),
+        loadCover: (selected) => loadBlobUrl(selected.coverSrc, selected.coverType),
         revoke: (url) => URL.revokeObjectURL(url),
-        remember: (on) => {
+        remember: (on, selected) => {
           try {
             localStorage.setItem(
               MUSIC_STORAGE_KEY,
-              serializeMusicPref({ on }),
+              serializeMusicPref({ on, trackId: selected.id }),
             )
           } catch {}
         },
-        onChange: (next, nextCover) => {
+        onChange: (next, nextCover, selected) => {
           setState(next)
           setCover(nextCover)
+          setTrack(selected)
         },
       })
     }
@@ -75,7 +78,8 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
     launcherRef.current?.focus()
   }
 
-  const coverImage = `url("${cover || MUSIC_COVER_SRC}")`
+  const coverImage = `url("${cover || track.coverSrc}")`
+  const index = MUSIC_TRACKS.findIndex(item => item.id === track.id) + 1
   const playing = state === "playing"
   const loading = state === "loading"
   const label = playing
@@ -105,7 +109,7 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
       {open && (
         <section id="mou-music-panel" className="mouMusic__panel" aria-label={t("唱片播放器", "レコードプレーヤー")}>
           <div className="mouMusic__header">
-            <span className="mouMusic__mark">BGM <i/> 01</span>
+            <span className="mouMusic__mark">BGM <i/> {String(index).padStart(2, "0")}</span>
             <span className="mouMusic__status" role="status"><i/>{status}</span>
             <button className="mouMusic__collapse" type="button" aria-label={t("收起播放器", "プレーヤーを閉じる")} onClick={collapse}>
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -114,9 +118,9 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
           <div className="mouMusic__body">
             <div className="mouMusic__cover" aria-hidden="true" style={{ backgroundImage: coverImage }}/>
             <div className="mouMusic__info">
-              <strong>{MUSIC_TITLE.split(" 8-BIT")[0]}</strong>
-              <small>8-BIT REMIX</small>
-              <small>{MUSIC_ARTIST}</small>
+              <strong>{track.title}</strong>
+              {track.subtitle && <small>{track.subtitle}</small>}
+              <small>{track.artist}</small>
             </div>
             <button className="mouMusic__play" type="button" aria-label={label} aria-pressed={playing} onClick={() => void controller().toggle()}>
               {playing || loading
@@ -127,6 +131,12 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.2"/></svg>
             </button>
           </div>
+          <label className="mouMusic__picker">
+            <span>{t("选择歌曲", "曲を選択")}</span>
+            <select value={track.id} onChange={e => void controller().selectTrack(e.target.value)}>
+              {MUSIC_TRACKS.map(item => <option key={item.id} value={item.id}>{item.title}{item.subtitle ? ` · ${item.subtitle}` : ""}</option>)}
+            </select>
+          </label>
         </section>
       )}
       <button

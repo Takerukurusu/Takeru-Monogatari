@@ -10,6 +10,7 @@ import {
   MUSIC_COVER_SRC,
   MUSIC_STORAGE_KEY,
   MUSIC_TITLE,
+  MUSIC_TRACKS,
   nextMusicState,
   parseMusicPref,
   prefForState,
@@ -64,7 +65,8 @@ test("player wiring: loop, localStorage, cover card, no autoplay", () => {
   assert.match(player, /audio\.loop = true/)
   assert.match(player, /MUSIC_STORAGE_KEY/)
   assert.match(player, /localStorage\.setItem/)
-  assert.match(player, /MUSIC_TITLE/)
+  assert.match(player, /MUSIC_TRACKS/)
+  assert.match(player, /<strong>\{track.title\}<\/strong>/)
   assert.doesNotMatch(player, /autoPlay/)
   assert.match(player, /MusicController/)
   assert.match(player, /dispose\(\)/)
@@ -81,7 +83,7 @@ test("player wiring: loop, localStorage, cover card, no autoplay", () => {
 test("record launcher uses album art and rotates only while actually playing", () => {
   const player = readFileSync("sites-v23/app/music-player.tsx", "utf8")
   const css = readFileSync("sites-v23/app/globals.css", "utf8")
-  assert.match(player, /const coverImage = .*cover \|\| MUSIC_COVER_SRC/)
+  assert.match(player, /const coverImage = .*cover \|\| track.coverSrc/)
   assert.match(player, /mouMusic__disc" aria-hidden="true"><i className="mouMusic__recordCover" style=\{\{ backgroundImage: coverImage \}\}/)
   assert.match(player, /const playing = state === "playing"/)
   assert.match(player, /data-playing=\{playing\}/)
@@ -91,6 +93,23 @@ test("record launcher uses album art and rotates only while actually playing", (
   assert.match(css, /\.mouMusic\[data-playing=true\] \.mouMusic__disc\{animation-play-state:running\}/)
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.mouMusic__disc[^}]*animation:none!important/)
   assert.match(css, /body\.still \.mouMusic__disc[^}]*animation:none!important/)
+})
+
+test("track catalog is append-only in structure, selection binds every current field", () => {
+  assert.ok(MUSIC_TRACKS.length >= 1)
+  assert.equal(new Set(MUSIC_TRACKS.map(t => t.id)).size, MUSIC_TRACKS.length)
+  for (const t of MUSIC_TRACKS) {
+    assert.ok(t.id && t.title && t.artist && t.audioType && t.coverType)
+    assert.ok(readFileSync("sites-v23/public" + t.audioSrc).length > 0)
+    assert.ok(readFileSync("sites-v23/public" + t.coverSrc).length > 0)
+  }
+  const player = readFileSync("sites-v23/app/music-player.tsx", "utf8")
+  assert.match(player, /MUSIC_TRACKS.map\(item => <option/)
+  assert.match(player, /selectTrack\(e.target.value\)/)
+  assert.match(player, /selected.audioSrc, selected.audioType/)
+  assert.match(player, /selected.coverSrc, selected.coverType/)
+  assert.match(player, /track.artist/)
+  assert.deepEqual(parseMusicPref(serializeMusicPref({on:false, trackId:"later"})), {on:false, trackId:"later"})
 })
 
 // --- Business #86 race retest: deferred invented loads ---
@@ -274,4 +293,91 @@ test("QA10 dispose/revive remount: stale play() resolution does not stop current
   playGates[1].resolve()
   await second; await tick()
   assert.equal(controller.state, "playing")
+})
+
+// Two fictional catalog entries; no extra media is shipped.
+const TRACKS = [
+  {id:"a",title:"A",artist:"Artist A",audioSrc:"/a.mp3",audioType:"audio/mpeg",coverSrc:"/a.webp",coverType:"image/webp"},
+  {id:"b",title:"B",artist:"Artist B",audioSrc:"/b.mp3",audioType:"audio/mpeg",coverSrc:"/b.webp",coverType:"image/webp"},
+]
+function multiHarness(initialTrackId) {
+  const events = [], remembered = [], revoked = [], audioLoads = [], coverLoads = [], handles = []
+  const controller = new MusicController({
+    tracks: TRACKS, initialTrackId,
+    loadAudio(track) {const gate=deferred(); audioLoads.push({track,gate}); return gate.promise},
+    loadCover(track) {const gate=deferred(); coverLoads.push({track,gate}); return gate.promise},
+    revoke(url) {revoked.push(url)},
+    remember(on,track) {remembered.push([on,track.id])},
+    onChange(state,cover,track) {events.push([state,cover,track.id])},
+  })
+  function handle(id, pending) {
+    const h={url:"blob:audio-"+id,plays:0,pauses:0,play(){this.plays++;return pending?.promise ?? Promise.resolve()},pause(){this.pauses++}}
+    handles.push(h);return h
+  }
+  return {controller,events,remembered,revoked,audioLoads,coverLoads,handle,handles}
+}
+
+test("catalog selection remembers valid id, unknown and same id are no-ops, stopped stays silent", async () => {
+  const m=multiHarness("b")
+  assert.equal(m.controller.track.id,"b")
+  m.controller.revive()
+  assert.deepEqual(m.events.at(-1),["off","","b"])
+  await m.controller.selectTrack("bogus")
+  await m.controller.selectTrack("b")
+  assert.deepEqual(m.remembered,[])
+  await m.controller.selectTrack("a")
+  assert.deepEqual(m.events.at(-1),["off","","a"])
+  assert.deepEqual(m.remembered,[[false,"a"]])
+  assert.equal(m.audioLoads.length,0)
+  assert.equal(multiHarness("missing").controller.track.id,"a")
+})
+
+test("playing selection releases old audio/art and starts chosen track", async () => {
+  const m=multiHarness()
+  const first=m.controller.toggle(); const a=m.handle("a")
+  m.coverLoads[0].gate.resolve("blob:cover-a"); m.audioLoads[0].gate.resolve(a)
+  await first; await tick()
+  assert.equal(m.controller.state,"playing")
+  const next=m.controller.selectTrack("b")
+  assert.equal(m.controller.track.id,"b")
+  assert.equal(m.controller.cover,"")
+  assert.equal(a.pauses,1)
+  assert.ok(m.revoked.includes("blob:audio-a") && m.revoked.includes("blob:cover-a"))
+  assert.equal(m.audioLoads[1].track.id,"b"); assert.equal(m.coverLoads[1].track.id,"b")
+  const b=m.handle("b"); m.coverLoads[1].gate.resolve("blob:cover-b");m.audioLoads[1].gate.resolve(b)
+  await next;await tick()
+  assert.deepEqual(m.events.at(-1),["playing","blob:cover-b","b"])
+  assert.equal(b.plays,1)
+  await m.controller.toggle()
+  assert.equal(m.controller.state,"paused")
+  await m.controller.selectTrack("a")
+  assert.equal(m.controller.state,"paused");assert.equal(m.audioLoads.length,2)
+})
+
+test("switch during old load: stale audio/cover never take over chosen track", async () => {
+  const m=multiHarness()
+  const first=m.controller.toggle()
+  const next=m.controller.selectTrack("b")
+  const b=m.handle("b");m.coverLoads[1].gate.resolve("blob:cover-b");m.audioLoads[1].gate.resolve(b)
+  await next;await tick()
+  const a=m.handle("a");m.coverLoads[0].gate.resolve("blob:cover-a");m.audioLoads[0].gate.resolve(a)
+  await first;await tick()
+  assert.equal(a.plays,0)
+  assert.ok(m.revoked.includes("blob:audio-a") && m.revoked.includes("blob:cover-a"))
+  assert.deepEqual(m.events.at(-1),["playing","blob:cover-b","b"])
+  assert.equal(b.pauses,0)
+})
+
+test("switch during pending play: resolving old play must never stop new handle", async () => {
+  const m=multiHarness(), play=deferred()
+  const first=m.controller.toggle();const a=m.handle("a",play)
+  m.audioLoads[0].gate.resolve(a);m.coverLoads[0].gate.resolve("blob:cover-a")
+  await tick();await tick()
+  assert.equal(a.plays,1)
+  const next=m.controller.selectTrack("b");const b=m.handle("b")
+  m.audioLoads[1].gate.resolve(b);m.coverLoads[1].gate.resolve("blob:cover-b")
+  await next;await tick()
+  play.resolve();await first
+  assert.equal(b.pauses,0);assert.ok(a.pauses>=1)
+  assert.deepEqual(m.events.at(-1),["playing","blob:cover-b","b"])
 })
