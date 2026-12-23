@@ -2,6 +2,14 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
+## 6.3 · Sites V32 · 2026-12-23
+
+- Practical improvements: real task prerequisites, today's actions, faster numeric entry, shared summary privacy and a monthly budget; no new automatic rewards.
+- MOU-001/2 backup compatibility safeguards, offline reader fixes and safe photo ID generation; existing save and authentication boundaries retained.
+- Shared Motuan assets, smaller static images, dependency updates and automated GitHub Actions checks.
+- Published on the original Sites project with producer approval; V31 remains the rollback point. Public-safe source baseline: [8e53d594](https://github.com/Takerukurusu/Takeru-Monogatari/commit/8e53d5949b259515544c0a2f2b5e2ea5a0357a14). Do not overwrite the live project with the public repository.
+- Isolated release candidate: 67/67 targeted tests, TypeScript, ESLint, build and full fictional D1/R2 photo backup/restore passed. The producer confirmed the live 6.3 title. Full iPhone interaction, screen reader and live concurrency checks remain pending. V31 cannot import new MOU-001/2 backups. [Release receipt](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14#issuecomment-7977798244)
+
 ## 6.2 · Sites V31 · 2026-12-22
 
 - Compact navy-and-gold record HUD. Collapsed by default; expand for cover, title, play, pause and stop. Collapsing keeps playback running.
