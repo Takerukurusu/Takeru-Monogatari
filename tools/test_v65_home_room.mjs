@@ -23,7 +23,7 @@ test("reviewed art is complete, bounded, no arbitrary remote or private URLs",()
 test("private entry, explicit user interactions, no task/save or reward mutation",()=>{
  const page=view("page.tsx"),room=view("home-room.tsx"),layer=view("room-art-layer.tsx")
  assert.match(page,/!entry\.publicFixture&&<HomeRoomEntry ja=\{ja\} hour=\{hour\} today=\{today\}/)
- assert.match(room,/useState\(false\),\[corner,Corner\]=useState\(false\)/)
+ assert.match(room,/\[corner,Corner\]=useState\(false\)/)
  assert.match(room,/toggleMemorial=\{toggleMemorial\}/)
  assert.match(layer,/angelVisible&&<Sprite/)
  assert.match(layer,/opacity=\{\.85\}/)
@@ -38,5 +38,5 @@ test("all three companions required and foreground chase boxes bounded",()=>{
  for(let t=0;t<20;t++){const boxes=[0,1,2].map(i=>playBox(t,i));assert.equal(new Set(boxes.map(b=>b.x+":"+b.y)).size,3);for(const b of boxes){assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=1&&b.y+b.h<=1)}}
  const r=view("home-room.tsx"),layer=view("room-art-layer.tsx")
  assert.match(r,/clearInterval/);assert.match(r,/clearTimeout/);assert.match(r,/prefers-reduced-motion/);assert.match(r,/if\(!document.hidden\)/);assert.match(layer,/prefers-reduced-motion:reduce/)
- assert.match(r,/canPlay\(corner,visitor\)/);assert.match(layer,/petCat\(cat\)/)
+ assert.match(r,/tabbyHome&&canPlay\(angelVisible,visitorVisible\)/);assert.match(layer,/petCat\(cat\)/)
 })

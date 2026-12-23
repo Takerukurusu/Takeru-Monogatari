@@ -1,10 +1,15 @@
 import {artUrl,dress,effect,Kitty,RIDING_OUTFIT} from "./World"
 import {useEffect,useRef,useState} from "react"
-type Props={ambient?:number,motor?:number,suit?:number,motion:boolean,ja:boolean,profile:(ridden?:boolean,side?:"left"|"right")=>void,rain?:boolean,win?:boolean,place?:number,paused?:boolean}
+import {CompanionAvatar} from "./companion-avatar"
+import {DigitalMotuan} from "./digital-motuan"
+import {companionLabel,companionMotion,type CompanionId} from "./companion-logic"
+type Props={ambient?:number,motor?:number,suit?:number,motion:boolean,ja:boolean,profile:(ridden?:boolean,side?:"left"|"right")=>void,rain?:boolean,win?:boolean,place?:number,paused?:boolean,companion?:CompanionId|null,companionName?:string}
 const poses=[6200,3000,3200,1350,1350,2100,1300]
 const next=[1,2,3,4,5,0,0]
 const strokes=[0,1,2,3,2,1,0,1,2,3,2,1]
-export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,win=false,place=0,paused=false}:Props){
+export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,win=false,place=0,paused=false,companion="motuan",companionName}:Props){
+ const legacy=companion==="motuan"
+ const name=companion?companionName||companionLabel(companion,ja):""
  const [pose,P]=useState(0),[tick,F]=useState(0),[ride,R]=useState(0),[hidden,H]=useState(false)
  const [loading,Loading]=useState(false)
  const [space,S]=useState(0)
@@ -15,14 +20,14 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  },[motion,paused,hidden,suit,space])
  const [nap,N]=useState(-1),[roam,Roam]=useState(false)
  useEffect(()=>{
- if(!motion||ride||loading||paused||hidden){const timer=window.setTimeout(()=>{N(-1);Roam(false)},0);return()=>clearTimeout(timer)}
+ if(!legacy||!motion||ride||loading||paused||hidden){const timer=window.setTimeout(()=>{N(-1);Roam(false)},0);return()=>clearTimeout(timer)}
  let t=0,u=0
  function reset(){N(-1);Roam(false);clearTimeout(t);clearTimeout(u)
  t=window.setTimeout(()=>{Roam(true);N(5);u=window.setTimeout(()=>N(0),2500)},place===5?12000:35000)}
  const frame=requestAnimationFrame(()=>{reset();if(place===5){N(1);u=window.setTimeout(()=>N(-1),1600)}})
  window.addEventListener("pointerdown",reset)
  return()=>{cancelAnimationFrame(frame);clearTimeout(t);clearTimeout(u);window.removeEventListener("pointerdown",reset)}
- },[motion,ride,place,loading,paused,hidden])
+ },[motion,ride,place,loading,paused,hidden,legacy])
  const currentMotor=useRef(motor)
  useEffect(()=>{currentMotor.current=motor},[motor])
  useEffect(()=>{if(hidden||paused)return;const volume=currentMotor.current;if(ride===2)effect("engine",volume);if(ride===3){const id=setTimeout(()=>effect("stop",volume),1100);return()=>clearTimeout(id)}},[ride,hidden,paused])
@@ -80,21 +85,21 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const hero=wear!==7?dress(wear,(ride===1 ? tick%3!==0 : walking&&tick%4<2)?"stride":"closet"):k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
  const stroke=strokes[tick%strokes.length]
  const left=space===1||space===3
- return <div className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze?" frozen":"")}>
- <button className="scooter" aria-busy={loading} disabled={!!ride||loading} aria-label={ja?"墨団とガレージへ":"和墨团骑车去车库"} onClick={depart}>
- <span/><b/><u className="standArm"/>{left&&<u className="kickArm"/>}
+ return <div className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze||!motion?" frozen":"")+(legacy?"":" alternateCompanion")}>
+ <button className="scooter" aria-busy={loading} disabled={!!ride||loading} aria-label={companion?(ja?name+"とガレージへ":"和"+name+"骑车去车库"):(ja?"ガレージへ":"骑车去车库")} onClick={depart}>
+ <span/>{legacy&&<b/>}{!legacy&&ride>=2&&<><i className="alternateRider"/>{companion&&<i className={`alternatePassenger ${companionMotion(companion,ride===2?"mount":"ride")}`}><CompanionAvatar id={companion} state="idle" motion={motion} ja={ja} label={name}/></i>}</>}<u className="standArm"/>{left&&<u className="kickArm"/>}
  </button>
  <div className={"actors pose"+(ride||loading?0:pose)}>
- {pose===5&&!ride&&!loading&&!roam?<button className={suit===7?"stroke":"stroke pat"} aria-label={ja?"墨団をなでる":"摸摸墨团"} style={suit!==7?dress(suit,"crouch"):{backgroundPosition:stroke%2*100+"% "+Math.floor(stroke/2)*100+"%"}} onClick={()=>P(6)}/>:<>
+ {legacy&&pose===5&&!ride&&!loading&&!roam?<button className={suit===7?"stroke":"stroke pat"} aria-label={ja?"墨団をなでる":"摸摸墨团"} style={suit!==7?dress(suit,"crouch"):{backgroundPosition:stroke%2*100+"% "+Math.floor(stroke/2)*100+"%"}} onClick={()=>P(6)}/>:<>
  <button disabled={!!ride||loading||!motion} className="walker" aria-label={ja?"動きを変える":"切换角色动作"} onClick={()=>P((pose+1)%6)}><span className={"heroSprite"+(k>=0||wear!==7?" extraPose":"")} style={hero}/></button>
- <button disabled={!!ride||loading} className="motuan" aria-label={ja?"墨団":"墨团"} onClick={()=>{effect("cat",ambient);if(!motion)return;F(0);P(5);N(-1)}}>{nap>=0&&!ride?<Kitty index={nap}/>:<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</button></>}
+ {companion&&<button disabled={!!ride||loading} className={legacy?"motuan":`companionStreet ${companionMotion(companion,walking?"walk":"idle")} ${pose===5?"petResponse":""}`} aria-label={name} onClick={()=>{effect("cat",ambient);if(!motion)return;F(0);P(5);N(-1)}}>{legacy?(<DigitalMotuan enabled={motion&&!ride&&!freeze}>{nap>=0&&!ride?<Kitty index={nap}/>:<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</DigitalMotuan>):<CompanionAvatar id={companion} state="idle" motion={motion} ja={ja} label={name}/>}</button>}</>}
  </div></div>
 }
-export function Workshop({arrival,open,ja,parts,suit=7,motor=0}:{arrival?:"left"|"right",suit?:number,motor?:number,parts?:(index?:number)=>void,open:()=>void,ja:boolean}){
+export function Workshop({arrival,open,ja,parts,suit=7,motor=0,companion="motuan"}:{companion?:CompanionId|null;arrival?:"left"|"right",suit?:number,motor?:number,parts?:(index?:number)=>void,open:()=>void,ja:boolean}){
  const [left,L]=useState(arrival==="left"),[ignition,I]=useState(false)
- const [parking,Park]=useState(!!arrival)
+ const [parking,Park]=useState(!!arrival&&companion==="motuan")
  useEffect(()=>{if(!parking)return;const t=setTimeout(()=>Park(false),1250);return()=>clearTimeout(t)},[parking])
- return <><div className={parking?"workStage arriving":"workStage"}><button className={"shopScene"+(ignition?" ignition":"")+(left?" port":"")} onClick={open} aria-label={ja?"車両情報":"查看车辆状态"}><b>V161S</b>{parking&&<strong className="dismount" onAnimationEnd={()=>Park(false)}/>}<i style={suit!==7?dress(suit):undefined}/><span/><em/>{left&&<u className="kickArm"/>}</button>{parts&&[2,3,4].map((v,i)=><button className="bolt" style={{left:(left?[74,51,42]:[50,85,43])[i]+"%",top:[68,71,80][i]+"%"}} key={v} onClick={()=>parts(v)} aria-label={(ja?["ベルト","ブレーキ","タイヤ"]:["皮带","刹车","轮胎"])[i]}>{["Ⅰ","Ⅱ","Ⅲ"][i]}</button>)}</div>
+ return <><div className={parking?"workStage arriving":"workStage"}><button className={"shopScene"+(ignition?" ignition":"")+(left?" port":"")} onClick={open} aria-label={ja?"車両情報":"查看车辆状态"}><b>V161S</b>{parking&&<strong className="dismount" onAnimationEnd={()=>Park(false)}/>}<i style={suit!==7?dress(suit):undefined}/><span/>{companion==="motuan"?<em/>:companion&&<em className="garageCompanion"><CompanionAvatar id={companion} motion={false} ja={ja}/></em>}{left&&<u className="kickArm"/>}</button>{parts&&[2,3,4].map((v,i)=><button className="bolt" style={{left:(left?[74,51,42]:[50,85,43])[i]+"%",top:[68,71,80][i]+"%"}} key={v} onClick={()=>parts(v)} aria-label={(ja?["ベルト","ブレーキ","タイヤ"]:["皮带","刹车","轮胎"])[i]}>{["Ⅰ","Ⅱ","Ⅲ"][i]}</button>)}</div>
  {parts&&<div className="chips"><button onClick={()=>{Park(false);effect(ignition?"stop":"engine",motor);I(!ignition)}}>{ignition?ja?"停止":"熄火":ja?"始動":"点火"}</button><button onClick={()=>parts()}>{ja?"部品点検":"部件检查"}</button><small>{ja?"Ⅰベルト Ⅱブレーキ Ⅲタイヤ":"Ⅰ皮带 Ⅱ刹车 Ⅲ轮胎"}　{ignition?"● ON · 0 km/h":"OFF"}</small></div>}
  <button className="line" onClick={()=>{Park(false);L(!left)}}>{ja?"車体の向き":"车辆视角"}<em>{left?(ja?"左側":"左侧"):(ja?"右側":"右侧")}　⇄</em></button></>
 }

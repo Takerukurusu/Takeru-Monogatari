@@ -561,3 +561,39 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 .fxbox .motuanCelebrate{width:92px}
 .readNotice .motuanNotice{width:32px;flex:none}
 @media(prefers-reduced-motion:reduce){.motuanStatus{animation:none!important}}
+
+/* 6.5 companion layer. Alternate companions must never show baked-in Motuan art. */
+.companionStreet{height:43%;aspect-ratio:1;display:flex;justify-content:center;align-items:flex-end;margin-left:-2%;position:relative}
+.companionStreet .companionAvatar{width:100%!important;height:100%!important}
+.companionStreet.float{bottom:34%;animation:companionHover 1.65s ease-in-out infinite alternate}
+.companionStreet.walk{animation:companionStep .36s ease-in-out infinite alternate}
+.companionStreet.petResponse{animation:companionStep .6s ease-in-out 2}
+@keyframes companionHover{to{transform:translateY(-8px)}}
+@keyframes companionStep{to{transform:translateY(-3px)}}
+.streetStage.alternateCompanion:is(.trip2,.trip3) .scooter>span{opacity:1}
+.streetStage .alternateRider{position:absolute;left:24%;bottom:15%;width:54%;height:80%;background:url(/rider.webp?v=21) 0 0/300% 100% no-repeat;pointer-events:none}
+.streetStage .alternatePassenger{position:absolute;left:58%;bottom:27%;width:34%;height:42%;display:block;pointer-events:none}
+.streetStage .alternatePassenger .companionAvatar{width:100%!important;height:100%!important}
+.streetStage.trip2 .alternatePassenger.fly-mount{animation:companionFlyMount 1.05s ease-out both}
+.streetStage.trip2 .alternatePassenger.mount{animation:companionWalkMount 1.05s ease-out both}
+@keyframes companionFlyMount{from{transform:translate(-95%, -80%)}50%{transform:translate(-25%,-60%)}to{transform:translate(0)}}
+@keyframes companionWalkMount{from{transform:translate(-105%,65%)}50%{transform:translate(-30%,20%)}to{transform:translate(0)}}
+.shopScene .garageCompanion{background:none;left:23%;bottom:7%;width:15%;display:block}
+.shopScene .garageCompanion .companionAvatar{width:100%!important;height:auto!important}
+@media(prefers-reduced-motion:reduce){.companionStreet,.alternatePassenger{animation:none!important}}
+
+/* A digital cat silhouette from the same shared alpha atlas, not an extra sprite. */
+.digitalMotuan,.motuan .digitalMotuan{position:relative;display:block;width:100%;height:100%;background:none!important;line-height:1;isolation:isolate}
+.digitalAvatar{width:44px;height:48px;flex:none}
+.digitalNormal{display:grid;width:100%;height:100%;place-items:center}
+.digitalNormal .motuanStatus{width:100%;height:100%}
+.digitalGlow{position:absolute;inset:0;opacity:0;pointer-events:none;filter:drop-shadow(0 0 4px #65deff)}
+.digitalMask{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(0deg,#9ef4ff 0 1px,#174e78 1px 3px,#092c50 3px 4px);mask:url(/motuan.webp?v=22) 0 0/800% 1100% no-repeat;color:#b4faff;overflow:hidden}
+.digitalMask code{font:700 7px/1.08 monospace;word-break:break-all;letter-spacing:-.5px;display:block;width:100%;text-shadow:0 0 3px #92f9ff}
+.digitalNodes{position:absolute;inset:12%;background:linear-gradient(37deg,transparent 48%,#83e4ff8c 49% 50%,transparent 51%),linear-gradient(143deg,transparent 48%,#7cd9ff70 49% 50%,transparent 51%);opacity:.5}
+.digitalNodes:after{content:"";position:absolute;top:30%;left:13%;width:3px;height:3px;border-radius:50%;background:#d7ffff;box-shadow:21px -9px #77dcff,27px 26px #c5ffff,-3px 22px #6bc9ff}
+.digitalOn .digitalNormal{animation:motuanNormalBody 18s linear infinite}
+.digitalOn .digitalGlow{animation:motuanCodeBody 18s linear infinite}
+@keyframes motuanNormalBody{0%,79%,100%{opacity:1}82%,95%{opacity:0}}
+@keyframes motuanCodeBody{0%,79%,100%{opacity:0}82%,93%{opacity:1}95%{opacity:.75}}
+@media(prefers-reduced-motion:reduce){.digitalOn .digitalNormal,.digitalOn .digitalGlow{animation:none!important}.digitalGlow{opacity:0!important}.digitalNormal{opacity:1!important}}

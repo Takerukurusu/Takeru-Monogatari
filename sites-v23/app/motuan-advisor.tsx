@@ -1,14 +1,16 @@
 "use client"
 import {useEffect,useMemo,useRef,useState} from "react"
 import type {Task} from "./data"
+import {companionLabel,type CompanionId} from "./companion-logic"
 import {DailyCheckBridge} from "./daily-check-bridge-panel"
 import {cloudInput,localAdvice,parseAdvisorResult,type AdvisorResult,type Capacity,type AdviceReason} from "./motuan-advisor-logic"
 
-export function MotuanAdvisor({tasks,all,today,rev,ja,privateMode,offline,title,open}:{
+export function MotuanAdvisor({tasks,all,today,rev,ja,privateMode,offline,title,open,companion="motuan",companionName}:{
  tasks:readonly Task[];all:readonly Task[];today:string;rev:number;ja:boolean
- privateMode:boolean;offline:boolean;title:(t:Task)=>string;open:(t:Task)=>void
+ companion?:CompanionId;companionName?:string;privateMode:boolean;offline:boolean;title:(t:Task)=>string;open:(t:Task)=>void
 }){
  const l=(cn:string,jp:string)=>ja?jp:cn
+ const name=companionName||companionLabel(companion,ja)
  const [capacity,setCapacity]=useState<Capacity>("normal")
  const [question,setQuestion]=useState("")
  const [shareTitles,setShareTitles]=useState(false)
@@ -51,7 +53,7 @@ export function MotuanAdvisor({tasks,all,today,rev,ja,privateMode,offline,title,
   finally{if(!controller.signal.aborted)setBusy(false)}
  }
  return <details className="panel">
-  <summary>{l("墨团 · 智能任务建议","墨団・タスク提案")}</summary>
+  <summary>{l(name+" · 智能任务建议",name+"・タスク提案")}</summary>
   <small>{l("仅建议，不改任务或 EXP。离线也能使用。","提案のみ。タスク・EXPは変更しません。オフラインでも利用できます。")}</small>
   <div className="pair">
    <button className={capacity==="normal"?"gold":"line"} aria-pressed={capacity==="normal"} onClick={()=>setCapacity("normal")}>{l("正常节奏","通常")}</button>
@@ -68,7 +70,7 @@ export function MotuanAdvisor({tasks,all,today,rev,ja,privateMode,offline,title,
    <button className="line" disabled={offline||busy} onClick={()=>void check()}>{l("检查云端连接","クラウド接続確認")}</button>
    {enabled===false&&<small>{l("尚未连接或暂不可用。","未接続、または利用不可です。")}</small>}
    {enabled&&<>
-    <label>{l("问墨团","墨団に相談")}<textarea rows={2} maxLength={160} value={question} placeholder={l("今天比较累，怎么安排？","今日は少し疲れています。どう計画しますか？")} onChange={e=>setQuestion(e.target.value)}/></label>
+    <label>{l("问"+name,name+"に相談")}<textarea rows={2} maxLength={160} value={question} placeholder={l("今天比较累，怎么安排？","今日は少し疲れています。どう計画しますか？")} onChange={e=>setQuestion(e.target.value)}/></label>
     <label><input type="checkbox" checked={shareTitles} onChange={e=>setShareTitles(e.target.checked)}/>{l("同时发送任务标题（默认关闭）","タスク名も送信する（初期値オフ）")}</label>
     <p>{l("将向 Cloudflare AI 发送下列问题和最多 8 条编号、日期、优先级、建议原因；不发送真实 ID、备注、财务和存档。请勿在问题中输入隐私或密码。","Cloudflare AIへ質問と最大8件の番号・日付・優先度・理由を送信します。実ID・メモ・家計・セーブは送信しません。質問に個人情報やパスワードを含めないでください。")}</p>
     <small>{input.question}</small>
