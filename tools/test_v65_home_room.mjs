@@ -1,0 +1,42 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import {readFileSync,existsSync} from "node:fs"
+import {canPlay,playBox,roomMood,roomCalendar,validRoomArtwork} from "../sites-v23/app/room-art-logic.ts"
+import {reviewedRoomArtwork as art} from "../sites-v23/app/room-art-config.ts"
+const view=(path)=>readFileSync(new URL("../sites-v23/app/"+path,import.meta.url),"utf8")
+test("day seated, midday nap, at night curled sleeping",()=>{
+ assert.deepEqual([0,5,6,11,12,13,14,17,18,23].map(roomMood),["night","night","day","day","nap","nap","day","day","night","night"])
+})
+test("calendar uses valid incoming local day, handles month/year boundaries",()=>{
+ assert.deepEqual(roomCalendar("2026-12-24"),{year:"2026",month:"12",day:"24"})
+ assert.deepEqual(roomCalendar("2027-01-01"),{year:"2027",month:"01",day:"01"})
+ for(const d of ["","2026-02-30","2026-13-01","2026-1-1","2026-12-24<script>"])assert.equal(roomCalendar(d),null)
+})
+test("reviewed art is complete, bounded, no arbitrary remote or private URLs",()=>{
+ assert.equal(validRoomArtwork(art),true)
+ for(const v of [art.day,art.night,art.tabby,art.tabbyNap,art.tabbyCurled,art.angel,art.memorial])assert.ok(existsSync(new URL("../sites-v23/public"+v,import.meta.url)),v)
+ assert.equal(validRoomArtwork({...art,day:"https://example.com/p.webp"}),false)
+ assert.equal(validRoomArtwork({...art,day:"/home/../personal.webp"}),false)
+ assert.equal(validRoomArtwork({...art,calendarBox:{...art.calendarBox,x:1}}),false)
+ assert.equal(validRoomArtwork({...art,aspect:Infinity}),false)
+})
+test("private entry, explicit user interactions, no task/save or reward mutation",()=>{
+ const page=view("page.tsx"),room=view("home-room.tsx"),layer=view("room-art-layer.tsx")
+ assert.match(page,/!entry\.publicFixture&&<HomeRoomEntry ja=\{ja\} hour=\{hour\} today=\{today\}/)
+ assert.match(room,/useState\(false\),\[corner,Corner\]=useState\(false\)/)
+ assert.match(room,/toggleMemorial=\{toggleMemorial\}/)
+ assert.match(layer,/angelVisible&&<Sprite/)
+ assert.match(layer,/opacity=\{\.85\}/)
+ assert.match(layer,/minWidth:44,minHeight:44/)
+ assert.match(layer,/date&&<div aria-label=\{today\}/)
+ assert.match(room,/corner&&<section>/)
+ for(const source of [room,layer])assert.doesNotMatch(source,/fetch\(|localStorage|sessionStorage|\.put\(|\bsave\(/)
+})
+
+test("all three companions required and foreground chase boxes bounded",()=>{
+ for(const a of [true,false])for(const b of [true,false])assert.equal(canPlay(a,b),a&&b)
+ for(let t=0;t<20;t++){const boxes=[0,1,2].map(i=>playBox(t,i));assert.equal(new Set(boxes.map(b=>b.x+":"+b.y)).size,3);for(const b of boxes){assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=1&&b.y+b.h<=1)}}
+ const r=view("home-room.tsx"),layer=view("room-art-layer.tsx")
+ assert.match(r,/clearInterval/);assert.match(r,/clearTimeout/);assert.match(r,/prefers-reduced-motion/);assert.match(r,/if\(!document.hidden\)/);assert.match(layer,/prefers-reduced-motion:reduce/)
+ assert.match(r,/canPlay\(corner,visitor\)/);assert.match(layer,/petCat\(cat\)/)
+})
