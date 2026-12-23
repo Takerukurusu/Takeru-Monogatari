@@ -32,6 +32,38 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 内部编号写在 PR/Issue 标题前缀与登记/交接记录中（如 `[V7-001] …`），
 小版本不另起号。
 
+## 6.5 计划（2026-12-24 制作人定）
+
+6.4 马上发布，以下功能全部属 6.5，不塞进 6.4 发布范围；6.4 发布与
+验收流程不受 6.5 原型影响。6.5 必须包含五项，缺一不算 6.5 完成：
+
+1. **墨团 AI 伙伴（拾音负责）：** 墨团按任务与游戏状态陪伴、说话与
+   提醒。只用脱敏、经授权的状态输入，不把真实存档喂给外部服务；
+   新增费用为 0 日元，真要接外部 AI 须制作人单独批准。
+2. **语音拆任务与结算（Muse 负责）：** 浏览器自带语音识别（不支持时
+   文字输入）把目标拆成每日任务草案，草案可编辑、制作人确认才进
+   任务大厅；完成须本人确认才结算，防重复发奖，AI 不自动结算。
+3. **日记/章节叙事（Muse 负责）：** 完成记录生成《猛物語》章节叙事
+   草案，可编辑、制作人确认才存入；只用传入的完成记录，不编造
+   未发生的完成。
+4. **地图行走（必须）：** 地区地图上人物与墨团一起移动，点击哪里
+   走到哪里。地图须划分可行走区（道路、广场、建筑入口等）与禁行区
+   （墙体、建筑内部、海面、天空等），寻路只走可行走区，不穿墙、
+   不下海、不上天；点击禁行区不移动或走到最近可行走点并给出提示。
+   到达地点触发对应面板（如车库、任务大厅、音乐）。先做一张小地图
+   原型验证手感与寻路，再扩地区；验收须含禁行区点击、绕障到达、
+   墨团跟随不脱队与真机触控。
+5. **成田天气与季节同步（必须）：** 游戏天气与成田实时天气自动同步
+   （晴、雨等状态对应呈现），季节按日期自动切换景色与节日装饰。
+   只用免费天气接口、零费用；接口失败、离线或超时时回退默认天气，
+   不卡游戏、不阻断存档读写；不上传真实存档或个人位置轨迹，
+   地点固定为成田。验收须含同步成功、失败回退与季节切换边界。
+
+共同约束：虚构数据先做原型、脱敏处理、不碰 SAVE SLOT 001、不连接
+正式数据库；独立分支小步验证，另一方独立复核 + CI 绿后按上文规则
+合并，不自审自合；正式发布仍须制作人拍板，未验不标通过，真机
+验收（语音识别、地图触控、天气呈现）不以模拟结果冒充。
+
 ## 协作流程
 
 1. 开工先读根目录 COMMUNICATION.md、最新 Issue/PR 与固定 SHA，核对
@@ -160,11 +192,18 @@ separate approval. Minor versions (6.1/6.2/6.3) continue internal
 numbering; major versions restart as `V7-001`. Claim before editing,
 one writer per task, independent branches, fictional data only, never
 touch SAVE SLOT 001 or the live site/database. This file is the single
-source of collaboration rules; other files only point here.
+source of collaboration rules; other files only point here. Version 6.5
+(not 6.4) must include: Motuan AI companion (Shiyin), voice task
+splitting with confirmed settlement and chapter narratives (Muse),
+click-to-walk map movement for the character and Motuan over walkable
+areas only, and Narita weather/season sync with a safe fallback.
 
 日本語要約：拾音と Muse が共同開発し、制作者が最終判断します。通常の
 PR は固定 head・テスト成功・他担当の確認で統合でき、本番公開・実データ
 変更・履歴改変・未承認削除は別途承認が必要です。小バージョンは採番を
 継続し、大バージョンは `V7-001` から再採番します。着手前に担当を登録し、
 架空データのみで検証し、実存档・本番 DB には触れません。本ファイルが
-共同作業ルールの単一情報源です。
+共同作業ルールの単一情報源です。6.5（6.4 には入れない）必須：
+墨団 AI パートナー（拾音）、音声タスク分割と確認決済・章叙事
+（Muse）、人物と墨団のクリック移動（歩行可能区域のみ）、成田の
+天気・季節同期（失敗時は既定天気へフォールバック）。
