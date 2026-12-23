@@ -38,9 +38,10 @@ import {
   maintenance,
   recurring,
   restore,
-  seed,
+  fixtureBaseline,
   tokyo,
   type EventRow,
+  type Baseline,
   type Task,
 } from "./data"
 import { achievementStats, badgeStates, RANKS } from "./achievement-logic"
@@ -102,13 +103,16 @@ function expenseRows(all: Task[]): { date: string; amount: number }[] {
     .sort((a, c) => a.date.localeCompare(c.date))
 }
 
-// First-award EXP events, mirroring restore(): seed-completed quests
+// First-award EXP events, mirroring restore(): baseline-completed quests
 // are pre-paid and only the first award per quest counts, attributed
 // to that award's Tokyo day. Shared by the weekly review and the
 // level outlook so both pace figures agree with the settled total.
-function awardEvents(log: EventRow[]): { day: string; amount: number }[] {
+function awardEvents(
+  log: EventRow[],
+  base: Baseline = fixtureBaseline,
+): { day: string; amount: number }[] {
   const paid = new Set(
-    seed.filter((t) => !t.section && t.status === 2).map((t) => t.id),
+    base.tasks.filter((t) => !t.section && t.status === 2).map((t) => t.id),
   )
   const exp: { day: string; amount: number }[] = []
   for (const e of effective(log)) {
@@ -124,11 +128,12 @@ function awardEvents(log: EventRow[]): { day: string; amount: number }[] {
 export function weeklyData(
   all: Task[],
   log: EventRow[],
+  base: Baseline = fixtureBaseline,
 ): WeeklyInput | undefined {
   if (!log.length) return undefined
   return {
     completions: completionEvents(log),
-    exp: awardEvents(log),
+    exp: awardEvents(log, base),
     expenses: expenseRows(all),
   }
 }
@@ -142,18 +147,19 @@ export function weeklyData(
 export function levelData(
   all: Task[],
   log: EventRow[],
+  base: Baseline = fixtureBaseline,
 ): LevelInput | undefined {
   if (!log.length) return undefined
-  const { exp, lv, progress, paid } = restore(log)
+  const { exp, lv, progress, paid } = restore(log, tokyo(), base)
   let potential = 0
   let potentialCount = 0
   for (const t of all) {
     if (t.section || t.arch || t.kind === 7 || paid.has(t.id)) continue
-    if (recurring(t) || !Number.isFinite(t.xp) || t.xp <= 0) continue
+    if (recurring(t, base) || !Number.isFinite(t.xp) || t.xp <= 0) continue
     potential += t.xp
     potentialCount++
   }
-  return { lv, exp, progress, awards: awardEvents(log), potential, potentialCount }
+  return { lv, exp, progress, awards: awardEvents(log, base), potential, potentialCount }
 }
 
 // 6.2 monthly finance outlook input, same real-records-only contract.
@@ -223,20 +229,23 @@ export function garageData(
 
 // 6.2 annual outlook input, same real-records-only contract.
 // Completions come from annualCompletions() itself, run once per
-// year present in seed dates / event stamps / periods, so the
+// year present in baseline dates / event stamps / periods, so the
 // outlook total always agrees with the annual page count. Only the
 // completion day and category leave this function, never titles.
-export function annualData(log: EventRow[]): AnnualInput | undefined {
+export function annualData(
+  log: EventRow[],
+  base: Baseline = fixtureBaseline,
+): AnnualInput | undefined {
   if (!log.length) return undefined
   const years = new Set<number>()
-  for (const t of seed) if (validDay(t.date)) years.add(+t.date.slice(0, 4))
+  for (const t of base.tasks) if (validDay(t.date)) years.add(+t.date.slice(0, 4))
   for (const e of effective(log)) {
     const day = e.task.period || tokyo(Date.parse(e.stamp))
     if (validDay(day)) years.add(+day.slice(0, 4))
   }
   const completions: { day: string; cat: number }[] = []
   for (const y of [...years].sort((a, b) => a - b))
-    for (const t of annualCompletions(log, String(y)))
+    for (const t of annualCompletions(log, String(y), base))
       if (validDay(t.date)) completions.push({ day: t.date, cat: t.cat })
   completions.sort((a, b) => a.day.localeCompare(b.day))
   return { completions }
@@ -344,10 +353,11 @@ export function exploreData(
 export function achievementData(
   all: Task[],
   log: EventRow[],
+  base: Baseline = fixtureBaseline,
 ): AchievementInput | undefined {
   if (!log.length) return undefined
   const records = all.filter((t) => t.section === 3 && !t.arch)
-  const badges = badgeStates(all, restore(log).paid)
+  const badges = badgeStates(all, restore(log, tokyo(), base).paid)
   const stats = achievementStats(records, badges, effective(log), [])
   const years = records
     .filter((t) => validDay(t.date))
@@ -362,7 +372,7 @@ export function achievementData(
     })),
     badgesUnlocked: stats.badgesUnlocked,
     badgesTotal: stats.badgesTotal,
-    settlements: awardEvents(log)
+    settlements: awardEvents(log, base)
       .map((a) => a.day)
       .sort(),
     datedCount: years.length,
@@ -374,7 +384,7 @@ export function achievementData(
 // 6.2 memoir outlook input, same real-records-only contract. The
 // event set mirrors collection.tsx Memoir exactly: hand-written
 // section-15 entries plus completed non-recurring quests (dated by
-// first transition into status 2, seed-completed quests keep their
+// first transition into status 2, baseline-completed quests keep their
 // recorded date), plus the timeline's two built-in marks when no
 // matching entry exists. Only the day and written/photo flags leave
 // this function, never titles, notes or media ids. Entries whose
@@ -384,6 +394,7 @@ export function achievementData(
 export function memoirData(
   all: Task[],
   log: EventRow[],
+  base: Baseline = fixtureBaseline,
 ): MemoirInput | undefined {
   if (!log.length) return undefined
   const completedIds = new Set(
@@ -395,14 +406,14 @@ export function memoirData(
       (t.section === 15 ||
         (t.section === 0 &&
           t.status === 2 &&
-          !recurring(t) &&
+          !recurring(t, base) &&
           (t.date || completedIds.has(t.id)))),
   )
   const firstDone = new Map<string, string>()
   for (const e of effective(log))
     if (e.task.status === 2 && !firstDone.has(e.task.id))
       firstDone.set(e.task.id, tokyo(Date.parse(e.stamp)))
-  const seedDone = new Set(seed.filter((a) => a.status === 2).map((a) => a.id))
+  const seedDone = new Set(base.tasks.filter((a) => a.status === 2).map((a) => a.id))
   const events = entries.map((t) => ({
     day:
       t.section === 15

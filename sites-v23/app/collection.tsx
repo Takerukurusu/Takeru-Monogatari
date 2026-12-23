@@ -2,7 +2,7 @@ import SiteImage from "next/image"
 import {memoryKind} from "./visual-core"
 import {useState,useEffect} from "react"
 import {Camera,Plus,ChevronRight,CloudSun} from "lucide-react"
-import {Task,effective,seed,bike,blank,tokyo,recurring} from "./data"
+import {Task,effective,fixtureBaseline,bike,blank,tokyo,recurring} from "./data"
 import {jp,L,n} from "./language"
 import type {Props} from "./life"
 export const logs=["故障","库存","维修商","相册"],logsJ=["不具合","在庫","整備店","写真"]
@@ -25,12 +25,13 @@ export function Photo({t,change,l}:{t:Task,change:(v:Partial<Task>)=>void,l:L}){
   }catch{S(l("照片上传失败，可重选或只保存文字","写真を保存できません"))}finally{if(submit)submit.disabled=false}
  }}/></label><small>{status||l("选择后即上传到私人空间。请先遮挡车牌和证件。备份照片请选择完整导出。","選択すると非公開領域に送信。番号等は事前に隠してください。写真付き保存を選択してください。")}</small>{t.next&&<><SiteImage unoptimized width={1} height={1} loading="eager" style={{height:"auto",aspectRatio:"auto"}} className="album" src={"/media?id="+t.next} alt=""/><button type="button" onClick={()=>change({next:""})}>{l("解除关联","リンクを外す")}</button></>}</>
 }
-export function Memoir({all,open,today,l,ja,log}:Props){
+export function Memoir({all,open,today,l,ja,log,baseline}:Props){
+ const base=baseline??fixtureBaseline
  const completedIds=new Set(log.filter(e=>e.task.status===2).map(e=>e.task.id))
- const entries=all.filter(t=>!t.arch&&(t.section===15||t.section===0&&t.status===2&&!recurring(t)&&(t.date||completedIds.has(t.id))))
+ const entries=all.filter(t=>!t.arch&&(t.section===15||t.section===0&&t.status===2&&!recurring(t,base)&&(t.date||completedIds.has(t.id))))
  const journal=effective(log),firstDone=new Map<string,string>()
  for(const e of journal)if(e.task.status===2&&!firstDone.has(e.task.id))firstDone.set(e.task.id,tokyo(Date.parse(e.stamp)))
- const seedDone=new Set(seed.filter(a=>a.status===2).map(a=>a.id))
+ const seedDone=new Set(base.tasks.filter(a=>a.status===2).map(a=>a.id))
  const events=entries.map(t=>({t,d:t.section===15?t.date:firstDone.has(t.id)&&!seedDone.has(t.id)?firstDone.get(t.id)!:t.date}))
  const marks: [string,string,string][]=[]
  for(const [d,title,jTitle] of marks)if(!entries.some(t=>t.date===d&&t.title===title))events.push({d,t:{...blank,section:15,date:d,title,jTitle}})
@@ -40,16 +41,16 @@ export function Memoir({all,open,today,l,ja,log}:Props){
  const awards=new Set(journal.filter(e=>(e.award||0)>=200).map(e=>e.task.id))
  const options=Array.from(new Set(events.map(e=>e.d.slice(0,7)).filter(d=>/^\d{4}-\d{2}$/.test(d)))).sort().reverse()
  const sorted=events.filter(e=>(!part||chapter(e.d)===part)&&(!month||e.d.startsWith(month))&&(!kind||memoryKind(e.t,awards)===kind)).sort((a,b)=>b.d.localeCompare(a.d))
- return <><button className="add" onClick={()=>open({...blank,section:15,date:today})}><Camera/>{l("写回忆 · 添加照片","思い出を記録")}</button><div className="rail">{l("全部 来日前 初到成田 成家与搬迁 猛物語上线后","すべて 来日前 成田到着 結婚と引越し 公開以降").split(" ").map((x,i)=><button className={i===part?"on":""} key={i} onClick={()=>Part(i)}>{x}</button>)}</div>{(!part||part===1)&&all.filter(t=>t.section===4&&!t.arch&&["澳洲求学","澳洲生活","职业经历"].includes(t.title)).map(t=><button className="line" key={t.id} onClick={()=>open(t)}>{ja?jp(t,"title"):t.title}<ChevronRight/></button>)}<div className="vArchive">
+ return <><button className="add" onClick={()=>open({...blank,section:15,date:today})}><Camera/>{l("写回忆 · 添加照片","思い出を記録")}</button><div className="rail">{l("全部 来日前 初到成田 成家与搬迁 猛物語上线后","すべて 来日前 成田到着 結婚と引越し 公開以降").split(" ").map((x,i)=><button className={i===part?"on":""} key={i} onClick={()=>Part(i)}>{x}</button>)}</div>{(!part||part===1)&&all.filter(t=>t.section===4&&!t.arch&&["澳洲求学","澳洲生活","职业经历"].includes(t.title)).map(t=><button className="line" key={t.id} onClick={()=>open(t)}>{ja?jp(t,"title",baseline):t.title}<ChevronRight/></button>)}<div className="vArchive">
  <select aria-label={l("年月","年月")} value={month} onChange={e=>Month(e.target.value)}>
  <option value="">{l("全部月份","すべての月")}</option>{options.map(d=><option key={d}>{d}</option>)}</select>
  <select aria-label={l("记录类型","記録の種類")} value={kind} onChange={e=>Kind(e.target.value)}>
  {["","photo","milestone","memo","task"].map((k,i)=><option value={k} key={k}>{l("全部 照片 里程碑 回忆 任务","すべて 写真 節目 思い出 任務").split(" ")[i]}</option>)}</select>
  <button className="add" onClick={()=>{Month("");Kind("");Part(0)}}>{l("重置","リセット")}</button></div>
  {!sorted.length&&<p role="status">{l("没有符合条件的记录","該当する記録はありません")}</p>}
- <div className="timeline">{sorted.map(({t,d},i)=><div key={t.id||d}>{d.slice(0,7)!==sorted[i-1]?.d.slice(0,7)&&<h3>{d.slice(0,7).replace("-"," / ")}</h3>}<button onClick={()=>open(t)}><span>{d.slice(8)}</span><div className="grow">{memoryKind(t,awards)==="milestone"&&<small className="vMark">◆ {l("里程碑","節目")}</small>}{ja?jp(t,"title"):t.title}{t.section===15&&<><small>{t.code}　{ja?jp(t,"note"):t.note}</small>{t.next&&<SiteImage unoptimized width={1} height={1} style={{height:"auto",aspectRatio:"auto"}} loading="lazy" src={"/media?id="+t.next} className="album" alt={l("回忆照片","思い出の写真")}/>}</>}</div><ChevronRight/></button></div>)}</div></>
+ <div className="timeline">{sorted.map(({t,d},i)=><div key={t.id||d}>{d.slice(0,7)!==sorted[i-1]?.d.slice(0,7)&&<h3>{d.slice(0,7).replace("-"," / ")}</h3>}<button onClick={()=>open(t)}><span>{d.slice(8)}</span><div className="grow">{memoryKind(t,awards)==="milestone"&&<small className="vMark">◆ {l("里程碑","節目")}</small>}{ja?jp(t,"title",baseline):t.title}{t.section===15&&<><small>{t.code}　{ja?jp(t,"note",baseline):t.note}</small>{t.next&&<SiteImage unoptimized width={1} height={1} style={{height:"auto",aspectRatio:"auto"}} loading="lazy" src={"/media?id="+t.next} className="album" alt={l("回忆照片","思い出の写真")}/>}</>}</div><ChevronRight/></button></div>)}</div></>
 }
-export function GarageExtras({all,today,open,l,ja}:Props){
+export function GarageExtras({all,today,open,l,ja,baseline}:Props){
  const [group,G]=useState(0),b=bike(all)
  const points=b.entries.filter(t=>t.kind===2&&t.km>0&&t.litres>0).sort((a,b)=>a.km-b.km).map(t=>[t.km,t.litres,+t.full])
  let start=points[0]?.[0]??0,volume=0
@@ -68,7 +69,7 @@ export function GarageExtras({all,today,open,l,ja}:Props){
  <details className="panel"><summary>{l("月内已记录里程","月内の記録距離")}</summary>{Array.from(monthly).sort().reverse().map(([m,v])=><div key={m} className="line">{m}<em>{v.length>1?Math.max(...v)-Math.min(...v)+" km":"—"}</em></div>)}<small>{l("仅计算月内最大与最小表显差。","月内の最大・最小の差のみ。")}</small></details>
  <div className="rail">{(ja?logsJ:logs).map((x,i)=><button key={i} className={i===group?"on":""} onClick={()=>G(i)}>{x}</button>)}</div>
  <button className="add" onClick={()=>open({...blank,section:16,kind:group,date:today,km:b.km})}><Plus/>{(ja?logsJ:logs)[group]}</button>
- {rows.map(t=><section key={t.id} onClick={()=>open(t)}><small>{t.date} · {n(t.km)} km</small><h3>{ja?jp(t,"title"):t.title}<em>{group===0?(t.status===2?l("已解决","解決"):l("跟进中","確認中")):t.code}</em></h3><p>{ja?jp(t,"note"):t.note}</p>{t.next&&<SiteImage unoptimized width={1} height={1} loading="eager" style={{height:"auto",aspectRatio:"auto"}} className="album" src={"/media?id="+t.next} alt=""/>}</section>)}
+ {rows.map(t=><section key={t.id} onClick={()=>open(t)}><small>{t.date} · {n(t.km)} km</small><h3>{ja?jp(t,"title",baseline):t.title}<em>{group===0?(t.status===2?l("已解决","解決"):l("跟进中","確認中")):t.code}</em></h3><p>{ja?jp(t,"note",baseline):t.note}</p>{t.next&&<SiteImage unoptimized width={1} height={1} loading="eager" style={{height:"auto",aspectRatio:"auto"}} className="album" src={"/media?id="+t.next} alt=""/>}</section>)}
  {group===3&&<p>{l("真实图片不包含在公开示例中","実車写真は公開例に含まれません")}</p>}
  {group===0&&<small>{l("按检查记录跟进。","点検記録を確認。")}</small>}
  {group===1&&<small>{l("库存以实际记录为准。","在庫は実際の記録を参照。")}</small>}
@@ -83,9 +84,9 @@ export function useSky(on:boolean){
  useEffect(()=>{if(!on)return;let valid=true;const check=()=>fetch("/sky").then(r=>r.json() as Promise<{code:number|null}>).then(a=>{if(valid)C(a.code)}).catch(()=>{if(valid)C(null)});check();const t=setInterval(check,1800000);return()=>{valid=false;clearInterval(t)}},[on])
  return on?code:null
 }
-export function Pathways({all,open,ja,l,log}:Props){
+export function Pathways({all,open,ja,l,log,baseline}:Props){
  const routes=[["职业","仕事","s21","s1","q6"],["安居","住まい","q28","q30","s17","s6"],["车辆","車両","q25","q40","s16","s9"],["宠物来日","ペット","q39","q22","s0","s5"]]
  return <section><h3>{l("成长路线","成長の軌跡")}</h3>{routes.map(([cn,j,...ids])=>{
  const rows=ids.map(id=>all.find(t=>t.id===id)!).filter(t=>t&&!t.arch),next=rows.find(t=>t.status!==2)
- return <details key={cn}><summary>{ja?j:cn}<em>{rows.filter(t=>t.status===2).length} / {rows.length}</em><ChevronRight/></summary>{rows.map(t=><button className="line" key={t.id} onClick={()=>open(t)}><span className="grow">{ja?jp(t,"title"):t.title}<small>{t.status===2?(t.date||effective(log).find(e=>e.task.id===t.id&&e.task.status===2)?.stamp.slice(0,10)||"✓"):t===next?(ja?jp(t,"next"):t.next):""}</small></span><em>{t.status===2?"✓":t===next?l("下一步","次へ"):"…"}</em></button>)}</details>})}</section>
+ return <details key={cn}><summary>{ja?j:cn}<em>{rows.filter(t=>t.status===2).length} / {rows.length}</em><ChevronRight/></summary>{rows.map(t=><button className="line" key={t.id} onClick={()=>open(t)}><span className="grow">{ja?jp(t,"title",baseline):t.title}<small>{t.status===2?(t.date||effective(log).find(e=>e.task.id===t.id&&e.task.status===2)?.stamp.slice(0,10)||"✓"):t===next?(ja?jp(t,"next",baseline):t.next):""}</small></span><em>{t.status===2?"✓":t===next?l("下一步","次へ"):"…"}</em></button>)}</details>})}</section>
 }
