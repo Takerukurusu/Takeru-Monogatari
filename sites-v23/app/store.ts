@@ -1,8 +1,8 @@
 import {isBudgetRecord,validBudgetRecord} from "./practical-logic"
+import {safeText} from "./safe-text"
 import {env} from "cloudflare:workers"
 import {z} from "zod"
 const date=z.union([z.literal(""),z.string().date()])
-const safeText=(v:string)=>!/(?:\d[ -]*){10}|[a-z]{2}\d{8}[a-z]{2}|\b[a-z]\d{8}\b|\b[a-z]{2}\d{7}\b|(?:密码|口令|暗証番号|PIN码?|银行卡号|個人番号|my number)\s*[:：=是]/i.test(v.normalize("NFKC"))
 const safe=z.string().max(1400).refine(safeText)
 const title=z.string().trim().min(1).max(80).refine(safeText)
 import {getDb} from "../db"
