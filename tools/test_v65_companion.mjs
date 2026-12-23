@@ -51,3 +51,12 @@ test("only digital companion has one periodically masked cat body, reduced motio
  const avatar=read("companion-avatar.tsx"),street=read("Street.tsx"),room=read("room-art-layer.tsx"),css=read("globals.css")
  assert.match(avatar,/id==="motuan"\)return <DigitalMotuan/);assert.match(street,/legacy\?\(<DigitalMotuan/);assert.match(room,/<CompanionAvatar id="motuan"/);assert.match(css,/motuanCodeBody 18s/);assert.match(css,/mask:url\(\/motuan.webp/);assert.match(css,/prefers-reduced-motion:reduce[^}]+digitalNormal/)
 })
+
+test("angel manifests once over three seconds, then stays opaque inside and outside",()=>{
+ const read=(p)=>readFileSync(new URL("../sites-v23/app/"+p,import.meta.url),"utf8")
+ const css=read("globals.css"),layer=read("room-art-layer.tsx"),avatar=read("companion-avatar.tsx")
+ assert.match(layer,/angelVisible&&<Sprite[^>]+opacity=\{1\} manifest=\{motion\}/)
+ assert.match(css,/angelManifest 3s ease-out both/);assert.match(css,/100%\{opacity:1\}/);assert.match(css,/prefers-reduced-motion:reduce[^}]+angelManifestation/)
+ assert.match(avatar,/opacity:1/);assert.doesNotMatch(avatar,/ruanruan"\?\.85/)
+ assert.match(css,/\.roomVisitor>\.digitalAvatar/);assert.match(css,/\.actors \.motuan\{height:49%/);assert.match(css,/data-companion="rourou"\]\{height:36%/);assert.match(css,/data-companion="ruanruan"\]\{height:47%/)
+})

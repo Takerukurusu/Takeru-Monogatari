@@ -597,3 +597,14 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 @keyframes motuanNormalBody{0%,79%,100%{opacity:1}82%,95%{opacity:0}}
 @keyframes motuanCodeBody{0%,79%,100%{opacity:0}82%,93%{opacity:1}95%{opacity:.75}}
 @media(prefers-reduced-motion:reduce){.digitalOn .digitalNormal,.digitalOn .digitalGlow{animation:none!important}.digitalGlow{opacity:0!important}.digitalNormal{opacity:1!important}}
+
+/* Shared visual body scale. Preserve aspect ratio; sleeping posture is lower. */
+.roomVisitor>.digitalAvatar{width:100%;height:auto;aspect-ratio:192/208;max-height:100%}
+.streetStage .actors .motuan{height:49%}
+.streetStage .companionStreet[data-companion="rourou"]{height:36%;aspect-ratio:725/473}
+.streetStage .companionStreet[data-companion="ruanruan"]{height:47%;aspect-ratio:507/586}
+/* The angel only fades and brightens gently on appearance, then stays solid. */
+.angelManifestation{animation:angelManifest 3s ease-out both}
+.angelManifestation.roomCatPet{animation:angelManifest 3s ease-out both,roomCatPet .65s ease 2}
+@keyframes angelManifest{0%{opacity:.25}22%{opacity:.8}40%{opacity:.45}64%{opacity:.92}78%{opacity:.7}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.angelManifestation,.angelManifestation.roomCatPet{animation:none!important;opacity:1!important}}

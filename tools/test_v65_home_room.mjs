@@ -26,7 +26,7 @@ test("private entry, explicit user interactions, no task/save or reward mutation
  assert.match(room,/\[corner,Corner\]=useState\(false\)/)
  assert.match(room,/toggleMemorial=\{toggleMemorial\}/)
  assert.match(layer,/angelVisible&&<Sprite/)
- assert.match(layer,/opacity=\{\.85\}/)
+ assert.match(layer,/opacity=\{1\} manifest=\{motion\}/)
  assert.match(layer,/minWidth:44,minHeight:44/)
  assert.match(layer,/date&&<div aria-label=\{today\}/)
  assert.match(room,/corner&&<section>/)
