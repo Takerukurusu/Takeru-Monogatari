@@ -1,7 +1,7 @@
 import {pack,unpack,restorePhotos,type BackupSource} from "./portable"
 import {useState,useEffect,useRef} from "react"
 import {Download,Upload,Undo2,Lock,Clock,ShieldCheck} from "lucide-react"
-import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school} from "./data"
+import {EventRow,restore,lastAward,snapshot,hash,tokyo,bike,school,supportedBackupFormat} from "./data"
 import {L,dateJ,jp,n} from "./language"
 const key="mou-offline-1",genKey=key+"-gen"
 type RestoreRequest={op:"import";source:BackupSource}|{op:"undo";source:null}|{op:"daily";source:string}|{op:"version";source:number}
@@ -36,7 +36,7 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  async function inspect(f:File){
  try{W(true)
  const b=await unpack(f),s=b.data
- if(s?.format!=="MOU-001/1"||await hash(s)!==b.digest||!Array.isArray(s.log)||s.log.some((e:EventRow)=>e.snap)||restore(s.log).exp!==s.exp)throw Error()
+ if(!s||!supportedBackupFormat(s.format)||await hash(s)!==b.digest||!Array.isArray(s.log)||s.log.some((e:EventRow)=>e.snap)||restore(s.log).exp!==s.exp)throw Error()
  ask({op:"import",source:b},(b.files?l("含照片 ","写真付き ")+b.files.length:l("仅记录，照片依赖原站点","記録のみ"))+" REV "+s.revision+" · "+s.records.length+l(" 条"," 件")+" · "+n(s.exp)+" EXP")
  }catch{P(null);N(l("无法验证文件。请检查备份格式和完整性。","ファイルが不正です。SLOT 001のバックアップを確認してください。"))}finally{W(false)}
  }
@@ -64,7 +64,7 @@ export function Vault({l,log,done,refresh,ja}:{l:L,log:EventRow[],done:(a:EventR
  <small>{status===-1?l("自动备份未核实","自動保存未確認"):status===0?l("正在核对…","確認中…"):l("最近备份 ","最新バックアップ ")+days[0]?.day+" · REV "+days[0]?.rev}</small>
  <p>{l("保留每天首次备份，日内变更按版本恢复。无访问且后台未运行的日期不生成副本。","毎日の初回分を保持。変更は版ごとに復元。アクセスも定期実行もない日は作成されません。")}</p>
  <div className="pair"><button className="add" disabled={working} onClick={()=>download()}><Download/>{l("记录 JSON","記録 JSON")}</button><button className="add" onClick={()=>file.current?.click()}><Upload/>{l("导入","読込")}</button></div>
- <button className="add" disabled={working} onClick={()=>download(true)}>{l("完整导出 · 含照片","写真付きで保存")}</button><small>{l("备份未加密，含个人资料和账本。含照片请选 .tgbackup，妥善保管。","暗号化されていません。写真付きは .tgbackup を選択し、安全に保管してください。")}</small>
+ <button className="add" disabled={working} onClick={()=>download(true)}>{l("完整导出 · 含照片","写真付きで保存")}</button><small>{l("备份未加密，含个人资料和账本。6.3 导出仅支持 6.3 或更新的兼容版本导入；旧版备份仍可导入。含照片请选 .tgbackup，妥善保管。","暗号化されていません。6.3 のバックアップは 6.3 以降の対応版専用です。旧形式も読み込めます。写真付きは .tgbackup を選択し、安全に保管してください。")}</small>
  <input ref={file} type="file" accept=".json,.tgbackup,.mou,application/json,application/octet-stream" hidden style={{display:"none"}} onChange={e=>{const f=e.target.files?.[0];if(f)inspect(f);e.target.value=""}}/>
  <details><summary><Undo2/>{l("撤销上次经验结算","前回の精算を取り消す")}</summary>
  {last.length?<button className="add" onClick={()=>ask({op:"undo",source:null},last.map(e=>(ja?jp(e.task,"title"):e.task.title)+" −"+e.award+" EXP").join(" / "))}>{last.length} {l("项","件")} · −{last.reduce((a,b)=>a+(b.award||0),0)} EXP</button>:<small>{l("没有可撤销的新增奖励。旧存档的已结算经验受保护。","取り消せる追加報酬なし。過去の初期経験値は保護されています。")}</small>}</details>

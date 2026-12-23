@@ -29,7 +29,7 @@ test("badge counts overdue+today before the display cap; soon does not badge", (
 })
 
 test("overdue maintenance and stale backup each add one; fresh/unknown add none", () => {
-  // bike(): km = max section-7 km (>=14302), oil = max kind-1 km.
+  // bike(): km = max section-7 km, oil = max kind-1 km.
   const bikeRows = [
     task({ id: "km", section: 7, kind: 0, km: 17000, date: "2026-12-20" }),
     task({ id: "oil", section: 7, kind: 1, km: 15000, date: "2026-11-01" }),

@@ -1,6 +1,5 @@
-import SiteImage from "next/image"
 import {useState} from "react"
-import {blank,effective,seed,recurring,funds,Task} from "./data"
+import {blank,effective,seed,PUBLIC_FIXTURE_XP,recurring,funds,bike,Task} from "./data"
 import {dateJ,jp,n} from "./language"
 import type {Props} from "./life"
 
@@ -14,7 +13,7 @@ export function Chronicle({all,log,today,l,ja,open,exp,save,initial=0}:{save:(ch
  const found=all.filter(t=>![8,9,14].includes(t.section)&&norm([t.title,t.note,t.jTitle,t.jNote,t.code,t.date,t.due,t.section<15?t.next:"",t.jNext].join(" ")).includes(norm(query)))
  const issues=active.filter((t,i)=>t.date&&t.due&&t.date>t.due||active.some((u,j)=>i!==j&&(norm(u.title)===norm(t.title)||t.code&&u.code===t.code)))
  const paid=new Set(seed.filter(t=>!t.section&&t.status===2).map(t=>t.id))
- let abnormal=0,calc=16880
+ let abnormal=0,calc=PUBLIC_FIXTURE_XP
  const dates=new Map(seed.filter(t=>!t.section&&t.status===2).map(t=>[t.id,t.date]))
  const monthly:string[]=[],seen=new Set(dates.keys())
  for(const e of journal){
@@ -25,9 +24,9 @@ export function Chronicle({all,log,today,l,ja,open,exp,save,initial=0}:{save:(ch
  for(const t of tasks)if(t.status===2&&!recurring(t)&&dates.get(t.id)?.startsWith(month))monthly.push(title(t))
  const [inc,out]=funds(all,today).cashflow(month)
  const notes=all.filter(t=>t.section===15&&!t.arch&&t.date.startsWith(month))
- const cards=l("取得驾照 购入V161S 结婚登记 新居钥匙 肉肉来日 大学院录取 正式工作 长期在留 初到成田","免許取得 V161S購入 婚姻届 新居の鍵 来日 入学合格 正社員 長期在留 成田到着").split(" ")
- const unlocked=["q25","bike","q27","q30","s5","","","","q24"].map(id=>id==="bike"?"2026-09-02":dates.get(id)||"")
- const art=(i:number)=>i===4?<SiteImage unoptimized width={600} height={600} loading="eager" style={{height:"auto"}} src="/rourou.webp" className="memoryArt" alt="肉肉"/>:<span className="memoryArt" style={{backgroundPosition:i%3*50+"% "+Math.floor(i/3)*50+"%"}}/>
+ const cards=Array.from({length:9},(_,i)=>l("示例里程碑 ","架空の節目 ")+(i+1))
+ const unlocked=["q25","bike","q27","q30","s5","","","","q24"].map(id=>id==="bike"?bike(all).date:dates.get(id)||"")
+ const art=(i:number)=><span className="memoryArt" role="img" aria-label={l("示例纪念卡 ","架空の記念カード ")+(i+1)}>◇</span>
  const manual=cards.map((_,i)=>all.find(t=>t.id==="memory-link-"+i)?.next||"")
  const associated=manual.map(id=>tasks.find(t=>t.id===id&&t.status===2))
  return <section><div className="rail">{l("搜索 月报 待确认 检查 纪念画","検索 月報 要確認 点検 記念絵").split(" ").map((x,i)=><button key={i} className={tab===i?"on":""} onClick={()=>{T(i);B(-1)}}>{x}</button>)}</div>

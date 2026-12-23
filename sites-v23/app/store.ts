@@ -1,3 +1,4 @@
+import {isBudgetRecord,validBudgetRecord} from "./practical-logic"
 import {env} from "cloudflare:workers"
 import {z} from "zod"
 const date=z.union([z.literal(""),z.string().date()])
@@ -5,8 +6,8 @@ const safe=z.string().max(1400).refine(v=>!/(?:\d[ -]*){10}|[a-z]{2}\d{8}[a-z]{2
 import {getDb} from "../db"
 import {events,backups} from "../db/schema"
 import {eq,and,gt,desc} from "drizzle-orm"
-import {blank,spent,restore,hash,recurring,tokyo,rewind,effective,seed,school,EventRow,Task} from "./data"
-const schema=z.object({id:z.string().regex(/^[a-z0-9-]{1,50}$/),title:safe.and(z.string().trim().min(1).max(80)),cat:z.number().int().min(0).max(7),status:z.number().int().min(0).max(3),action:z.number().int().min(0).max(2),date,due:date,next:safe,note:safe,arch:z.boolean(),code:safe.and(z.string().max(50)),kind:z.number().int().min(0).max(7),xp:z.number().refine(n=>[0,10,30,80,200,500,2000].includes(n)),section:z.number().int().min(0).max(16),period:date,km:z.number().int().min(0).max(999999),cost:z.number().int().min(0).max(99999999),litres:z.number().min(0).max(100),full:z.boolean(),jTitle:safe,jNext:safe,jNote:safe,priority:z.boolean()})
+import {blank,spent,restore,hash,recurring,tokyo,rewind,effective,seed,school,EventRow,Task,supportedBackupFormat} from "./data"
+const schema=z.object({id:z.string().regex(/^[a-z0-9-]{1,50}$/),title:safe.and(z.string().trim().min(1).max(80)),cat:z.number().int().min(0).max(7),status:z.number().int().min(0).max(3),action:z.number().int().min(0).max(2),date,due:date,next:safe,note:safe,arch:z.boolean(),code:safe.and(z.string().max(50)),kind:z.number().int().min(0).max(7),xp:z.number().refine(n=>[0,10,30,80,200,500,2000].includes(n)),section:z.number().int().min(0).max(16),period:date,km:z.number().int().min(0).max(999999),cost:z.number().int().min(0).max(99999999),litres:z.number().min(0).max(100),full:z.boolean(),jTitle:safe,jNext:safe,jNote:safe,priority:z.boolean(),prerequisiteId:z.union([z.literal(""),z.string().regex(/^[a-z0-9-]{1,50}$/)]).optional()})
 async function putSnapshot(owner:string,snap:EventRow[]){
  const key=owner+"/snapshots/"+await hash(snap)
  if(!env.BUCKET)throw Error("storage")
@@ -65,6 +66,8 @@ export async function write(owner:string,rev:number,changes:Partial<Task>[],sett
  const updated=await read(owner);await checkpoint(owner,updated).catch(()=>{});return updated
 }
 function validate(t:Task){
+ if(t.prerequisiteId&&(t.section!==0||t.prerequisiteId===t.id))throw Error("invalid")
+ if(isBudgetRecord(t)&&!validBudgetRecord(t))throw Error("invalid")
  if(t.section===14)throw Error("reserved")
  if(t.section>=10&&!t.date)throw Error("date")
  if(t.section===11&&t.id!=="maint-"+t.kind||t.section===13&&(t.kind>2||t.id!=="cal-"+t.date))throw Error("key")
@@ -98,7 +101,7 @@ export async function recover(owner:string,rev:number,op:string,source:unknown){
   const raw=JSON.parse(row.body);snap=Array.isArray(raw)?raw:await getSnapshot(owner,raw.snapshotKey);title+=" · "+row.day;jTitle+=" · "+row.day
  }else if(op==="import"){
   const {data,digest}=source as {data:{format?:string,log?:unknown,exp?:number,lv?:number,records?:unknown[],revision?:number},digest?:string}
-  if(data?.format!=="MOU-001/1"||digest!==await hash(data)||!Array.isArray(data.log))throw Error("invalid")
+  if(!data||!supportedBackupFormat(data.format)||digest!==await hash(data)||!Array.isArray(data.log))throw Error("invalid")
   const map=new Map(seed.map(t=>[t.id,t]))
   snap=(data.log as {task:unknown,stamp:unknown,award?:number}[]).map(e=>{
    const t=schema.parse({...blank,...(e.task as object)}),old=map.get(t.id)

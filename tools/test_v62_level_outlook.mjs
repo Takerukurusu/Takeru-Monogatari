@@ -6,7 +6,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { levelOutlook } from "../sites-v23/app/level-logic.ts"
 import { levelData } from "../sites-v23/app/module-adapter.ts"
-import { blank, seed } from "../sites-v23/app/data.ts"
+import { blank, seed, PUBLIC_FIXTURE_XP } from "../sites-v23/app/data.ts"
 
 const task = (patch) => ({ ...blank, ...patch })
 const ev = (t, stamp, award) => ({ task: t, stamp, ...(award ? { award } : {}) })
@@ -18,10 +18,10 @@ test("remainder follows restore() identity: need lv*100, progress earned", () =>
   assert.equal(v.remaining, 150)
   assert.equal(v.pct, 25)
   assert.equal(v.nextLv, 3)
-  // The documented starting state: Lv.18, 16,880 EXP, 1,580/1,800.
-  const s = levelOutlook({ ...base, lv: 18, exp: 16880, progress: 1580 }, "2026-12-22")
-  assert.equal(s.remaining, 220)
-  assert.equal(s.pct, 87)
+  // A higher-level synthetic example, unrelated to any player history.
+  const s = levelOutlook({ ...base, lv: 8, exp: 3150, progress: 350 }, "2035-12-22")
+  assert.equal(s.remaining, 450)
+  assert.equal(s.pct, 43)
 })
 
 test("inconsistent exp/lv/progress refuses to render", () => {
@@ -94,9 +94,9 @@ test("adapter: level state from restore(), first awards only, potential rules", 
     task({ id: "p6", status: 1, xp: 0 }),
   ]
   const d = levelData(all, log)
-  assert.equal(d.exp, 16880 + 80)
-  assert.equal(d.lv, 18)
-  assert.equal(d.progress, 1580 + 80)
+  assert.equal(d.exp, PUBLIC_FIXTURE_XP + 80)
+  assert.equal(d.lv, 2)
+  assert.equal(d.progress, 130)
   assert.deepEqual(d.awards, [{ day: "2026-12-21", amount: 80 }])
   assert.equal(d.potential, 80)
   assert.equal(d.potentialCount, 1)
@@ -106,7 +106,7 @@ test("adapter: seed-completed pre-paid; empty log hides panel", () => {
   const done = seed.find((t) => !t.section && t.status === 2)
   const d = levelData([], [ev(task({ ...done }), "2026-12-22T01:00:00Z", 80)])
   assert.deepEqual(d.awards, [])
-  assert.equal(d.exp, 16880)
+  assert.equal(d.exp, PUBLIC_FIXTURE_XP)
   assert.equal(levelData([], []), undefined)
 })
 

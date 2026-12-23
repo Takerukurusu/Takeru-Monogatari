@@ -53,13 +53,13 @@ test("page.tsx wires the panel with real data only, memoized, language-aware", (
     page,
     /const panelData=useMemo\(\(\)=>ready\?moduleData\(all,log,backupDay\):undefined,\[all,log,ready,backupDay\]\)/,
   )
-  assert.match(page, /<ModulePanel ja=\{ja\} data=\{panelData\}\/>/)
+  assert.match(page, /<ModulePanel ja=\{ja\} data=\{panelData\} reveal=\{reveal\} onReveal=\{Z\}\/>/)
   // Exactly one render site, at the top of the quests view.
   assert.equal(page.split("<ModulePanel").length - 1, 1)
   // 6.2 weekly review sits between the panel and the calendar; panel stays first.
   assert.match(
     page,
-    /function quests\(\)\{return <><ModulePanel ja=\{ja\} data=\{panelData\}\/><WeeklyReview [^>]*\/><Calendar/,
+    /function quests\(\)\{return <><ModulePanel ja=\{ja\} data=\{panelData\} reveal=\{reveal\} onReveal=\{Z\}\/><WeeklyReview [^>]*reveal=\{reveal\}\/><Calendar/,
   )
 })
 

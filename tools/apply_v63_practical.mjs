@@ -3,9 +3,9 @@ import { createHash } from "node:crypto"
 import { lstatSync, readFileSync, realpathSync, writeFileSync } from "node:fs"
 import { resolve, sep } from "node:path"
 const root=realpathSync(".")
-const allowed=new Set(["data.ts","store.ts","page.tsx","life.tsx","modules.tsx","weekly-review.tsx","garage-outlook.tsx","finance-outlook.tsx"].map(x=>"sites-v23/app/"+x).concat(["tools/test_panel_wire.mjs","tools/test_v62_weekly_review.mjs","tools/test_v62_finance_outlook.mjs","tools/test_v62_garage_outlook.mjs"]))
+const allowed=new Set(["data.ts","store.ts","page.tsx","life.tsx","modules.tsx","weekly-review.tsx","garage-outlook.tsx","finance-outlook.tsx","vault.tsx"].map(x=>"sites-v23/app/"+x).concat(["tools/test_panel_wire.mjs","tools/test_v62_weekly_review.mjs","tools/test_v62_finance_outlook.mjs","tools/test_v62_garage_outlook.mjs"]))
 const checks=[
-  ["packages/v63-practical/wiring.json","609b1c1ecdf4cc544853ce32de1d0d57b4bbbe0b"],
+  ["packages/v63-practical/wiring.json","15b1196ab7aebf6d11d7b87b1b3eabbf20fdb394"],
   ["sites-v23/app/practical-logic.ts","8fc52f580283b2f118856ea1ba45913d2eb8e41b"],
   ["sites-v23/app/prerequisite-picker.ts","4866ffc96752dd7967607840f99677dc40dfed49"],
 ]
@@ -35,11 +35,11 @@ for(const f of manifest){
   if(hash(output)!==expected)throw Error("Output hash mismatch: "+f.path)
   prepared.push({path,bytes,output})
 }
-if(mode==="--check")console.log("Exact 12-file preflight PASS; no source edits.")
+if(mode==="--check")console.log("Exact 13-file preflight PASS; no source edits.")
 else{
   const written=[]
   try{
     for(const f of prepared){written.push(f);writeFileSync(f.path,f.output);if(hash(readFileSync(f.path))!==hash(f.output))throw Error("Verification failed")}
   }catch(e){for(const f of written)writeFileSync(f.path,f.bytes);throw e}
-  console.log(reverse?"Exact 12-file rollback PASS.":"Exact 12-file integration PASS.")
+  console.log(reverse?"Exact 13-file rollback PASS.":"Exact 13-file integration PASS.")
 }

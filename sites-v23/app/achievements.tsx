@@ -1,5 +1,4 @@
 "use client"
-import SiteImage from "next/image"
 import { useMemo, useState, type ReactNode } from "react"
 import { Check, ChevronRight, Lock, Medal, Trophy } from "lucide-react"
 import type { EventRow, Task } from "./data"
@@ -244,7 +243,7 @@ export function AchievementHall({
             onClick={() => b.quest && open(b.quest)}
           >
             {b.id === "s5" ? (
-              <SiteImage unoptimized width={48} height={48} loading="eager" src="/rourou.webp" alt="肉肉"  />
+              <span className="lockedArt" role="img" aria-label={ja?"架空の記念カード":"示例纪念卡"}>◇</span>
             ) : b.unlocked ? (
               <Trophy />
             ) : (

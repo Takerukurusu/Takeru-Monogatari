@@ -10,10 +10,12 @@ export function WeeklyReview({
   data,
   today,
   ja = false,
+  reveal = false,
 }: {
   data?: WeeklyInput
   today: string
   ja?: boolean
+  reveal?: boolean
 }) {
   const [open, setOpen] = useState(false)
   if (!data) return null
@@ -68,12 +70,10 @@ export function WeeklyReview({
           `クリア ${v.completions} 件 · 活動 ${v.activeDays} 日 · +${v.exp} EXP`,
         )}
       </div>
-      <div>
-        {t(
+      <div>{reveal ? t(
           `本周支出 ¥${v.expense}（${delta}）`,
           `今週の支出 ¥${v.expense}（${delta}）`,
-        )}
-      </div>
+        ) : t("本周支出 •••（摘要隐私）","今週の支出 •••（概要非表示）")}</div>
       <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
         {t("关闭", "閉じる")}
       </button>
