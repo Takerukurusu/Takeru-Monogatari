@@ -88,12 +88,11 @@ test("page wires real app state into the companion and the reward box", () => {
   const page = read("sites-v23/app/page.tsx")
   assert.match(page, /import \{MotuanStatus\} from "\.\/motuan"/)
   assert.match(page, /import \{resolveMotuanState\} from "\.\/motuan-logic"/)
-  // Companion: busy -> typing, uncertain -> review, offline/warn -> waiting.
-  assert.match(
-    page,
-    /resolveMotuanState\(\{busy,reviewing:uncertain,waiting:offline\|\|warn\}\)/,
-  )
-  assert.match(page, /className="motuanCompanion"/)
+  // Companion shows only for non-idle busy/review and never over readNotice:
+  // idle has no second resident cat, offline/warn waiting lives in the notice.
+  assert.match(page, /\(busy\|\|uncertain\)&&!offline&&!warn&&<div className="motuanCompanion"/)
+  assert.match(page, /resolveMotuanState\(\{busy,reviewing:uncertain\}\)/)
+  assert.match(page, /className="readNotice"><MotuanStatus state="waiting"/)
   // Reward / LEVEL UP box shows the celebrate row.
   assert.match(page, /<MotuanStatus state="celebrate"/)
   // The companion must not intercept taps meant for the game.

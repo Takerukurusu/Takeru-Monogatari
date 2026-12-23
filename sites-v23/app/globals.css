@@ -558,4 +558,5 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 .motuanCompanion{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:calc(86px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:6px;pointer-events:none}
 .motuanCompanion small{padding:4px 8px;border:1px solid var(--br,#806337);border-radius:8px;background:#07152ee6;color:#f5d78a;font-size:.78rem}
 .fxbox .motuanCelebrate{width:92px}
+.readNotice .motuanNotice{width:32px;flex:none}
 @media(prefers-reduced-motion:reduce){.motuanStatus{animation:none!important}}
