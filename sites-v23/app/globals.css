@@ -521,13 +521,12 @@ body.still :is(.vSnow,.vBurst) {display:none}
 .mouMusic button{justify-content:center;gap:0;margin:0;padding:0;flex:none;touch-action:manipulation}
 .mouMusic__launcher{position:relative;width:48px;height:48px;min-height:48px;border:1px solid #806337;border-radius:12px;background:linear-gradient(145deg,#203855,#07152e 75%);box-shadow:0 3px 0 #020a16,0 7px 14px #01071199,inset 0 1px 1px #e6bd6230;color:#e6bd62}
 .mouMusic__launcher[aria-expanded=true]{border-color:#e6bd62;background:#152946}
-.mouMusic__disc{position:relative;display:block;width:32px;height:32px;border-radius:50%;border:1px solid #d5aa55;background:repeating-radial-gradient(circle,#061128 0 3px,#253b57 3.5px 4px,#0b1b34 4.5px 6px);box-shadow:0 0 0 2px #07152e,inset 0 0 6px #010814;overflow:hidden}
+.mouMusic__disc{position:relative;display:block;width:38px;height:38px;border-radius:50%;border:1px solid #d5aa55;background:repeating-radial-gradient(circle,#060b13 0 2px,#28313f 2.5px 3px,#0b121d 3.5px 4px);box-shadow:0 0 0 2px #07152e,inset 0 0 6px #010814;overflow:hidden;animation:mouDiscSpin 7s linear infinite;animation-play-state:paused}
 .mouMusic__disc::before{content:"";position:absolute;inset:0;border-radius:inherit;background:conic-gradient(from 25deg,transparent 0deg,#f5d78a32 16deg,transparent 35deg,transparent 165deg,#e6bd6240 190deg,transparent 220deg)}
-.mouMusic__disc i{position:absolute;width:12px;height:12px;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#f5d78a,#a57828);border:1px solid #8f682a}
-.mouMusic__disc b{position:absolute;width:3px;height:3px;background:#07152e;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.mouMusic__recordCover{position:absolute;width:27px;height:27px;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);background-color:#b58a40;background-position:center;background-size:cover;background-repeat:no-repeat;border:1px solid #806337;box-shadow:0 0 0 1px #070e18}
 .mouMusic__light{position:absolute;width:6px;height:6px;right:4px;bottom:4px;border-radius:50%;background:#475369;border:1px solid #07152e}
 .mouMusic[data-playing=true] .mouMusic__light{background:#f5d78a;box-shadow:0 0 7px #e6bd6288}
-.mouMusic[data-playing=true] .mouMusic__disc{animation:mouDiscSpin 7s linear infinite}
+.mouMusic[data-playing=true] .mouMusic__disc{animation-play-state:running}
 @keyframes mouDiscSpin{to{transform:rotate(360deg)}}
 .mouMusic__panel{margin:0;padding:6px 9px 10px;width:min(320px,calc(100vw - 24px));border:1px solid #806337;border-radius:12px;background:linear-gradient(145deg,#162c4b,#091a33 75%);box-shadow:0 9px 30px #020813aa,inset 0 1px 0 #e6bd6228;animation:mouHudOpen .15s ease-out}
 @keyframes mouHudOpen{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
@@ -544,6 +543,8 @@ body.still :is(.vSnow,.vBurst) {display:none}
 .mouMusic__info{min-width:0;line-height:1.2}
 .mouMusic__info strong{display:block;font-size:16px;font-family:var(--ser,serif);font-weight:750;color:#f5d78a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mouMusic__info small{font-size:11px;line-height:1.35;color:#acbed9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mouMusic__picker{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#acbed9;white-space:nowrap}
+.mouMusic__picker select{flex:1;min-width:0;width:100%;min-height:44px;border:1px solid #806337;border-radius:7px;background:#07152e;color:#f5d78a;padding:0 9px;font:inherit;color-scheme:dark}
 .mouMusic__play{width:44px;height:44px;min-height:44px;border:1px solid #e6bd62;border-radius:50%;background:linear-gradient(145deg,#f5d78a,#b58a40);color:#07152e;box-shadow:0 2px 6px #02081388}
 .mouMusic__play svg{width:22px;height:22px}
 .mouMusic__stop{width:44px;height:44px;min-height:44px;border-radius:7px;color:#e6bd62;border:1px solid #806337;background:#07152e80}

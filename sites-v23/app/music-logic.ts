@@ -9,26 +9,47 @@
 // GitHub connector route could only push UTF-8). The player
 // lazily fetches them to Blob URLs on first play.
 export const MUSIC_STORAGE_KEY = "mou-music"
-export const MUSIC_AUDIO_SRC = "/yoru-narita-8bit.mp3"
-export const MUSIC_COVER_SRC = "/yoru-narita-cover.webp"
-export const MUSIC_TITLE = "夜行成田 8-BIT REMIX"
-export const MUSIC_ARTIST = "クルス タケル"
+export type MusicTrack = Readonly<{
+  id: string
+  title: string
+  subtitle?: string
+  artist: string
+  audioSrc: string
+  audioType: string
+  coverSrc: string
+  coverType: string
+}>
 
-export type MusicPref = { on: boolean }
+// Single catalog: add each future track here with a unique stable id and
+// its shipped audio/cover assets. UI, record artwork and playback all
+// consume the selected entry; no fabricated songs or duplicate assets.
+export const MUSIC_TRACKS: readonly MusicTrack[] = [
+  { id: "yoru-narita-8bit", title: "夜行成田", subtitle: "8-BIT REMIX", artist: "クルス タケル",
+    audioSrc: "/yoru-narita-8bit.mp3", audioType: "audio/mpeg",
+    coverSrc: "/yoru-narita-cover.webp", coverType: "image/webp" },
+]
+const firstTrack = MUSIC_TRACKS[0]
+// Compatibility exports for the original music contract.
+export const MUSIC_AUDIO_SRC = firstTrack.audioSrc
+export const MUSIC_COVER_SRC = firstTrack.coverSrc
+export const MUSIC_TITLE = [firstTrack.title, firstTrack.subtitle].filter(Boolean).join(" ")
+export const MUSIC_ARTIST = firstTrack.artist
+
+export type MusicPref = { on: boolean; trackId?: string }
 
 // Anything unreadable, missing or malformed means off (the default).
 export function parseMusicPref(raw: string | null | undefined): MusicPref {
   if (!raw) return { on: false }
   try {
     const v = JSON.parse(raw)
-    return { on: v?.on === true }
+    return { on: v?.on === true, ...(typeof v?.trackId === "string" && v.trackId ? { trackId: v.trackId } : {}) }
   } catch {
     return { on: false }
   }
 }
 
 export function serializeMusicPref(pref: MusicPref): string {
-  return JSON.stringify({ on: pref.on === true })
+  return JSON.stringify({ on: pref.on === true, ...(pref.trackId ? { trackId: pref.trackId } : {}) })
 }
 
 export type MusicState = "off" | "loading" | "playing" | "paused" | "error"
@@ -54,11 +75,13 @@ export type MusicAudioHandle = {
 }
 
 export type MusicControllerDeps = {
-  loadAudio: () => Promise<MusicAudioHandle>
-  loadCover: () => Promise<string>
+  loadAudio: (track: MusicTrack) => Promise<MusicAudioHandle>
+  loadCover: (track: MusicTrack) => Promise<string>
   revoke: (url: string) => void
-  remember: (on: boolean) => void
-  onChange?: (state: MusicState, cover: string) => void
+  remember: (on: boolean, track: MusicTrack) => void
+  onChange?: (state: MusicState, cover: string, track: MusicTrack) => void
+  tracks?: readonly MusicTrack[]
+  initialTrackId?: string
 }
 
 // Race-safe playback controller (Business #86 retest): every start
@@ -71,6 +94,8 @@ export type MusicControllerDeps = {
 export class MusicController {
   state: MusicState = "off"
   cover = ""
+  track: MusicTrack
+  private readonly tracks: readonly MusicTrack[]
   private audio: MusicAudioHandle | null = null
   private generation = 0
   // Which attempt last called play() on the retained handle. A
@@ -83,16 +108,19 @@ export class MusicController {
 
   constructor(deps: MusicControllerDeps) {
     this.deps = deps
+    this.tracks = deps.tracks?.length ? deps.tracks : MUSIC_TRACKS
+    this.track = this.tracks.find(track => track.id === deps.initialTrackId) ?? this.tracks[0]
   }
 
   // React StrictMode remounts effects in dev: allow reuse after a
   // cleanup dispose. A no-op in production's single mount.
   revive() {
     this.disposed = false
+    this.emit()
   }
 
   private emit() {
-    if (!this.disposed) this.deps.onChange?.(this.state, this.cover)
+    if (!this.disposed) this.deps.onChange?.(this.state, this.cover, this.track)
   }
 
   private setState(next: MusicState) {
@@ -117,7 +145,7 @@ export class MusicController {
     if (this.state === "playing") {
       this.audio?.pause()
       this.setState("paused")
-      this.deps.remember(false)
+      this.deps.remember(false, this.track)
       return this.state
     }
     if (this.state === "loading") {
@@ -125,15 +153,16 @@ export class MusicController {
       // is stale and gets revoked instead of playing.
       this.generation++
       this.setState("paused")
-      this.deps.remember(false)
+      this.deps.remember(false, this.track)
       return this.state
     }
+    const selected = this.track
     const attempt = ++this.generation
     const current = () => !this.disposed && attempt === this.generation
     this.setState("loading")
     if (!this.cover) {
       this.deps
-        .loadCover()
+        .loadCover(selected)
         .then((url) => {
           if (!current()) {
             if (url !== this.cover) this.deps.revoke(url)
@@ -146,7 +175,7 @@ export class MusicController {
     }
     try {
       if (!this.audio) {
-        const handle = await this.deps.loadAudio()
+        const handle = await this.deps.loadAudio(selected)
         if (!current()) {
           // Only clean up a handle no newer attempt has adopted.
           if (this.audio !== handle) {
@@ -170,24 +199,44 @@ export class MusicController {
         if (this.audio === handle && this.playOwner === attempt) {
           handle.pause()
           if (this.state === "off" || this.disposed) this.releaseLoaded()
+        } else if (this.audio !== handle) {
+          // A different track owns playback now. A late play resolution
+          // must silence the old handle without touching the new one.
+          handle.pause()
         }
         return this.state
       }
       this.setState("playing")
-      this.deps.remember(true)
+      this.deps.remember(true, this.track)
     } catch {
       if (!current()) return this.state
       this.setState("error")
-      this.deps.remember(false)
+      this.deps.remember(false, this.track)
     }
     return this.state
+  }
+
+  async selectTrack(id: string): Promise<MusicState> {
+    if (this.disposed) return this.state
+    const next = this.tracks.find(track => track.id === id)
+    if (!next || next.id === this.track.id) return this.state
+    // Explicit selection during playback/loading continues with the new
+    // track; a selection while stopped/paused stays quiet until Play.
+    const resume = this.state === "playing" || this.state === "loading"
+    const paused = this.state === "paused"
+    this.generation++
+    this.releaseLoaded()
+    this.track = next
+    this.setState(paused ? "paused" : "off")
+    this.deps.remember(false, this.track)
+    return resume ? this.toggle() : this.state
   }
 
   close() {
     this.generation++
     this.releaseLoaded()
     this.setState("off")
-    this.deps.remember(false)
+    this.deps.remember(false, this.track)
   }
 
   dispose() {
