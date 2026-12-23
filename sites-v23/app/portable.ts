@@ -1,4 +1,5 @@
 import {hash,snapshot,type EventRow} from "./data"
+import {safeText} from "./safe-text"
 const photoIds=(rows:EventRow[])=>[...new Set(rows.map(e=>e.task).filter(t=>[15,16].includes(t.section)&&/^[a-f0-9-]{36}$/.test(t.next)).map(t=>t.next))]
 async function digest(b:Blob){
  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await b.arrayBuffer())),v=>v.toString(16).padStart(2,"0")).join("")
@@ -39,7 +40,10 @@ export async function restorePhotos(source:BackupSource){
  const data=structuredClone(source.data)
  for(const {id,b,sha} of source.files){
  const r=await fetch("/media?id="+id,{cache:"no-store"})
- if(r.ok&&await digest(await r.blob())===sha)continue
+ // Keep an existing object only when its id can also be saved as text;
+ // an older id the safe-text rule rejects is re-uploaded under a new
+ // safe id below and remapped, instead of failing the whole restore.
+ if(r.ok&&safeText(id)&&await digest(await r.blob())===sha)continue
  if(!r.ok&&r.status!==404)throw Error()
  const upload=await fetch("/media",{method:"POST",headers:{"Content-Type":"image/jpeg","x-mou":"photo"},body:b})
  if(!upload.ok)throw Error()
