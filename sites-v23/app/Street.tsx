@@ -1,4 +1,4 @@
-import {artUrl,dress,effect,Kitty,RIDING_OUTFIT} from "./World"
+import {artUrl,dress,effect,Kitty,RIDING_OUTFIT,MEMORY_OUTFIT,MEMORY_ATLAS} from "./World"
 import {useEffect,useRef,useState} from "react"
 import {CompanionAvatar} from "./companion-avatar"
 import {DigitalMotuan} from "./digital-motuan"
@@ -15,7 +15,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const [space,S]=useState(0)
  useEffect(()=>{
  if(!motion||paused||hidden)return
- const preload=window.setTimeout(()=>{for(const file of ["rider",space%2?"board-l":"board",suit===7?"pet":"crouch",suit===7?"action":"stride"]){const img=new Image();img.src=artUrl(file);void img.decode().catch(()=>{})}},750)
+ const preload=window.setTimeout(()=>{for(const file of ["rider",space%2?"board-l":"board",suit===7?"pet":"crouch",suit===MEMORY_OUTFIT?"outfit9":suit===7?"action":"stride"]){const img=new Image();img.src=file==="outfit9"?MEMORY_ATLAS:artUrl(file);void img.decode().catch(()=>{})}},750)
  return()=>clearTimeout(preload)
  },[motion,paused,hidden,suit,space])
  const [nap,N]=useState(-1),[roam,Roam]=useState(false)
@@ -82,7 +82,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const frame=tick%[6,8,8,4,5,8,6,6][row]
  const k=walking?tick%8:pose===0&&rain?11:pose===0&&tick===12?8:pose===0&&tick>23?9:-1
  const wear=ride||loading?RIDING_OUTFIT:suit
- const hero=wear!==7?dress(wear,(ride===1 ? tick%3!==0 : walking&&tick%4<2)?"stride":"closet"):k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
+ const hero=wear===MEMORY_OUTFIT?dress(wear,walking?"stride":"closet",Math.floor(tick/2)):wear!==7?dress(wear,(ride===1 ? tick%3!==0 : walking&&tick%4<2)?"stride":"closet"):k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
  const stroke=strokes[tick%strokes.length]
  const left=space===1||space===3
  return <div className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze||!motion?" frozen":"")+(legacy?"":" alternateCompanion")}>
@@ -90,7 +90,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  <span/>{legacy&&<b/>}{!legacy&&ride>=2&&<><i className="alternateRider"/>{companion&&<i className={`alternatePassenger ${companionMotion(companion,ride===2?"mount":"ride")}`}><CompanionAvatar id={companion} state="idle" motion={motion} ja={ja} label={name}/></i>}</>}<u className="standArm"/>{left&&<u className="kickArm"/>}
  </button>
  <div className={"actors pose"+(ride||loading?0:pose)}>
- {legacy&&pose===5&&!ride&&!loading&&!roam?<button className={suit===7?"stroke":"stroke pat"} aria-label={ja?"墨団をなでる":"摸摸墨团"} style={suit!==7?dress(suit,"crouch"):{backgroundPosition:stroke%2*100+"% "+Math.floor(stroke/2)*100+"%"}} onClick={()=>P(6)}/>:<>
+ {legacy&&pose===5&&suit!==MEMORY_OUTFIT&&!ride&&!loading&&!roam?<button className={suit===7?"stroke":"stroke pat"} aria-label={ja?"墨団をなでる":"摸摸墨团"} style={suit!==7?dress(suit,"crouch"):{backgroundPosition:stroke%2*100+"% "+Math.floor(stroke/2)*100+"%"}} onClick={()=>P(6)}/>:<>
  <button disabled={!!ride||loading||!motion} className="walker" aria-label={ja?"動きを変える":"切换角色动作"} onClick={()=>P((pose+1)%6)}><span className={"heroSprite"+(k>=0||wear!==7?" extraPose":"")} style={hero}/></button>
  {companion&&<button disabled={!!ride||loading} data-companion={companion} className={legacy?"motuan":`companionStreet ${companionMotion(companion,walking?"walk":"idle")} ${pose===5?"petResponse":""}`} aria-label={name} onClick={()=>{effect("cat",ambient);if(!motion)return;F(0);P(5);N(-1)}}>{legacy?(<DigitalMotuan enabled={motion&&!ride&&!freeze}>{nap>=0&&!ride?<Kitty index={nap}/>:<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</DigitalMotuan>):<CompanionAvatar id={companion} state="idle" motion={motion} ja={ja} label={name}/>}</button>}</>}
  </div></div>
