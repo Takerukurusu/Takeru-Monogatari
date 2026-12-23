@@ -1,10 +1,10 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {bridgeKey,createBridgeSnapshot,clipboardText,parseBridgeResponse} from "../sites-v23/app/daily-check-bridge.ts"
-const day="2026-12-24",token="fixture-session-123",t=(id,extra={})=>({id,title:"fixture private title "+id,note:"PRIVATE NOTE",next:"PRIVATE MATERIAL",xp:800,section:0,kind:0,status:0,arch:false,action:1,priority:false,date:"",due:day,cat:0,...extra})
+const day="2026-12-24",reviewId="fixture-session-123",t=(id,extra={})=>({id,title:"fixture private title "+id,note:"PRIVATE NOTE",next:"PRIVATE MATERIAL",xp:800,section:0,kind:0,status:0,arch:false,action:1,priority:false,date:"",due:day,cat:0,...extra})
 const tasks=[t("secret1"),t("secret2"),t("finished",{status:2}),t("other",{section:1}),t("arch",{arch:true})]
-const snap=createBridgeSnapshot(tasks,tasks,day,1,token,false,t=>t.title)
-const valid={version:1,session:token,day,summary:"fixture",suggestions:[{slot:1,intent:"review",date:"",reason:"check"}]}
+const snap=createBridgeSnapshot(tasks,tasks,day,1,reviewId,false,t=>t.title)
+const valid={version:1,session:reviewId,day,summary:"fixture",suggestions:[{slot:1,intent:"review",date:"",reason:"check"}]}
 test("export includes only active tasks, randomized session aliases, minimal data and no actual IDs or titles by default",()=>{
  assert.equal(snap.payload.tasks.length,2)
  const text=clipboardText(snap,false)
@@ -13,7 +13,7 @@ test("export includes only active tasks, randomized session aliases, minimal dat
 })
 test("explicit titles opt in; bound and omit surplus tasks",()=>{
  const many=Array.from({length:30},(_,i)=>t("id"+i))
- const s=createBridgeSnapshot(many,many,day,1,token,true,t=>t.title)
+ const s=createBridgeSnapshot(many,many,day,1,reviewId,true,t=>t.title)
  assert.equal(s.payload.tasks.length,16);assert.equal(s.payload.omitted,14)
  assert.ok(clipboardText(s,true).includes("fixture private title"))
 })
