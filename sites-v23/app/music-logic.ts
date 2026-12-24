@@ -232,6 +232,29 @@ export class MusicController {
     return resume ? this.toggle() : this.state
   }
 
+  // Single explicit play intent (collection wall / landmark tap):
+  // selection and start happen in one synchronous step, so there is
+  // no awaited gap where a later close/pause/switch could be undone
+  // by a stale continuation re-toggling playback on. The start
+  // attempt itself carries the usual generation token, so closing
+  // or switching during a slow load still wins.
+  async playTrack(id: string): Promise<MusicState> {
+    if (this.disposed) return this.state
+    const next = this.tracks.find(track => track.id === id)
+    if (!next) return this.state
+    if (next.id !== this.track.id) {
+      const paused = this.state === "paused"
+      this.generation++
+      this.releaseLoaded()
+      this.track = next
+      this.setState(paused ? "paused" : "off")
+    }
+    // Already playing or loading this track: keep going, never
+    // toggle it off. Off/paused/error: start (or retry) now.
+    if (this.state === "playing" || this.state === "loading") return this.state
+    return this.toggle()
+  }
+
   close() {
     this.generation++
     this.releaseLoaded()
@@ -248,3 +271,4 @@ export class MusicController {
     // and a stale load arriving later finds disposed and revokes.
   }
 }
+

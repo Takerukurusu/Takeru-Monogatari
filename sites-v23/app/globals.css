@@ -639,3 +639,14 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 .streetStage.trip2 .rigPassenger.mount{animation:companionWalkMount 1.05s ease-out both}
 .streetStage.trip3 .alternateRideRig{animation:motor .15s steps(2) infinite}
 @media(prefers-reduced-motion:reduce){.rigPassenger,.alternateRideRig{animation:none!important}}
+
+/* 6.5 vinyl collection wall */
+.musicWall{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:10px 0}
+.musicWall__disc{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:10px 6px;border:1px solid #806337;border-radius:10px;background:#07152e80;color:#f5d78a;font:inherit;text-align:center}
+.musicWall__disc strong{font-size:13px;line-height:1.3}
+.musicWall__disc small{font-size:11px;color:#acbed9}
+.musicWall__cover{width:64px;height:64px;border-radius:50%;background:#0b1e3d center/cover no-repeat;box-shadow:inset 0 0 0 6px #00000055,0 2px 8px #0008}
+.musicWall__disc--locked{opacity:.45;border-style:dashed}
+.musicWall__landmarks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.musicWall__landmarks button{min-height:44px;padding:8px 12px;border:1px solid #806337;border-radius:999px;background:#07152e80;color:#f5d78a;font:inherit;cursor:pointer}
+
