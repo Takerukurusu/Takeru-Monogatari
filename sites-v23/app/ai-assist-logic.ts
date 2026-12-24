@@ -39,5 +39,15 @@ export function validDraft(d:DraftTask,today:string):boolean{
  return !Number.isNaN(dt.getTime())&&dt.toISOString().slice(0,10)===d.due
 }
 export function draftsValid(ds:DraftTask[],today:string):boolean{
- return ds.length>0&&ds.every(d=>validDraft(d,today))
+ if(!ds.length||!ds.every(d=>validDraft(d,today)))return false
+ // Edited drafts must not duplicate the same title on the same due date.
+ const seen=new Set<string>()
+ return ds.every(d=>{const k=d.title.trim().toLowerCase().replace(/\s+/g,"")+"|"+d.due;if(seen.has(k))return false;seen.add(k);return true})
+}
+// Idempotency after a lost response: drafts keep the stable id assigned at
+// creation; on retry, ids already present in the refreshed journal are
+// dropped instead of being written again under a fresh id.
+export function pendingDrafts<T extends {id:string}>(ds:T[],existingIds:string[]):T[]{
+ const existing=new Set(existingIds)
+ return ds.filter(d=>!existing.has(d.id))
 }

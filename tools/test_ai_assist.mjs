@@ -5,8 +5,8 @@ const ui=fs.readFileSync(new URL("../sites-v23/app/ai-assist.tsx",import.meta.ur
 const page=fs.readFileSync(new URL("../sites-v23/app/page.tsx",import.meta.url),"utf8");
 let n=0;const ok=(c,m)=>{assert(c,m);n++};
 // execute pure logic by stripping types (simple, fictional inputs)
-const js=logic.replace(/export type[^\n]*/g,"").replace(/:string\[\]/g,"").replace(/:string/g,"").replace(/:number/g,"").replace(/:boolean/g,"").replace(/:DraftTask\[\]/g,"").replace(/:DraftTask/g,"").replace(/xp=30/g,"xp=30").replace(/ja=false/g,"ja=false").replace(/w:unknown/g,"w").replace(/as Record<[^>]+>\|null/g,"").replace(/Set<string>/g,"Set").replace(/export /g,"");
-const {splitGoal,chapterDraft,speechSupported,canSettle,validDraft,draftsValid}=new Function(js+";return{splitGoal,chapterDraft,speechSupported,canSettle,validDraft,draftsValid}")();
+const js=logic.replace(/<T extends \{id:string\}>/g,"").replace(/:T\[\]/g,"").replace(/export type[^\n]*/g,"").replace(/:string\[\]/g,"").replace(/:string/g,"").replace(/:number/g,"").replace(/:boolean/g,"").replace(/:DraftTask\[\]/g,"").replace(/:DraftTask/g,"").replace(/xp=30/g,"xp=30").replace(/ja=false/g,"ja=false").replace(/w:unknown/g,"w").replace(/as Record<[^>]+>\|null/g,"").replace(/Set<string>/g,"Set").replace(/export /g,"");
+const {splitGoal,chapterDraft,speechSupported,canSettle,validDraft,draftsValid,pendingDrafts}=new Function(js+";return{splitGoal,chapterDraft,speechSupported,canSettle,validDraft,draftsValid,pendingDrafts}")();
 const d=splitGoal("整理车库，然后复习日语，准备材料","2026-12-24");
 ok(d.length===3,"splits into 3 drafts");ok(d[0].due==="2026-12-24"&&d[2].due==="2026-12-26","daily dates");
 ok(d.every(x=>x.xp===30),"default xp");ok(splitGoal("","2026-12-24").length===0,"empty no draft");
@@ -39,4 +39,14 @@ ok(ui.includes("并非保证本地处理")&&ui.includes("不要口述敏感信�
 ok(page.includes("annualCompletions(log,today.slice(0,4),baseline).filter(t=>t.date===today)"),"diary uses today-only completions");
 ok(!page.includes("all.filter(t=>!t.section&&t.status===2).slice(-8)"),"no historical-as-today diary source");
 ok(page.includes("Promise<boolean>")&&page.includes("return true")&&page.includes("return false"),"save reports confirmed commit");
+// review blockers round 2: stable-id idempotency + edited duplicates
+ok(!draftsValid([{title:"甲",due:"2026-12-25",xp:10},{title:" 甲 ",due:"2026-12-25",xp:10}],"2026-12-24"),"edited duplicate title+due rejected");
+ok(draftsValid([{title:"甲",due:"2026-12-25",xp:10},{title:"甲",due:"2026-12-26",xp:10}],"2026-12-24"),"same title different due allowed");
+const batch=[{id:"fictional-1",title:"甲"},{id:"fictional-2",title:"乙"}];
+ok(pendingDrafts(batch,[]).length===2,"first confirm writes whole batch");
+ok(pendingDrafts(batch,["fictional-1"]).map(d=>d.id).join()==="fictional-2","lost-response retry writes only missing id");
+ok(pendingDrafts(batch,["fictional-1","fictional-2"]).length===0,"fully committed batch never rewritten");
+ok(ui.includes("id:d.id")&&ui.includes("existingIds")&&!ui.includes("id:crypto.randomUUID(),section:0"),"quest confirm reuses stable draft ids");
+ok(ui.includes("draftId")&&ui.includes("已保存，未重复写入"),"diary stable id + already-saved notice");
+ok(page.includes("existingIds={log.map(e=>e.task.id)}"),"page passes refreshed journal ids");
 console.log(`ai-assist ${n}/${n} PASS (fictional, self-check)`);
