@@ -147,7 +147,8 @@ test("wiring: /map route renders the map; no save or storage access", () => {
   assert.match(component, /resolveDestination/)
   assert.match(component, /companionPosition/)
   for (const src of [page, component, read("sites-v23/app/map-logic.ts")]) {
-    assert.doesNotMatch(src, /SAVE SLOT|localStorage|sessionStorage|fetch\(/)
+    assert.doesNotMatch(src, /SAVE SLOT|sessionStorage|fetch\(/)
+    for (const k of [...src.matchAll(/localStorage\.getItem\("([^"]+)"\)/g)].map(m=>m[1])) assert.equal(k, "mou5")
   }
 })
 
@@ -209,7 +210,24 @@ test("linkage: home entry, landmark music, companion and weather", () => {
   assert.match(component, /PLAY_TRACK_EVENT/)
   assert.match(component, /播放此地曲目/)
   assert.match(component, /outdoorCompanion\(useCompanion\(\)\)/)
-  assert.match(component, /fetchNaritaWeather/)
+  assert.doesNotMatch(component, /fetchNaritaWeather|api\.open-meteo/)
+  assert.match(component, /useSky\(prefs\.sky, now\)/)
+  assert.match(component, /raw\.sky/); assert.match(component, /raw\.lang/); assert.match(component, /raw\.weather/)
+  assert.match(component, /Asia\/Tokyo/)
+  assert.match(component, /天气联动已关闭/); assert.match(component, /天気連動オフ/)
+  assert.match(component, /この地の曲を再生/)
   assert.match(component, /seasonFor/)
   assert.doesNotMatch(component, /肉肉|软软/)
+})
+
+test("linkage: map entry is independent of garage key (sprites on/off, narrow)", () => {
+  const home = read("sites-v23/app/page.tsx")
+  const css = read("sites-v23/app/globals.css")
+  assert.match(home, /className="mapKey" onClick=\{\(\)=>\{window\.location\.href="\/map"\}\}/)
+  assert.equal((home.match(/className="garageKey"/g) || []).length, 1)
+  assert.ok(home.indexOf('className="mapKey"') > home.indexOf("opts.sprites&&"), "map entry outside sprites conditional")
+  assert.match(css, /\.handheld \.mapKey\{left:0/)
+  assert.match(css, /\.handheld \.garageKey\{right:0/)
+  assert.match(css, /\.streetStage~\.mapKey/)
+  assert.match(css, /\.mapKey\{[^}]*max-width:46vw/)
 })

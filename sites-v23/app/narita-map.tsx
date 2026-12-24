@@ -7,7 +7,8 @@
 import { useEffect, useState } from "react"
 import { MUSIC_TRACKS } from "./music-logic"
 import { PLAY_TRACK_EVENT, landmarkTrack } from "./music-wall-logic"
-import { fetchNaritaWeather, seasonFor, weatherEffect } from "./weather-logic"
+import { sceneEffect, seasonFor } from "./weather-logic"
+import { useSky } from "./collection"
 import { useCompanion } from "./companion-store"
 import { companionLabel, outdoorCompanion } from "./companion-logic"
 import {
@@ -60,10 +61,36 @@ export default function NaritaMap() {
   const [pending, setPending] = useState<{ target: Point; redirected: boolean } | null>(null)
   const motuan = companionPosition(history)
   const companion = outdoorCompanion(useCompanion())
-  const [weather, setWeather] = useState<number | null>(null)
-  const season = ["秋", "春", "夏", "冬"][seasonFor(new Date().getMonth() + 1)]
-  useEffect(() => { let live = true; void fetchNaritaWeather(fetch).then(r => { if (live) setWeather(r?.code ?? null) }); return () => { live = false } }, [])
-  const weatherLabel = weather === null ? "天气读取中/离线回退" : weatherEffect(weather) === 2 ? "雨" : weatherEffect(weather) === 4 ? "雪" : weatherEffect(weather) === 6 ? "多云" : "晴"
+  // Only UI prefs (sky/lang/weather) from mou5; never the save. Weather goes
+  // through the same-origin useSky (/sky), honoring the user's sky setting.
+  const [prefs, setPrefs] = useState({ sky: true, lang: 0, weather: 0 })
+  const [online, setOnline] = useState(true)
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem("mou5") || "{}") as Record<string, unknown>
+      setPrefs({
+        sky: typeof raw.sky === "boolean" ? raw.sky : true,
+        lang: typeof raw.lang === "number" && [0, 1, 2].includes(raw.lang) ? raw.lang : 0,
+        weather: typeof raw.weather === "number" && Number.isInteger(raw.weather) ? raw.weather : 0,
+      })
+    } catch { /* defaults */ }
+    setOnline(navigator.onLine)
+    const on = () => setOnline(true), off = () => setOnline(false)
+    window.addEventListener("online", on); window.addEventListener("offline", off)
+    const tick = setInterval(() => setNow(Date.now()), 60000)
+    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); clearInterval(tick) }
+  }, [])
+  const ja = prefs.lang > 0
+  const code = useSky(prefs.sky, now)
+  const tokyoMonth = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", month: "numeric" }).format(now))
+  const season = (ja ? ["秋", "春", "夏", "冬"] : ["秋", "春", "夏", "冬"])[seasonFor(tokyoMonth)]
+  const fx = sceneEffect(tokyoMonth, prefs.weather, code)
+  const weatherLabel = !prefs.sky
+    ? (ja ? "天気連動オフ" : "天气联动已关闭")
+    : code === null && prefs.weather === 0
+      ? (!online ? (ja ? "オフライン" : "离线") : (ja ? "天気読み込み中" : "天气读取中"))
+      : fx === 2 ? (ja ? "雨" : "雨") : fx === 4 ? (ja ? "雪" : "雪") : fx === 6 ? (ja ? "曇り" : "多云") : (ja ? "晴れ" : "晴")
 
   const arrive = (target: Point, redirected: boolean) => {
     const landmark = landmarkAt(target.x, target.y)
@@ -217,7 +244,7 @@ export default function NaritaMap() {
                 {isMotuan && companion && (
                   <span
                     aria-hidden
-                    title={companion ? companionLabel(companion, false) : "同行伙伴"}
+                    title={companion ? companionLabel(companion, ja) : (ja ? "同行パートナー" : "同行伙伴")}
                     style={{
                       position: "absolute",
                       inset: "18%",
@@ -258,7 +285,7 @@ export default function NaritaMap() {
         )}
       </div>
 
-      <p aria-label="成田天气与同行伙伴" style={{ margin: "10px 2px 0", fontWeight: 600 }}>成田 · {season}季 · {weatherLabel}{companion ? ` · ${companionLabel(companion, false)}同行` : " · 独自探索"}</p>
+      <p aria-label={ja ? "成田の天気と同行パートナー" : "成田天气与同行伙伴"} style={{ margin: "10px 2px 0", fontWeight: 600 }}>成田 · {season}{ja ? "" : "季"} · {weatherLabel}{companion ? ` · ${companionLabel(companion, ja)}${ja ? "同行" : "同行"}` : (ja ? " · ひとりで探索" : " · 独自探索")}</p>
       <p aria-live="polite" style={{ minHeight: "1.5em", margin: "10px 2px" }}>
         {hint}
       </p>
@@ -323,7 +350,7 @@ export default function NaritaMap() {
             onClick={() => { const track = landmarkTrack(panel.id, MUSIC_TRACKS); if (track) window.dispatchEvent(new CustomEvent(PLAY_TRACK_EVENT, { detail: { trackId: track.id } })) }}
             style={{ padding: "6px 14px", marginRight: 8, borderRadius: 8, border: 0, background: "#065f46", color: "#fff", cursor: "pointer", fontWeight: 600 }}
           >
-            播放此地曲目
+            {ja ? "この地の曲を再生" : "播放此地曲目"}
           </button>
           <button
             type="button"
