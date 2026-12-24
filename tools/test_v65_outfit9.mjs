@@ -26,3 +26,11 @@ test("street keeps riding uniform and no false crouch or legacy cat picture",()=
  assert.match(s,/wear===MEMORY_OUTFIT\?dress\(wear,walking\?"stride":"closet",Math.floor\(tick\/2\)\)/)
  assert.match(s,/legacy&&pose===5&&suit!==MEMORY_OUTFIT/)
 })
+
+test("ninth outfit grounds the visible feet and retains existing return-leg mirror",()=>{
+ const street=src("Street.tsx"),css=src("globals.css")
+ assert.match(street,/walking\?" memoryPose memoryStride":" memoryPose"/)
+ assert.match(css,/\.streetStage \.heroSprite\.memoryPose\{translate:0 6%;animation:none\}/)
+ assert.match(css,/\.memoryPose\.memoryStride\{translate:0 3.6%\}/)
+ assert.match(css,/\.streetStage \.actors\.pose4 \.walker\{transform:scaleX\(-1\)\}/)
+})

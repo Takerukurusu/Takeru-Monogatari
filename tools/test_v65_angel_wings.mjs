@@ -2,20 +2,20 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import {readFileSync} from "node:fs"
 const read=n=>readFileSync(new URL("../sites-v23/app/"+n,import.meta.url),"utf8")
-test("angel is one labelled companion, separate body and wing layers using same local image",()=>{
+test("angel fallback is one labelled intact companion; flattened art is never sliced",()=>{
  const component=read("angel-visual.tsx"),avatar=read("companion-avatar.tsx"),room=read("room-art-layer.tsx")
  assert.match(component,/role="img" aria-label=\{alt\}/)
- for(const layer of ["angelBody","angelWingLeft","angelWingRight"])assert.match(component,new RegExp('src=\\{src\\} className="'+layer+'" alt=""'))
- assert.match(component,/motion&&<>/)
+ assert.equal((component.match(/<img /g)||[]).length,1)
+ assert.match(component,/src=\{src\} className="angelBody"/)
+ assert.doesNotMatch(component,/angelWingLeft|angelWingRight/)
  assert.match(avatar,/id==="ruanruan"\)return <AngelVisual/)
  assert.match(room,/angelVisible&&<AngelVisual/)
 })
-test("only wings flap with independent keyframes, static body and reduced motion",()=>{
+test("old clipping and partial-flap layers are removed, independently sized artwork retains full tap target",()=>{
  const css=read("globals.css")
- assert.match(css,/\.angelWingMotion \.angelWingLeft\{animation:angelLeftWing \.32s ease-in-out infinite alternate/)
- assert.match(css,/\.angelWingMotion \.angelWingRight\{animation:angelRightWing \.32s ease-in-out infinite alternate/)
- assert.doesNotMatch(css,/\.angelBody\{[^}]*animation:/)
- assert.match(css,/prefers-reduced-motion:reduce\)\{\.angelWingMotion \.angelBody\{clip-path:none!important/)
- assert.match(css,/\.angelWingRight\{display:none!important;animation:none!important/)
- assert.match(css,/data-companion="ruanruan"\]\{height:40%/)
+ assert.doesNotMatch(css,/angelWingMotion|angelLeftWing|angelRightWing/)
+ assert.match(css,/\.angelVisual img\{[^}]*object-fit:contain/)
+ assert.match(css,/data-companion="ruanruan"\] \.companionAvatar\{[^}]*width:min\(100%,8.5cqw\)/)
+ assert.match(css,/data-companion="rourou"\] \.companionAvatar\{[^}]*width:min\(100%,10cqw\)/)
+ assert.match(css,/\.actors button\{[^}]*min-width:44px;min-height:44px/)
 })
