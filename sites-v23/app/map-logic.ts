@@ -1,6 +1,6 @@
 // 6.5 map walking, phase 2: Narita pixel mini-map prototype (pure logic).
 // Landmarks are the producer's fixed list: Narita Station, Shinshoji
-// Omotesando, Narita Airport, home in Hashigadai, AEON TOWN (next to
+// Omotesando, Narita Airport, Hashigadai, AEON TOWN (next to
 // Hashigadai), Kozu-no-Mori and Naritasan Park. No school landmark.
 // Fictional prototype data only: no save reads/writes, no network, no cost.
 //
@@ -47,7 +47,7 @@ export type Landmark = {
   y: number
   panelZh: string
   panelJa: string
-  /** Optional in-app destination (home returns to the main screen room). */
+  /** Optional in-app destination (the Hashigadai stop returns home). */
   href?: string
   hrefLabelZh?: string
 }
@@ -82,14 +82,14 @@ export const LANDMARKS: readonly Landmark[] = [
   },
   {
     id: "home",
-    nameZh: "桥贺台的家",
-    nameJa: "橋賀台の家",
+    nameZh: "桥贺台",
+    nameJa: "橋賀台",
     x: 4,
     y: 15,
-    panelZh: "桥贺台的家。回到主页就能进家里房间，肉肉和软软在等你。（原型面板）",
-    panelJa: "橋賀台の家。ホームに戻ると自室に入れる。（プロトタイプ）",
+    panelZh: "桥贺台一带，成田南侧的住宅区。从这里可以回到主页。（原型面板）",
+    panelJa: "橋賀台のあたり、成田南側の住宅地。ここからホームに戻れる。（プロトタイプ）",
     href: "/",
-    hrefLabelZh: "回主页进家里房间",
+    hrefLabelZh: "回主页",
   },
   {
     id: "aeon-town",

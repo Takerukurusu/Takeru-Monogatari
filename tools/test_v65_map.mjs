@@ -48,7 +48,7 @@ test("map grid is rectangular and start/landmarks are walkable", () => {
     assert.doesNotMatch(`${l.nameZh}${l.nameJa}`, /学校|イオンモール/)
   }
   const home = LANDMARKS.find((l) => l.id === "home")
-  assert.equal(home.nameZh, "桥贺台的家")
+  assert.equal(home.nameZh, "桥贺台")
   assert.equal(home.href, "/")
   for (const l of LANDMARKS) {
     assert.ok(isWalkable(l.x, l.y), `${l.id} walkable`)
@@ -173,6 +173,21 @@ test("wiring: blocked click cancels path, pending and panel (no stale walk)", ()
   assert.match(blockedBranch[1], /setPath\(\[\]\)/)
   assert.match(blockedBranch[1], /setPending\(null\)/)
   assert.match(blockedBranch[1], /setPanel\(null\)/)
+})
+
+test("public map copy carries no private residence or pet names", () => {
+  // /map is a public route: generic landmark copy only. Private naming
+  // belongs to the owner presentation, not this prototype.
+  for (const src of [
+    read("sites-v23/app/map/page.tsx"),
+    read("sites-v23/app/narita-map.tsx"),
+    read("sites-v23/app/map-logic.ts"),
+  ]) {
+    assert.doesNotMatch(src, /肉肉|软软|的家|の家|自室|家里房间/)
+  }
+  for (const l of LANDMARKS) {
+    assert.doesNotMatch(`${l.nameZh}${l.nameJa}${l.panelZh}${l.panelJa}`, /肉肉|软软|的家|の家|自室/)
+  }
 })
 
 test("wiring: every landmark has a badge and home panel links back to the room", () => {

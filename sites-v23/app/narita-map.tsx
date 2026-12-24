@@ -39,7 +39,7 @@ const LANDMARK_BADGE: Record<string, string> = {
   station: "站",
   omotesando: "参",
   airport: "空",
-  home: "家",
+  home: "桥",
   "aeon-town": "店",
   "kozu-no-mori": "杜",
   "naritasan-park": "园",
