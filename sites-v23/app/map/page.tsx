@@ -6,7 +6,7 @@ import NaritaMap from "../narita-map"
 
 export default function MapPage() {
   return (
-    <main style={{ padding: "20px 14px 40px", fontFamily: "system-ui, sans-serif" }}>
+    <main style={{ padding: "20px 14px 40px", fontFamily: "system-ui, sans-serif", maxWidth: "100%", overflowX: "clip", boxSizing: "border-box" }}>
       <h1 style={{ textAlign: "center", fontSize: 26, margin: "4px 0 2px" }}>
         成田小地图 · 成田マップ
       </h1>

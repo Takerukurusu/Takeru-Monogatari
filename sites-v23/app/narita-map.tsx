@@ -158,13 +158,13 @@ export default function NaritaMap() {
   const pathKeys = new Set(path.map((p) => `${p.x},${p.y}`))
 
   return (
-    <section aria-label="成田小地图（6.5 第二期原型）" style={{ maxWidth: 720, margin: "0 auto" }}>
+    <section aria-label="成田小地图（6.5 第二期原型）" style={{ maxWidth: 720, width: "100%", minWidth: 0, margin: "0 auto", overflowX: "clip" }}>
       <div
         role="grid"
         aria-label="成田地图，点击移动"
         style={{
           display: "grid",
-          gridTemplateColumns: `repeat(${MAP_W}, 1fr)`,
+          gridTemplateColumns: `repeat(${MAP_W}, minmax(0, 1fr))`,
           gap: 1,
           background: "#1f2937",
           padding: 4,
@@ -192,6 +192,10 @@ export default function NaritaMap() {
                 style={{
                   position: "relative",
                   aspectRatio: "1",
+                  minWidth: 0,
+                  minHeight: 0,
+                  width: "100%",
+                  overflow: "hidden",
                   border: 0,
                   padding: 0,
                   cursor: "pointer",

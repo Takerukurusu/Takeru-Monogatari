@@ -235,3 +235,14 @@ test("linkage: map entry is independent of garage key (sprites on/off, narrow)",
   assert.match(css, /\.streetStage~\.mapKey/)
   assert.match(css, /\.mapKey\{[^}]*max-width:46vw/)
 })
+
+test("narrow screen: map grid cannot force horizontal overflow", () => {
+  const component = read("sites-v23/app/narita-map.tsx")
+  const page = read("sites-v23/app/map/page.tsx")
+  // Global button{min-height:44px} + aspect-ratio:1 would make each of the
+  // 24 tiles >=44px wide; tiles must opt out and columns must shrink.
+  assert.match(component, /repeat\(\$\{MAP_W\}, minmax\(0, 1fr\)\)/)
+  assert.match(component, /minWidth: 0,\s+minHeight: 0,\s+width: "100%",\s+overflow: "hidden"/)
+  assert.match(component, /overflowX: "clip"/)
+  assert.match(page, /overflowX: "clip"/)
+})
