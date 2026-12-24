@@ -4,7 +4,7 @@
 // Hero + Motuan walk tile by tile along the BFS path from map-logic;
 // blocked tiles never get stepped on. Prototype only: fictional state,
 // nothing is read from or written to any save.
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import { MUSIC_TRACKS } from "./music-logic"
 import { PLAY_TRACK_EVENT, landmarkTrack } from "./music-wall-logic"
 import { sceneEffect, seasonFor } from "./weather-logic"
@@ -63,24 +63,11 @@ export default function NaritaMap() {
   const companion = outdoorCompanion(useCompanion())
   // Only UI prefs (sky/lang/weather) from mou5; never the save. Weather goes
   // through the same-origin useSky (/sky), honoring the user's sky setting.
-  const [prefs, setPrefs] = useState({ sky: true, lang: 0, weather: 0 })
-  const [online, setOnline] = useState(true)
+  const prefsRaw = useSyncExternalStore(() => () => {}, () => { try { return localStorage.getItem("mou5") || "{}" } catch { return "{}" } }, () => "{}")
+  const prefs = (() => { try { const raw = JSON.parse(prefsRaw) as Record<string, unknown>; return { sky: typeof raw.sky === "boolean" ? raw.sky : true, lang: typeof raw.lang === "number" && [0, 1, 2].includes(raw.lang) ? raw.lang : 0, weather: typeof raw.weather === "number" && Number.isInteger(raw.weather) ? raw.weather : 0 } } catch { return { sky: true, lang: 0, weather: 0 } } })()
+  const online = useSyncExternalStore((cb) => { window.addEventListener("online", cb); window.addEventListener("offline", cb); return () => { window.removeEventListener("online", cb); window.removeEventListener("offline", cb) } }, () => navigator.onLine, () => true)
   const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    try {
-      const raw = JSON.parse(localStorage.getItem("mou5") || "{}") as Record<string, unknown>
-      setPrefs({
-        sky: typeof raw.sky === "boolean" ? raw.sky : true,
-        lang: typeof raw.lang === "number" && [0, 1, 2].includes(raw.lang) ? raw.lang : 0,
-        weather: typeof raw.weather === "number" && Number.isInteger(raw.weather) ? raw.weather : 0,
-      })
-    } catch { /* defaults */ }
-    setOnline(navigator.onLine)
-    const on = () => setOnline(true), off = () => setOnline(false)
-    window.addEventListener("online", on); window.addEventListener("offline", off)
-    const tick = setInterval(() => setNow(Date.now()), 60000)
-    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); clearInterval(tick) }
-  }, [])
+  useEffect(() => { const tick = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(tick) }, [])
   const ja = prefs.lang > 0
   const code = useSky(prefs.sky, now)
   const tokyoMonth = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", month: "numeric" }).format(now))
