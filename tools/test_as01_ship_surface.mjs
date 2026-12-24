@@ -10,7 +10,8 @@
 // public/ by design (including owner-gated rendering) are out of scope here.
 import test from "node:test"
 import assert from "node:assert/strict"
-import { readdirSync, readFileSync, existsSync } from "node:fs"
+import { readdirSync, readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -18,13 +19,48 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const app = join(root, "sites-v23", "app")
 const read = (...parts) => readFileSync(join(...parts), "utf8")
 
-test("public/ carries no private photo, base64 payload, or credential file", () => {
-  const names = readdirSync(join(root, "sites-v23", "public"))
-  assert.ok(!names.includes("v161s.jpg"), "vehicle photo must stay owner-gated, not static")
-  for (const name of names) {
-    assert.ok(!name.endsWith(".b64.txt"), `base64 payload in public/: ${name}`)
-    assert.ok(!/^\.env/.test(name), `env file in public/: ${name}`)
-    assert.ok(!/\.(pem|key|p12|pfx|db|sqlite3?|zip|tar|gz)$/i.test(name), `restricted file in public/: ${name}`)
+// Static directories are served recursively, including new home/ and companion/
+// subtrees. Check every basename before descending; never follow symlinks.
+function assertSafePublicTree(dir, prefix = "public/") {
+  let files = 0
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const name = entry.name
+    const path = prefix + name
+    assert.ok(!entry.isSymbolicLink(), `symlink in public/: ${path}`)
+    assert.ok(!/^v161s\.jpg$/i.test(name), `vehicle photo must stay owner-gated: ${path}`)
+    assert.ok(!/\.b64\.txt$/i.test(name), `base64 payload in public/: ${path}`)
+    assert.ok(!/^\.env/i.test(name), `env file in public/: ${path}`)
+    assert.ok(!/\.(pem|key|p12|pfx|db|sqlite3?|zip|tar|gz|tgbackup|mou2)$/i.test(name), `restricted file in public/: ${path}`)
+    if (entry.isDirectory()) files += assertSafePublicTree(join(dir, name), path + "/")
+    else {
+      assert.ok(entry.isFile(), `not a regular public file: ${path}`)
+      files++
+    }
+  }
+  return files
+}
+
+test("public/ carries no private photo, base64 payload, or credential file at any depth", () => {
+  assert.ok(assertSafePublicTree(join(root, "sites-v23", "public")) > 0, "public tree scan must not be vacuous")
+})
+
+test("public tree guard rejects nested restricted files and symlinks", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mou-public-guard-"))
+  try {
+    const nested = join(dir, "home", "nested")
+    mkdirSync(nested, { recursive: true })
+    writeFileSync(join(nested, "fictional-art.webp"), "test")
+    assert.equal(assertSafePublicTree(dir), 1)
+    for (const name of ["V161S.JPG", "x.B64.TXT", ".env.example", "mock.pem", "mock.sqlite3", "mock.tgbackup", "mock.zip"]) {
+      const file = join(nested, name)
+      writeFileSync(file, "fictional test")
+      assert.throws(() => assertSafePublicTree(dir), /vehicle photo|base64 payload|env file|restricted file/, name)
+      rmSync(file)
+    }
+    symlinkSync(join(nested, "fictional-art.webp"), join(nested, "alias.webp"))
+    assert.throws(() => assertSafePublicTree(dir), /symlink in public/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
 })
 
