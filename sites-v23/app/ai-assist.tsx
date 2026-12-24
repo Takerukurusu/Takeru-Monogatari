@@ -1,31 +1,40 @@
 "use client"
 import {useEffect,useRef,useState} from "react"
 import {blank,type Task} from "./data"
+import {createSpeechSession,prefersKeyboardDictation,type Recognition} from "./speech-control"
 import {splitGoal,chapterDraft,speechSupported,draftsValid,pendingDrafts,type DraftTask} from "./ai-assist-logic"
 type L=(c:string,j:string)=>string
 // save resolves true only when the journal commit is confirmed; drafts are
 // kept (never silently dropped) when it resolves false or throws.
 type Props={save:(t:Task[])=>Promise<boolean>;today:string;ja:boolean;l:L;blocked:boolean;existingIds:string[]}
 type IdentifiedDraft=DraftTask&{id:string}
-type Rec={lang:string;interimResults:boolean;onresult:((e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null;onend:(()=>void)|null;onerror:(()=>void)|null;start:()=>void;stop:()=>void;abort:()=>void}
 // 2) Voice/text goal -> daily task drafts. Owner confirms before tasks enter
 // the hall; completion still needs owner confirmation to settle (existing
 // save flow + paid-set guard prevents duplicate rewards).
 export function AiQuest({save,today,ja,l,blocked,existingIds}:Props){
  const [text,setText]=useState(""),[drafts,setDrafts]=useState<IdentifiedDraft[]>([]),[listening,setListening]=useState(false),[msg,setMsg]=useState(""),[submitting,setSubmitting]=useState(false)
- const recRef=useRef<Rec|null>(null)
- // Stop recognition on unmount so the mic never stays open off-panel.
- useEffect(()=>()=>{try{recRef.current?.abort()}catch{}recRef.current=null},[])
- function stopListening(){try{recRef.current?.stop()}catch{}setListening(false)}
+ const inputRef=useRef<HTMLTextAreaElement>(null)
+ const speechRef=useRef<ReturnType<typeof createSpeechSession>|null>(null)
+ useEffect(()=>{
+  const hide=()=>{if(document.hidden)speechRef.current?.cancel()}
+  const leave=()=>speechRef.current?.cancel()
+  document.addEventListener("visibilitychange",hide);window.addEventListener("pagehide",leave)
+  return()=>{document.removeEventListener("visibilitychange",hide);window.removeEventListener("pagehide",leave);speechRef.current?.cancel(false);speechRef.current=null}
+ },[])
+ function stopListening(){speechRef.current?.stop()}
  function listen(){
+  if(speechRef.current?.isActive())return
   const w=window as unknown as Record<string,unknown>
-  if(!speechSupported(w)){setMsg(l("此浏览器不支持语音识别，可直接输入文字。","音声認識に未対応です。文字で入力してください。"));return}
-  const Ctor=(w.SpeechRecognition||w.webkitSpeechRecognition) as new()=>Rec
-  const rec=new Ctor();rec.lang=ja?"ja-JP":"zh-CN";rec.interimResults=false;recRef.current=rec;setListening(true);setMsg("")
-  rec.onresult=e=>{const t=e.results[0]?.[0]?.transcript??"";if(t)setText(t)}
-  rec.onend=()=>{setListening(false);recRef.current=null}
-  rec.onerror=()=>{setListening(false);recRef.current=null;setMsg(l("语音识别失败，可直接输入文字。","音声認識に失敗しました。文字で入力してください。"))}
-  try{rec.start()}catch{setListening(false);recRef.current=null}
+  if(prefersKeyboardDictation(navigator)||!speechSupported(w)){
+   inputRef.current?.focus()
+   setMsg(l("请点手机键盘上的麦克风进行系统听写，也可以直接输入文字。","キーボードのマイクで音声入力するか、文字で入力してください。"));return
+  }
+  const Ctor=(w.SpeechRecognition||w.webkitSpeechRecognition) as new()=>Recognition
+  setMsg("")
+  const session=createSpeechSession({listening:setListening,text:setText,finished:reason=>{
+    if(reason==="error"||reason==="timeout")setMsg(l("语音识别未完成，可以重试或直接输入文字。","音声認識が完了しませんでした。再試行するか文字で入力してください。"))
+  }},{set:(f,ms)=>window.setTimeout(f,ms),clear:id=>window.clearTimeout(id)})
+  speechRef.current=session;session.start(Ctor,ja?"ja-JP":"zh-CN")
  }
  async function confirm(){
   if(submitting||blocked||!draftsValid(drafts,today))return
@@ -40,13 +49,13 @@ export function AiQuest({save,today,ja,l,blocked,existingIds}:Props){
   finally{setSubmitting(false)}
  }
  const invalid=drafts.length>0&&!draftsValid(drafts,today)
- return <details className="panel"><summary>{l("AI 语音拆任务（6.5 原型）","AI音声クエスト分解（6.5）")}</summary>
- <p><small>{l("说出或输入目标，拆成每日任务草案；你确认后才进入任务大厅，完成仍须你确认才结算，不重复发奖。零费用、不用外部 AI。语音识别由浏览器提供，可能使用浏览器厂商的语音服务、并非保证本地处理，请不要口述敏感信息；也可以直接输入文字。","目標を話すか入力すると日課の下書きになります。確認後にクエストへ入り、完了も確認後に精算されます。音声認識はブラウザ提供で、ブラウザ事業者の音声サービスを使う場合があります。機密情報は話さず、文字入力も使えます。")}</small></p>
- <textarea aria-label={l("目标","目標")} maxLength={400} value={text} onChange={e=>setText(e.target.value)} placeholder={l("例如：整理车库，然后复习日语，准备材料","例：ガレージを片付ける、日本語を復習する")}/>
+ return <details className="panel" onToggle={e=>{if(!e.currentTarget.open)speechRef.current?.cancel()}}><summary>{l("AI 语音拆任务（6.5 原型）","AI音声クエスト分解（6.5）")}</summary>
+ <p><small>{l("说出或输入目标，拆成每日任务草案；你确认后才进入任务大厅，完成仍须你确认才结算，不重复发奖。零费用、不用外部 AI。语音识别由浏览器提供，可能使用浏览器厂商的语音服务、并非保证本地处理，请不要口述敏感信息；也可以直接输入文字。iPhone/iPad 请使用系统键盘听写，以免浏览器麦克风卡死。","目標を話すか入力すると日課の下書きになります。確認後にクエストへ入り、完了も確認後に精算されます。音声認識はブラウザ提供で、ブラウザ事業者の音声サービスを使う場合があります。機密情報は話さず、文字入力も使えます。iPhone/iPad ではシステムキーボードの音声入力を使います。")}</small></p>
+ <textarea ref={inputRef} aria-label={l("目标","目標")} maxLength={400} value={text} onChange={e=>setText(e.target.value)} placeholder={l("例如：整理车库，然后复习日语，准备材料","例：ガレージを片付ける、日本語を復習する")}/>
  <div className="buttons">{listening
   ?<button type="button" onClick={stopListening}>{l("停止聆听","聞き取り停止")}</button>
   :<button type="button" onClick={listen}>{l("语音输入","音声入力")}</button>}
- <button type="button" onClick={()=>setDrafts(splitGoal(text,today).map(d=>({...d,id:crypto.randomUUID()})))} disabled={!text.trim()}>{l("拆成草案","下書きを作る")}</button></div>
+ <button type="button" onClick={()=>{speechRef.current?.cancel();setDrafts(splitGoal(text,today).map(d=>({...d,id:crypto.randomUUID()})))}} disabled={!text.trim()}>{l("拆成草案","下書きを作る")}</button></div>
  {msg&&<p role="status">{msg}</p>}
  {drafts.map((d,i)=><div className="row" key={i}><input aria-label={l("草案任务","下書き")} maxLength={80} value={d.title} onChange={e=>setDrafts(drafts.map((x,j)=>j===i?{...x,title:e.target.value}:x))}/><input aria-label={l("日期","日付")} type="date" min={today} value={d.due} onChange={e=>setDrafts(drafts.map((x,j)=>j===i?{...x,due:e.target.value}:x))}/><em>+{d.xp} EXP</em></div>)}
  {invalid&&<p role="status">{l("草案有误：标题不能为空，日期须为今天或以后的真实日期。","下書きに誤りがあります：タイトル必須、日付は本日以降の実在日。")}</p>}

@@ -20,6 +20,24 @@ export function roomCalendar(today:string){
  return {year:today.slice(0,4),month:today.slice(5,7),day:today.slice(8,10)}
 }
 
+// The wall calendar's numbers use actual bitmap-like glyphs rather than a
+// device-dependent monospace font. The SVG remains aligned with the paper.
+const pixelDigits=[
+ "111101101101111","010110010010111","111001111100111",
+ "111001111001111","101101111001001","111100111001111",
+ "111100111101111","111001010010010","111101111101111","111101111001111"
+] as const
+export function calendarPixelDigits(value:string,center:number,top:number,unit:number){
+ if(!/^\d{1,2}$/.test(value)||!Number.isFinite(center)||!Number.isFinite(top)||!Number.isFinite(unit)||unit<=0)return ""
+ const width=(value.length*4-1)*unit
+ const x=center-width/2
+ return [...value].flatMap((digit,i)=>[...pixelDigits[Number(digit)]].flatMap((bit,j)=>{
+  if(bit!=="1")return []
+  const left=x+(i*4+j%3)*unit,y=top+Math.floor(j/3)*unit
+  return [`M${left} ${y}h${unit}v${unit}h-${unit}z`]
+ })).join("")
+}
+
 // Four staggered foot anchors in the open foreground tatami, not bounding
 // box corners. The angel's feet are higher to preserve actual flight.
 export const playSteps=[{x:.15,y:.79},{x:.37,y:.81},{x:.43,y:.93},{x:.16,y:.96}] as const

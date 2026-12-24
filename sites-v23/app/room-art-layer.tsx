@@ -3,7 +3,7 @@ import {useEffect,useState,type CSSProperties} from "react"
 import {CatVisual} from "./cat-visual"
 import {AngelVisual} from "./angel-visual"
 import {CompanionAvatar} from "./companion-avatar"
-import {playBox,playFacing,playBeat,roomCalendar,roomMood,validRoomArtwork,type ArtBox,type RoomArtwork} from "./room-art-logic"
+import {calendarPixelDigits,playBox,playFacing,playBeat,roomCalendar,roomMood,validRoomArtwork,type ArtBox,type RoomArtwork} from "./room-art-logic"
 const pos=(b:ArtBox):CSSProperties=>({position:"absolute",left:b.x*100+"%",top:b.y*100+"%",width:b.w*100+"%",height:b.h*100+"%"})
 /* eslint-disable @next/next/no-img-element -- static local WebP artwork, no paid image service */
 export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,toggleMemorial,petCat,pet,playing,step,motion,onCalendar,onMusic,onRest}:{onCalendar?:()=>void;onMusic?:()=>void;onRest?:()=>void;art:RoomArtwork;hour:number;today:string;tabbyHome:boolean;angelVisible:boolean;visitor:boolean;ja:boolean;toggleMemorial:()=>void;petCat:(cat:"tabby"|"angel"|"visitor")=>void;pet:"tabby"|"angel"|"visitor"|null;playing:boolean;step:number;motion:boolean}){
@@ -31,12 +31,13 @@ export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,t
    {/* The blank paper is part of the existing room art. Transform the ink
        to the same right-wall plane; never place an opaque rectangle on it. */}
    <g transform="matrix(1 -.55 0 1 820 504)" fill={night?"#4a322c":"#674732"} fontFamily="monospace" textAnchor="middle" fontWeight="700">
-    <rect x="3" y="2" width="62" height="23" rx="1" fill={night?"#55362e":"#a1533a"} opacity=".88"/>
-    <text x="34" y="19" fontSize="18" fill={night?"#c7a780":"#ffdfa7"}>{date.month}月</text>
-    <text x="34" y="63" fontSize="38">{date.day}</text>
-    <path d="M9 73H59" stroke={night?"#594034":"#916342"} strokeWidth="3"/>
-    <text x="34" y="94" fontSize="19">{(ja?["日","月","火","水","木","金","土"]:["日","一","二","三","四","五","六"])[new Date(today+"T00:00:00Z").getUTCDay()]}</text>
-    <path d="M12 105H56 M12 114H56" opacity=".5" stroke={night?"#594034":"#916342"} strokeWidth="2"/>
+    <rect x="2" y="0" width="64" height="26" fill={night?"#59382e":"#a1533a"}/>
+    <path d={calendarPixelDigits(date.month,26,3,4)} fill={night?"#f6d49f":"#fff0c7"}/>
+    <text x="53" y="20" fontSize="16" fill={night?"#f6d49f":"#fff0c7"}>月</text>
+    <path d={calendarPixelDigits(date.day,34,33,8)} fill={night?"#36251f":"#422c22"}/>
+    <path d="M6 79H62" stroke={night?"#594034":"#916342"} strokeWidth="3"/>
+    <text x="34" y="101" fontSize="19">{(ja?["日","月","火","水","木","金","土"]:["日","一","二","三","四","五","六"])[new Date(today+"T00:00:00Z").getUTCDay()]}</text>
+    <path d="M12 110H56 M12 117H56" opacity=".5" stroke={night?"#594034":"#916342"} strokeWidth="2"/>
    </g>
   </svg>}
   {tabbyHome&&<CatVisual id="rourou" action={tabbyAction} direction={moving&&!paw?playFacing(step,0):"right"} motion={motion} className={moving?"roomCatMove":""} style={{...pos(tabbyBox),pointerEvents:"none"}} alt={ja?"茶トラ猫":"棕虎斑猫"} onError={fail}/>}

@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {readFileSync,existsSync} from "node:fs"
-import {canPlay,playBox,roomMood,roomCalendar,validRoomArtwork} from "../sites-v23/app/room-art-logic.ts"
+import {canPlay,playBox,roomMood,roomCalendar,calendarPixelDigits,validRoomArtwork} from "../sites-v23/app/room-art-logic.ts"
 import {reviewedRoomArtwork as art} from "../sites-v23/app/room-art-config.ts"
 const view=(path)=>readFileSync(new URL("../sites-v23/app/"+path,import.meta.url),"utf8")
 test("day seated, midday nap, at night curled sleeping",()=>{
@@ -45,8 +45,13 @@ test("wall calendar prints dynamic date on the existing paper in room-art perspe
  const layer=readFileSync(new URL("../sites-v23/app/room-art-layer.tsx",import.meta.url),"utf8")
  assert.match(layer,/svg role="img" aria-label=\{today\} viewBox="0 0 1152 2048"/)
  assert.match(layer,/matrix\(1 -.55 0 1 820 504\)/)
- assert.match(layer,/\{date.month\}月/)
- assert.match(layer,/\{date.day\}/)
+ assert.match(layer,/calendarPixelDigits\(date.month,26,3,4\)/)
+ assert.match(layer,/calendarPixelDigits\(date.day,34,33,8\)/)
  assert.match(layer,/new Date\(today\+"T00:00:00Z"\).getUTCDay\(\)/)
  assert.match(layer,/onClick=\{onCalendar\}/)
+})
+
+test("calendar numbers are pixel paths for all valid days and months",()=>{
+ for(let n=1;n<=31;n++){const digits=String(n).padStart(2,"0");const path=calendarPixelDigits(digits,34,33,8);assert.match(path,/^M/);assert.ok(path.endsWith("z"));assert.ok(!path.includes("NaN"))}
+ assert.notEqual(calendarPixelDigits("24",34,33,8),calendarPixelDigits("25",34,33,8));assert.equal(calendarPixelDigits("xx",34,33,8),"");assert.equal(calendarPixelDigits("12",34,33,0),"");
 })

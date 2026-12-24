@@ -11,7 +11,7 @@ export default function MapPage() {
         成田小地图 · 成田マップ
       </h1>
       <p style={{ textAlign: "center", opacity: 0.75, margin: "0 0 16px" }}>
-        猛物語 6.5 地图联动：地标选曲、同行伙伴与成田天气季节同步：成田站、新胜寺表参道、成田机场、桥贺台、AEON TOWN、公津の杜、成田山公园。
+        猛物語 6.5 · 选择住宅区、机场外周、成田站前、便利店或表参道，前往对应主页场景。
       </p>
       <NaritaMap />
       <p style={{ textAlign: "center", marginTop: 18 }}>

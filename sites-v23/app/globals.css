@@ -700,3 +700,15 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 .streetStage .heroSprite.memory-crouch{--memory-gap:6.4%}
 
 .roomCalendarInk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;shape-rendering:geometricPrecision}
+
+/* The reviewed map artwork is a visual layer; scene routing uses explicit accessible controls. */
+.sceneMapHud{padding:12px;max-width:100%;min-width:0}
+.sceneMapStatus{margin:0 0 12px;color:var(--l);font-weight:700}
+.sceneMapCanvas{position:relative;width:100%;overflow:hidden;border:1px solid var(--br);background:var(--bg)}
+.sceneMapImage{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.sceneMapPin{position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;display:grid;place-items:center;z-index:1;border:1px solid var(--g);background:#07152ee6;color:var(--l);padding:4px 6px;text-decoration:none;text-align:center;white-space:nowrap;font-size:.78rem}
+.sceneMapPin[aria-current="location"],.sceneMapCard[aria-current="location"]{border-color:var(--l);box-shadow:inset 0 0 0 2px var(--g)}
+.sceneMapCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.sceneMapCard{min-height:44px;min-width:0;display:grid;grid-template-rows:auto auto;gap:4px;background:var(--bg);border:1px solid var(--br);padding:4px;color:var(--l);text-decoration:none;text-align:center}
+.sceneMapCard img{width:100%;aspect-ratio:16/9;object-fit:cover;pointer-events:none}
+.sceneMapCard span{padding:2px;font-weight:650}
