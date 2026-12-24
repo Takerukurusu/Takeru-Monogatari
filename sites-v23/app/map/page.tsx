@@ -1,0 +1,22 @@
+// 6.5 map walking prototype entry (/map). Standalone route so this phase
+// does not touch app/page.tsx while #155/#159/#160 are in flight there;
+// linking it from the home screen is a later integration step.
+import Link from "next/link"
+import NaritaMap from "../narita-map"
+
+export default function MapPage() {
+  return (
+    <main style={{ padding: "20px 14px 40px", fontFamily: "system-ui, sans-serif" }}>
+      <h1 style={{ textAlign: "center", fontSize: 26, margin: "4px 0 2px" }}>
+        成田小地图 · 成田マップ
+      </h1>
+      <p style={{ textAlign: "center", opacity: 0.75, margin: "0 0 16px" }}>
+        猛物語 6.5 地图行走第一期原型：成田站 → 表参道 → 成田山新胜寺，往东是机场方向。
+      </p>
+      <NaritaMap />
+      <p style={{ textAlign: "center", marginTop: 18 }}>
+        <Link href="/">← 回到猛物語主页</Link>
+      </p>
+    </main>
+  )
+}

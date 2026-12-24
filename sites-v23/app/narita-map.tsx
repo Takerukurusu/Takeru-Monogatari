@@ -1,0 +1,314 @@
+"use client"
+
+// 6.5 map walking, phase 1: clickable Narita pixel mini-map.
+// Hero + Motuan walk tile by tile along the BFS path from map-logic;
+// blocked tiles never get stepped on. Prototype only: fictional state,
+// nothing is read from or written to any save.
+import { useEffect, useState } from "react"
+import {
+  LANDMARKS,
+  MAP_H,
+  MAP_ROWS,
+  MAP_W,
+  START,
+  companionPosition,
+  landmarkAt,
+  resolveDestination,
+  type Landmark,
+  type Point,
+} from "./map-logic"
+
+const TILE_BG: Record<string, string> = {
+  ".": "#7ec850",
+  "=": "#e8d8a8",
+  "+": "#d9c9a3",
+  "#": "#b5654d",
+  T: "#2e7d32",
+  "~": "#3d8bfd",
+  R: "#6b7280",
+  "^": "#9a8f7a",
+}
+const TILE_GLYPH: Record<string, string> = {
+  "#": "▦",
+  T: "▲",
+  "~": "≈",
+  R: "╪",
+  "^": "▲",
+}
+const LANDMARK_BADGE: Record<string, string> = {
+  station: "站",
+  omotesando: "参",
+  shinshoji: "寺",
+  airport: "空",
+}
+const STEP_MS = 170
+
+export default function NaritaMap() {
+  const [hero, setHero] = useState<Point>(START)
+  const [history, setHistory] = useState<Point[]>([START])
+  const [path, setPath] = useState<Point[]>([])
+  const [hint, setHint] = useState("点击地图任意位置，人物和墨团会走过去。")
+  const [panel, setPanel] = useState<Landmark | null>(null)
+  const [pending, setPending] = useState<{ target: Point; redirected: boolean } | null>(null)
+  const motuan = companionPosition(history)
+
+  const arrive = (target: Point, redirected: boolean) => {
+    const landmark = landmarkAt(target.x, target.y)
+    if (landmark) {
+      setPanel(landmark)
+      setHint(`到达「${landmark.nameZh}」。`)
+    } else {
+      setPanel(null)
+      setHint(
+        redirected
+          ? "那里走不过去，已走到最近的可行走点。"
+          : "到达。继续点击别处探索成田吧。",
+      )
+    }
+  }
+
+  const walk = (steps: Point[], target: Point, redirected: boolean) => {
+    setPanel(null)
+    if (!steps.length) {
+      setPath([])
+      setPending(null)
+      arrive(target, redirected)
+      return
+    }
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (reduced) {
+      setHistory((h) => [...h.slice(-8), ...steps.slice(-2)])
+      setHero(target)
+      setPath([])
+      setPending(null)
+      arrive(target, redirected)
+      return
+    }
+    setPending({ target, redirected })
+    setPath(steps)
+    setHint(redirected ? "那里走不过去，改走最近的可行走点…" : "出发！墨团跟上。")
+  }
+
+  // One tile per tick; retargeting mid-walk just replaces `path`, and the
+  // effect cleanup cancels the previous tick.
+  useEffect(() => {
+    if (!path.length || !pending) return
+    const step = path[0]
+    const id = setTimeout(() => {
+      setHero(step)
+      setHistory((h) => [...h.slice(-8), step])
+      setPath(path.slice(1))
+      if (path.length === 1) {
+        setPending(null)
+        arrive(pending.target, pending.redirected)
+      }
+    }, STEP_MS)
+    return () => clearTimeout(id)
+  }, [path, pending])
+
+  const onTile = (x: number, y: number) => {
+    const dest = resolveDestination(hero, { x, y })
+    if (dest.kind === "blocked") {
+      // Invalid click cancels any walk in progress: hero stays on the
+      // current tile instead of continuing along the old path while the
+      // hint says the clicked spot is unreachable (Shiyin review, #161).
+      setPath([])
+      setPending(null)
+      setPanel(null)
+      setHint("那里走不过去（建筑 / 水面 / 山林），已停在原地，换个位置试试。")
+      return
+    }
+    walk(dest.path, dest.target, dest.redirected)
+  }
+
+  const pathKeys = new Set(path.map((p) => `${p.x},${p.y}`))
+
+  return (
+    <section aria-label="成田小地图（6.5 原型）" style={{ maxWidth: 720, margin: "0 auto" }}>
+      <div
+        role="grid"
+        aria-label="成田地图，点击移动"
+        style={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${MAP_W}, 1fr)`,
+          gap: 1,
+          background: "#1f2937",
+          padding: 4,
+          borderRadius: 12,
+          imageRendering: "pixelated",
+        }}
+      >
+        {MAP_ROWS.flatMap((row, y) =>
+          [...row].map((tile, x) => {
+            const landmark = landmarkAt(x, y)
+            const isHero = hero.x === x && hero.y === y
+            const isMotuan = motuan.x === x && motuan.y === y && !isHero
+            const onPath = pathKeys.has(`${x},${y}`)
+            return (
+              <button
+                key={`${x}-${y}`}
+                type="button"
+                role="gridcell"
+                aria-label={
+                  landmark
+                    ? `${landmark.nameZh} ${landmark.nameJa}`
+                    : `地图格 ${x + 1},${y + 1}`
+                }
+                onClick={() => onTile(x, y)}
+                style={{
+                  position: "relative",
+                  aspectRatio: "1",
+                  border: 0,
+                  padding: 0,
+                  cursor: "pointer",
+                  background: TILE_BG[tile] ?? "#999",
+                  boxShadow: "inset 0 0 0 1px rgba(0,0,0,.08)",
+                  fontSize: "clamp(8px, 2.2vw, 14px)",
+                  lineHeight: 1,
+                  color: "rgba(0,0,0,.55)",
+                }}
+              >
+                {landmark ? (
+                  <span
+                    aria-hidden
+                    style={{
+                      position: "absolute",
+                      inset: "12%",
+                      display: "grid",
+                      placeItems: "center",
+                      background: "#fff7e0",
+                      border: "2px solid #b45309",
+                      borderRadius: 4,
+                      color: "#92400e",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {LANDMARK_BADGE[landmark.id]}
+                  </span>
+                ) : (
+                  <span aria-hidden>{TILE_GLYPH[tile] ?? ""}</span>
+                )}
+                {onPath && !isHero && (
+                  <span
+                    aria-hidden
+                    style={{
+                      position: "absolute",
+                      inset: "38%",
+                      borderRadius: "50%",
+                      background: "rgba(255,255,255,.85)",
+                    }}
+                  />
+                )}
+                {isMotuan && (
+                  <span
+                    aria-hidden
+                    title="墨团"
+                    style={{
+                      position: "absolute",
+                      inset: "18%",
+                      display: "grid",
+                      placeItems: "center",
+                      background: "#4b5563",
+                      color: "#f9fafb",
+                      borderRadius: "45% 45% 50% 50%",
+                      fontWeight: 700,
+                    }}
+                  >
+                    墨
+                  </span>
+                )}
+                {isHero && (
+                  <span
+                    aria-hidden
+                    title="来栖猛"
+                    style={{
+                      position: "absolute",
+                      inset: "8%",
+                      display: "grid",
+                      placeItems: "center",
+                      background: "#1d4ed8",
+                      color: "#fff",
+                      border: "2px solid #fbbf24",
+                      borderRadius: 6,
+                      fontWeight: 800,
+                      zIndex: 1,
+                    }}
+                  >
+                    猛
+                  </span>
+                )}
+              </button>
+            )
+          }),
+        )}
+      </div>
+
+      <p aria-live="polite" style={{ minHeight: "1.5em", margin: "10px 2px" }}>
+        {hint}
+      </p>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {LANDMARKS.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            onClick={() => onTile(l.x, l.y)}
+            style={{
+              padding: "8px 12px",
+              borderRadius: 999,
+              border: "1px solid #b45309",
+              background: "#fff7e0",
+              color: "#92400e",
+              cursor: "pointer",
+              fontWeight: 600,
+            }}
+          >
+            前往{l.nameZh}（{l.nameJa}）
+          </button>
+        ))}
+      </div>
+
+      {panel && (
+        <article
+          aria-label={`${panel.nameZh}面板`}
+          style={{
+            marginTop: 14,
+            padding: 16,
+            borderRadius: 12,
+            border: "2px solid #b45309",
+            background: "#fffbeb",
+            color: "#451a03",
+          }}
+        >
+          <h2 style={{ margin: "0 0 6px", fontSize: 20 }}>
+            {panel.nameZh} · {panel.nameJa}
+          </h2>
+          <p style={{ margin: "0 0 4px" }}>{panel.panelZh}</p>
+          <p style={{ margin: "0 0 10px", opacity: 0.75 }}>{panel.panelJa}</p>
+          <button
+            type="button"
+            onClick={() => setPanel(null)}
+            style={{
+              padding: "6px 14px",
+              borderRadius: 8,
+              border: 0,
+              background: "#b45309",
+              color: "#fff",
+              cursor: "pointer",
+            }}
+          >
+            关闭
+          </button>
+        </article>
+      )}
+
+      <p style={{ opacity: 0.65, fontSize: 13 }}>
+        6.5 地图行走第一期原型（{MAP_W}×{MAP_H}）：建筑、水面、山林、铁道为禁行区，
+        寻路不会穿墙、下水或上山；点击禁行区会走到最近的可行走点，太远则不移动。
+        虚构原型数据，不读取或写入任何存档。
+      </p>
+    </section>
+  )
+}
