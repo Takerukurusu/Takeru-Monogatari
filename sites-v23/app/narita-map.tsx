@@ -8,7 +8,7 @@ import { useEffect, useState } from "react"
 import { MUSIC_TRACKS } from "./music-logic"
 import { PLAY_TRACK_EVENT, landmarkTrack } from "./music-wall-logic"
 import { sceneEffect, seasonFor } from "./weather-logic"
-import { useSky } from "./collection"
+import { useSky } from "./sky-hook"
 import { useCompanion } from "./companion-store"
 import { companionLabel, outdoorCompanion } from "./companion-logic"
 import {
@@ -84,7 +84,7 @@ export default function NaritaMap() {
   const ja = prefs.lang > 0
   const code = useSky(prefs.sky, now)
   const tokyoMonth = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", month: "numeric" }).format(now))
-  const season = (ja ? ["秋", "春", "夏", "冬"] : ["秋", "春", "夏", "冬"])[seasonFor(tokyoMonth)]
+  const season = ["秋", "春", "夏", "冬"][seasonFor(tokyoMonth)]
   const fx = sceneEffect(tokyoMonth, prefs.weather, code)
   const weatherLabel = !prefs.sky
     ? (ja ? "天気連動オフ" : "天气联动已关闭")
