@@ -204,7 +204,7 @@ test("linkage: home entry, landmark music, companion and weather", () => {
   const component = read("sites-v23/app/narita-map.tsx")
   const page = read("sites-v23/app/map/page.tsx")
   const home = read("sites-v23/app/page.tsx")
-  assert.match(home, /<Link className="mapKey" href="\/map">/)
+  assert.match(home, /<MapLink className="mapKey" href="\/map">/)
   assert.doesNotMatch(page, /MusicPlayer/)
   assert.match(component, /<MusicPlayer ja=\{ja\} \/>/)
   assert.match(component, /landmarkTrack\(panel\.id, MUSIC_TRACKS\)/)
@@ -226,7 +226,7 @@ test("linkage: home entry, landmark music, companion and weather", () => {
 test("linkage: map entry is independent of garage key (sprites on/off, narrow)", () => {
   const home = read("sites-v23/app/page.tsx")
   const css = read("sites-v23/app/globals.css")
-  assert.match(home, /<Link className="mapKey" href="\/map">/)
+  assert.match(home, /<MapLink className="mapKey" href="\/map">/)
   assert.ok(home.indexOf('className="garageKey"') < home.indexOf('className="mapKey"'), "garage key stays adjacent to Sprites, map key after it")
   assert.equal((home.match(/className="garageKey"/g) || []).length, 1)
   assert.ok(home.indexOf('className="mapKey"') > home.indexOf("opts.sprites&&"), "map entry outside sprites conditional")
