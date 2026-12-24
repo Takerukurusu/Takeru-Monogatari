@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import {readFileSync} from "node:fs"
-import {MEMORY_OUTFIT,MEMORY_ATLAS,memoryFrame,memoryStyle} from "../sites-v23/app/outfit-nine.ts"
+import {readFileSync,existsSync} from "node:fs"
+import {MEMORY_OUTFIT,MEMORY_ART,memoryFrame,memoryStyle} from "../sites-v23/app/outfit-nine.ts"
 const src=n=>readFileSync(new URL("../sites-v23/app/"+n,import.meta.url),"utf8")
 test("existing automatic and riding choices are stable; ninth is distinct",()=>{
  assert.equal(MEMORY_OUTFIT,9)
@@ -10,27 +10,29 @@ test("existing automatic and riding choices are stable; ninth is distinct",()=>{
  assert.match(src("World.tsx"),/onClick=\{\(\)=>set\(MEMORY_OUTFIT\)\}/)
  assert.match(src("World.tsx"),/onClick=\{\(\)=>set\(8\)\}/)
 })
-test("front and crouch fallback use the same front cell, two bounded walking cells",()=>{
- assert.deepEqual(memoryFrame(),{column:0,row:0,flip:false})
- assert.deepEqual(memoryFrame("crouch"),memoryFrame())
- assert.deepEqual(memoryFrame("stride",0),{column:2,row:1,flip:true})
- assert.deepEqual(memoryFrame("stride",1),{column:3,row:1,flip:true})
- for(const tick of [-200,NaN,Infinity,12345])assert.ok([2,3].includes(memoryFrame("stride",tick).column))
- assert.equal(memoryStyle().backgroundImage,"url("+MEMORY_ATLAS+")")
- assert.equal(memoryStyle("stride",1).backgroundPosition,"100% 100%")
- assert.equal(memoryStyle("stride").transform,"scaleX(-1)")
+test("v13 three separate right-facing frames, no alternating opposite facing cells",()=>{
+ for(const pose of ["closet","stride","crouch"]){
+  const frame=memoryFrame(pose)
+  assert.equal(frame.src,MEMORY_ART[pose])
+  assert.equal(frame.flip,false)
+  assert.ok(existsSync(new URL("../sites-v23/public"+frame.src.split("?")[0],import.meta.url)))
+  assert.equal(memoryStyle(pose).backgroundSize,"100% 100%")
+  assert.equal(memoryStyle(pose).backgroundImage,"url("+frame.src+")")
+ }
+ assert.equal(new Set(Object.values(MEMORY_ART)).size,3)
 })
-test("street keeps riding uniform and no false crouch or legacy cat picture",()=>{
+test("street keeps riding uniform and uses separate crouch with independent companion",()=>{
  const s=src("Street.tsx")
  assert.match(s,/const wear=ride\|\|loading\?RIDING_OUTFIT:suit/)
- assert.match(s,/wear===MEMORY_OUTFIT\?dress\(wear,walking\?"stride":"closet",Math.floor\(tick\/2\)\)/)
+ assert.match(s,/wear===MEMORY_OUTFIT\?dress\(wear,memoryPose\)/)
+ assert.match(s,/pose===5&&!ride&&!loading\?"crouch"/)
  assert.match(s,/legacy&&pose===5&&suit!==MEMORY_OUTFIT/)
 })
-
-test("ninth outfit grounds the visible feet and retains existing return-leg mirror",()=>{
+test("ninth outfit grounds visible feet and uses the original return-leg mirror",()=>{
  const street=src("Street.tsx"),css=src("globals.css")
- assert.match(street,/walking\?" memoryPose memoryStride":" memoryPose"/)
- assert.match(css,/\.streetStage \.heroSprite\.memoryPose\{translate:0 6%;animation:none\}/)
- assert.match(css,/\.memoryPose\.memoryStride\{translate:0 3.6%\}/)
+ assert.match(street,/" memoryPose memory-"\+memoryPose/)
+ assert.match(css,/translate:0 var\(--memory-gap,2.3%\);animation:none/)
+ assert.match(css,/\.memory-stride\{--memory-gap:3.4%\}/)
+ assert.match(css,/\.memory-crouch\{--memory-gap:6.4%\}/)
  assert.match(css,/\.streetStage \.actors\.pose4 \.walker\{transform:scaleX\(-1\)\}/)
 })

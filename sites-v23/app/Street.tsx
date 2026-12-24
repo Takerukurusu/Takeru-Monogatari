@@ -1,4 +1,4 @@
-import {artUrl,dress,effect,Kitty,RIDING_OUTFIT,MEMORY_OUTFIT,MEMORY_ATLAS} from "./World"
+import {artUrl,dress,effect,Kitty,RIDING_OUTFIT,MEMORY_OUTFIT,MEMORY_ART} from "./World"
 import {useEffect,useRef,useState} from "react"
 import {CompanionAvatar} from "./companion-avatar"
 import {DigitalMotuan} from "./digital-motuan"
@@ -20,7 +20,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const rigReady=rigIsReady(rigSrc,decodedRig)
  useEffect(()=>{
  if(!motion||paused||hidden)return
- const preload=window.setTimeout(()=>{const files=legacy?["rider",space%2?"board-l":"board",suit===7?"pet":"crouch"]:["rider",space%2?"left":"park"];for(const file of [...files,suit===MEMORY_OUTFIT?"outfit9":suit===7?"action":"stride"]){const img=new Image();img.src=file==="outfit9"?MEMORY_ATLAS:artUrl(file);void img.decode().catch(()=>{})}},750)
+ const preload=window.setTimeout(()=>{const files=legacy?["rider",space%2?"board-l":"board",suit===7?"pet":"crouch"]:["rider",space%2?"left":"park"];for(const file of [...files,suit===MEMORY_OUTFIT?"outfit9":suit===7?"action":"stride"]){const img=new Image();if(file==="outfit9"){for(const src of Object.values(MEMORY_ART)){const part=new Image();part.src=src;void part.decode().catch(()=>{})}}else{img.src=artUrl(file);void img.decode().catch(()=>{})}}},750)
  return()=>clearTimeout(preload)
  },[motion,paused,hidden,suit,space,legacy])
  const [nap,N]=useState(-1),[roam,Roam]=useState(false)
@@ -92,7 +92,8 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const frame=tick%[6,8,8,4,5,8,6,6][row]
  const k=walking?tick%8:pose===0&&rain?11:pose===0&&tick===12?8:pose===0&&tick>23?9:-1
  const wear=ride||loading?RIDING_OUTFIT:suit
- const hero=wear===MEMORY_OUTFIT?dress(wear,walking?"stride":"closet",Math.floor(tick/2)):wear!==7?dress(wear,(ride===1 ? tick%3!==0 : walking&&tick%4<2)?"stride":"closet"):k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
+ const memoryPose=pose===5&&!ride&&!loading?"crouch":walking&&tick%4<2?"stride":"closet"
+ const hero=wear===MEMORY_OUTFIT?dress(wear,memoryPose):wear!==7?dress(wear,(ride===1 ? tick%3!==0 : walking&&tick%4<2)?"stride":"closet"):k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
  const stroke=strokes[tick%strokes.length]
  const left=space===1||space===3
  return <div className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze||!motion?" frozen":"")+(legacy?"":" alternateCompanion")+(rigReady&&ride>=2?" fullRideRig":"")}>
@@ -100,13 +101,13 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  <span/>{legacy&&<b/>}{!legacy&&ride>=2&&(rigReady&&rideRig?<i className="alternateRideRig" data-side={rideRig.side}>
    {/* eslint-disable-next-line @next/next/no-img-element -- local reviewed transparent rider asset */}
    <img className={rideRig.flip?"rideRigBike rideRigFlip":"rideRigBike"} src={rideRig.src} alt="" draggable={false}/>
-   {companion&&<i className={`rigPassenger ${rideRig.passengerPose} ${companionMotion(companion,ride===2?"mount":"ride")}`}><CompanionAvatar id={companion} state="idle" motion={motion} ja={ja} label={name} scene={companion==="ruanruan"?"outside":undefined}/></i>}
-  </i>:<><i className="alternateRider"/>{companion&&<i className={`alternatePassenger ${companionMotion(companion,ride===2?"mount":"ride")}`}><CompanionAvatar id={companion} state="idle" motion={motion} ja={ja} label={name} scene="outside"/></i>}</>)}<u className="standArm"/>{left&&<u className="kickArm"/>}
+   {companion&&<i className={`rigPassenger ${rideRig.passengerPose} ${companionMotion(companion,ride===2?"mount":"ride")}`}><CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action="ride"/></i>}
+  </i>:<><i className="alternateRider"/>{companion&&<i className={`alternatePassenger ${companionMotion(companion,ride===2?"mount":"ride")}`}><CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action="ride"/></i>}</>)}<u className="standArm"/>{left&&<u className="kickArm"/>}
  </button>
  <div className={"actors pose"+(ride||loading?0:pose)}>
  {legacy&&pose===5&&suit!==MEMORY_OUTFIT&&!ride&&!loading&&!roam?<button className={suit===7?"stroke":"stroke pat"} aria-label={ja?"墨団をなでる":"摸摸墨团"} style={suit!==7?dress(suit,"crouch"):{backgroundPosition:stroke%2*100+"% "+Math.floor(stroke/2)*100+"%"}} onClick={()=>P(6)}/>:<>
- <button disabled={!!ride||loading||!motion} className="walker" aria-label={ja?"動きを変える":"切换角色动作"} onClick={()=>P((pose+1)%6)}><span className={"heroSprite"+(k>=0||wear!==7?" extraPose":"")+(wear===MEMORY_OUTFIT?(walking?" memoryPose memoryStride":" memoryPose"):"")} style={hero}/></button>
- {companion&&<button disabled={!!ride||loading} data-companion={companion} className={legacy?"motuan":`companionStreet ${companionMotion(companion,walking?"walk":"idle")} ${pose===5?"petResponse":""}`} aria-label={name} onClick={()=>{effect("cat",ambient);if(!motion)return;F(0);P(5);N(-1)}}>{legacy?(<DigitalMotuan enabled={motion&&!ride&&!freeze}>{nap>=0&&!ride?<Kitty index={nap}/>:<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</DigitalMotuan>):<CompanionAvatar id={companion} state="idle" motion={motion} ja={ja} label={name} scene="outside"/>}</button>}</>}
+ <button disabled={!!ride||loading||!motion} className="walker" aria-label={ja?"動きを変える":"切换角色动作"} onClick={()=>P((pose+1)%6)}><span className={"heroSprite"+(k>=0||wear!==7?" extraPose":"")+(wear===MEMORY_OUTFIT?" memoryPose memory-"+memoryPose:"")} style={hero}/></button>
+ {companion&&<button disabled={!!ride||loading} data-companion={companion} className={legacy?"motuan":`companionStreet ${companionMotion(companion,walking?"walk":"idle")} ${pose===5?"petResponse":""}`} aria-label={name} onClick={()=>{effect("cat",ambient);if(!motion)return;F(0);P(5);N(-1)}}>{legacy?(<DigitalMotuan enabled={motion&&!ride&&!freeze}>{nap>=0&&!ride?<Kitty index={nap}/>:<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</DigitalMotuan>):<CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action={pose===5?"interact":walking?"walk":companion==="ruanruan"?"walk":"ride"}/>}</button>}</>}
  </div></div>
 }
 export function Workshop({arrival,open,ja,parts,suit=7,motor=0,companion="motuan"}:{companion?:CompanionId|null;arrival?:"left"|"right",suit?:number,motor?:number,parts?:(index?:number)=>void,open:()=>void,ja:boolean}){

@@ -2,7 +2,7 @@ import SiteImage from "next/image"
 import {useEffect,useState} from "react"
 import type {L} from "./language"
 import {MEMORY_OUTFIT,memoryStyle} from "./outfit-nine"
-export {MEMORY_OUTFIT,MEMORY_ATLAS} from "./outfit-nine"
+export {MEMORY_OUTFIT,MEMORY_ART} from "./outfit-nine"
 let ctx:AudioContext|undefined
 export function wake(){try{ctx??=new AudioContext();if(ctx.state==="suspended")void ctx.resume()}catch{}}
 export function effect(id:string,volume:number){
@@ -25,8 +25,8 @@ export function outfit(v:number,m:number){return v===8?m<3||m===12?5:m<6?6:m<10?
 export const RIDING_OUTFIT=4
 export const artUrl=(name:string)=>"/"+name+".webp?v=21"
 export const artBackground=(name:string)=>"url("+artUrl(name)+")"
-export function dress(i:number,file="closet",tick=0){
- if(i===MEMORY_OUTFIT)return memoryStyle(file==="stride"?"stride":file==="crouch"?"crouch":"closet",tick)
+export function dress(i:number,file="closet"){
+ if(i===MEMORY_OUTFIT)return memoryStyle(file==="stride"?"stride":file==="crouch"?"crouch":"closet")
  const base={aspectRatio:"1 / 1",backgroundRepeat:"no-repeat"}
  if(i===0||i===RIDING_OUTFIT)return {...base,backgroundImage:artBackground(i===RIDING_OUTFIT?"rider":"tunic-flap"),backgroundSize:"300% 100%",backgroundPosition:(file==="stride"?50:file==="crouch"?100:0)+"% 0%"}
  return {...base,backgroundImage:artBackground(file),backgroundSize:"400% 200%",backgroundPosition:i%4*100/3+"% "+Math.floor(i/4)*100+"%"}
