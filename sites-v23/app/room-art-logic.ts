@@ -4,7 +4,7 @@ export type RoomArtwork={
  tabbyBox:ArtBox;napBox:ArtBox;angelBox:ArtBox;memorialBox:ArtBox;visitorBox:ArtBox;calendarBox:ArtBox
 }
 // Reviewed, local derivative art only. No original photos or external URL inputs.
-const localAsset=(s:unknown):s is string=>typeof s==="string"&&/^\/home\/[a-z0-9-]+\.webp$/.test(s)
+const localAsset=(s:unknown):s is string=>typeof s==="string"&&(/^\/home\/[a-z0-9-]+\.webp$/.test(s)||/^\/companion\/rourou-(sit|sleep|curl)-v5\.webp$/.test(s))
 const inBounds=(b:ArtBox)=>!!b&&[b.x,b.y,b.w,b.h].every(Number.isFinite)&&b.x>=0&&b.y>=0&&b.w>0&&b.h>0&&b.x+b.w<=1&&b.y+b.h<=1
 export function validRoomArtwork(a:RoomArtwork|undefined):a is RoomArtwork{
  return !!a&&[a.day,a.night,a.tabby,a.tabbyNap,a.tabbyCurled,a.angel,a.memorial].every(localAsset)&&Number.isFinite(a.aspect)&&a.aspect>=.55&&a.aspect<=1.7&&[a.tabbyBox,a.napBox,a.angelBox,a.memorialBox,a.visitorBox,a.calendarBox].every(inBounds)
@@ -23,8 +23,9 @@ export function roomCalendar(today:string){
 // Decorative, bounded positions on the open foreground tatami. Stagger players;
 // no saved state, collisions with game systems, or reward path.
 export const playSteps=[{x:.055,y:.77},{x:.235,y:.74},{x:.31,y:.86},{x:.08,y:.89}] as const
-export function playBox(step:number,cat:number):ArtBox{
+export function playBox(step:number,cat:number,size:Pick<ArtBox,"w"|"h">={w:.17,h:.10}):ArtBox{
  const index=((Math.floor(step)+cat)%playSteps.length+playSteps.length)%playSteps.length
- return {...playSteps[index],w:.17,h:.10}
+ const {x,y}=playSteps[index],{w,h}=size
+ return {x:Math.min(x,1-w),y:Math.min(y,1-h),w,h}
 }
 export function canPlay(angel:boolean,visitor:boolean){return angel&&visitor}

@@ -1,5 +1,6 @@
 "use client"
 import {useState,type CSSProperties} from "react"
+import {companionSideArt} from "./room-art-config"
 import {AngelVisual} from "./angel-visual"
 import {CompanionAvatar} from "./companion-avatar"
 import {playBox,roomCalendar,roomMood,validRoomArtwork,type ArtBox,type RoomArtwork} from "./room-art-logic"
@@ -14,9 +15,9 @@ export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,t
  if(!validRoomArtwork(art)||failed)return <p role="status">{ja?"部屋の美術素材を読み込めません。再度お試しください。":"房间美术素材暂未加载；请稍后再试。"}</p>
  const mood=roomMood(hour),night=mood==="night",date=roomCalendar(today)
  const background=night?art.night:art.day
- const awake=pet==="tabby"||playing,tabby=awake?art.tabby:mood==="night"?art.tabbyCurled:mood==="nap"?art.tabbyNap:art.tabby
+ const awake=pet==="tabby"||playing,tabby=playing&&motion?companionSideArt.tabby:awake?art.tabby:mood==="night"?art.tabbyCurled:mood==="nap"?art.tabbyNap:art.tabby
  const moving=playing&&motion
- const tabbyBox=playing?playBox(step,0):awake||mood==="day"?art.tabbyBox:art.napBox,angelBox=playing?playBox(step,1):art.angelBox,visitorBox=playing?playBox(step,2):art.visitorBox
+ const tabbyBox=playing?playBox(step,0,motion?{w:.20,h:.085}:art.tabbyBox):awake||mood==="day"?art.tabbyBox:art.napBox,angelBox=playing?playBox(step,1,art.angelBox):art.angelBox,visitorBox=playing?playBox(step,2,art.visitorBox):art.visitorBox
  const hit=(box:ArtBox,cat:"tabby"|"angel"|"visitor",label:string)=> <button aria-label={label} type="button" onClick={()=>petCat(cat)} style={{...pos(box),minWidth:44,minHeight:44,zIndex:3,border:0,background:"transparent",padding:0,boxShadow:"none",cursor:"pointer"}}/>
  return <div style={{position:"relative",width:`min(100%, ${art.aspect*58}dvh)`,margin:"0 auto",aspectRatio:art.aspect,background:"#07152e",overflow:"hidden",isolation:"isolate",border:"1px solid #806337"}} aria-label={ja?"自室":"我的房间"}>
   <style>{`.roomCatMove{transition:left .62s ease,top .62s ease}
