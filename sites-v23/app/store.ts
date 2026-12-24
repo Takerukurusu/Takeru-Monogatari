@@ -8,8 +8,9 @@ const title=z.string().trim().min(1).max(80).refine(safeText)
 import {getDb} from "../db"
 import {events,backups} from "../db/schema"
 import {eq,and,gt,desc} from "drizzle-orm"
-import {blank,spent,restore,hash,recurring,tokyo,rewind,effective,fixtureBaseline,school,EventRow,Task,Baseline,supportedBackupFormat} from "./data"
-const schema=z.object({id:z.string().regex(/^[a-z0-9-]{1,50}$/),title,cat:z.number().int().min(0).max(7),status:z.number().int().min(0).max(3),action:z.number().int().min(0).max(2),date,due:date,next:safe,note:safe,arch:z.boolean(),code:safe.and(z.string().max(50)),kind:z.number().int().min(0).max(7),xp:z.number().refine(n=>[0,10,30,80,200,500,2000].includes(n)),section:z.number().int().min(0).max(16),period:date,km:z.number().int().min(0).max(999999),cost:z.number().int().min(0).max(99999999),litres:z.number().min(0).max(100),full:z.boolean(),jTitle:safe,jNext:safe,jNote:safe,priority:z.boolean(),prerequisiteId:z.union([z.literal(""),z.string().regex(/^[a-z0-9-]{1,50}$/)]).optional()})
+import {blank,spent,restore,hash,recurring,tokyo,rewind,effective,fixtureBaseline,school,supportedBackupFormat} from "./data"
+import type {EventRow,Task,Baseline} from "./data"
+export const schema=z.object({id:z.string().regex(/^[a-z0-9-]{1,50}$/),title,cat:z.number().int().min(0).max(7),status:z.number().int().min(0).max(3),action:z.number().int().min(0).max(2),date,due:date,next:safe,note:safe,arch:z.boolean(),code:safe.and(z.string().max(50)),kind:z.number().int().min(0).max(7),xp:z.number().refine(n=>[0,10,30,80,200,500,2000].includes(n)),section:z.number().int().min(0).max(16),period:date,km:z.number().int().min(0).max(999999),cost:z.number().int().min(0).max(99999999),litres:z.number().min(0).max(100),full:z.boolean(),jTitle:safe,jNext:safe,jNote:safe,priority:z.boolean(),prerequisiteId:z.union([z.literal(""),z.string().regex(/^[a-z0-9-]{1,50}$/)]).optional()})
 async function putSnapshot(owner:string,snap:EventRow[]){
  const key=owner+"/snapshots/"+await hash(snap)
  if(!env.BUCKET)throw Error("storage")
