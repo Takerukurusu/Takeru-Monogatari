@@ -28,7 +28,7 @@ function paint(c:CanvasRenderingContext2D,s:ProgressCard,ja:boolean){
  box(154,980,772,22,"#3e5772");box(154,980,Math.round(772*s.progress/s.need),22,gold)
  type(s.progress+" / "+s.need,540,1050,32,gold)
  type((ja?"クリア ":"完成 ")+s.done+(s.date?"　·　"+s.date.replaceAll("-","."):""),540,1140,36)
- type(ja?"金額は含まれていません":"不含任何金额",540,1220,26,ice)
+ type(s.title?(ja?"称号は本人が選んだ内容です":"称号为自选内容"):(ja?"財務項目は含まれていません":"不含财务字段"),540,1220,26,ice)
  for(const pad of [28,39]){c.strokeStyle=gold;c.lineWidth=pad===28?4:1;c.strokeRect(pad,pad,1080-pad*2,1350-pad*2)}
 }
 
@@ -61,7 +61,7 @@ export function ShareCard({lv,exp,progress,need,title,chapter,date,done,ja,l}:
  }
  return <section className="vPost">
   <h3>{l("进度分享卡","進捗シェアカード")} · Lv. {card.lv}</h3>
-  <small>{l("仅含等级、经验、称号与完成数，不含金额。本机生成。","レベル・経験値・称号・クリア数のみ。金額なし、端末内で作成。")}</small>
+  <small>{l("默认仅含等级、经验与完成数，不含财务字段；勾选称号后，称号可能含私人信息，请在预览中确认。本机生成。","既定ではレベル・経験値・クリア数のみで、財務項目は含まれません。称号を表示する場合、称号に個人情報が含まれることがあります。プレビューで確認してください。端末内で作成。")}</small>
   <label><input type="checkbox" checked={includeTitle} onChange={e=>setIncludeTitle(e.target.checked)}/>{l("在卡上显示我的称号（默认不显示）","カードに称号を表示（既定は非表示）")}</label>
   {frozen?<><SiteImage unoptimized width={1080} height={1350} loading="eager" style={{height:"auto"}} className="vPreview" src={frozen.url} alt={l("分享卡预览","シェアカードのプレビュー")}/>
    <a href={frozen.url} download={cardFileName(frozen.card)}>{l("保存图片","画像を保存")} · PNG</a>

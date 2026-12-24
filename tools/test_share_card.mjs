@@ -23,5 +23,9 @@ ok(progressCard({lv:1,exp:0,progress:0,need:1,title:"秘密 99999円",chapter:""
 ok(progressCard({lv:1,exp:0,progress:0,need:1,title:"虚构称号",chapter:"",date:"",done:0,includeTitle:true}).title==="虚构称号","title only on explicit opt-in")
 ok(progressCard({lv:1,exp:0,progress:0,need:1,title:"",chapter:"私密备注 123",date:"",done:0}).chapter==="","free-text chapter dropped")
 ok(progressCard({lv:1,exp:0,progress:0,need:1,title:"",chapter:"CHAPTER 6",date:"",done:0}).chapter==="CHAPTER 06","chapter code normalized")
+const tsx=readFileSync(new URL("../sites-v23/app/share-card.tsx",import.meta.url),"utf8")
+ok(!tsx.includes("不含任何金额")&&!tsx.includes("金額は含まれていません")&&!tsx.includes("不含金额")&&!tsx.includes("金額なし"),"no absolute no-amount promise")
+ok(tsx.includes("不含财务字段")&&tsx.includes("称号为自选内容"),"footer accurate with/without opt-in title")
+ok(tsx.includes("称号可能含私人信息")&&tsx.includes("请在预览中确认"),"opt-in title privacy warning")
 console.log(`share-card ${n}/${n} PASS`)
 
