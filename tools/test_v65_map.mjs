@@ -140,7 +140,7 @@ test("Motuan follows one tile behind the hero", () => {
   assert.ok(isWalkable(companionPosition(history).x, companionPosition(history).y))
 })
 
-test("wiring: /map route renders the map; no save, storage or network access", () => {
+test("wiring: /map route renders the map; no save or storage access", () => {
   const page = read("sites-v23/app/map/page.tsx")
   assert.match(page, /NaritaMap/)
   const component = read("sites-v23/app/narita-map.tsx")
@@ -197,4 +197,19 @@ test("wiring: every landmark has a badge and home panel links back to the room",
   }
   assert.match(component, /panel\.href/)
   assert.match(component, /hrefLabelZh/)
+})
+
+test("linkage: home entry, landmark music, companion and weather", () => {
+  const component = read("sites-v23/app/narita-map.tsx")
+  const page = read("sites-v23/app/map/page.tsx")
+  const home = read("sites-v23/app/page.tsx")
+  assert.match(home, /window\.location\.href="\/map"/)
+  assert.match(page, /MusicPlayer/)
+  assert.match(component, /landmarkTrack\(panel\.id, MUSIC_TRACKS\)/)
+  assert.match(component, /PLAY_TRACK_EVENT/)
+  assert.match(component, /播放此地曲目/)
+  assert.match(component, /outdoorCompanion\(useCompanion\(\)\)/)
+  assert.match(component, /fetchNaritaWeather/)
+  assert.match(component, /seasonFor/)
+  assert.doesNotMatch(component, /肉肉|软软/)
 })
