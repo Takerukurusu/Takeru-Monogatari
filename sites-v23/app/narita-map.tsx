@@ -5,6 +5,7 @@
 // blocked tiles never get stepped on. Prototype only: fictional state,
 // nothing is read from or written to any save.
 import { useEffect, useState, useSyncExternalStore } from "react"
+import MapLink from "next/link"
 import { MUSIC_TRACKS } from "./music-logic"
 import { PLAY_TRACK_EVENT, landmarkTrack } from "./music-wall-logic"
 import { sceneEffect, seasonFor } from "./weather-logic"
@@ -332,7 +333,10 @@ export default function NaritaMap() {
           <p style={{ margin: "0 0 4px" }}>{panel.panelZh}</p>
           <p style={{ margin: "0 0 10px", opacity: 0.75 }}>{panel.panelJa}</p>
           {panel.href && (
-            <a
+            {/* Client-side navigation: a plain <a> here forced a full
+                document reload (game restart) from the home landmark
+                panel; every other in-app route change uses next/link. */}
+            <MapLink
               href={panel.href}
               style={{
                 display: "inline-block",
@@ -346,7 +350,7 @@ export default function NaritaMap() {
               }}
             >
               {panel.hrefLabelZh ?? "前往"}
-            </a>
+            </MapLink>
           )}
           <button
             type="button"

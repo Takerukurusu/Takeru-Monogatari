@@ -197,6 +197,10 @@ test("wiring: every landmark has a badge and home panel links back to the room",
     assert.match(component, new RegExp(`"?${l.id}"?: "`), `badge for ${l.id}`)
   }
   assert.match(component, /panel\.href/)
+  // Panel return-home must be client-side navigation, never a plain
+  // anchor (full reload = game restart from the landmark panel).
+  assert.match(component, /<MapLink[^>]*href=\{panel\.href\}/)
+  assert.doesNotMatch(component, /<a\s+href=\{panel\.href\}/)
   assert.match(component, /hrefLabelZh/)
 })
 
