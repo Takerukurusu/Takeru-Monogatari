@@ -718,6 +718,8 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 .sceneMapCanvas:active{cursor:grabbing}
 .sceneMapTransform{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 .sceneMapImage{pointer-events:none}
+/* Center origin is essential: the unscaled -50% cancels the original half-size;
+   inverse scale keeps the remaining offsets in screen pixels. Do not reorder. */
 .sceneMapPin{width:44px;height:44px;min-width:44px;min-height:44px;padding:1px;white-space:normal;font-size:clamp(.65rem,2.8vw,.78rem);line-height:1.15;transform:translate(-50%,-50%) scale(var(--map-inv,1)) translate(var(--pin-x,0px),var(--pin-y,0px));transform-origin:center;touch-action:none}
 .sceneMapPin-omotesando{--pin-x:-28px;--pin-y:-9px}
 .sceneMapPin-station{--pin-x:18px;--pin-y:5px}

@@ -5,16 +5,17 @@ import {clampMapCamera,zoomMapCamera,panMapCamera,distance,midpoint,MAP_CAMERA_H
 export function MapCameraView({width,height,children,ja}:{width:number;height:number;children:ReactNode;ja:boolean}){
  const box=useRef<HTMLDivElement>(null),camera=useRef<MapCamera>(MAP_CAMERA_HOME),frame=useRef(0)
  const [view,View]=useState<MapCamera>(MAP_CAMERA_HOME)
- const pointers=useRef(new Map<number,MapPoint>()),start=useRef<MapPoint|null>(null),dragged=useRef(false),blockedUntil=useRef(0),lastTap=useRef<{time:number;point:MapPoint}|null>(null)
+ const pointers=useRef(new Map<number,MapPoint>()),ignored=useRef(new Set<number>()),start=useRef<MapPoint|null>(null),dragged=useRef(false),blockedUntil=useRef(0),lastTap=useRef<{time:number;point:MapPoint}|null>(null)
  const point=(e:{clientX:number;clientY:number}):MapPoint=>{const b=box.current!.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}}
  const apply=(next:MapCamera)=>{camera.current=next;cancelAnimationFrame(frame.current);frame.current=requestAnimationFrame(()=>View(next))}
  const size=()=>({width:box.current?.clientWidth??0,height:box.current?.clientHeight??0})
  const zoom=(scale:number,p?:MapPoint)=>{const s=size(),c=p??{x:s.width/2,y:s.height/2};apply(zoomMapCamera(camera.current,scale,c,c,s))}
  useEffect(()=>{
   const el=box.current;if(!el)return
-  const wheel=(e:WheelEvent)=>{e.preventDefault();const b=el.getBoundingClientRect(),p={x:e.clientX-b.left,y:e.clientY-b.top};const v=camera.current
+  const wheel=(e:WheelEvent)=>{const b=el.getBoundingClientRect(),p={x:e.clientX-b.left,y:e.clientY-b.top};const v=camera.current
    const next=zoomMapCamera(v,v.scale*Math.exp(-e.deltaY*.002),p,p,{width:el.clientWidth,height:el.clientHeight})
-   camera.current=next;cancelAnimationFrame(frame.current);frame.current=requestAnimationFrame(()=>View(next))}
+   if(next.scale===v.scale)return // let the page scroll at the zoom boundary
+   e.preventDefault();camera.current=next;cancelAnimationFrame(frame.current);frame.current=requestAnimationFrame(()=>View(next))}
   el.addEventListener("wheel",wheel,{passive:false})
   const observer=new ResizeObserver(()=>{const next=clampMapCamera(camera.current,{width:el.clientWidth,height:el.clientHeight});camera.current=next;View(next)})
   observer.observe(el)
@@ -22,7 +23,12 @@ export function MapCameraView({width,height,children,ja}:{width:number;height:nu
  },[])
  function down(e:PointerEvent<HTMLDivElement>){
   if(e.pointerType==="mouse"&&e.button!==0)return
-  if(pointers.current.size>=2)return
+  if(pointers.current.size>=2||ignored.current.size){
+   // Ignore extra fingers without allowing release/click to activate a landmark.
+   ignored.current.add(e.pointerId);blockedUntil.current=performance.now()+400;lastTap.current=null
+   try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
+   return
+  }
   const p=point(e);pointers.current.set(e.pointerId,p)
   if(pointers.current.size===1){start.current=p;dragged.current=false;blockedUntil.current=0}
   else {dragged.current=true;lastTap.current=null;for(const id of pointers.current.keys())try{e.currentTarget.setPointerCapture(id)}catch{}}
@@ -39,6 +45,11 @@ export function MapCameraView({width,height,children,ja}:{width:number;height:nu
   }
  }
  function finish(e:PointerEvent<HTMLDivElement>,cancel=false){
+  if(ignored.current.delete(e.pointerId)){
+   blockedUntil.current=performance.now()+400
+   if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)
+   return
+  }
   if(!pointers.current.has(e.pointerId))return
   const p=point(e);pointers.current.delete(e.pointerId)
   if(dragged.current||cancel){blockedUntil.current=performance.now()+400;lastTap.current=null}
@@ -57,7 +68,7 @@ export function MapCameraView({width,height,children,ja}:{width:number;height:nu
   const y=a.top<b.top?b.top-a.top:a.bottom>b.bottom?b.bottom-a.bottom:0
   if(x||y)apply(panMapCamera(camera.current,{x,y},size()))
  }
- function clickGuard(e:MouseEvent<HTMLDivElement>){if(e.detail!==0&&performance.now()<blockedUntil.current){e.preventDefault();e.stopPropagation()}}
+ function clickGuard(e:MouseEvent<HTMLDivElement>){if(e.detail!==0&&(dragged.current||ignored.current.size>0||performance.now()<blockedUntil.current)){e.preventDefault();e.stopPropagation()}}
  return <>
   <div ref={box} className="sceneMapCanvas" style={{aspectRatio:width/height}} onPointerDown={down} onPointerMove={move} onPointerUp={e=>finish(e)} onPointerCancel={e=>finish(e,true)} onLostPointerCapture={e=>{if(e.target===e.currentTarget)finish(e,true)}} onPointerLeave={e=>{if(!e.currentTarget.hasPointerCapture(e.pointerId))finish(e,true)}} onFocusCapture={focusPin} onClickCapture={clickGuard}>
    <div className="sceneMapTransform" style={{transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`,["--map-inv" as string]:1/view.scale}}>

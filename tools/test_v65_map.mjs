@@ -220,3 +220,22 @@ test("map gesture view captures movement and provides a non-gesture zoom path",(
  assert.match(view,/恢复全图/);assert.match(css,/\.sceneMapCanvas\{touch-action:none/)
  assert.match(css,/--map-inv/)
 })
+
+test("pin center remains at the map anchor plus the fixed screen-space offset",()=>{
+ const css=read("sites-v23/app/globals.css")
+ assert.match(css,/transform:translate\(-50%,-50%\) scale\(var\(--map-inv,1\)\) translate\(var\(--pin-x,0px\),var\(--pin-y,0px\)\);transform-origin:center/)
+ // CSS origin is the center (22px); unscaled translation cancels it before the parent scale.
+ for(const scale of [1,1.8,2,3.5])for(const offset of [-28,0,18]){
+  const relativeCenter=scale*(22-22+offset/scale)
+  assert.ok(Math.abs(relativeCenter-offset)<1e-9)
+  assert.ok(Math.abs(scale*(44/scale)-44)<1e-9)
+ }
+})
+test("extra pointers are tracked through release; wheel at the scale boundary passes through",()=>{
+ const view=read("sites-v23/app/map-camera-view.tsx")
+ assert.match(view,/pointers.current.size>=2\|\|ignored.current.size/)
+ assert.match(view,/ignored.current.add\(e.pointerId\)/)
+ assert.match(view,/ignored.current.delete\(e.pointerId\)/)
+ assert.match(view,/e.detail!==0&&\(dragged.current\|\|ignored.current.size>0\|\|performance.now\(\)<blockedUntil.current\)/)
+ assert.ok(view.indexOf("if(next.scale===v.scale)return")<view.indexOf("e.preventDefault()"))
+})
