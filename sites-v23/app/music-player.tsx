@@ -8,6 +8,7 @@ import {
   serializeMusicPref,
   type MusicState,
 } from "./music-logic"
+import { PLAY_TRACK_EVENT, parsePlayTrackDetail } from "./music-wall-logic"
 
 // 6.2 music HUD: panel visibility is independent of playback. The
 // record launcher stays small; dismissing its card never stops BGM.
@@ -73,6 +74,21 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
     return () => controllerRef.current?.dispose()
   }, [])
 
+  useEffect(()=>{
+    const openFromRoom=()=>setOpen(true)
+    // Collection-wall tap: explicit user gesture, so selecting the
+    // track and starting playback is allowed; unknown ids ignored.
+    const playTrack=(e:Event)=>{
+      const id=parsePlayTrackDetail((e as CustomEvent).detail,MUSIC_TRACKS)
+      if(!id)return
+      setOpen(true)
+      const c=controller()
+      void (async()=>{await c.selectTrack(id);if(c.state!=="playing"&&c.state!=="loading")await c.toggle()})()
+    }
+    window.addEventListener("mou:open-music",openFromRoom)
+    window.addEventListener(PLAY_TRACK_EVENT,playTrack)
+    return ()=>{window.removeEventListener("mou:open-music",openFromRoom);window.removeEventListener(PLAY_TRACK_EVENT,playTrack)}
+  },[])
   function collapse() {
     setOpen(false)
     launcherRef.current?.focus()
