@@ -158,13 +158,19 @@ export default function NaritaMap() {
   const pathKeys = new Set(path.map((p) => `${p.x},${p.y}`))
 
   return (
-    <section aria-label="成田小地图（6.5 第二期原型）" style={{ maxWidth: 720, width: "100%", minWidth: 0, margin: "0 auto", overflowX: "clip" }}>
+    <section aria-label="成田小地图（6.5 第二期原型）" style={{ maxWidth: 720, width: "100%", minWidth: 0, margin: "0 auto" }}>
+      {/* Narrow screens: the map scrolls inside its own region so tiles
+          keep a 44px touch target and the page itself never scrolls
+          sideways (Shiyin review, #185). */}
+      <div style={{ maxWidth: "100%", width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
       <div
         role="grid"
         aria-label="成田地图，点击移动"
         style={{
           display: "grid",
-          gridTemplateColumns: `repeat(${MAP_W}, minmax(0, 1fr))`,
+          gridTemplateColumns: `repeat(${MAP_W}, minmax(44px, 1fr))`,
+          // 24 tiles x 44px + 23 gaps x 1px + 2x4px padding.
+          minWidth: MAP_W * 44 + (MAP_W - 1) + 8,
           gap: 1,
           background: "#1f2937",
           padding: 4,
@@ -192,8 +198,8 @@ export default function NaritaMap() {
                 style={{
                   position: "relative",
                   aspectRatio: "1",
-                  minWidth: 0,
-                  minHeight: 0,
+                  minWidth: 44,
+                  minHeight: 44,
                   width: "100%",
                   overflow: "hidden",
                   border: 0,
@@ -279,6 +285,7 @@ export default function NaritaMap() {
             )
           }),
         )}
+      </div>
       </div>
 
       <p aria-label={ja ? "成田の天気と同行パートナー" : "成田天气与同行伙伴"} style={{ margin: "10px 2px 0", fontWeight: 600 }}>成田 · {season}{ja ? "" : "季"} · {weatherLabel}{companion ? ` · ${companionLabel(companion, ja)}${ja ? "同行" : "同行"}` : (ja ? " · ひとりで探索" : " · 独自探索")}</p>
