@@ -23,10 +23,12 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 | Personal | 研发建议或复核（另行安排） | 不再负责 Sites 发布 |
 | Business | 已正式退出；遗留归档验收 | 保留历史贡献；不再承担交接执行 |
 
-## 美术与场景共同规范（2026-12-24 制作人确认）
+## 美术与场景共同规范（2026-12-24 制作人确认，12-25 更新）
 
-- 新场景由拾音确定构图、比例、取景、既有画风与游戏交互锚点；Muse 负责
-  美术生成、透明边缘、像素帧、压缩及素材工程，拾音接入实际界面并校验。
+- 2026-12-25 制作人明确：全部新美术生图由 Muse 负责（场景、角色、猫、服装
+  与动作图）；拾音确定构图、比例、取景、既有画风与游戏交互锚点，不重复生图。
+  Muse 负责透明边缘、像素帧、压缩及素材工程；拾音验收素材、程序接入、
+  回归测试、构建与发布准备，优先用现有工具，零新增费用。
   双方互相独立复核，不要求制作人反复传话。新增场景保持同一画风与 HUD，
   优先复用现有造型，不重复生成或改动已批准角色。
 - 美术原稿只在既有私有交接区交付，附 manifest、尺寸/帧/锚点、前后预览与
@@ -35,9 +37,9 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 - 正式发布顺序：获批准候选部署原 Sites → 制作人 iPhone 真机确认 →
   GitHub 正式 Release/RC、三语更新说明与真实脱敏截图。未通过不发正式版本。
 
-EN: Shiyin defines art direction and integrates; Muse produces and prepares assets.
+EN: Muse generates all new artwork; Shiyin directs, integrates, tests, and prepares releases.
 Cross-review; private handoff; producer device acceptance before GitHub release.
-JA: 拾音が美術方針と実装、Muse が素材制作を担当。相互確認と非公開素材引継ぎを行い、
+JA: Muse が新規画像生成を担当し、拾音が美術方針・実装・テスト・公開準備を担当。相互確認と非公開素材引継ぎを行い、
 制作者の実機確認後に GitHub 正式公開。
 
 ## 版本与编号
