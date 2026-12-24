@@ -77,6 +77,11 @@ export function Vault({l,log,done,refresh,ja,baseline,onDenied}:{l:L,log:EventRo
  <p>{l("保留每天首次备份，日内变更按版本恢复。无访问且后台未运行的日期不生成副本。","毎日の初回分を保持。変更は版ごとに復元。アクセスも定期実行もない日は作成されません。")}</p>
  <div className="pair"><button className="add" disabled={working} onClick={()=>download()}><Download/>{l("记录 JSON","記録 JSON")}</button><button className="add" onClick={()=>file.current?.click()}><Upload/>{l("导入","読込")}</button></div>
  <button className="add" disabled={working} onClick={()=>download(true)}>{l("完整导出 · 含照片","写真付きで保存")}</button><small>{l("备份未加密，含个人资料和账本。6.3 导出仅支持 6.3 或更新的兼容版本导入；旧版备份仍可导入。含照片请选 .tgbackup，妥善保管。","暗号化されていません。6.3 のバックアップは 6.3 以降の対応版専用です。旧形式も読み込めます。写真付きは .tgbackup を選択し、安全に保管してください。")}</small>
+ <details><summary><ShieldCheck/>{l("便携存档体检","バックアップの整合性チェック")}</summary>
+ <p>{l("只检查你自行选择的文件，不上传、不导入、不改存档。下载独立 HTML 后，可在支持 Web Crypto 的浏览器离线使用。","選んだファイルだけを検証し、送信・読込・セーブ変更は行いません。HTML を保存すれば Web Crypto 対応ブラウザーでオフライン利用できます。")}</p>
+ <p><a href="/portable-inspector.html" target="_blank" rel="noopener noreferrer">{l("打开体检工具（新标签）","チェックツールを開く（別タブ）")}</a></p>
+ <p><a href="/portable-inspector.html" download="Takeru_Monogatari_Backup_Inspector.html">{l("下载离线 HTML","オフライン HTML を保存")}</a></p>
+ </details>
  <input ref={file} type="file" accept=".json,.tgbackup,.mou,application/json,application/octet-stream" hidden style={{display:"none"}} onChange={e=>{const f=e.target.files?.[0];if(f)inspect(f);e.target.value=""}}/>
  <details><summary><Undo2/>{l("撤销上次经验结算","前回の精算を取り消す")}</summary>
  {last.length?<button className="add" onClick={()=>ask({op:"undo",source:null},last.map(e=>(ja?jp(e.task,"title",baseline):e.task.title)+" −"+e.award+" EXP").join(" / "))}>{last.length} {l("项","件")} · −{last.reduce((a,b)=>a+(b.award||0),0)} EXP</button>:<small>{l("没有可撤销的新增奖励。旧存档的已结算经验受保护。","取り消せる追加報酬なし。過去の初期経験値は保護されています。")}</small>}</details>

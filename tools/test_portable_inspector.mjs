@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
 import {registerHooks} from "node:module";
-const html=readFileSync(new URL("./portable-inspector.html",import.meta.url),"utf8");
+const html=readFileSync(new URL("../sites-v23/public/portable-inspector.html",import.meta.url),"utf8");
 const script=html.match(/<script id="inspector">([\s\S]*?)<\/script>/)[1];
 const ctx=vm.createContext({Blob,DataView,ArrayBuffer,Uint8Array,TextEncoder,crypto,Set,Array,Object,Number,Error});
 vm.runInContext(script,ctx);
@@ -95,4 +95,12 @@ test("native pack/unpack fixture agrees on records and ordered unique media",asy
   const json=await inspectBackup(new Blob([JSON.stringify(recordsOnly)]));
   assert.equal(json.mediaRefs,2);assert.equal(json.mediaChecked,0);
  }finally{hook.deregister()}
+});
+
+
+test("vault offers safe open and download of the single standalone public tool",()=>{
+ const vault=readFileSync(new URL("../sites-v23/app/vault.tsx",import.meta.url),"utf8");
+ assert.match(vault,/<a href="\/portable-inspector\.html" target="_blank" rel="noopener noreferrer">/);
+ assert.match(vault,/<a href="\/portable-inspector\.html" download="Takeru_Monogatari_Backup_Inspector\.html">/);
+ assert.doesNotMatch(html,/\b(?:fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB)\b/);
 });
