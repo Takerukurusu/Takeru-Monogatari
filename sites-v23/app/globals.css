@@ -651,7 +651,7 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 .musicWall__landmarks button{min-height:44px;padding:8px 12px;border:1px solid #806337;border-radius:999px;background:#07152e80;color:#f5d78a;font:inherit;cursor:pointer}
 
 
-.mapKey{position:absolute;left:5%;top:37%;background:#08162ee6;color:#ffdd91;box-shadow:0 3px 12px #030e2266,inset 0 0 0 3px #152541;border:1px solid #cca667;border-radius:7px;padding:0 13px;min-height:43px;max-width:46vw;font:bold italic 1rem var(--num);letter-spacing:.04em;z-index:1}
+.mapKey{display:inline-flex;align-items:center;gap:5px;text-decoration:none;position:absolute;left:5%;top:37%;background:#08162ee6;color:#ffdd91;box-shadow:0 3px 12px #030e2266,inset 0 0 0 3px #152541;border:1px solid #cca667;border-radius:7px;padding:0 13px;min-height:43px;max-width:46vw;font:bold italic 1rem var(--num);letter-spacing:.04em;z-index:1}
 .mapKey svg{width:23px;height:23px}
 .handheld .mapKey{left:0;right:auto;top:auto;bottom:calc(100% + 14px);min-height:44px;font-size:.88rem;border-radius:0;clip-path:var(--steps)}
 .castBase .streetStage~.mapKey{bottom:calc(100% + min(41vw * .794,15.1dvh) + 9px);min-height:38px}
