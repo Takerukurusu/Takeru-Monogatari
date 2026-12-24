@@ -235,3 +235,20 @@ test("linkage: map entry is independent of garage key (sprites on/off, narrow)",
   assert.match(css, /\.streetStage~\.mapKey/)
   assert.match(css, /\.mapKey\{[^}]*max-width:46vw/)
 })
+
+test("narrow screen: map scrolls in its own region, tiles keep 44px touch", () => {
+  const component = read("sites-v23/app/narita-map.tsx")
+  const page = read("sites-v23/app/map/page.tsx")
+  // Shiyin review (#185): no page-level clip masking the problem and no
+  // shrinking tiles below a tappable size. The grid keeps an explicit
+  // minimum width (24x44px + gaps + padding) inside a horizontal scroll
+  // region, so the page itself has no horizontal scroll.
+  assert.match(component, /overflowX: "auto"/)
+  assert.match(component, /repeat\(\$\{MAP_W\}, minmax\(44px, 1fr\)\)/)
+  assert.match(component, /minWidth: MAP_W \* 44 \+ \(MAP_W - 1\) \+ 8/)
+  assert.match(component, /minWidth: 44,\s+minHeight: 44,\s+width: "100%"/)
+  assert.doesNotMatch(component, /overflowX: "clip"/)
+  assert.doesNotMatch(page, /overflowX: "clip"/)
+  // Landmark shortcut buttons stay reachable without scrolling the map.
+  assert.match(component, /LANDMARKS\.map/)
+})
