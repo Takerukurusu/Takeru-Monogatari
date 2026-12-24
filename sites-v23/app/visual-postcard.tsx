@@ -22,11 +22,25 @@ export function Postcard({done,events,year,ja,l}:{done:Task[],events:EventRow[],
      setPreview(url);fail(false)
    }catch{fail(true)}
  }
+ // 6.5 annual review (item 7): the card already holds aggregates only
+ // (visual-card summary: counts/EXP/monthly, no amounts or record
+ // strings), so sharing reuses the preview PNG as-is. Explicit tap
+ // only; unsupported browsers keep the download link below.
+ async function share(){
+   if(!preview)return
+   try{
+     const blob=await(await fetch(preview)).blob()
+     const file=new File([blob],"Takeru-"+year+".png",{type:"image/png"})
+     if(navigator.canShare?.({files:[file]}))
+       await navigator.share({files:[file],title:"猛物語 "+year})
+   }catch{/* user cancelled or unsupported: preview download remains */}
+ }
  return <section className="vPost">
    <h3>{l("年度纪念卡","年間記念カード")} · {year}</h3>
    <small>{l("仅包含年度汇总和原创风景。在本机生成，预览后可保存。","年間集計と風景のみ。端末内で作成し、確認後に保存できます。")}</small>
    {preview?<><SiteImage unoptimized width={1080} height={1350} loading="eager" style={{height:"auto"}} className="vPreview" src={preview} alt={l("纪念卡预览","記念カードのプレビュー")}/>
     <a href={preview} download={"Takeru-"+year+".png"}>{l("保存图片","画像を保存")} · PNG</a>
+    <button className="line" onClick={share}>{l("分享","シェア")}</button>
     <button className="line" onClick={()=>setPreview("")}>{l("关闭预览","プレビューを閉じる")}</button></>:
     <button type="button" className="add" onClick={draw}>{l("生成纪念卡","カードを作成")}</button>}
    {failed&&<p role="alert">{l("无法生成图片，请稍后重试","画像の作成に失敗しました。再試行してください")}</p>}
