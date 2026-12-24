@@ -29,7 +29,7 @@
 <dl id="facts" hidden></dl><p id="warning" class="sub"></p>
 </section>
 <footer>
-<strong>重要：</strong> 摘要匹配仅证明文件内部一致，不能证明来源合法、数据真实、所有历史资源完整或能恢复到目标环境。迁移仍须在独立环境验证兼容基线、导入和回读。无联网服务、无付费依赖；过大的文件或不支持 Web Crypto 的浏览器请使用兼容工具。
+<strong>重要：</strong> 摘要匹配仅证明文件内部一致，不能证明来源合法、数据真实、所有历史资源完整或能恢复到目标环境；独立体检无法核对目标基线与经验重算。迁移仍须在独立环境验证兼容基线、导入和回读。无联网服务、无付费依赖；过大的文件或不支持 Web Crypto 的浏览器请使用兼容工具。
 </footer>
 </main>
 <script id="inspector">
@@ -38,6 +38,7 @@ const MAX_HEADER=16*1024*1024, MAX_BLOB=512*1024*1024, MAX_PHOTO=3000000;
 const fmt=new Set(["MOU-001/1","MOU-001/2"]);
 const isObj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
 const validHash=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
+// Deliberately retain the native portable.ts legacy ID matcher; not a UUID validity test.
 const photoId=v=>typeof v==="string"&&/^[a-f0-9-]{36}$/.test(v);
 function fail(code){throw new Error(code)}
 async function digest(bytes){
@@ -110,7 +111,7 @@ async function show(file,demo=false){
   const items=[["格式",r.format+" · "+r.container],["修订号",r.revision],["记录",r.records+" 条"],["事件",r.events+" 条"],["媒体引用",r.mediaRefs+" 个"],["媒体内容",r.mediaIncluded?r.mediaChecked+" 个已校验":"未包含"]];
   for(const [k,v] of items){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=String(v);facts.append(dt,dd)}
   facts.hidden=false;
-  warning.textContent=(r.mediaIncluded?"容器中的媒体逐项通过摘要校验。":"这是记录 JSON，不包含照片内容；若有媒体引用，须另行备份。")+
+  warning.textContent=(r.mediaIncluded?(r.mediaChecked?"容器中的媒体逐项通过摘要校验。":"容器没有媒体引用或媒体内容。"):"这是记录 JSON，不包含照片内容；若有媒体引用，须另行备份。")+
    (r.format==="MOU-001/1"?" 旧格式请先核对目标版本兼容性。":" MOU-001/2 须配合支持新版格式的导入器。")+" 此结果不是恢复验收。";
  }catch(e){
   if(id!==generation)return;status.className="status bad";status.textContent=failures[e?.message]||"无法完成校验，请检查文件或浏览器。";

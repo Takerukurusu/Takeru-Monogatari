@@ -2,6 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
+import {registerHooks} from "node:module";
 const html=readFileSync(new URL("./portable-inspector.html",import.meta.url),"utf8");
 const script=html.match(/<script id="inspector">([\s\S]*?)<\/script>/)[1];
 const ctx=vm.createContext({Blob,DataView,ArrayBuffer,Uint8Array,TextEncoder,crypto,Set,Array,Object,Number,Error});
@@ -57,4 +58,41 @@ test("older supported record format is recognized and no outbound code/storage e
  assert.match(html,/connect-src 'none'/);
  assert.doesNotMatch(script,/\b(?:fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB)\b/);
  assert.doesNotMatch(html,/<script[^>]*\bsrc=|<form\b|https?:\/\//);
+});
+
+
+// Exercise the actual TypeScript exporter/import parser in Node 24 with only
+// synthetic state and an in-memory response. Resolve extensionless native imports
+// without changing the app source or installing runtime dependencies.
+test("native pack/unpack fixture agrees on records and ordered unique media",async()=>{
+ const app=new URL("../sites-v23/app/",import.meta.url).href;
+ const hook=registerHooks({resolve(specifier,context,next){
+  if(context.parentURL?.startsWith(app)&&["./data","./safe-text"].includes(specifier))
+   return next(specifier+".ts",context);
+  return next(specifier,context);
+ }});
+ try{
+  const {pack,unpack}=await import(app+"portable.ts");
+  const {blank,snapshot}=await import(app+"data.ts");
+  // The legacy ID pattern is intentionally loose, matching portable.ts;
+  // this is not a claim that such an ID could exist in current media storage.
+  const ids=[id,"------------------------------------"];
+  const baseline={tasks:[],xp:0};
+  const log=[15,16,15].map((section,i)=>({task:{...blank,id:"fixture-"+i,section,next:ids[i%2]},stamp:"2035-01-01T00:00:00Z"}));
+  const seen=[];
+  const packed=await pack(log,baseline,async url=>{
+   seen.push(url);
+   return new Response(new Uint8Array([255,216,255,217]),{headers:{"Content-Type":"image/jpeg"}});
+  });
+  assert.deepEqual(seen,ids.map(x=>"/media?id="+x));
+  const native=await unpack(packed),result=await inspectBackup(packed);
+  assert.equal(result.revision,native.data.revision);
+  assert.equal(result.records,native.data.records.length);
+  assert.equal(result.events,native.data.log.length);
+  assert.equal(result.mediaChecked,native.files.length);
+  assert.deepEqual(native.files.map(x=>x.id),ids);
+  const recordsOnly=await snapshot(log,baseline);
+  const json=await inspectBackup(new Blob([JSON.stringify(recordsOnly)]));
+  assert.equal(json.mediaRefs,2);assert.equal(json.mediaChecked,0);
+ }finally{hook.deregister()}
 });
