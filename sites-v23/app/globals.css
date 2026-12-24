@@ -622,3 +622,20 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 @keyframes angelLeftWing{to{transform:rotate(4deg) scaleY(.92)}}
 @keyframes angelRightWing{to{transform:rotate(-4deg) scaleY(.92)}}
 @media(prefers-reduced-motion:reduce){.angelWingMotion .angelBody{clip-path:none!important}.angelWingMotion .angelWingLeft,.angelWingMotion .angelWingRight{display:none!important;animation:none!important}}
+
+/* 6.5 alternate rider rig: one intact rider and vehicle, one independent
+   companion. The street already mirrors the entire stage for left departure. */
+.streetStage.fullRideRig:is(.trip2,.trip3) .scooter>span,
+.streetStage.fullRideRig:is(.trip2,.trip3) .scooter>.standArm,
+.streetStage.fullRideRig:is(.trip2,.trip3) .scooter>.kickArm{visibility:hidden}
+.alternateRideRig{display:block;position:absolute;left:0;right:0;bottom:0;aspect-ratio:1032/780;pointer-events:none}
+.rideRigBike{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:contain;object-position:bottom center}
+.rideRigBike.rideRigFlip{transform:scaleX(-1)}
+.rigPassenger{position:absolute;left:73%;width:24%;height:31%;top:17%;display:block;pointer-events:none;z-index:1}
+.rigPassenger.basket{top:26%;height:24%;overflow:hidden}
+.rigPassenger.fly{left:74%;top:13%;height:30%}
+.rigPassenger .companionAvatar{width:100%!important;height:100%!important}
+.streetStage.trip2 .rigPassenger.fly-mount{animation:companionFlyMount 1.05s ease-out both}
+.streetStage.trip2 .rigPassenger.mount{animation:companionWalkMount 1.05s ease-out both}
+.streetStage.trip3 .alternateRideRig{animation:motor .15s steps(2) infinite}
+@media(prefers-reduced-motion:reduce){.rigPassenger,.alternateRideRig{animation:none!important}}
