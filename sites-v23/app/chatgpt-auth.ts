@@ -20,8 +20,18 @@ const CALLBACK_PATH = "/callback";
 
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   const requestHeaders = await headers();
-  const userId = requestHeaders.get(USER_ID_HEADER)?.trim();
-  const email = requestHeaders.get(USER_EMAIL_HEADER)?.trim();
+  let userId = requestHeaders.get(USER_ID_HEADER)?.trim();
+  let email = requestHeaders.get(USER_EMAIL_HEADER)?.trim();
+  // Cloudflare deployment: Cloudflare Access injects the verified email.
+  // Only the configured owner email maps to the fixed owner id.
+  if (!userId || !email) {
+    const accessEmail = requestHeaders.get("cf-access-authenticated-user-email")?.trim().toLowerCase();
+    const ownerEmail = (process.env.OWNER_EMAIL || "").trim().toLowerCase();
+    if (accessEmail && ownerEmail && accessEmail === ownerEmail) {
+      userId = "kurusu-owner";
+      email = accessEmail;
+    }
+  }
   if (!userId || !email) return null;
 
   const encodedFullName = requestHeaders.get(USER_FULL_NAME_HEADER);

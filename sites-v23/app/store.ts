@@ -25,7 +25,17 @@ async function getSnapshot(owner:string,key:string){
  if(key!==owner+"/snapshots/"+await hash(snap))throw Error("storage")
  return snap
 }
+let tablesReady:Promise<void>|undefined
+async function ensureTables(){
+ if(!env.DB)throw Error("storage")
+ tablesReady??=env.DB.batch([
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS events (owner text NOT NULL, rev integer NOT NULL, stamp text NOT NULL, body text NOT NULL, PRIMARY KEY(owner, rev))"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS backups (owner text NOT NULL, day text NOT NULL, rev integer NOT NULL, body text NOT NULL, PRIMARY KEY(owner, day))"),
+ ]).then(()=>undefined)
+ await tablesReady
+}
 export async function read(owner:string,after=0):Promise<EventRow[]>{
+ await ensureTables()
  const rows=await getDb().select().from(events).where(and(eq(events.owner,owner),gt(events.rev,after))).orderBy(events.rev)
  const log:EventRow[]=[]
  const cache=new Map<string,EventRow[]>()
@@ -81,6 +91,7 @@ function validate(t:Task){
  if(t.id==="sp-plan"&&!/^([0-9]{1,3},){8}[0-9]{1,3}$/.test(t.note))throw Error("sp")
 }
 export async function checkpoint(owner:string,log:EventRow[]){
+ await ensureTables()
  const db=getDb(),day=tokyo(),rev=log.length
  const last=await db.select({rev:backups.rev}).from(backups).where(and(eq(backups.owner,owner),eq(backups.day,day))).get()
  if(last)return
