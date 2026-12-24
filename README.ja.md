@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**現在の公開版は 6.4（Sites V34）です。**
+**現在の公開版は 6.5（Sites V35）です。**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<a href="./README.en.md">English</a>　 · 　<strong>◆ 日本語</strong></p>
 
 <p align="center"><strong>今日やったことが、あとで読み返せる冒険になる。</strong></p>
 
-<p align="center"><a href="CHANGELOG.ja.md"><strong>6.4 公開済み</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
+<p align="center"><a href="CHANGELOG.ja.md"><strong>6.5 公開済み</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
 
 自伝的な同名アルバムから生まれた、日々の暮らしを記録する個人用 RPG です。依頼を終えた日も、給油した場所での出来事も、思い出と一緒に振り返れます。
 
@@ -37,6 +37,20 @@
 - **キャラクターの成長**　対象の依頼を完了すると経験値を獲得。現在のレベル、次のレベルまでの経験値、成長ルートごとの進捗を確認できます。
 - **収支と残高**　毎月の収入と支出を確認。車両費は支出に連携でき、口座残高は明細と照合できるよう別に記録します。
 - **履歴と思い出**　変更内容は履歴に、その日の気持ちは回想録に。ウェブと GPT は同じイベント履歴を使います。
+
+## 6.5 で公開した機能
+
+- [x] 3匹の仲間、自室と思い出の場所：交流、同行切替、天使猫の飛行、電子猫の演出、仲間図鑑。
+- [x] スマート提案、無料GPT日次確認ブリッジ、音声・文字のクエスト分解と章の下書き。登録・完了は本人確認。
+- [x] 遠征・返事待ち、夜の振り返り、省エネモード。自室のカレンダー・音楽・休息。
+- [x] 成田ピクセルマップ、ランドマークのレコード、四季と天気。プライバシー設定と手動再生を維持。
+- [x] 音楽コレクションウォール、年間・進捗共有カードのプレビューとダウンロード、第9衣装。
+
+### 6.5 の実際の画面（隔離環境）
+
+<p align="center"><a href="./assets/screens/v65-home.jpg"><img width="49%" src="./assets/screens/v65-home.jpg" alt="6.5 Home"></a> <a href="./assets/screens/v65-map.jpg"><img width="49%" src="./assets/screens/v65-map.jpg" alt="6.5 Narita map"></a></p>
+
+<sub>6.5 公開版の実際の隔離ブラウザ画面です。架空データのみで個人資料や本物のセーブを含みません。iPhone実機撮影ではありません。</sub>
 
 ## 6.4 で公開した機能
 
@@ -78,7 +92,7 @@
 
 ## バージョンと開発
 
-既存 Sites で 6.4（V34）を公開し、V33 を切り戻し点として保持しています。GitHub には公開可能なリリース記録、開発資料、独立した実験を収録しています。アーカイブで本番を上書きしないでください。
+既存 Sites で 6.5（V35）を公開し、V34 をコードの切り戻し点として保持しています。GitHub には公開可能なリリース記録、開発資料、独立した実験を収録しています。アーカイブで本番を上書きしないでください。
 
 [過去の記録 · 6.0 · V26](docs/ja/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [製品資料](docs/product) · [実験](labs/README.md)
 

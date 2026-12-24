@@ -2,6 +2,24 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
+## 6.5 · Sites V35 · 2026-12-24
+
+### Features
+- Three companions, home and memorial corner: interactions, companion switching, angel flight, digital-cat effects and companion gallery.
+- Smart companion guidance, free GPT daily-check bridge, voice/text quest drafting and chapter drafts; additions and completion remain user-confirmed.
+- Expeditions, awaiting replies, evening recap and low-energy mode; calendar, music and rest hotspots at home.
+- Narita pixel map, landmark records and seasonal weather; existing privacy settings and manual music playback preserved.
+- Music collection wall, annual/progress share cards with preview/download, and outfit nine.
+
+### Fixes and quality
+- Fix narrow-map page overflow, overlapping entry buttons, weather preference initialization and stale playback races.
+- Stable voice-draft IDs, retention on failure and duplicate protection; share cards exclude financial totals by default and warn about editable text.
+- Update pinned dependencies and strengthen public build asset scanning. Preserve data format, identity, storage bindings and quest settlement rules.
+
+### Release and verification
+- Producer approved; original Sites V35 published; V34 code rollback retained. Final public source [3976e217](https://github.com/Takerukurusu/Takeru-Monogatari/commit/3976e2170f31d4e1537f605da79c069b395362c7)。
+- 67/67 regression suites, CI, both builds, 15/15 simulated access gates, 80/80 client files and 57/57 public assets matched; browser map 44px cells and landmark shortcut passed. Fictional recovery validated. No live save read/write; physical iPhone, screen reader and production concurrency remain pending.
+
 ## 6.4 · Sites V34 · 2026-12-24
 
 ### New

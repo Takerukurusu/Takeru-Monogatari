@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**当前发布版 6.4（Sites V34）。**
+**当前发布版 6.5（Sites V35）。**
 
 <p align="center"><strong>◆ 简体中文</strong>　 · 　<a href="./README.en.md">English</a>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>把今天做过的事，写进自己的冒险。</strong></p>
 
-<p align="center"><a href="CHANGELOG.md"><strong>6.4 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
+<p align="center"><a href="CHANGELOG.md"><strong>6.5 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
 
 《猛物語》从同名自传式音乐专辑走到手机屏幕上。在这款个人生活 RPG 里，完成一项委托、给车加一次油、写下一段回忆，都会成为以后能查到的记录。
 
@@ -49,6 +49,20 @@
 | 回忆录 | 历史轨迹、年度回顾、故事记录 |
 | 界面显示 | 中文 / 日本語 / 日中对照（两种语言，三种显示模式） |
 
+## 6.5 发布范围
+
+- [x] 三猫伙伴、回家场景与纪念角：独立互动和同行切换，天使猫飞行、电子猫代码形态、关系图鉴。
+- [x] 墨团智能建议、免费 GPT 每日核对桥、语音/文字拆任务和章节草案；本人确认才写入与结算。
+- [x] 出征与等待回音、晚间总结、低精力模式；房间挂历、音乐和休息热点。
+- [x] 成田像素地图、地标唱片、四季天气；原有隐私开关和手动播放保留。
+- [x] 音乐收藏墙、年度及进度分享卡预览与下载、九号衣装。
+
+### 6.5 实际界面（隔离环境）
+
+<p align="center"><a href="./assets/screens/v65-home.jpg"><img width="49%" src="./assets/screens/v65-home.jpg" alt="6.5 Home"></a> <a href="./assets/screens/v65-map.jpg"><img width="49%" src="./assets/screens/v65-map.jpg" alt="6.5 Narita map"></a></p>
+
+<sub>截图为真实 6.5 公版隔离浏览器画面，仅虚构数据；不含私人资料或真实存档，不是 iPhone 真机。</sub>
+
 ## 6.4 发布范围
 
 - [x] 黑胶唱片显示当前专辑封面，播放时旋转、暂停冻结；新增可扩展曲库与选曲
@@ -89,7 +103,7 @@
 
 ## 版本与开发
 
-6.4 已在原 Sites 发布（V34）；V33 保留回退点。GitHub 保留公开安全的版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
+6.5 已在原 Sites 发布（V35）；V34 保留代码回退点。GitHub 保留公开安全的版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
 
 [历史记录 · 6.0 · V26](docs/zh-CN/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [产品档案](docs/product) · [实验模块](labs/README.md)
 

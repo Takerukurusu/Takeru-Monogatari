@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**The current release is 6.4 (Sites V34).**
+**The current release is 6.5 (Sites V35).**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<strong>◆ English</strong>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>Turn the things you do today into a story you can revisit.</strong></p>
 
-<p align="center"><a href="CHANGELOG.en.md"><strong>6.4 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
+<p align="center"><a href="CHANGELOG.en.md"><strong>6.5 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
 
 Takeru Monogatari began as an autobiographical album. In this personal life RPG, a finished quest, a fuel stop and a journal entry each leave a record you can find later.
 
@@ -37,6 +37,20 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 - **Character growth**　Eligible quests grant experience. Your character sheet shows your level, XP to the next level and progress along each path.
 - **Cash flow and balances**　Review monthly income and spending. Linked vehicle costs enter cash flow. Record account balances separately to reconcile them with your statements.
 - **History and memories**　History tracks edits. The memoir captures what the day felt like. The web interface and GPT share an event history.
+
+## Shipped in 6.5
+
+- [x] Three companions, home and memorial corner: interactions, companion switching, angel flight, digital-cat effects and companion gallery.
+- [x] Smart companion guidance, free GPT daily-check bridge, voice/text quest drafting and chapter drafts; additions and completion remain user-confirmed.
+- [x] Expeditions, awaiting replies, evening recap and low-energy mode; calendar, music and rest hotspots at home.
+- [x] Narita pixel map, landmark records and seasonal weather; existing privacy settings and manual music playback preserved.
+- [x] Music collection wall, annual/progress share cards with preview/download, and outfit nine.
+
+### Actual 6.5 interface (isolated environment)
+
+<p align="center"><a href="./assets/screens/v65-home.jpg"><img width="49%" src="./assets/screens/v65-home.jpg" alt="6.5 Home"></a> <a href="./assets/screens/v65-map.jpg"><img width="49%" src="./assets/screens/v65-map.jpg" alt="6.5 Narita map"></a></p>
+
+<sub>Actual 6.5 public fixture browser screenshots, fictional data only; no private details or real saves. Not physical iPhone captures.</sub>
 
 ## Shipped in 6.4
 
@@ -78,7 +92,7 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 
 ## Versions and development
 
-6.4 is live on the original Sites project (V34), with V33 retained for rollback. GitHub contains public-safe release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
+6.5 is live on the original Sites project (V35), with V34 retained for code rollback. GitHub contains public-safe release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
 
 [Archive · 6.0 · V26](docs/en/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
 
