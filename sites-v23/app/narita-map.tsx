@@ -64,7 +64,9 @@ export default function NaritaMap() {
   const companion = outdoorCompanion(useCompanion())
   // Only UI prefs (sky/lang/weather) from mou5; never the save. Weather goes
   // through the same-origin useSky (/sky), honoring the user's sky setting.
-  const prefsRaw = useSyncExternalStore(() => () => {}, () => { try { return localStorage.getItem("mou5") || "{}" } catch { return "{}" } }, () => null)
+  // Server snapshot is null = prefs not read yet, so a disabled sky setting
+  // never triggers a first /sky request before mou5 is known.
+  const prefsRaw = useSyncExternalStore<string | null>(() => () => {}, () => { try { return localStorage.getItem("mou5") || "{}" } catch { return "{}" } }, () => null)
   const prefs = (() => { try { const raw = JSON.parse(prefsRaw ?? "{}") as Record<string, unknown>; return { sky: typeof raw.sky === "boolean" ? raw.sky : true, lang: typeof raw.lang === "number" && [0, 1, 2].includes(raw.lang) ? raw.lang : 0, weather: typeof raw.weather === "number" && Number.isInteger(raw.weather) ? raw.weather : 0 } } catch { return { sky: true, lang: 0, weather: 0 } } })()
   const online = useSyncExternalStore((cb) => { window.addEventListener("online", cb); window.addEventListener("offline", cb); return () => { window.removeEventListener("online", cb); window.removeEventListener("offline", cb) } }, () => navigator.onLine, () => true)
   const [now, setNow] = useState(() => Date.now())
@@ -74,10 +76,12 @@ export default function NaritaMap() {
   const tokyoMonth = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", month: "numeric" }).format(now))
   const season = ["秋", "春", "夏", "冬"][seasonFor(tokyoMonth)]
   const fx = sceneEffect(tokyoMonth, prefs.weather, code)
-  const weatherLabel = !prefs.sky
-    ? (ja ? "天気連動オフ" : "天气联动已关闭")
-    : code === null && prefs.weather === 0
-      ? (!online ? (ja ? "オフライン" : "离线") : (ja ? "天気読み込み中/利用不可" : "天气读取中/暂不可用"))
+  const weatherLabel = prefsRaw === null
+    ? (ja ? "天気読み込み中" : "天气读取中")
+    : !prefs.sky
+      ? (ja ? "天気連動オフ" : "天气联动已关闭")
+      : code === null && prefs.weather === 0
+        ? (!online ? (ja ? "オフライン" : "离线") : (ja ? "天気は現在取得できません" : "天气暂不可用"))
       : fx === 2 ? (ja ? "雨" : "雨") : fx === 4 ? (ja ? "雪" : "雪") : fx === 6 ? (ja ? "曇り" : "多云") : (ja ? "晴れ" : "晴")
 
   const arrive = (target: Point, redirected: boolean) => {
