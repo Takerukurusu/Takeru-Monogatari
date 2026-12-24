@@ -1,6 +1,6 @@
 "use client"
 
-// 6.5 map walking, phase 1: clickable Narita pixel mini-map.
+// 6.5 map walking, phase 2: clickable Narita pixel mini-map.
 // Hero + Motuan walk tile by tile along the BFS path from map-logic;
 // blocked tiles never get stepped on. Prototype only: fictional state,
 // nothing is read from or written to any save.
@@ -38,8 +38,11 @@ const TILE_GLYPH: Record<string, string> = {
 const LANDMARK_BADGE: Record<string, string> = {
   station: "站",
   omotesando: "参",
-  shinshoji: "寺",
   airport: "空",
+  home: "桥",
+  "aeon-town": "店",
+  "kozu-no-mori": "杜",
+  "naritasan-park": "园",
 }
 const STEP_MS = 170
 
@@ -126,7 +129,7 @@ export default function NaritaMap() {
   const pathKeys = new Set(path.map((p) => `${p.x},${p.y}`))
 
   return (
-    <section aria-label="成田小地图（6.5 原型）" style={{ maxWidth: 720, margin: "0 auto" }}>
+    <section aria-label="成田小地图（6.5 第二期原型）" style={{ maxWidth: 720, margin: "0 auto" }}>
       <div
         role="grid"
         aria-label="成田地图，点击移动"
@@ -287,6 +290,23 @@ export default function NaritaMap() {
           </h2>
           <p style={{ margin: "0 0 4px" }}>{panel.panelZh}</p>
           <p style={{ margin: "0 0 10px", opacity: 0.75 }}>{panel.panelJa}</p>
+          {panel.href && (
+            <a
+              href={panel.href}
+              style={{
+                display: "inline-block",
+                marginRight: 8,
+                padding: "6px 14px",
+                borderRadius: 8,
+                background: "#1d4ed8",
+                color: "#fff",
+                textDecoration: "none",
+                fontWeight: 600,
+              }}
+            >
+              {panel.hrefLabelZh ?? "前往"}
+            </a>
+          )}
           <button
             type="button"
             onClick={() => setPanel(null)}
@@ -305,7 +325,7 @@ export default function NaritaMap() {
       )}
 
       <p style={{ opacity: 0.65, fontSize: 13 }}>
-        6.5 地图行走第一期原型（{MAP_W}×{MAP_H}）：建筑、水面、山林、铁道为禁行区，
+        6.5 地图行走第二期原型（{MAP_W}×{MAP_H}）：建筑、水面、山林、铁道为禁行区，
         寻路不会穿墙、下水或上山；点击禁行区会走到最近的可行走点，太远则不移动。
         虚构原型数据，不读取或写入任何存档。
       </p>

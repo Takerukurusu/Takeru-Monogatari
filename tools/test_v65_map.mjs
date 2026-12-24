@@ -1,4 +1,4 @@
-// 6.5 map walking phase 1: Narita pixel mini-map logic + wiring.
+// 6.5 map walking phase 2: Narita pixel mini-map logic + wiring.
 // Invented prototype data only; never touches a save.
 // Run: node --import ./tools/ts-resolve-hook.mjs --test tools/test_v65_map.mjs
 import { test } from "node:test"
@@ -38,10 +38,18 @@ test("map grid is rectangular and start/landmarks are walkable", () => {
   assert.equal(MAP_H, 16)
   for (const row of MAP_ROWS) assert.equal(row.length, MAP_W)
   assert.ok(isWalkable(START.x, START.y))
+  // Producer's fixed landmark list: no school, AEON TOWN (not Aeon Mall).
   assert.deepEqual(
     LANDMARKS.map((l) => l.id),
-    ["station", "omotesando", "shinshoji", "airport"],
+    ["station", "omotesando", "airport", "home", "aeon-town", "kozu-no-mori", "naritasan-park"],
   )
+  assert.equal(LANDMARKS.find((l) => l.id === "aeon-town").nameZh, "AEON TOWN")
+  for (const l of LANDMARKS) {
+    assert.doesNotMatch(`${l.nameZh}${l.nameJa}`, /学校|イオンモール/)
+  }
+  const home = LANDMARKS.find((l) => l.id === "home")
+  assert.equal(home.nameZh, "桥贺台")
+  assert.equal(home.href, "/")
   for (const l of LANDMARKS) {
     assert.ok(isWalkable(l.x, l.y), `${l.id} walkable`)
     assert.equal(landmarkAt(l.x, l.y)?.id, l.id)
@@ -57,13 +65,19 @@ test("every walkable tile is reachable from start (no sealed pockets)", () => {
   }
 })
 
-test("station -> omotesando -> shinshoji and station -> airport paths never cross blocked tiles", () => {
-  const [station, omotesando, shinshoji, airport] = LANDMARKS
-  assertValidPath(station, findPath(station, omotesando), { x: omotesando.x, y: omotesando.y })
-  assertValidPath(omotesando, findPath(omotesando, shinshoji), { x: shinshoji.x, y: shinshoji.y })
-  assertValidPath(station, findPath(station, airport), { x: airport.x, y: airport.y })
-  // BFS shortest: omotesando to the temple gate is a straight road north.
-  assert.equal(findPath(omotesando, shinshoji).length, 3)
+test("landmark-to-landmark paths never cross blocked tiles", () => {
+  const byId = Object.fromEntries(LANDMARKS.map((l) => [l.id, l]))
+  for (const [from, to] of [
+    ["station", "omotesando"],
+    ["station", "airport"],
+    ["station", "home"],
+    ["home", "aeon-town"],
+    ["station", "kozu-no-mori"],
+    ["omotesando", "naritasan-park"],
+    ["home", "airport"],
+  ]) {
+    assertValidPath(byId[from], findPath(byId[from], byId[to]), { x: byId[to].x, y: byId[to].y })
+  }
 })
 
 test("blocked tiles are never a direct path target (no walls, water, hills, rail)", () => {
@@ -159,4 +173,28 @@ test("wiring: blocked click cancels path, pending and panel (no stale walk)", ()
   assert.match(blockedBranch[1], /setPath\(\[\]\)/)
   assert.match(blockedBranch[1], /setPending\(null\)/)
   assert.match(blockedBranch[1], /setPanel\(null\)/)
+})
+
+test("public map copy carries no private residence or pet names", () => {
+  // /map is a public route: generic landmark copy only. Private naming
+  // belongs to the owner presentation, not this prototype.
+  for (const src of [
+    read("sites-v23/app/map/page.tsx"),
+    read("sites-v23/app/narita-map.tsx"),
+    read("sites-v23/app/map-logic.ts"),
+  ]) {
+    assert.doesNotMatch(src, /肉肉|软软|的家|の家|自室|家里房间/)
+  }
+  for (const l of LANDMARKS) {
+    assert.doesNotMatch(`${l.nameZh}${l.nameJa}${l.panelZh}${l.panelJa}`, /肉肉|软软|的家|の家|自室/)
+  }
+})
+
+test("wiring: every landmark has a badge and home panel links back to the room", () => {
+  const component = read("sites-v23/app/narita-map.tsx")
+  for (const l of LANDMARKS) {
+    assert.match(component, new RegExp(`"?${l.id}"?: "`), `badge for ${l.id}`)
+  }
+  assert.match(component, /panel\.href/)
+  assert.match(component, /hrefLabelZh/)
 })

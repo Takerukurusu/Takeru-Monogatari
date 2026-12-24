@@ -1,7 +1,8 @@
-// 6.5 map walking, phase 1: Narita pixel mini-map prototype (pure logic).
-// Real landmarks (Narita Station, Omotesando, Naritasan Shinshoji, airport
-// direction) redrawn as an anime-RPG tile map. Fictional prototype data
-// only: no save reads/writes, no network, no cost.
+// 6.5 map walking, phase 2: Narita pixel mini-map prototype (pure logic).
+// Landmarks are the producer's fixed list: Narita Station, Shinshoji
+// Omotesando, Narita Airport, Hashigadai, AEON TOWN (next to
+// Hashigadai), Kozu-no-Mori and Naritasan Park. No school landmark.
+// Fictional prototype data only: no save reads/writes, no network, no cost.
 //
 // Legend: "." grass, "=" road, "+" plaza are walkable.
 //         "#" building, "T" tree, "~" water, "R" rail, "^" hill are blocked
@@ -46,6 +47,9 @@ export type Landmark = {
   y: number
   panelZh: string
   panelJa: string
+  /** Optional in-app destination (the Hashigadai stop returns home). */
+  href?: string
+  hrefLabelZh?: string
 }
 
 export const LANDMARKS: readonly Landmark[] = [
@@ -60,30 +64,59 @@ export const LANDMARKS: readonly Landmark[] = [
   },
   {
     id: "omotesando",
-    nameZh: "表参道",
-    nameJa: "表参道",
+    nameZh: "新胜寺表参道",
+    nameJa: "新勝寺表参道",
     x: 16,
     y: 8,
-    panelZh: "通往新胜寺的表参道，两侧是老铺与鳗鱼店。（原型面板）",
-    panelJa: "新勝寺へ続く表参道。老舗とうなぎ屋が並ぶ。（プロトタイプ）",
-  },
-  {
-    id: "shinshoji",
-    nameZh: "成田山新胜寺",
-    nameJa: "成田山新勝寺",
-    x: 16,
-    y: 5,
-    panelZh: "成田山新胜寺山门前。参拜、抽签、看三重塔。（原型面板）",
-    panelJa: "成田山新勝寺の門前。参拝とおみくじ。（プロトタイプ）",
+    panelZh: "通往成田山新胜寺的表参道，两侧是老铺与鳗鱼店，往北到山门。（原型面板）",
+    panelJa: "成田山新勝寺へ続く表参道。老舗とうなぎ屋が並ぶ。（プロトタイプ）",
   },
   {
     id: "airport",
-    nameZh: "成田机场方向",
-    nameJa: "成田空港方面",
+    nameZh: "成田机场",
+    nameJa: "成田空港",
     x: 23,
     y: 10,
-    panelZh: "往东是成田机场方向。下一期地图再向机场扩展。（原型面板）",
-    panelJa: "東は成田空港方面。次期マップで拡張予定。（プロトタイプ）",
+    panelZh: "往东到成田机场。送机、接机与远行的出发点。（原型面板）",
+    panelJa: "東へ進むと成田空港。旅の出発点。（プロトタイプ）",
+  },
+  {
+    id: "home",
+    nameZh: "桥贺台",
+    nameJa: "橋賀台",
+    x: 4,
+    y: 15,
+    panelZh: "桥贺台一带，成田南侧的住宅区。从这里可以回到主页。（原型面板）",
+    panelJa: "橋賀台のあたり、成田南側の住宅地。ここからホームに戻れる。（プロトタイプ）",
+    href: "/",
+    hrefLabelZh: "回主页",
+  },
+  {
+    id: "aeon-town",
+    nameZh: "AEON TOWN",
+    nameJa: "イオンタウン",
+    x: 7,
+    y: 14,
+    panelZh: "桥贺台旁边的 AEON TOWN，日常采购与吃饭的地方。（原型面板）",
+    panelJa: "橋賀台のそばのイオンタウン。買い物と食事の場所。（プロトタイプ）",
+  },
+  {
+    id: "kozu-no-mori",
+    nameZh: "公津の杜",
+    nameJa: "公津の杜",
+    x: 2,
+    y: 7,
+    panelZh: "公津の杜站一带，往西的生活圈。（原型面板）",
+    panelJa: "公津の杜駅のあたり、西側の生活圏。（プロトタイプ）",
+  },
+  {
+    id: "naritasan-park",
+    nameZh: "成田山公园",
+    nameJa: "成田山公園",
+    x: 20,
+    y: 4,
+    panelZh: "成田山公园，寺后散步看池塘与林木的地方。（原型面板）",
+    panelJa: "成田山公園。池と木々を眺めて散歩できる。（プロトタイプ）",
   },
 ]
 
