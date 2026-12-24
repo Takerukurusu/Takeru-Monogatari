@@ -1,5 +1,6 @@
 "use client"
 import {useEffect,useRef,useState,type ReactNode} from "react"
+import {House} from "lucide-react"
 import {RoomArtLayer} from "./room-art-layer"
 import {reviewedRoomArtwork} from "./room-art-config"
 import {canPlay,validRoomArtwork,type RoomArtwork} from "./room-art-logic"
@@ -34,7 +35,7 @@ export function HomeRoom({ja,hour,today,motion=true,onClose,labels,quick,art=rev
   return()=>{if(id!==null)window.clearInterval(id);window.clearTimeout(end)}
  },[playing,motion,allPresent])
  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close()}},[])
- return <dialog ref={ref} aria-label={l("家里房间","自室")} onCancel={e=>{e.preventDefault();onClose()}} style={{width:"min(96vw,420px)",maxHeight:"88dvh",overflow:"auto",background:"#102342",color:"#f5d78a",border:"1px solid #806337",padding:12,margin:"auto"}}>
+ return <dialog ref={ref} className="roomHud" aria-label={l("家里房间","自室")} onCancel={e=>{e.preventDefault();onClose()}} style={{width:"min(96vw,420px)",maxHeight:"88dvh",overflow:"auto",background:"#102342",color:"#f5d78a",border:"1px solid #806337",padding:12,margin:"auto"}}>
   <header style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><h2>{l("家里 · 房间","家・自室")}</h2><button type="button" className="gold" onClick={onClose}>{l("返回","戻る")}</button></header>
   <RoomArtLayer art={art} hour={hour} today={today} tabbyHome={tabbyHome} angelVisible={angelVisible} visitor={visitorVisible} ja={ja} toggleMemorial={toggleMemorial} petCat={petCat} pet={pet} playing={playing&&allPresent} step={step} motion={motion} onCalendar={calendar} onMusic={music} onRest={restNow}/>
   <div className="buttons"><button type="button" className="line" onClick={toggleMemorial} aria-expanded={corner}>{l("触碰骨灰盒","骨壺に触れる")}</button><button type="button" className="line" disabled={!visitorHome} onClick={()=>petCat("visitor")}>{visitorHome?l("摸摸墨团","墨団をなでる"):l("墨团正在同行","墨団は同行中")}</button></div>
@@ -52,5 +53,5 @@ export function HomeRoom({ja,hour,today,motion=true,onClose,labels,quick,art=rev
 export function HomeRoomEntry({ja,hour,today,motion,labels,quick}:{ja:boolean;hour:number;today:string;motion:boolean;labels?:RoomLabels;quick?:RoomQuickLinks}){
  const [shown,Show]=useState(false)
  if(!validRoomArtwork(reviewedRoomArtwork))return null
- return <><button type="button" className="line" onClick={()=>Show(true)} style={{width:"auto",minHeight:44,padding:"4px 12px",border:"1px solid #806337",background:"#102342e8",color:"#f5d78a",marginTop:6}}>{ja?"自室":"回到房间"}</button>{shown&&<HomeRoom ja={ja} hour={hour} today={today} motion={motion} labels={labels} quick={quick} onClose={()=>Show(false)}/>}</>
+ return <><button type="button" className="roomEntry" onClick={()=>Show(true)}><House aria-hidden="true"/>{ja?"自室":"回到房间"}</button>{shown&&<HomeRoom ja={ja} hour={hour} today={today} motion={motion} labels={labels} quick={quick} onClose={()=>Show(false)}/>}</>
 }

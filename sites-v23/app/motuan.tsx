@@ -22,11 +22,15 @@ export function MotuanStatus({
   motion,
   ja,
   className = "",
+  runDirection,
+  wave=false,
 }: {
   state: MotuanState
   motion: boolean
   ja: boolean
   className?: string
+  runDirection?: "left"|"right"
+  wave?: boolean
 }) {
   const [tick, setTick] = useState(0)
   const reduced = useSyncExternalStore(
@@ -39,17 +43,20 @@ export function MotuanStatus({
     if (!animate) return
     const id = window.setInterval(() => {
       if (!document.hidden) setTick((t) => t + 1)
-    }, 170)
+    }, runDirection||wave?130:170)
     return () => window.clearInterval(id)
-  }, [animate, state])
+  }, [animate, state, runDirection,wave])
   const frame = motuanFrame(state, tick, animate)
+  const runRow=runDirection==="left"?2:1
+  const wavePosition=wave&&animate?`${(tick%4)*100/7}% 30%`:undefined
+  const runPosition=runDirection&&animate?`${(tick%8)*100/7}% ${runRow*10}%`:undefined
   return (
     <span
       className={`motuanStatus ${className}`.trim()}
-      data-motuan-state={frame.state}
+      data-motuan-state={frame.state} data-run-direction={runDirection} data-wave={wave}
       role="img"
       aria-label={motuanLabel(frame.state, ja)}
-      style={{ backgroundPosition: frame.backgroundPosition }}
+      style={{ backgroundPosition: wavePosition??runPosition??frame.backgroundPosition }}
     />
   )
 }

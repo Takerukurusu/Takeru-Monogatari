@@ -567,6 +567,7 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 .companionStreet .companionAvatar{width:100%!important;height:100%!important}
 .companionStreet.float{bottom:34%;animation:companionHover 1.65s ease-in-out infinite alternate}
 .companionStreet.walk{animation:companionStep .36s ease-in-out infinite alternate}
+.companionStreet[data-companion="rourou"].walk{animation:none}
 .companionStreet.petResponse{animation:companionStep .6s ease-in-out 2}
 @keyframes companionHover{to{transform:translateY(-8px)}}
 @keyframes companionStep{to{transform:translateY(-3px)}}
@@ -601,27 +602,28 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 /* Shared visual body scale. Preserve aspect ratio; sleeping posture is lower. */
 .roomVisitor>.digitalAvatar{width:100%;height:auto;aspect-ratio:192/208;max-height:100%}
 .streetStage .actors .motuan{height:49%}
-.streetStage .companionStreet[data-companion="rourou"]{height:36%;aspect-ratio:725/473}
-.streetStage .companionStreet[data-companion="ruanruan"]{height:40%;aspect-ratio:507/586}
+.streetStage .companionStreet[data-companion="rourou"]{width:max(44px,14cqw);height:max(44px,14cqw);aspect-ratio:1}
+.streetStage .companionStreet[data-companion="ruanruan"]{width:max(44px,15cqw);height:max(44px,15cqw);aspect-ratio:1}
+/* A 44px minimum is a tap target, not a required asset size. */
+.streetStage .companionStreet[data-companion="rourou"] .companionAvatar{width:min(100%,14cqw)!important;height:auto!important;aspect-ratio:1;max-height:100%}
+.streetStage .companionStreet[data-companion="ruanruan"] .companionAvatar{width:min(100%,15cqw)!important;height:auto!important;aspect-ratio:1;max-height:100%}
 /* The angel only fades and brightens gently on appearance, then stays solid. */
 .angelManifestation{animation:angelManifest 3s ease-out both}
 .angelManifestation.roomCatPet{animation:angelManifest 3s ease-out both,roomCatPet .65s ease 2}
 @keyframes angelManifest{0%{opacity:.25}22%{opacity:.8}40%{opacity:.45}64%{opacity:.92}78%{opacity:.7}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.angelManifestation,.angelManifestation.roomCatPet{animation:none!important;opacity:1!important}}
 
-/* One angel sprite, body remains stationary while each wing flutters. */
-.angelVisual{display:block;position:relative;isolation:isolate;aspect-ratio:1120/1294}
-.angelVisual img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;margin:0;max-width:none}
-.angelWingMotion.angelFront .angelBody{clip-path:polygon(0% 0%,100% 0%,100% 39%,88% 39%,78% 55%,80% 69%,100% 69%,100% 100%,0% 100%,0% 69%,30% 69%,30% 55%,20% 40%,0% 40%)}
-.angelFront .angelWingLeft{clip-path:polygon(0% 40%,20% 40%,30% 55%,30% 69%,0% 69%);transform-origin:28% 55%}
-.angelFront .angelWingRight{clip-path:polygon(100% 39%,88% 39%,78% 55%,80% 69%,100% 69%);transform-origin:80% 55%}
-.angelWingMotion.angelSide .angelBody{clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%,0% 62%,51% 62%,56% 55%,50% 43%,35% 31%,0% 31%)}
-.angelSide .angelWingLeft{clip-path:polygon(0% 31%,35% 31%,50% 43%,56% 55%,51% 62%,0% 62%);transform-origin:53% 53%}
-.angelWingMotion .angelWingLeft{animation:angelLeftWing .32s ease-in-out infinite alternate}
-.angelWingMotion .angelWingRight{animation:angelRightWing .32s ease-in-out infinite alternate}
-@keyframes angelLeftWing{to{transform:rotate(4deg) scaleY(.92)}}
-@keyframes angelRightWing{to{transform:rotate(-4deg) scaleY(.92)}}
-@media(prefers-reduced-motion:reduce){.angelWingMotion .angelBody{clip-path:none!important}.angelWingMotion .angelWingLeft,.angelWingMotion .angelWingRight{display:none!important;animation:none!important}}
+/* The single visible atlas cell has a transparent guard band; all wing/body
+   movement comes from full frames. Outer hit targets and visual size are separate. */
+.catVisual{display:grid;place-items:end center;position:relative;container-type:size;isolation:isolate;pointer-events:none}
+.catCell{position:relative;display:block;overflow:hidden;width:min(100cqw,100cqh);height:min(100cqw,100cqh)}
+.catCell img{position:absolute;width:400%;height:200%;max-width:none;margin:0;pointer-events:none;object-fit:fill}
+.companionAvatar.catVisual{aspect-ratio:1}
+.streetStage .companionStreet .catVisual{display:grid!important}
+.streetStage .actors.pose4 .companionStreet .catCell,.catVisual[data-facing="left"] .catCell{transform:scaleX(-1)}
+.shopScene .garageCompanion .catVisual{aspect-ratio:1;height:auto!important}
+.angelVisual{opacity:1}
+
 
 /* 6.5 alternate rider rig: one intact rider and vehicle, one independent
    companion. The street already mirrors the entire stage for left departure. */
@@ -671,3 +673,30 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 }
 .mapHudPanel{margin-top:14px;padding:14px;border:1px solid var(--br);background:var(--p);color:var(--l);box-shadow:inset 0 0 0 3px var(--bg)}
 .mapHudPanel :is(.mapHudAction,.mapHudHome){margin:4px 6px 0 0}
+
+/* Reserve a real control slot for the record instead of floating over buttons.
+   Playback/controller remains mounted through view changes. */
+.vShell>.mouMusic{right:max(10px,calc((100vw - 540px)/2 + 10px),env(safe-area-inset-right));bottom:calc(9px + env(safe-area-inset-bottom))}
+.vShell:has(.home:not(.admire)) .pad{padding-right:58px}
+.vShell:has(.home:not(.admire))>.mouMusic{bottom:max(14px,calc(env(safe-area-inset-bottom) + 4px))}
+.vShell:has(nav) nav{padding-right:72px}
+.vShell:has(.batch)>.mouMusic{visibility:hidden;pointer-events:none}
+.vShell:has(.mapDeck) .mapDeck{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.mouMusic__launcher,.roomEntry{border-radius:0;clip-path:var(--steps);background:linear-gradient(135deg,#203855,var(--bg));border:1px solid var(--br);color:var(--l);box-shadow:inset 0 0 0 3px #0b1b36}
+.roomEntry{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:6px;padding:4px 12px;font-weight:700;text-shadow:0 1px #030819}
+.roomEntry svg{width:19px;height:19px}
+.roomHud .buttons .line{border:1px solid var(--br);padding:4px 8px;clip-path:var(--steps);background:linear-gradient(130deg,var(--p),var(--bg));color:var(--l)}
+.roomHud .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:8px}
+.roomHud .buttons .line{justify-content:center;text-align:center;margin:0;min-width:0;background:var(--weave),linear-gradient(130deg,var(--p),var(--bg))}
+.roomHud .chips button,.musicWall__landmarks button{border-radius:0;clip-path:var(--steps)}
+.roomHud{border-radius:0}
+.roomHud>section{margin-top:10px;padding:12px;border:1px solid var(--br);background:var(--weave),linear-gradient(145deg,var(--p),var(--bg));box-shadow:inset 0 0 0 3px var(--bg)}
+.roomHud .chips button{min-height:44px;border:1px solid var(--br);background:linear-gradient(135deg,var(--p),var(--bg));color:var(--l)}
+
+/* v13 444x443 frames: opaque foot bounds closet 433, stride 428,
+   crouch 415. Left/right mirror belongs to the existing stage/walker. */
+.moving .streetStage .actors .heroSprite.memoryPose,.streetStage .heroSprite.memoryPose{translate:0 var(--memory-gap,2.3%);animation:none}
+.streetStage .heroSprite.memory-stride{--memory-gap:3.4%}
+.streetStage .heroSprite.memory-crouch{--memory-gap:6.4%}
+
+.roomCalendarInk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;shape-rendering:geometricPrecision}

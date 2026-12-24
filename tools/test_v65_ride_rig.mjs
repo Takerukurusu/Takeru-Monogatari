@@ -26,7 +26,7 @@ test("full rig and default fallback exclusive, wing stays independently animated
  const street=readFileSync(new URL("../sites-v23/app/Street.tsx",import.meta.url),"utf8")
  const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")
  assert.match(street,/rigReady&&rideRig\?<i className="alternateRideRig"/)
- assert.match(street,/scene=\{companion==="ruanruan"\?"outside":undefined\}/)
+ assert.match(street,/scene="outside" action="ride"/)
  assert.match(street,/\):<>|<\/i>:<><i className="alternateRider"\/>/)
  assert.match(street,/Promise.race\(\[optional,optionalLimit\]\)/)
  assert.match(street,/DecodedRig\(null\)/)

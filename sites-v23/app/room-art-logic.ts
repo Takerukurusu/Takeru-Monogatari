@@ -20,12 +20,24 @@ export function roomCalendar(today:string){
  return {year:today.slice(0,4),month:today.slice(5,7),day:today.slice(8,10)}
 }
 
-// Decorative, bounded positions on the open foreground tatami. Stagger players;
-// no saved state, collisions with game systems, or reward path.
-export const playSteps=[{x:.055,y:.77},{x:.235,y:.74},{x:.31,y:.86},{x:.08,y:.89}] as const
+// Four staggered foot anchors in the open foreground tatami, not bounding
+// box corners. The angel's feet are higher to preserve actual flight.
+export const playSteps=[{x:.15,y:.79},{x:.37,y:.81},{x:.43,y:.93},{x:.16,y:.96}] as const
+export function playBeat(step:number){
+ const n=Number.isFinite(step)?Math.max(0,Math.floor(step)):0
+ return n%5===4?"paw":"chase"
+}
+export function playRouteStep(step:number){
+ const n=Number.isFinite(step)?Math.max(0,Math.floor(step)):0
+ return Math.floor(n/5)*4+Math.min(n%5,3)
+}
+function playIndex(step:number,cat:number){return ((playRouteStep(step)+cat)%playSteps.length+playSteps.length)%playSteps.length}
+export function playFacing(step:number,cat:number):"left"|"right"{
+ const at=playIndex(step,cat),prev=(at+playSteps.length-1)%playSteps.length
+ return playSteps[at].x<playSteps[prev].x?"left":"right"
+}
 export function playBox(step:number,cat:number,size:Pick<ArtBox,"w"|"h">={w:.17,h:.10}):ArtBox{
- const index=((Math.floor(step)+cat)%playSteps.length+playSteps.length)%playSteps.length
- const {x,y}=playSteps[index],{w,h}=size
- return {x:Math.min(x,1-w),y:Math.min(y,1-h),w,h}
+ const {x,y}=playSteps[playIndex(step,cat)],{w,h}=size
+ return {x:Math.max(0,Math.min(x-w/2,1-w)),y:Math.max(0,Math.min(y-h-(cat===1?.04:0),1-h)),w,h}
 }
 export function canPlay(angel:boolean,visitor:boolean){return angel&&visitor}

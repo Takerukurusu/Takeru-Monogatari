@@ -1,21 +1,36 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import {readFileSync} from "node:fs"
+import {readFileSync,existsSync} from "node:fs"
+import {catFrame,CAT_ATLAS} from "../sites-v23/app/cat-atlas.ts"
 const read=n=>readFileSync(new URL("../sites-v23/app/"+n,import.meta.url),"utf8")
-test("angel is one labelled companion, separate body and wing layers using same local image",()=>{
- const component=read("angel-visual.tsx"),avatar=read("companion-avatar.tsx"),room=read("room-art-layer.tsx")
- assert.match(component,/role="img" aria-label=\{alt\}/)
- for(const layer of ["angelBody","angelWingLeft","angelWingRight"])assert.match(component,new RegExp('src=\\{src\\} className="'+layer+'" alt=""'))
- assert.match(component,/motion&&<>/)
- assert.match(avatar,/id==="ruanruan"\)return <AngelVisual/)
- assert.match(room,/angelVisible&&<AngelVisual/)
+test("cat atlases have bounded cells; all real poses and reduced motion deterministic",()=>{
+ for(const id of ["rourou","ruanruan"]){
+  assert.ok(existsSync(new URL("../sites-v23/public"+CAT_ATLAS[id].split("?")[0],import.meta.url)))
+  for(const action of ["idle","walk","ride","interact","rest","review"]){
+   for(let tick=-12;tick<20;tick++){
+    const f=catFrame(id,action,tick,true)
+    assert.ok(f.frame>=0&&f.frame<8)
+    assert.equal(f.col,f.frame%4);assert.equal(f.row,Math.floor(f.frame/4))
+    assert.deepEqual(catFrame(id,action,tick,false),catFrame(id,action,0,false))
+   }
+  }
+ }
+ assert.deepEqual([0,1,2,3].map(t=>catFrame("ruanruan","idle",t,true).frame),[0,1,2,1])
+ assert.deepEqual([0,1,2,3].map(t=>catFrame("ruanruan","walk",t,true).frame),[4,5,6,5])
+ assert.deepEqual([0,1].map(t=>catFrame("rourou","walk",t,true).frame),[4,5])
+ assert.equal(catFrame("rourou","rest",100,true).frame,7)
 })
-test("only wings flap with independent keyframes, static body and reduced motion",()=>{
- const css=read("globals.css")
- assert.match(css,/\.angelWingMotion \.angelWingLeft\{animation:angelLeftWing \.32s ease-in-out infinite alternate/)
- assert.match(css,/\.angelWingMotion \.angelWingRight\{animation:angelRightWing \.32s ease-in-out infinite alternate/)
- assert.doesNotMatch(css,/\.angelBody\{[^}]*animation:/)
- assert.match(css,/prefers-reduced-motion:reduce\)\{\.angelWingMotion \.angelBody\{clip-path:none!important/)
- assert.match(css,/\.angelWingRight\{display:none!important;animation:none!important/)
- assert.match(css,/data-companion="ruanruan"\]\{height:40%/)
+test("complete single-cell sprite, no torn wing layer; stops ticks when hidden",()=>{
+ const a=read("angel-visual.tsx"),c=read("cat-visual.tsx"),css=read("globals.css")
+ assert.match(a,/<CatVisual id="ruanruan"/)
+ assert.match(c,/role="img" aria-label=\{alt\}/)
+ assert.equal((c.match(/<img /g)||[]).length,1)
+ assert.match(c,/if\(!document.hidden\)Clock/)
+ assert.match(c,/prefers-reduced-motion/)
+ assert.doesNotMatch(css,/angelWingMotion|angelLeftWing|angelRightWing/)
+ assert.match(css,/\.catCell\{[^}]*overflow:hidden/)
+ assert.match(css,/\.catCell img\{[^}]*width:400%;height:200%/)
+ assert.match(css,/data-companion="ruanruan"\] \.companionAvatar\{[^}]*width:min\(100%,15cqw\)/)
+ assert.match(css,/data-companion="rourou"\] \.companionAvatar\{[^}]*width:min\(100%,14cqw\)/)
+ assert.match(css,/\.actors button\{[^}]*min-width:44px;min-height:44px/)
 })

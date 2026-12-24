@@ -381,3 +381,11 @@ test("switch during pending play: resolving old play must never stop new handle"
   assert.equal(b.pauses,0);assert.ok(a.pauses>=1)
   assert.deepEqual(m.events.at(-1),["playing","blob:cover-b","b"])
 })
+
+test("collapsed music launcher has a reserved HUD slot beside home and nav controls",()=>{
+ const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")
+ assert.match(css,/\.vShell:has\(\.home:not\(\.admire\)\) \.pad\{padding-right:58px\}/)
+ assert.match(css,/\.vShell:has\(nav\) nav\{padding-right:72px\}/)
+ assert.match(css,/\.vShell>\.mouMusic\{right:max\(10px,calc\(\(100vw - 540px\)\/2/)
+ assert.match(css,/\.vShell:has\(\.batch\)>\.mouMusic\{visibility:hidden;pointer-events:none\}/)
+})
