@@ -140,14 +140,15 @@ test("Motuan follows one tile behind the hero", () => {
   assert.ok(isWalkable(companionPosition(history).x, companionPosition(history).y))
 })
 
-test("wiring: /map route renders the map; no save, storage or network access", () => {
+test("wiring: /map route renders the map; no save or storage access", () => {
   const page = read("sites-v23/app/map/page.tsx")
   assert.match(page, /NaritaMap/)
   const component = read("sites-v23/app/narita-map.tsx")
   assert.match(component, /resolveDestination/)
   assert.match(component, /companionPosition/)
   for (const src of [page, component, read("sites-v23/app/map-logic.ts")]) {
-    assert.doesNotMatch(src, /SAVE SLOT|localStorage|sessionStorage|fetch\(/)
+    assert.doesNotMatch(src, /SAVE SLOT|sessionStorage|fetch\(/)
+    for (const k of [...src.matchAll(/localStorage\.getItem\("([^"]+)"\)/g)].map(m=>m[1])) assert.equal(k, "mou5")
   }
 })
 
@@ -197,4 +198,40 @@ test("wiring: every landmark has a badge and home panel links back to the room",
   }
   assert.match(component, /panel\.href/)
   assert.match(component, /hrefLabelZh/)
+})
+
+test("linkage: home entry, landmark music, companion and weather", () => {
+  const component = read("sites-v23/app/narita-map.tsx")
+  const page = read("sites-v23/app/map/page.tsx")
+  const home = read("sites-v23/app/page.tsx")
+  assert.match(home, /<MapLink className="mapKey" href="\/map">/)
+  assert.doesNotMatch(page, /MusicPlayer/)
+  assert.match(component, /<MusicPlayer ja=\{ja\} \/>/)
+  assert.match(component, /landmarkTrack\(panel\.id, MUSIC_TRACKS\)/)
+  assert.match(component, /PLAY_TRACK_EVENT/)
+  assert.match(component, /播放此地曲目/)
+  assert.match(component, /outdoorCompanion\(useCompanion\(\)\)/)
+  assert.doesNotMatch(component, /fetchNaritaWeather|api\.open-meteo/)
+  assert.match(component, /useSky\(prefsRaw !== null && prefs\.sky, now\)/)
+  assert.match(component, /useSyncExternalStore<string \| null>/); assert.match(component, /\(\) => null\)/)
+  assert.match(component, /天气暂不可用/)
+  assert.match(component, /raw\.sky/); assert.match(component, /raw\.lang/); assert.match(component, /raw\.weather/)
+  assert.match(component, /Asia\/Tokyo/)
+  assert.match(component, /天气联动已关闭/); assert.match(component, /天気連動オフ/)
+  assert.match(component, /この地の曲を再生/)
+  assert.match(component, /seasonFor/)
+  assert.doesNotMatch(component, /肉肉|软软/)
+})
+
+test("linkage: map entry is independent of garage key (sprites on/off, narrow)", () => {
+  const home = read("sites-v23/app/page.tsx")
+  const css = read("sites-v23/app/globals.css")
+  assert.match(home, /<MapLink className="mapKey" href="\/map">/)
+  assert.ok(home.indexOf('className="garageKey"') < home.indexOf('className="mapKey"'), "garage key stays adjacent to Sprites, map key after it")
+  assert.equal((home.match(/className="garageKey"/g) || []).length, 1)
+  assert.ok(home.indexOf('className="mapKey"') > home.indexOf("opts.sprites&&"), "map entry outside sprites conditional")
+  assert.match(css, /\.handheld \.mapKey\{left:0/)
+  assert.match(css, /\.handheld \.garageKey\{right:0/)
+  assert.match(css, /\.streetStage~\.mapKey/)
+  assert.match(css, /\.mapKey\{[^}]*max-width:46vw/)
 })

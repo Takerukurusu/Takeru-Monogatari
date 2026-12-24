@@ -4,7 +4,14 @@
 // Hero + Motuan walk tile by tile along the BFS path from map-logic;
 // blocked tiles never get stepped on. Prototype only: fictional state,
 // nothing is read from or written to any save.
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
+import { MUSIC_TRACKS } from "./music-logic"
+import { PLAY_TRACK_EVENT, landmarkTrack } from "./music-wall-logic"
+import { sceneEffect, seasonFor } from "./weather-logic"
+import { useSky } from "./sky-hook"
+import { useCompanion } from "./companion-store"
+import { MusicPlayer } from "./music-player"
+import { companionLabel, outdoorCompanion } from "./companion-logic"
 import {
   LANDMARKS,
   MAP_H,
@@ -54,6 +61,28 @@ export default function NaritaMap() {
   const [panel, setPanel] = useState<Landmark | null>(null)
   const [pending, setPending] = useState<{ target: Point; redirected: boolean } | null>(null)
   const motuan = companionPosition(history)
+  const companion = outdoorCompanion(useCompanion())
+  // Only UI prefs (sky/lang/weather) from mou5; never the save. Weather goes
+  // through the same-origin useSky (/sky), honoring the user's sky setting.
+  // Server snapshot is null = prefs not read yet, so a disabled sky setting
+  // never triggers a first /sky request before mou5 is known.
+  const prefsRaw = useSyncExternalStore<string | null>(() => () => {}, () => { try { return localStorage.getItem("mou5") || "{}" } catch { return "{}" } }, () => null)
+  const prefs = (() => { try { const raw = JSON.parse(prefsRaw ?? "{}") as Record<string, unknown>; return { sky: typeof raw.sky === "boolean" ? raw.sky : true, lang: typeof raw.lang === "number" && [0, 1, 2].includes(raw.lang) ? raw.lang : 0, weather: typeof raw.weather === "number" && Number.isInteger(raw.weather) ? raw.weather : 0 } } catch { return { sky: true, lang: 0, weather: 0 } } })()
+  const online = useSyncExternalStore((cb) => { window.addEventListener("online", cb); window.addEventListener("offline", cb); return () => { window.removeEventListener("online", cb); window.removeEventListener("offline", cb) } }, () => navigator.onLine, () => true)
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => { const tick = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(tick) }, [])
+  const ja = prefs.lang > 0
+  const code = useSky(prefsRaw !== null && prefs.sky, now)
+  const tokyoMonth = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", month: "numeric" }).format(now))
+  const season = ["秋", "春", "夏", "冬"][seasonFor(tokyoMonth)]
+  const fx = sceneEffect(tokyoMonth, prefs.weather, code)
+  const weatherLabel = prefsRaw === null
+    ? (ja ? "天気読み込み中" : "天气读取中")
+    : !prefs.sky
+      ? (ja ? "天気連動オフ" : "天气联动已关闭")
+      : code === null && prefs.weather === 0
+        ? (!online ? (ja ? "オフライン" : "离线") : (ja ? "天気は現在取得できません" : "天气暂不可用"))
+      : fx === 2 ? (ja ? "雨" : "雨") : fx === 4 ? (ja ? "雪" : "雪") : fx === 6 ? (ja ? "曇り" : "多云") : (ja ? "晴れ" : "晴")
 
   const arrive = (target: Point, redirected: boolean) => {
     const landmark = landmarkAt(target.x, target.y)
@@ -204,10 +233,10 @@ export default function NaritaMap() {
                     }}
                   />
                 )}
-                {isMotuan && (
+                {isMotuan && companion && (
                   <span
                     aria-hidden
-                    title="墨团"
+                    title={companion ? companionLabel(companion, ja) : (ja ? "同行パートナー" : "同行伙伴")}
                     style={{
                       position: "absolute",
                       inset: "18%",
@@ -219,7 +248,7 @@ export default function NaritaMap() {
                       fontWeight: 700,
                     }}
                   >
-                    墨
+                    {companion === "rourou" ? "猫" : companion === "ruanruan" ? "翼" : "墨"}
                   </span>
                 )}
                 {isHero && (
@@ -248,6 +277,7 @@ export default function NaritaMap() {
         )}
       </div>
 
+      <p aria-label={ja ? "成田の天気と同行パートナー" : "成田天气与同行伙伴"} style={{ margin: "10px 2px 0", fontWeight: 600 }}>成田 · {season}{ja ? "" : "季"} · {weatherLabel}{companion ? ` · ${companionLabel(companion, ja)}${ja ? "同行" : "同行"}` : (ja ? " · ひとりで探索" : " · 独自探索")}</p>
       <p aria-live="polite" style={{ minHeight: "1.5em", margin: "10px 2px" }}>
         {hint}
       </p>
@@ -309,6 +339,13 @@ export default function NaritaMap() {
           )}
           <button
             type="button"
+            onClick={() => { const track = landmarkTrack(panel.id, MUSIC_TRACKS); if (track) window.dispatchEvent(new CustomEvent(PLAY_TRACK_EVENT, { detail: { trackId: track.id } })) }}
+            style={{ padding: "6px 14px", marginRight: 8, borderRadius: 8, border: 0, background: "#065f46", color: "#fff", cursor: "pointer", fontWeight: 600 }}
+          >
+            {ja ? "この地の曲を再生" : "播放此地曲目"}
+          </button>
+          <button
+            type="button"
             onClick={() => setPanel(null)}
             style={{
               padding: "6px 14px",
@@ -329,6 +366,7 @@ export default function NaritaMap() {
         寻路不会穿墙、下水或上山；点击禁行区会走到最近的可行走点，太远则不移动。
         虚构原型数据，不读取或写入任何存档。
       </p>
+      <MusicPlayer ja={ja} />
     </section>
   )
 }
