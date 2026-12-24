@@ -111,7 +111,13 @@ export default function NaritaMap() {
   const onTile = (x: number, y: number) => {
     const dest = resolveDestination(hero, { x, y })
     if (dest.kind === "blocked") {
-      setHint("那里走不过去（建筑 / 水面 / 山林），换个位置试试。")
+      // Invalid click cancels any walk in progress: hero stays on the
+      // current tile instead of continuing along the old path while the
+      // hint says the clicked spot is unreachable (Shiyin review, #161).
+      setPath([])
+      setPending(null)
+      setPanel(null)
+      setHint("那里走不过去（建筑 / 水面 / 山林），已停在原地，换个位置试试。")
       return
     }
     walk(dest.path, dest.target, dest.redirected)

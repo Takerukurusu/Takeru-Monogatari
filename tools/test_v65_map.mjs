@@ -136,3 +136,27 @@ test("wiring: /map route renders the map; no save, storage or network access", (
     assert.doesNotMatch(src, /SAVE SLOT|localStorage|sessionStorage|fetch\(/)
   }
 })
+
+test("blocked click mid-walk resolves blocked from the intermediate tile", () => {
+  // Hero is partway along station -> airport when the player clicks deep
+  // forest: resolution must be blocked from where the hero actually is,
+  // so the component cancels instead of finishing the old route.
+  const route = resolveDestination(START, { x: 21, y: 10 })
+  assert.equal(route.kind, "path")
+  const midway = route.path[Math.floor(route.path.length / 2)]
+  assert.deepEqual(resolveDestination(midway, { x: 1, y: 1 }), {
+    kind: "blocked",
+    reason: "no-nearby-tile",
+  })
+})
+
+test("wiring: blocked click cancels path, pending and panel (no stale walk)", () => {
+  const component = read("sites-v23/app/narita-map.tsx")
+  const blockedBranch = component.match(
+    /if \(dest\.kind === "blocked"\) \{([\s\S]*?)\n    \}/,
+  )
+  assert.ok(blockedBranch, "blocked branch exists")
+  assert.match(blockedBranch[1], /setPath\(\[\]\)/)
+  assert.match(blockedBranch[1], /setPending\(null\)/)
+  assert.match(blockedBranch[1], /setPanel\(null\)/)
+})
