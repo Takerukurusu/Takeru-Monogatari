@@ -34,9 +34,13 @@ function paint(c:CanvasRenderingContext2D,s:ProgressCard,ja:boolean){
 
 export function ShareCard({lv,exp,progress,need,title,chapter,date,done,ja,l}:
  {lv:number,exp:number,progress:number,need:number,title:string,chapter:string,date:string,done:number,ja:boolean,l:L}){
- const [preview,setPreview]=useState("")
  const [failed,fail]=useState(false)
- const card=progressCard({lv,exp,progress,need,title,chapter,date,done})
+ const [includeTitle,setIncludeTitle]=useState(false)
+ // Frozen snapshot: preview, download name and share title all
+ // come from the card as generated, even if level/date/title
+ // change afterwards. Regenerate to refresh.
+ const [frozen,setFrozen]=useState<{url:string,card:ProgressCard}|null>(null)
+ const card=progressCard({lv,exp,progress,need,title,chapter,date,done,includeTitle})
  function draw(){
   try{
    const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350
@@ -44,24 +48,28 @@ export function ShareCard({lv,exp,progress,need,title,chapter,date,done,ja,l}:
    paint(c,card,ja)
    const url=canvas.toDataURL("image/png")
    if(!url.startsWith("data:image/png"))throw Error("png")
-   setPreview(url);fail(false)
+   setFrozen({url,card});fail(false)
   }catch{fail(true)}
  }
  async function share(){
+  if(!frozen)return
   try{
-   const blob=await(await fetch(preview)).blob()
-   const file=new File([blob],cardFileName(card),{type:"image/png"})
-   if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"猛物語 Lv."+card.lv})
+   const blob=await(await fetch(frozen.url)).blob()
+   const file=new File([blob],cardFileName(frozen.card),{type:"image/png"})
+   if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"猛物語 Lv."+frozen.card.lv})
   }catch{/* user cancelled or unsupported: preview download remains */}
  }
  return <section className="vPost">
   <h3>{l("进度分享卡","進捗シェアカード")} · Lv. {card.lv}</h3>
   <small>{l("仅含等级、经验、称号与完成数，不含金额。本机生成。","レベル・経験値・称号・クリア数のみ。金額なし、端末内で作成。")}</small>
-  {preview?<><SiteImage unoptimized width={1080} height={1350} loading="eager" style={{height:"auto"}} className="vPreview" src={preview} alt={l("分享卡预览","シェアカードのプレビュー")}/>
-   <a href={preview} download={cardFileName(card)}>{l("保存图片","画像を保存")} · PNG</a>
+  <label><input type="checkbox" checked={includeTitle} onChange={e=>setIncludeTitle(e.target.checked)}/>{l("在卡上显示我的称号（默认不显示）","カードに称号を表示（既定は非表示）")}</label>
+  {frozen?<><SiteImage unoptimized width={1080} height={1350} loading="eager" style={{height:"auto"}} className="vPreview" src={frozen.url} alt={l("分享卡预览","シェアカードのプレビュー")}/>
+   <a href={frozen.url} download={cardFileName(frozen.card)}>{l("保存图片","画像を保存")} · PNG</a>
    <button className="line" onClick={share}>{l("分享","シェア")}</button>
-   <button className="line" onClick={()=>setPreview("")}>{l("关闭预览","プレビューを閉じる")}</button></>:
+   <button type="button" className="line" onClick={draw}>{l("重新生成","再作成")}</button>
+   <button className="line" onClick={()=>setFrozen(null)}>{l("关闭预览","プレビューを閉じる")}</button></>:
    <button type="button" className="add" onClick={draw}>{l("生成分享卡","カードを作成")}</button>}
   {failed&&<p role="alert">{l("无法生成图片，请稍后重试","画像の作成に失敗しました。再試行してください")}</p>}
  </section>
 }
+

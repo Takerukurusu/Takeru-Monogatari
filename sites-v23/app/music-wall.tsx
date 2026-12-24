@@ -1,6 +1,6 @@
 "use client"
 import { MUSIC_TRACKS } from "./music-logic"
-import { PLAY_TRACK_EVENT, wallSlots } from "./music-wall-logic"
+import { LANDMARK_NAMES, PLAY_TRACK_EVENT, landmarkTrack, wallSlots } from "./music-wall-logic"
 
 // 6.5 vinyl collection wall: shipped tracks show their real cover
 // and play through the existing MusicPlayer (explicit tap only,
@@ -12,6 +12,12 @@ export function MusicWall({ ja = false, albumGoal = 12 }: { ja?: boolean; albumG
   const slots = wallSlots(MUSIC_TRACKS, albumGoal)
   const play = (trackId: string) =>
     window.dispatchEvent(new CustomEvent(PLAY_TRACK_EVENT, { detail: { trackId } }))
+  // Landmark entry: explicit tap only (never autoplay on arrival);
+  // the landmark's preferred shipped track, else catalog default.
+  const playLandmark = (landmarkId: string) => {
+    const track = landmarkTrack(landmarkId, MUSIC_TRACKS)
+    if (track) play(track.id)
+  }
   return (
     <section aria-label={t("黑胶收藏墙", "レコードコレクション壁")}>
       <h3>{t("黑胶收藏墙", "レコードコレクション壁")}<em>{MUSIC_TRACKS.length} / {slots.length}</em></h3>
@@ -39,6 +45,20 @@ export function MusicWall({ ja = false, albumGoal = 12 }: { ja?: boolean; albumG
         )}
       </div>
       <small>{t("点已发行唱片即可播放；新歌发行后自动上墙。", "発売済みレコードをタップで再生。新曲は発売後に並びます。")}</small>
+      <h4>{t("地标选曲", "ランドマーク選曲")}</h4>
+      <div className="musicWall__landmarks">
+        {LANDMARK_NAMES.map(l => (
+          <button
+            key={l.id}
+            type="button"
+            aria-label={t(`在${l.zh}播放`, `${l.ja}で再生`)}
+            onClick={() => playLandmark(l.id)}
+          >
+            {t(l.zh, l.ja)}
+          </button>
+        ))}
+      </div>
     </section>
   )
 }
+

@@ -34,14 +34,27 @@ export function wallSlots(
 // Empty preference means "catalog default"; add an id here when a
 // landmark gets its own shipped track. No private addresses.
 export const LANDMARK_TRACKS: Readonly<Record<string, string>> = {
-  "narita-station": "",
-  "shinshoji-omotesando": "",
-  "narita-airport": "",
+  station: "",
+  omotesando: "",
+  airport: "",
   home: "",
   "aeon-town": "",
-  "kozunomori": "",
+  "kozu-no-mori": "",
   "naritasan-park": "",
 }
+
+// Same landmark ids and names as the phase-2 map (map-logic
+// LANDMARKS); kept here so the wall can offer an explicit
+// landmark play entry without importing map geometry.
+export const LANDMARK_NAMES: readonly { id: string; zh: string; ja: string }[] = [
+  { id: "station", zh: "成田站", ja: "成田駅" },
+  { id: "omotesando", zh: "新胜寺表参道", ja: "新勝寺表参道" },
+  { id: "airport", zh: "成田机场", ja: "成田空港" },
+  { id: "home", zh: "桥贺台", ja: "橋賀台" },
+  { id: "aeon-town", zh: "AEON TOWN", ja: "イオンタウン" },
+  { id: "kozu-no-mori", zh: "公津の杜", ja: "公津の杜" },
+  { id: "naritasan-park", zh: "成田山公园", ja: "成田山公園" },
+]
 
 export function landmarkTrack(
   landmarkId: string,
@@ -68,3 +81,4 @@ export function parsePlayTrackDetail(
     ? id
     : null
 }
+

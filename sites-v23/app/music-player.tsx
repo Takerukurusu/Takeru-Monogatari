@@ -83,7 +83,7 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
       if(!id)return
       setOpen(true)
       const c=controller()
-      void (async()=>{await c.selectTrack(id);if(c.state!=="playing"&&c.state!=="loading")await c.toggle()})()
+      void c.playTrack(id)
     }
     window.addEventListener("mou:open-music",openFromRoom)
     window.addEventListener(PLAY_TRACK_EVENT,playTrack)
@@ -170,3 +170,4 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
     </aside>
   )
 }
+
