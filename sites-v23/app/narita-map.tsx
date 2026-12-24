@@ -51,7 +51,7 @@ export default function NaritaMap({onReturnHome,onSelectScene,currentTheme,onRes
    <Link key={scene.id} href={"/#scene-"+scene.id} {...common}>{inside}</Link>
  }
  return <section className="mapHud sceneMapHud" aria-label={ja?"成田マップ":"成田地图"}>
-  <p className="mapSceneStatus">成田 · {season}{ja?"":"季"} · {weatherLabel}{companion? " · "+companionLabel(companion,ja):""}</p>
+  <p className="sceneMapStatus">成田 · {season}{ja?"":"季"} · {weatherLabel}{companion? " · "+companionLabel(companion,ja):""}</p>
   {art&&<div className="sceneMapCanvas" style={{aspectRatio:art.width/art.height}}>
    <img className="sceneMapImage" src={art.src} alt={ja?"成田市の概略ピクセルマップ":"成田概览像素地图"} draggable={false} onError={()=>ArtFailed(true)}/>
    {SCENE_DESTINATIONS.map(scene=>destination(scene,true))}

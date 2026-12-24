@@ -188,6 +188,7 @@ test("mobile map shows five actionable cards or artwork markers, with no scrolli
  assert.match(map,/onError=\{\(\)=>ArtFailed\(true\)\}/)
  assert.match(css,/\.sceneMapPin\{[^}]*min-width:44px;min-height:44px/)
  assert.match(css,/\.sceneMapCard\{min-height:44px/)
+ assert.match(map,/className="sceneMapStatus"/);assert.match(css,/\.sceneMapStatus\{[^}]*color:var\(--l\)/)
  assert.match(page,/<button type="button" className="mapKey" onClick=\{\(\)=>\{MapOpen\(true\)/)
  assert.ok(page.indexOf('className="garageKey"')<page.indexOf('className="mapKey"'))
  assert.match(css,/\.handheld \.mapKey\{left:0/);assert.match(css,/\.handheld \.garageKey\{right:0/)
