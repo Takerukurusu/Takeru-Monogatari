@@ -698,3 +698,5 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 .moving .streetStage .actors .heroSprite.memoryPose,.streetStage .heroSprite.memoryPose{translate:0 var(--memory-gap,2.3%);animation:none}
 .streetStage .heroSprite.memory-stride{--memory-gap:3.4%}
 .streetStage .heroSprite.memory-crouch{--memory-gap:6.4%}
+
+.roomCalendarInk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;shape-rendering:geometricPrecision}

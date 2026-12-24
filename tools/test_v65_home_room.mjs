@@ -28,7 +28,7 @@ test("private entry, explicit user interactions, no task/save or reward mutation
  assert.match(layer,/angelVisible&&<AngelVisual/)
  assert.match(layer,/angelVisible&&<AngelVisual[^>]+motion=\{motion\}[^>]+angelManifestation[^>]+opacity:1/)
  assert.match(layer,/minWidth:44,minHeight:44/)
- assert.match(layer,/date&&<div aria-label=\{today\}/)
+ assert.match(layer,/date&&<svg role="img" aria-label=\{today\}/)
  assert.match(room,/corner&&<section>/)
  for(const source of [room,layer])assert.doesNotMatch(source,/fetch\(|localStorage|sessionStorage|\.put\(|\bsave\(/)
 })
@@ -39,4 +39,14 @@ test("all three companions required and foreground chase boxes bounded",()=>{
  const r=view("home-room.tsx"),layer=view("room-art-layer.tsx")
  assert.match(r,/clearInterval/);assert.match(r,/clearTimeout/);assert.match(r,/prefers-reduced-motion/);assert.match(r,/if\(!document.hidden\)/);assert.match(layer,/prefers-reduced-motion:reduce/)
  assert.match(r,/tabbyHome&&canPlay\(angelVisible,visitorVisible\)/);assert.match(layer,/petCat\(cat\)/)
+})
+
+test("wall calendar prints dynamic date on the existing paper in room-art perspective",()=>{
+ const layer=readFileSync(new URL("../sites-v23/app/room-art-layer.tsx",import.meta.url),"utf8")
+ assert.match(layer,/svg role="img" aria-label=\{today\} viewBox="0 0 1152 2048"/)
+ assert.match(layer,/matrix\(1 -.55 0 1 820 504\)/)
+ assert.match(layer,/\{date.month\}月/)
+ assert.match(layer,/\{date.day\}/)
+ assert.match(layer,/new Date\(today\+"T00:00:00Z"\).getUTCDay\(\)/)
+ assert.match(layer,/onClick=\{onCalendar\}/)
 })

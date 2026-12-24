@@ -27,7 +27,18 @@ export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,t
 .roomCatPet{animation:roomCatPet .65s ease 2}
 @media(prefers-reduced-motion:reduce){.roomCatMove{transition:none!important}.roomCatPet{animation:none!important}}`}</style>
   <img src={background} alt={ja?"和室の背景":"和室场景"} onError={fail} draggable={false} style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"fill",margin:0,maxWidth:"none"}}/>
-  {date&&<div aria-label={today} style={{...pos(art.calendarBox),transform:"skewY(-29deg)",display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"center",gap:0,color:night?"#c9ae84":"#725638",fontFamily:"monospace",fontWeight:700,fontSize:"clamp(7px,1.4vw,10px)",lineHeight:1.1,pointerEvents:"none"}}><span>{date.month}</span><strong style={{fontSize:"1.6em",color:"inherit"}}>{date.day}</strong></div>}
+  {date&&<svg role="img" aria-label={today} viewBox="0 0 1152 2048" preserveAspectRatio="none" className="roomCalendarInk">
+   {/* The blank paper is part of the existing room art. Transform the ink
+       to the same right-wall plane; never place an opaque rectangle on it. */}
+   <g transform="matrix(1 -.55 0 1 820 504)" fill={night?"#4a322c":"#674732"} fontFamily="monospace" textAnchor="middle" fontWeight="700">
+    <rect x="3" y="2" width="62" height="23" rx="1" fill={night?"#55362e":"#a1533a"} opacity=".88"/>
+    <text x="34" y="19" fontSize="18" fill={night?"#c7a780":"#ffdfa7"}>{date.month}月</text>
+    <text x="34" y="63" fontSize="38">{date.day}</text>
+    <path d="M9 73H59" stroke={night?"#594034":"#916342"} strokeWidth="3"/>
+    <text x="34" y="94" fontSize="19">{(ja?["日","月","火","水","木","金","土"]:["日","一","二","三","四","五","六"])[new Date(today+"T00:00:00Z").getUTCDay()]}</text>
+    <path d="M12 105H56 M12 114H56" opacity=".5" stroke={night?"#594034":"#916342"} strokeWidth="2"/>
+   </g>
+  </svg>}
   {tabbyHome&&<CatVisual id="rourou" action={tabbyAction} direction={moving&&!paw?playFacing(step,0):"right"} motion={motion} className={moving?"roomCatMove":""} style={{...pos(tabbyBox),pointerEvents:"none"}} alt={ja?"茶トラ猫":"棕虎斑猫"} onError={fail}/>}
   {angelVisible&&<AngelVisual action={angelAction} direction={moving&&!paw?playFacing(step,1):"right"} motion={motion} className={`${moving?"roomCatMove":""} ${motion?"angelManifestation":""}`} style={{...pos(angelBox),opacity:1,pointerEvents:"none"}} alt={ja?"天使の猫":"天使猫"} onError={fail}/>}
   {visitor&&<div className={`roomVisitor ${moving?"roomCatMove":motion&&pet==="visitor"?"roomCatPet":""}`} style={{...pos(visitorBox),display:"grid",placeItems:"center",pointerEvents:"none"}}><CompanionAvatar id="motuan" state="idle" action={paw||pet==="visitor"?"interact":moving?"walk":"idle"} direction={moving?playFacing(step,2):"right"} motion={motion} ja={ja}/></div>}
