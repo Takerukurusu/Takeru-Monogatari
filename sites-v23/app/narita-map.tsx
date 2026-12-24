@@ -8,6 +8,7 @@ import {useSky} from "./sky-hook"
 import {useCompanion} from "./companion-store"
 import {companionLabel,outdoorCompanion} from "./companion-logic"
 import {SCENE_DESTINATIONS,sceneForTheme,validSceneMapArt,type SceneDestination,type SceneTheme} from "./map-logic"
+import {MapCameraView} from "./map-camera-view"
 import {sceneMapArt} from "./scene-map-art"
 
 /* eslint-disable @next/next/no-img-element -- static reviewed map art and scene previews */
@@ -44,7 +45,7 @@ export default function NaritaMap({onReturnHome,onSelectScene,currentTheme,onRes
  const current=currentTheme===undefined?null:sceneForTheme(currentTheme)
  const destination=(scene:SceneDestination,overlay=false)=>{
   const pos=art?.anchors[scene.id]
-  const common={className:overlay?"sceneMapPin":"sceneMapCard",style:overlay&&pos?{left:pos.x*100+"%",top:pos.y*100+"%"}:undefined,
+  const common={className:overlay?"sceneMapPin sceneMapPin-"+scene.id:"sceneMapCard",style:overlay&&pos?{left:pos.x*100+"%",top:pos.y*100+"%"}:undefined,
    "aria-label":(ja?"移動：":"前往：")+label(scene),"aria-current":current?.id===scene.id?"location" as const:undefined}
   const inside=overlay?<span>{label(scene)}</span>:<><img src={scene.image} alt="" draggable={false}/><span>{label(scene)}</span></>
   return onSelectScene?<button key={scene.id} type="button" {...common} onClick={()=>onSelectScene(scene.theme)}>{inside}</button>:
@@ -52,12 +53,12 @@ export default function NaritaMap({onReturnHome,onSelectScene,currentTheme,onRes
  }
  return <section className="mapHud sceneMapHud" aria-label={ja?"成田マップ":"成田地图"}>
   <p className="sceneMapStatus">成田 · {season}{ja?"":"季"} · {weatherLabel}{companion? " · "+companionLabel(companion,ja):""}</p>
-  {art&&<div className="sceneMapCanvas" style={{aspectRatio:art.width/art.height}}>
+  {art&&<MapCameraView width={art.width} height={art.height} ja={ja}>
    <img className="sceneMapImage" src={art.src} alt={ja?"成田市の概略ピクセルマップ":"成田概览像素地图"} draggable={false} onError={()=>ArtFailed(true)}/>
    {SCENE_DESTINATIONS.map(scene=>destination(scene,true))}
-  </div>}
+  </MapCameraView>}
   <small>{ja?"行き先を選ぶとホームの風景が切り替わります。":"点击地点即可切换到对应主页场景。"}</small>
-  <div className="sceneMapCards">{SCENE_DESTINATIONS.map(scene=>destination(scene))}</div>
+  {!art&&<div className="sceneMapCards">{SCENE_DESTINATIONS.map(scene=>destination(scene))}</div>}
   {onResetScene&&<button type="button" className="mapHudHome" onClick={onResetScene}>{ja?"通常の風景設定に戻す":"恢复原场景设置"}</button>}
   {!onReturnHome&&<MusicPlayer ja={ja}/>}
  </section>

@@ -712,3 +712,18 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 .sceneMapCard{min-height:44px;min-width:0;display:grid;grid-template-rows:auto auto;gap:4px;background:var(--bg);border:1px solid var(--br);padding:4px;color:var(--l);text-decoration:none;text-align:center}
 .sceneMapCard img{width:100%;aspect-ratio:16/9;object-fit:cover;pointer-events:none}
 .sceneMapCard span{padding:2px;font-weight:650}
+
+/* Reviewed map is a single camera layer; markers keep a constant hit size. */
+.sceneMapCanvas{touch-action:none;user-select:none;isolation:isolate;cursor:grab}
+.sceneMapCanvas:active{cursor:grabbing}
+.sceneMapTransform{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.sceneMapImage{pointer-events:none}
+.sceneMapPin{width:44px;height:44px;min-width:44px;min-height:44px;padding:1px;white-space:normal;font-size:clamp(.65rem,2.8vw,.78rem);line-height:1.15;transform:translate(-50%,-50%) scale(var(--map-inv,1)) translate(var(--pin-x,0px),var(--pin-y,0px));transform-origin:center;touch-action:none}
+.sceneMapPin-omotesando{--pin-x:-28px;--pin-y:-9px}
+.sceneMapPin-station{--pin-x:18px;--pin-y:5px}
+.sceneMapPin-convenience{--pin-x:12px}
+.sceneMapZoom{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.sceneMapZoom button{min-width:44px;min-height:44px;background:var(--p);border:1px solid var(--br);color:var(--l);padding:4px 8px}
+.sceneMapZoom output{color:var(--l);min-width:2.5em;text-align:center}
+.sceneMapZoom button:disabled{opacity:.45}
+.streetStage .heroSprite.memory-walk{--memory-gap:3.3%}

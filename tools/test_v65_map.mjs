@@ -184,7 +184,7 @@ test("local map has no save access and shares existing companion, weather and pl
 test("mobile map shows five actionable cards or artwork markers, with no scrolling grid",()=>{
  const map=read("sites-v23/app/narita-map.tsx"),css=read("sites-v23/app/globals.css"),page=read("sites-v23/app/page.tsx")
  assert.match(map,/SCENE_DESTINATIONS.map\(scene=>destination\(scene,true\)\)/)
- assert.match(map,/SCENE_DESTINATIONS.map\(scene=>destination\(scene\)\)/)
+ assert.match(map,/!art&&<div className="sceneMapCards">\{SCENE_DESTINATIONS.map\(scene=>destination\(scene\)\)/)
  assert.match(map,/onError=\{\(\)=>ArtFailed\(true\)\}/)
  assert.match(css,/\.sceneMapPin\{[^}]*min-width:44px;min-height:44px/)
  assert.match(css,/\.sceneMapCard\{min-height:44px/)
@@ -192,4 +192,31 @@ test("mobile map shows five actionable cards or artwork markers, with no scrolli
  assert.match(page,/<button type="button" className="mapKey" onClick=\{\(\)=>\{MapOpen\(true\)/)
  assert.ok(page.indexOf('className="garageKey"')<page.indexOf('className="mapKey"'))
  assert.match(css,/\.handheld \.mapKey\{left:0/);assert.match(css,/\.handheld \.garageKey\{right:0/)
+})
+
+import {sceneMapArt} from "../sites-v23/app/scene-map-art.ts"
+import {MAP_CAMERA_HOME,clampMapCamera,zoomMapCamera,panMapCamera,distance,midpoint} from "../sites-v23/app/map-camera.ts"
+test("reviewed map publishes only the five real scene anchors",()=>{
+ assert.equal(validSceneMapArt(sceneMapArt),true)
+ assert.equal(Object.keys(sceneMapArt.anchors).length,5)
+ assert.equal(sceneMapArt.width,1600);assert.equal(sceneMapArt.height,1200)
+ assert.ok(readFileSync(new URL("../sites-v23/public"+sceneMapArt.src,import.meta.url)).length>0)
+})
+test("zoom retains gesture midpoint, clamps scale and pan, resets to full map",()=>{
+ const size={width:320,height:240},p={x:160,y:120}
+ assert.deepEqual(zoomMapCamera(MAP_CAMERA_HOME,2,p,p,size),{scale:2,x:-160,y:-120})
+ assert.deepEqual(zoomMapCamera({scale:2,x:-160,y:-120},1,p,p,size),MAP_CAMERA_HOME)
+ assert.deepEqual(zoomMapCamera(MAP_CAMERA_HOME,50,p,p,size),{scale:3.5,x:-400,y:-300})
+ assert.deepEqual(clampMapCamera({scale:2,x:-1000,y:400},size),{scale:2,x:-320,y:0})
+ assert.deepEqual(panMapCamera({scale:2,x:-160,y:-120},{x:-500,y:500},size),{scale:2,x:-320,y:0})
+ assert.deepEqual(panMapCamera(MAP_CAMERA_HOME,{x:-500,y:500},size),MAP_CAMERA_HOME)
+ assert.equal(distance({x:0,y:0},{x:3,y:4}),5)
+ assert.deepEqual(midpoint({x:0,y:0},{x:4,y:8}),{x:2,y:4})
+})
+test("map gesture view captures movement and provides a non-gesture zoom path",()=>{
+ const view=read("sites-v23/app/map-camera-view.tsx"),css=read("sites-v23/app/globals.css")
+ assert.match(view,/setPointerCapture/);assert.match(view,/onPointerCancel/);assert.match(view,/distance\(start.current,p\)>8/)
+ assert.match(view,/onClickCapture=\{clickGuard\}/);assert.match(view,/wheel.*passive:false/)
+ assert.match(view,/恢复全图/);assert.match(css,/\.sceneMapCanvas\{touch-action:none/)
+ assert.match(css,/--map-inv/)
 })

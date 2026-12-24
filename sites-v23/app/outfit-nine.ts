@@ -11,3 +11,10 @@ export function memoryFrame(pose:MemoryPose="closet"){return {src:MEMORY_ART[pos
 export function memoryStyle(pose:MemoryPose="closet"){
  return {aspectRatio:"1 / 1",backgroundRepeat:"no-repeat",backgroundImage:"url("+memoryFrame(pose).src+")",backgroundSize:"100% 100%",backgroundPosition:"0% 0%"}
 }
+
+// Six reviewed, right-facing walk poses, one 512px cell per frame.
+export const MEMORY_WALK="/outfit9/outfit9-walk6.webp?v=1"
+export function memoryWalkFrame(tick:number){
+ const frame=((Math.trunc(tick)%6)+6)%6
+ return {aspectRatio:"1 / 1",backgroundRepeat:"no-repeat",backgroundImage:"url("+MEMORY_WALK+")",backgroundSize:"600% 100%",backgroundPosition:frame*20+"% 0%"}
+}

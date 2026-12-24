@@ -256,11 +256,11 @@ export function companionPosition(history: readonly Point[]): Point {
 // IDs stay stable so later artwork can add new locations without changing the controller.
 export type SceneTheme=1|2|3|4|5
 export const SCENE_DESTINATIONS=[
- {id:"residential",theme:1,nameZh:"住宅区",nameJa:"住宅街",image:"/dawn.webp",music:"home"},
- {id:"airport",theme:2,nameZh:"机场外周",nameJa:"空港外周",image:"/day.webp",music:"airport"},
- {id:"station",theme:3,nameZh:"成田站前",nameJa:"成田駅前",image:"/sunset.webp",music:"station"},
- {id:"convenience",theme:4,nameZh:"便利店",nameJa:"コンビニ",image:"/dusk.webp",music:"convenience"},
- {id:"omotesando",theme:5,nameZh:"表参道",nameJa:"表参道",image:"/midnight.webp",music:"omotesando"}
+ {id:"residential",theme:1,nameZh:"住宅区",nameJa:"住宅街",image:"/dawn.webp"},
+ {id:"airport",theme:2,nameZh:"机场外周",nameJa:"空港外周",image:"/day.webp"},
+ {id:"station",theme:3,nameZh:"成田站前",nameJa:"成田駅前",image:"/sunset.webp"},
+ {id:"convenience",theme:4,nameZh:"便利店",nameJa:"コンビニ",image:"/dusk.webp"},
+ {id:"omotesando",theme:5,nameZh:"表参道",nameJa:"表参道",image:"/midnight.webp"}
 ] as const
 export type SceneDestination=typeof SCENE_DESTINATIONS[number]
 export function sceneDestination(id:unknown){
