@@ -5,6 +5,7 @@
 // blocked tiles never get stepped on. Prototype only: fictional state,
 // nothing is read from or written to any save.
 import { useEffect, useState, useSyncExternalStore } from "react"
+import Link from "next/link"
 import { MUSIC_TRACKS } from "./music-logic"
 import { PLAY_TRACK_EVENT, landmarkTrack } from "./music-wall-logic"
 import { sceneEffect, seasonFor } from "./weather-logic"
@@ -53,7 +54,7 @@ const LANDMARK_BADGE: Record<string, string> = {
 }
 const STEP_MS = 170
 
-export default function NaritaMap() {
+export default function NaritaMap({onReturnHome}: {onReturnHome?: () => void} = {}) {
   const [hero, setHero] = useState<Point>(START)
   const [history, setHistory] = useState<Point[]>([START])
   const [path, setPath] = useState<Point[]>([])
@@ -158,7 +159,7 @@ export default function NaritaMap() {
   const pathKeys = new Set(path.map((p) => `${p.x},${p.y}`))
 
   return (
-    <section aria-label="成田小地图（6.5 第二期原型）" style={{ maxWidth: 720, width: "100%", minWidth: 0, margin: "0 auto" }}>
+    <section className="mapHud" aria-label="成田小地图（6.5 第二期原型）" style={{ maxWidth: 720, width: "100%", minWidth: 0, margin: "0 auto" }}>
       {/* Narrow screens: the map scrolls inside its own region so tiles
           keep a 44px touch target and the page itself never scrolls
           sideways (Shiyin review, #185). */}
@@ -293,21 +294,12 @@ export default function NaritaMap() {
         {hint}
       </p>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+      <div className="mapHudLinks">
         {LANDMARKS.map((l) => (
           <button
             key={l.id}
             type="button"
             onClick={() => onTile(l.x, l.y)}
-            style={{
-              padding: "8px 12px",
-              borderRadius: 999,
-              border: "1px solid #b45309",
-              background: "#fff7e0",
-              color: "#92400e",
-              cursor: "pointer",
-              fontWeight: 600,
-            }}
           >
             前往{l.nameZh}（{l.nameJa}）
           </button>
@@ -316,56 +308,29 @@ export default function NaritaMap() {
 
       {panel && (
         <article
+          className="mapHudPanel"
           aria-label={`${panel.nameZh}面板`}
-          style={{
-            marginTop: 14,
-            padding: 16,
-            borderRadius: 12,
-            border: "2px solid #b45309",
-            background: "#fffbeb",
-            color: "#451a03",
-          }}
         >
           <h2 style={{ margin: "0 0 6px", fontSize: 20 }}>
             {panel.nameZh} · {panel.nameJa}
           </h2>
           <p style={{ margin: "0 0 4px" }}>{panel.panelZh}</p>
           <p style={{ margin: "0 0 10px", opacity: 0.75 }}>{panel.panelJa}</p>
-          {panel.href && (
-            <a
-              href={panel.href}
-              style={{
-                display: "inline-block",
-                marginRight: 8,
-                padding: "6px 14px",
-                borderRadius: 8,
-                background: "#1d4ed8",
-                color: "#fff",
-                textDecoration: "none",
-                fontWeight: 600,
-              }}
-            >
-              {panel.hrefLabelZh ?? "前往"}
-            </a>
+          {panel.href && (onReturnHome
+            ? <button type="button" className="mapHudHome" onClick={onReturnHome}>{panel.hrefLabelZh ?? "前往"}</button>
+            : <Link className="mapHudHome" href={panel.href}>{panel.hrefLabelZh ?? "前往"}</Link>
           )}
           <button
             type="button"
             onClick={() => { const track = landmarkTrack(panel.id, MUSIC_TRACKS); if (track) window.dispatchEvent(new CustomEvent(PLAY_TRACK_EVENT, { detail: { trackId: track.id } })) }}
-            style={{ padding: "6px 14px", marginRight: 8, borderRadius: 8, border: 0, background: "#065f46", color: "#fff", cursor: "pointer", fontWeight: 600 }}
+            className="mapHudAction"
           >
             {ja ? "この地の曲を再生" : "播放此地曲目"}
           </button>
           <button
             type="button"
             onClick={() => setPanel(null)}
-            style={{
-              padding: "6px 14px",
-              borderRadius: 8,
-              border: 0,
-              background: "#b45309",
-              color: "#fff",
-              cursor: "pointer",
-            }}
+            className="mapHudAction"
           >
             关闭
           </button>
@@ -377,7 +342,7 @@ export default function NaritaMap() {
         寻路不会穿墙、下水或上山；点击禁行区会走到最近的可行走点，太远则不移动。
         虚构原型数据，不读取或写入任何存档。
       </p>
-      <MusicPlayer ja={ja} />
+      {!onReturnHome && <MusicPlayer ja={ja} />}
     </section>
   )
 }
