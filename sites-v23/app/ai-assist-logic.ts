@@ -29,3 +29,15 @@ export function chapterDraft(done:string[],today:string,ja=false):string{
  :`【${today}】\n今天，来栖一步一步向前走。\n${list}\n小小的达成累积起来，故事继续。下一步，由明天的自己决定。`
 }
 export function speechSupported(w:unknown):boolean{const o=w as Record<string,unknown>|null;return!!o&&(typeof o.SpeechRecognition==="function"||typeof o.webkitSpeechRecognition==="function")}
+// Draft validation before owner confirmation: real calendar date, not in
+// the past, non-empty title, whitelisted EXP. Invalid drafts never save.
+export function validDraft(d:DraftTask,today:string):boolean{
+ if(!d.title.trim()||d.title.trim().length>80)return false
+ if(![10,30,80].includes(d.xp))return false
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d.due)||d.due<today)return false
+ const dt=new Date(d.due+"T12:00:00Z")
+ return !Number.isNaN(dt.getTime())&&dt.toISOString().slice(0,10)===d.due
+}
+export function draftsValid(ds:DraftTask[],today:string):boolean{
+ return ds.length>0&&ds.every(d=>validDraft(d,today))
+}

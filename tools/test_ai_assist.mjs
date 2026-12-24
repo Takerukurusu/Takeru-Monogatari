@@ -5,8 +5,8 @@ const ui=fs.readFileSync(new URL("../sites-v23/app/ai-assist.tsx",import.meta.ur
 const page=fs.readFileSync(new URL("../sites-v23/app/page.tsx",import.meta.url),"utf8");
 let n=0;const ok=(c,m)=>{assert(c,m);n++};
 // execute pure logic by stripping types (simple, fictional inputs)
-const js=logic.replace(/export type[^\n]*/g,"").replace(/:string\[\]/g,"").replace(/:string/g,"").replace(/:number/g,"").replace(/:boolean/g,"").replace(/:DraftTask\[\]/g,"").replace(/xp=30/g,"xp=30").replace(/ja=false/g,"ja=false").replace(/w:unknown/g,"w").replace(/as Record<[^>]+>\|null/g,"").replace(/Set<string>/g,"Set").replace(/export /g,"");
-const {splitGoal,chapterDraft,speechSupported,canSettle}=new Function(js+";return{splitGoal,chapterDraft,speechSupported,canSettle}")();
+const js=logic.replace(/export type[^\n]*/g,"").replace(/:string\[\]/g,"").replace(/:string/g,"").replace(/:number/g,"").replace(/:boolean/g,"").replace(/:DraftTask\[\]/g,"").replace(/:DraftTask/g,"").replace(/xp=30/g,"xp=30").replace(/ja=false/g,"ja=false").replace(/w:unknown/g,"w").replace(/as Record<[^>]+>\|null/g,"").replace(/Set<string>/g,"Set").replace(/export /g,"");
+const {splitGoal,chapterDraft,speechSupported,canSettle,validDraft,draftsValid}=new Function(js+";return{splitGoal,chapterDraft,speechSupported,canSettle,validDraft,draftsValid}")();
 const d=splitGoal("整理车库，然后复习日语，准备材料","2026-12-24");
 ok(d.length===3,"splits into 3 drafts");ok(d[0].due==="2026-12-24"&&d[2].due==="2026-12-26","daily dates");
 ok(d.every(x=>x.xp===30),"default xp");ok(splitGoal("","2026-12-24").length===0,"empty no draft");
@@ -26,4 +26,17 @@ ok(splitGoal("我要去买菜，然后写报告","2026-12-24")[0].title==="去�
 ok(splitGoal("目标","2026-12-24",200)[0].xp===30,"draft EXP caps below A");
 ok(canSettle(true,false)&&!canSettle(false,false)&&!canSettle(true,true),"settle only owner-confirmed, never twice");
 ok(chapterDraft(["虚构甲","虚构甲"],"2026-12-24").split("虚构甲").length===2,"chapter dedupe");
+// review blockers (PR #155): draft validation, save-confirm, speech privacy
+ok(validDraft({title:"虚构",due:"2026-12-24",xp:30},"2026-12-24"),"valid draft today");
+ok(!validDraft({title:"虚构",due:"2026-12-23",xp:30},"2026-12-24"),"past due rejected");
+ok(!validDraft({title:"虚构",due:"2026-02-30",xp:30},"2026-12-24"),"impossible date rejected");
+ok(!validDraft({title:"  ",due:"2026-12-24",xp:30},"2026-12-24"),"empty title rejected");
+ok(!validDraft({title:"虚构",due:"2026-12-24",xp:999},"2026-12-24"),"xp whitelist in validation");
+ok(draftsValid([{title:"甲",due:"2026-12-25",xp:10}],"2026-12-24")&&!draftsValid([],"2026-12-24"),"draftsValid non-empty");
+ok(ui.includes("Promise<boolean>")&&ui.includes("await save(")&&ui.includes("草案已保留"),"draft kept unless save confirmed");
+ok(ui.includes("submitting"),"double-submit lock");
+ok(ui.includes("并非保证本地处理")&&ui.includes("不要口述敏感信息")&&ui.includes("停止聆听")&&ui.includes("abort()"),"speech privacy + stop + unmount cleanup");
+ok(page.includes("annualCompletions(log,today.slice(0,4),baseline).filter(t=>t.date===today)"),"diary uses today-only completions");
+ok(!page.includes("all.filter(t=>!t.section&&t.status===2).slice(-8)"),"no historical-as-today diary source");
+ok(page.includes("Promise<boolean>")&&page.includes("return true")&&page.includes("return false"),"save reports confirmed commit");
 console.log(`ai-assist ${n}/${n} PASS (fictional, self-check)`);
