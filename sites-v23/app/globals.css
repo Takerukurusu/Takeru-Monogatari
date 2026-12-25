@@ -164,6 +164,7 @@ nav .on{box-shadow:inset 0 2px #e6bd62,inset 0 4px #805f27}.deck .rail .on{backg
 .actors .stroke{position:absolute;bottom:0;left:5%;height:94%;aspect-ratio:1;background:url(/pet.webp?v=21) 0 0/200% 200%}
 .streetStage:not(.trip0) button{pointer-events:none}
 .trip1 .actors{transition:none;animation:walkUp 1050ms linear both}
+.streetStage.trip1:not(.boardReady) .actors{animation:none}
 @keyframes walkUp{0%{left:2%}90%{opacity:1}100%{left:var(--walk);opacity:0}}
 .streetStage.boardReady:is(.trip2,.trip3) .actors{visibility:hidden}
 .streetStage.boardReady:is(.trip2,.trip3) .scooter>span{opacity:0}
