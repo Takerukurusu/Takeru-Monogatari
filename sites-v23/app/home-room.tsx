@@ -3,7 +3,7 @@ import {useEffect,useRef,useState,type ReactNode} from "react"
 import {House} from "lucide-react"
 import {RoomArtLayer} from "./room-art-layer"
 import {reviewedRoomArtwork} from "./room-art-config"
-import {canPlay,validRoomArtwork,type RoomArtwork} from "./room-art-logic"
+import {roomPlayCount,validRoomArtwork,type RoomArtwork} from "./room-art-logic"
 import {COMPANIONS,companionLabel,outdoorCompanion,type CompanionId} from "./companion-logic"
 import {dispatchCompanion,useCompanion} from "./companion-store"
 /* eslint-disable @next/next/no-img-element -- local static WebP assets, no paid image service */
@@ -17,31 +17,31 @@ export function HomeRoom({ja,hour,today,motion=true,onClose,labels,quick,art=rev
  const ref=useRef<HTMLDialogElement>(null)
  const [corner,Corner]=useState(false),[picker,Picker]=useState(false),[rest,Rest]=useState(false)
  const companion=useCompanion(),outside=outdoorCompanion(companion),tabbyHome=outside!=="rourou",angelHome=outside!=="ruanruan",visitorHome=outside!=="motuan"
- const angelVisible=corner&&angelHome,visitorVisible=visitorHome,allPresent=tabbyHome&&canPlay(angelVisible,visitorVisible)
+ const angelVisible=corner&&angelHome,visitorVisible=visitorHome,visibleCount=roomPlayCount(tabbyHome,angelVisible,visitorVisible),canChase=visibleCount>=2
  const [playing,Playing]=useState(false),[step,Step]=useState(0),[pet,Pet]=useState<"tabby"|"angel"|"visitor"|null>(null)
  const stop=()=>{Playing(false);Step(0)}
  const toggleMemorial=()=>{stop();Pet(null);Corner(x=>!x)}
  const petCat=(cat:"tabby"|"angel"|"visitor")=>{stop();Pet(cat)}
- const togglePlay=()=>{if(playing){stop();return}if(allPresent){Pet(null);Step(0);Playing(true)}}
+ const togglePlay=()=>{if(playing){stop();return}if(canChase){Pet(null);Step(0);Playing(true)}}
  const calendar=quick?()=>{onClose();quick.calendar()}:undefined
  const music=quick?()=>{onClose();quick.music()}:undefined
  const restNow=quick?()=>{stop();Pet(null);Rest(v=>!v)}:undefined
  const choose=(id:CompanionId)=>{stop();Pet(null);dispatchCompanion({kind:"take",id});Picker(false)}
  const returnHome=()=>{stop();Pet(null);dispatchCompanion({kind:"return"});Picker(false)}
  useEffect(()=>{if(!pet)return;const id=window.setTimeout(()=>Pet(null),2200);return()=>window.clearTimeout(id)},[pet])
- useEffect(()=>{if(!playing||!allPresent)return;const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches
+ useEffect(()=>{if(!playing||!canChase)return;const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches
   const id=motion&&!reduced?window.setInterval(()=>{if(!document.hidden)Step(s=>s+1)},720):null
-  const end=window.setTimeout(()=>{Playing(false);Step(0)},9000)
+  const end=window.setTimeout(()=>{Playing(false);Step(0)},11600)
   return()=>{if(id!==null)window.clearInterval(id);window.clearTimeout(end)}
- },[playing,motion,allPresent])
+ },[playing,motion,canChase])
  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close()}},[])
  return <dialog ref={ref} className="roomHud" aria-label={l("家里房间","自室")} onCancel={e=>{e.preventDefault();onClose()}} style={{width:"min(96vw,420px)",maxHeight:"88dvh",overflow:"auto",background:"#102342",color:"#f5d78a",border:"1px solid #806337",padding:12,margin:"auto"}}>
   <header style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><h2>{l("家里 · 房间","家・自室")}</h2><button type="button" className="gold" onClick={onClose}>{l("返回","戻る")}</button></header>
-  <RoomArtLayer art={art} hour={hour} today={today} tabbyHome={tabbyHome} angelVisible={angelVisible} visitor={visitorVisible} ja={ja} toggleMemorial={toggleMemorial} petCat={petCat} pet={pet} playing={playing&&allPresent} step={step} motion={motion} onCalendar={calendar} onMusic={music} onRest={restNow}/>
+  <RoomArtLayer art={art} hour={hour} today={today} tabbyHome={tabbyHome} angelVisible={angelVisible} visitor={visitorVisible} ja={ja} toggleMemorial={toggleMemorial} petCat={petCat} pet={pet} playing={playing&&canChase} step={step} motion={motion} onCalendar={calendar} onMusic={music} onRest={restNow}/>
   <div className="buttons"><button type="button" className="line" onClick={toggleMemorial} aria-expanded={corner}>{l("触碰骨灰盒","骨壺に触れる")}</button><button type="button" className="line" disabled={!visitorHome} onClick={()=>petCat("visitor")}>{visitorHome?l("摸摸墨团","墨団をなでる"):l("墨团正在同行","墨団は同行中")}</button></div>
   <div className="buttons"><button type="button" className="line" disabled={!tabbyHome} onClick={()=>petCat("tabby")}>{l("摸摸"+tabbyName,tabbyName+"をなでる")}</button>{angelVisible&&<button type="button" className="line" onClick={()=>petCat("angel")}>{l("摸摸"+angelName,angelName+"に触れる")}</button>}</div>
-  {allPresent&&<button type="button" className="gold" aria-pressed={playing} onClick={togglePlay}>{playing?l("休息一下","ひと休み"):l("三只猫一起玩","3匹で遊ぶ")}</button>}
-  {playing&&allPresent?<p role="status">{l("三个小伙伴在榻榻米上追逐玩耍。","3匹が畳で仲良く遊んでいます。")}</p>:pet&&<p role="status">{pet==="tabby"?l("小猫抬起头，蹭蹭你的手。","猫が顔を上げ、手にすり寄る。"):pet==="angel"?l("天使猫轻轻回应你。","天使の猫がそっと応える。"):l("墨团开心地靠过来。","墨団がうれしそうに寄ってくる。")}</p>}
+  {canChase&&<button type="button" className="gold" aria-pressed={playing} onClick={togglePlay}>{playing?l("休息一下","ひと休み"):visibleCount===3?l("三只猫一起玩","3匹で遊ぶ"):l("两只猫一起玩","2匹で遊ぶ")}</button>}
+  {playing&&canChase?<p role="status">{visibleCount===3?l("三个小伙伴在榻榻米上追逐玩耍。","3匹が畳で仲良く遊んでいます。"):l("留在家的小伙伴正在追逐玩耍。","自宅の仲間が仲良く遊んでいます。")}</p>:pet&&<p role="status">{pet==="tabby"?l("小猫抬起头，蹭蹭你的手。","猫が顔を上げ、手にすり寄る。"):pet==="angel"?l("天使猫轻轻回应你。","天使の猫がそっと応える。"):l("墨团开心地靠过来。","墨団がうれしそうに寄ってくる。")}</p>}
   <section><button type="button" className="gold" aria-expanded={picker} onClick={()=>Picker(v=>!v)}>{l("伙伴跟随","仲間の同行")}</button><small>{outside?l(name(outside)+"正在外出，另外两位留在家。",name(outside)+"は同行中。残り2匹は自宅。"):l("三位伙伴都在家。","3匹とも自宅にいます。")}</small>
    {picker&&<><div className="chips">{COMPANIONS.map(id=><button key={id} type="button" aria-pressed={outside===id} onClick={()=>choose(id)}>{name(id)}</button>)}</div>{outside&&<button type="button" className="line" onClick={returnHome}>{l("带同行伙伴回家","同行の仲間と帰宅")}</button>}</>}</section>
   {quick&&<section><h3>{l("房间设施","室内の設備")}</h3><div className="chips"><button type="button" onClick={calendar}>{l("挂历 · 日程","カレンダー・予定")}</button><button type="button" onClick={music}>{l("音乐角","音楽コーナー")}</button><button type="button" aria-expanded={rest} onClick={restNow}>{l("休息区","休息コーナー")}</button></div>{rest&&quick.evening(onClose)}</section>}

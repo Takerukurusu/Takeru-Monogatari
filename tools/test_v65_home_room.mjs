@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {readFileSync,existsSync} from "node:fs"
-import {canPlay,playBox,roomMood,roomCalendar,calendarPixelDigits,validRoomArtwork} from "../sites-v23/app/room-art-logic.ts"
+import {roomPlayCount,roomPlayAction,playBox,roomMood,roomCalendar,calendarPixelDigits,validRoomArtwork} from "../sites-v23/app/room-art-logic.ts"
 import {reviewedRoomArtwork as art} from "../sites-v23/app/room-art-config.ts"
 const view=(path)=>readFileSync(new URL("../sites-v23/app/"+path,import.meta.url),"utf8")
 test("day seated, midday nap, at night curled sleeping",()=>{
@@ -33,12 +33,12 @@ test("private entry, explicit user interactions, no task/save or reward mutation
  for(const source of [room,layer])assert.doesNotMatch(source,/fetch\(|localStorage|sessionStorage|\.put\(|\bsave\(/)
 })
 
-test("all three companions required and foreground chase boxes bounded",()=>{
- for(const a of [true,false])for(const b of [true,false])assert.equal(canPlay(a,b),a&&b)
+test("play uses only visible companions and foreground chase boxes are bounded",()=>{
+ for(const a of [true,false])for(const b of [true,false])for(const c of [true,false])assert.equal(roomPlayCount(a,b,c),Number(a)+Number(b)+Number(c))
  for(let t=0;t<20;t++){const boxes=[0,1,2].map(i=>playBox(t,i));assert.equal(new Set(boxes.map(b=>b.x+":"+b.y)).size,3);for(const b of boxes){assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=1&&b.y+b.h<=1)}}
  const r=view("home-room.tsx"),layer=view("room-art-layer.tsx")
  assert.match(r,/clearInterval/);assert.match(r,/clearTimeout/);assert.match(r,/prefers-reduced-motion/);assert.match(r,/if\(!document.hidden\)/);assert.match(layer,/prefers-reduced-motion:reduce/)
- assert.match(r,/tabbyHome&&canPlay\(angelVisible,visitorVisible\)/);assert.match(layer,/petCat\(cat\)/)
+ assert.match(r,/visibleCount>=2/);assert.match(layer,/petCat\(cat\)/);assert.match(layer,/tabbyHome&&hit\(tabbyBox/);assert.match(layer,/angelVisible&&hit\(angelBox/);assert.match(layer,/visitor&&hit\(visitorBox/)
 })
 
 test("wall calendar prints dynamic date on the existing paper in room-art perspective",()=>{
@@ -54,4 +54,17 @@ test("wall calendar prints dynamic date on the existing paper in room-art perspe
 test("calendar numbers are pixel paths for all valid days and months",()=>{
  for(let n=1;n<=31;n++){const digits=String(n).padStart(2,"0");const path=calendarPixelDigits(digits,34,33,8);assert.match(path,/^M/);assert.ok(path.endsWith("z"));assert.ok(!path.includes("NaN"))}
  assert.notEqual(calendarPixelDigits("24",34,33,8),calendarPixelDigits("25",34,33,8));assert.equal(calendarPixelDigits("xx",34,33,8),"");assert.equal(calendarPixelDigits("12",34,33,0),"");
+})
+
+test("paw beats rotate among the at-home cats without animating the absent cat",()=>{
+ for(const active of [[0,1,2],[0,1],[0,2],[1,2]]){
+  for(let loop=0;loop<6;loop++){
+   const paw=loop*5+4
+   assert.equal(active.filter(i=>roomPlayAction(paw,i,active)==="interact").length,1)
+   assert.equal(roomPlayAction(paw,active[loop%active.length],active),"interact")
+   for(const i of [0,1,2].filter(i=>!active.includes(i)))assert.equal(roomPlayAction(paw,i,active),"idle")
+  }
+  for(const i of active)assert.equal(roomPlayAction(1,i,active),"walk")
+ }
+ assert.match(view("home-room.tsx"),/11600/)
 })

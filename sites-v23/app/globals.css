@@ -729,3 +729,6 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 .sceneMapZoom output{color:var(--l);min-width:2.5em;text-align:center}
 .sceneMapZoom button:disabled{opacity:.45}
 .streetStage .heroSprite.memory-walk{--memory-gap:3.3%}
+
+/* Presentation-only grounding for the measured legacy atlas cells. */
+.streetStage .groundedOutfit{translate:0 var(--ground-gap,0%)}

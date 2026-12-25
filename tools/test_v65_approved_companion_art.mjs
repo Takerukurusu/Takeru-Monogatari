@@ -23,7 +23,7 @@ test("outdoors, room, gallery and riding all consume one atlas and explicit pose
  assert.doesNotMatch(gallery,/scene="outside"/)
  assert.match(layer,/<CatVisual id="rourou" action=\{tabbyAction\}/)
  assert.match(layer,/<AngelVisual action=\{angelAction\}/)
- assert.match(layer,/pet==="tabby"\|\|paw\?"interact":playing\?"walk"/)
+ assert.match(layer,/pet==="tabby"\?"interact":playing\?roomPlayAction\(step,0,active\)/)
 })
 test("chase maintains calibrated body-proportional boxes, bounds, distinct positions",()=>{
  for(let step=0;step<12;step++){
@@ -42,7 +42,7 @@ test("chasing uses all three real movements and flips when turning",()=>{
  for(let cat=0;cat<3;cat++){const directions=new Set(Array.from({length:8},(_,step)=>playFacing(step,cat)));assert.deepEqual(directions,new Set(["left","right"]))}
  assert.match(layer,/direction=\{moving&&!paw\?playFacing\(step,0\)/)
  assert.match(layer,/direction=\{moving&&!paw\?playFacing\(step,1\)/)
- assert.match(layer,/action=\{paw\|\|pet==="visitor"\?"interact":moving\?"walk":"idle"\} direction=\{moving\?playFacing\(step,2\)/)
+ assert.match(layer,/action=\{visitorAction\} direction=\{moving\?playFacing\(step,2\)/)
  assert.match(motuan,/runDirection==="left"\?2:1/)
 })
 
@@ -50,6 +50,6 @@ test("every chase loop pauses for a paw-play beat before resuming",()=>{
  assert.deepEqual(Array.from({length:10},(_,s)=>playBeat(s)),["chase","chase","chase","chase","paw","chase","chase","chase","chase","paw"])
  assert.equal(playRouteStep(3),playRouteStep(4));assert.equal(playRouteStep(5),4)
  const layer=src("room-art-layer.tsx"),motuan=src("motuan.tsx")
- assert.match(layer,/pet==="angel"\|\|paw\?"interact"/)
+ assert.match(layer,/pet==="angel"\?"interact":playing\?roomPlayAction\(step,1,active\)/)
  assert.match(motuan,/wavePosition\?\?runPosition/)
 })

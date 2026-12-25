@@ -2,6 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import {readFileSync,existsSync} from "node:fs"
 import {MEMORY_OUTFIT,MEMORY_ART,memoryFrame,memoryStyle,MEMORY_WALK,memoryWalkFrame} from "../sites-v23/app/outfit-nine.ts"
+import {regularOutfitPose,regularFootGap} from "../sites-v23/app/outfit-motion.ts"
 const src=n=>readFileSync(new URL("../sites-v23/app/"+n,import.meta.url),"utf8")
 test("existing automatic and riding choices are stable; ninth is distinct",()=>{
  assert.equal(MEMORY_OUTFIT,9)
@@ -43,4 +44,18 @@ test("six actual walking frames wrap and keep static wardrobe and riding separat
  assert.equal(memoryWalkFrame(0).backgroundSize,"600% 100%")
  assert.match(src("Street.tsx"),/MEMORY_WALK\]/)
  assert.match(src("globals.css"),/\.memory-walk\{--memory-gap:3.3%\}/)
+})
+
+test("all eight legacy outfits use real stride/stand/crouch poses and measured shoe baseline",()=>{
+ for(let i=0;i<8;i++)for(const pose of ["closet","stride","crouch"]){
+  assert.ok(parseFloat(regularFootGap(i,pose))>0)
+  assert.ok(parseFloat(regularFootGap(i,pose))<8)
+ }
+ assert.deepEqual(Array.from({length:4},(_,i)=>regularOutfitPose(true,false,i)),["stride","closet","stride","closet"])
+ assert.equal(regularOutfitPose(false,true,0),"crouch")
+ assert.equal(regularOutfitPose(true,true,0),"crouch")
+ assert.equal(regularOutfitPose(false,false,0),"closet")
+ assert.match(src("Street.tsx"),/wear!==7\|\|regularPose==="crouch"/)
+ assert.match(src("Street.tsx"),/regularFootGap\(wear,regularPose\)/)
+ assert.match(src("globals.css"),/\.streetStage \.groundedOutfit\{translate:0 var\(--ground-gap,0%\)\}/)
 })

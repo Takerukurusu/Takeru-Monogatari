@@ -58,4 +58,15 @@ export function playBox(step:number,cat:number,size:Pick<ArtBox,"w"|"h">={w:.17,
  const {x,y}=playSteps[playIndex(step,cat)],{w,h}=size
  return {x:Math.max(0,Math.min(x-w/2,1-w)),y:Math.max(0,Math.min(y-h-(cat===1?.04:0),1-h)),w,h}
 }
-export function canPlay(angel:boolean,visitor:boolean){return angel&&visitor}
+
+// Play uses visible companions only. Never fabricate a companion away from home.
+// The paw beat rotates who initiates, while the other cats hold their positions.
+export function roomPlayCount(tabby:boolean,angel:boolean,visitor:boolean){
+ return Number(tabby)+Number(angel)+Number(visitor)
+}
+export function roomPlayAction(step:number,cat:number,active:readonly number[]):"walk"|"idle"|"interact"{
+ if(!active.includes(cat))return "idle"
+ if(playBeat(step)==="chase")return "walk"
+ const n=Number.isFinite(step)?Math.max(0,Math.floor(step)):0
+ return active[Math.floor(n/5)%active.length]===cat?"interact":"idle"
+}
