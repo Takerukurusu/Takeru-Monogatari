@@ -44,6 +44,8 @@ test("watchdog, cleanup and boardReady wiring in Street.tsx",()=>{
  assert.match(s,/if\(\(!ride&&!loading\)\|\|paused\|\|hidden\)return/) // never cancels while paused/hidden
  assert.match(s,/\[ride,loading,paused,hidden\]/) // re-arms on visible return
  assert.match(s,/coordinator\.current\?\.dispose\(\)/);assert.match(s,/committedRef\.current\[artUrl\(file\)\]/)
+ assert.doesNotMatch(s,/useRef\(committed\);committedRef\.current=committed/) // no render-phase ref write (lint)
+ assert.match(s,/useEffect\(\(\)=>\{committedRef\.current=committed\},\[committed\]\)/)
  assert.match(s,/createArtRetryCoordinator/)
  assert.doesNotMatch(s,/assetRetry/) // no global retry counter
  assert.doesNotMatch(s,/boardReady\|\|!legacy/) // alternate companion also gated
@@ -126,4 +128,51 @@ test("coordinator: decode timeout retries, late callback ignored",async()=>{
  assert.deepEqual(commits,[])
  pending.get("/takeru.webp?v=21&retry=1").res();await tick()
  assert.deepEqual(commits,[["/takeru.webp?v=21",1]])
+})
+test("coordinator: online/foreground during backoff cannot spawn a stale retry chain",async()=>{
+ // Regression (Shiyin review of head 4b1774a0): park fails, backoff timer
+ // pending, resetFailed fires first and succeeds, then the old timer
+ // started a parallel chain that eventually reported exhausted even
+ // though the art had recovered.
+ let down=true;const timers=[],commits=[],exhausted=[],decoded=[]
+ const c=createArtRetryCoordinator({
+  decode:url=>{decoded.push(url);return down?Promise.reject(new Error("off")):Promise.resolve()},
+  schedule:(fn,ms)=>{if(ms<4000)timers.push(fn)},
+  onCommit:(url,n)=>commits.push([url,n]),
+  onExhausted:url=>exhausted.push(url),
+ })
+ const tick=async()=>{await Promise.resolve();await Promise.resolve()}
+ c.ensure(["/park.webp?v=21"]);await tick() // attempt 0 fails, backoff pending
+ assert.equal(timers.length,1)
+ down=false
+ c.resetFailed(["/park.webp?v=21"]);await tick() // mid-round: must not restart
+ c.resetFailed(["/park.webp?v=21"]);await tick() // duplicate event: still no-op
+ assert.deepEqual(decoded,["/park.webp?v=21"])
+ timers.shift()();await tick() // the round's own timer retries and succeeds
+ assert.deepEqual(decoded,["/park.webp?v=21","/park.webp?v=21&retry=1"])
+ assert.deepEqual(commits,[["/park.webp?v=21",1]])
+ assert.deepEqual(exhausted,[]) // never reports exhausted after recovery
+ assert.equal(timers.length,0)
+})
+test("coordinator: exhausted round reopened once; stale timers after success are inert",async()=>{
+ let down=true;const timers=[],commits=[],exhausted=[],decoded=[]
+ const c=createArtRetryCoordinator({
+  decode:url=>{decoded.push(url);return down?Promise.reject(new Error("off")):Promise.resolve()},
+  schedule:(fn,ms)=>{if(ms<4000)timers.push(fn)},
+  onCommit:(url,n)=>commits.push([url,n]),
+  onExhausted:url=>exhausted.push(url),
+ })
+ const tick=async()=>{await Promise.resolve();await Promise.resolve()}
+ c.ensure(["/board.webp?v=21"]);await tick()
+ for(let i=0;i<MAX_ART_RETRY;i++){timers.shift()();await tick()}
+ assert.deepEqual(exhausted,["/board.webp?v=21"])
+ down=false
+ c.resetFailed(["/board.webp?v=21"]);await tick()
+ c.resetFailed(["/board.webp?v=21"]);await tick() // duplicate: succeeded, no reload
+ assert.equal(c.everSucceeded("/board.webp?v=21"),true)
+ assert.deepEqual(exhausted,["/board.webp?v=21"]) // no second exhausted report
+ const before=decoded.length
+ for(const fn of timers.splice(0))fn()
+ await tick()
+ assert.equal(decoded.length,before) // any stale timer decodes nothing
 })

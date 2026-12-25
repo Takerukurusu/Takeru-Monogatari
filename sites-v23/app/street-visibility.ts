@@ -49,8 +49,10 @@ export function styleArtUrl(style:{backgroundImage?:string}|undefined){
 // failure still schedules its own retry even if another resource failed
 // first. Each decode has a timeout (late callbacks ignored by generation),
 // and resetFailed() (network back / foreground return) opens one more
-// bounded round for failed resources only; succeeded ones never reload.
-// Only dispose() (unmount) stops scheduling.
+// bounded round only after a round is truly exhausted, so duplicate
+// foreground/online events cannot restart a round already in flight and
+// a stale backoff timer can never outlive the round that scheduled it;
+// succeeded ones never reload. Only dispose() stops scheduling.
 export type ArtRetryCoordinator={
  ensure:(urls:string[])=>void
  resetFailed:(urls:string[])=>void
@@ -65,28 +67,30 @@ export function createArtRetryCoordinator({decode,schedule,onCommit,onExhausted}
  onCommit:(url:string,attempt:number)=>void
  onExhausted?:(url:string)=>void
 }):ArtRetryCoordinator{
- type Entry={committed:number,pending:number,roundFails:number,everOk:boolean,gen:number}
+ type Entry={committed:number,pending:number,roundFails:number,everOk:boolean,gen:number,round:number}
  const state=new Map<string,Entry>()
  let disposed=false
  const entry=(url:string)=>{
   let e=state.get(url)
-  if(!e){e={committed:0,pending:-1,roundFails:0,everOk:false,gen:0};state.set(url,e)}
+  if(!e){e={committed:0,pending:-1,roundFails:0,everOk:false,gen:0,round:0};state.set(url,e)}
   return e
  }
  const fail=(url:string,n:number)=>{
-  const e=entry(url);e.pending=-1;e.roundFails++
-  if(disposed)return
+  const e=entry(url);e.pending=-1
+  if(disposed||e.everOk)return
+  e.roundFails++
   if(e.roundFails>MAX_ART_RETRY){onExhausted?.(url);return}
-  schedule(()=>attempt(url,n+1),600*e.roundFails)
+  const round=e.round
+  schedule(()=>{if(e.round===round&&!e.everOk)attempt(url,n+1)},600*e.roundFails)
  }
  const attempt=(url:string,n:number)=>{
   const e=entry(url)
-  if(disposed||e.pending>=0)return
+  if(disposed||e.pending>=0||e.everOk)return
   e.pending=n;const gen=++e.gen;let settled=false
   schedule(()=>{if(!settled&&e.gen===gen){settled=true;e.gen++;fail(url,n)}},ART_DECODE_TIMEOUT)
   decode(retryUrl(url,n)).then(()=>{
    if(settled||e.gen!==gen)return
-   settled=true;e.pending=-1;e.everOk=true;e.roundFails=0
+   settled=true;e.pending=-1;e.everOk=true;e.roundFails=0;e.round++
    if(disposed)return
    if(n>e.committed){e.committed=n;onCommit(url,n)}
   },()=>{
@@ -99,8 +103,11 @@ export function createArtRetryCoordinator({decode,schedule,onCommit,onExhausted}
   resetFailed(urls){
    for(const url of urls){
     const e=entry(url)
-    if(e.pending>=0||e.everOk)continue
-    e.roundFails=0;attempt(url,e.committed+1)
+    // Only a truly exhausted round may be reopened; a round still
+    // backing off keeps its own timer (duplicate online/foreground
+    // events must not restart it or spawn a parallel retry chain).
+    if(e.pending>=0||e.everOk||e.roundFails<=MAX_ART_RETRY)continue
+    e.round++;e.roundFails=0;attempt(url,e.committed+1)
    }
   },
   dispose(){disposed=true},

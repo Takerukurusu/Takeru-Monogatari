@@ -17,7 +17,8 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const [space,S]=useState(0)
  const [decodedRig,DecodedRig]=useState<string|null>(null)
  const [committed,Committed]=useState<Record<string,number>>({}),[boardReady,BoardReady]=useState(false),[exhausted,Exhausted]=useState<string[]>([])
- const committedRef=useRef(committed);committedRef.current=committed
+ const committedRef=useRef(committed)
+ useEffect(()=>{committedRef.current=committed},[committed])
  const rideRig=companionRideRig(companion,space%2?"left":"right")
  const rigSrc=rideRig?.src??null
  const rigReady=rigIsReady(rigSrc,decodedRig)
