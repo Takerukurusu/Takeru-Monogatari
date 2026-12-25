@@ -15,6 +15,7 @@ export function AnnualStory({year,today,done,all,baseline,ja,l,blocked,save}:Pro
  const story=stored?(ja?stored.jNote||stored.note:stored.note):""
  const lines=chosenShareLines(rows,selected,includeStory,story),signature=JSON.stringify([year,ja,lines])
  const pages=preview?.signature===signature?preview.pages:[]
+ const selectedCount=rows.filter(r=>selected.has(r.key)).length+(stored&&includeStory?1:0)
  const collision=!!record&&(!stored&&!record.arch||record.section!==15||record.code!=="annual-story"||!!record.next)
  function start(draft=false){Note(draft?storyDraft(rows,year,ja):stored?.note||"");JNote(draft?"":stored?.jNote||"");Expected(record);Message("");Edit(true)}
  const changed=JSON.stringify(expected??null)!==JSON.stringify(record??null)
@@ -28,6 +29,7 @@ export function AnnualStory({year,today,done,all,baseline,ja,l,blocked,save}:Pro
   finally{lock.current=false;Submitting(false)}
  }
  function toggle(key:string){Select(prev=>{const next=new Set(prev);if(next.has(key))next.delete(key);else next.add(key);return next});Preview(null)}
+ function clearChoices(){Preview(null);Select(new Set());IncludeStory(false)}
  function draw(){
   if(!lines.length)return
   try{
@@ -70,11 +72,13 @@ export function AnnualStory({year,today,done,all,baseline,ja,l,blocked,save}:Pro
   </details>
   <details className="panel"><summary>{l("社媒故事画报（4:5）","SNS物語カード（4:5）")}</summary>
    <small>{l("默认不选择任何私人内容；勾选后仅在本机生成，先核对预览再保存图片。不包含金额、照片或备注，除非你亲自选中故事或含有这些内容的标题。","初期状態は未選択。端末内で生成し、確認後に保存。選択した物語・見出しに含む場合を除き金額・写真・メモは出力しません。")}</small>
-   {rows.map(r=><label className="annualStoryChoice" key={r.key}><input type="checkbox" checked={selected.has(r.key)} onChange={()=>toggle(r.key)}/><span>{r.day.slice(5)}　{r.title}</span></label>)}
-   {stored&&<label className="annualStoryChoice"><input type="checkbox" checked={includeStory} onChange={e=>{IncludeStory(e.target.checked);Preview(null)}}/><span>{l("包含已保存的年度故事全文（可能含私人信息）","保存した物語全文を含む（個人情報に注意）")}</span></label>}
+   <small className="annualStorySelectionCount" role="status" aria-live="polite">{l("已选 "+selectedCount+" 项","選択中 "+selectedCount+" 件")}</small>
+   {rows.map(r=><button type="button" className="annualStoryChoice" aria-pressed={selected.has(r.key)} key={r.key} onClick={()=>toggle(r.key)}><span className="annualStoryMark" aria-hidden="true">{selected.has(r.key)?"✓":""}</span><span className="annualStoryChoiceText">{r.day.slice(5)}　{r.title}</span></button>)}
+   {stored&&<button type="button" className="annualStoryChoice" aria-pressed={includeStory} onClick={()=>{IncludeStory(v=>!v);Preview(null)}}><span className="annualStoryMark" aria-hidden="true">{includeStory?"✓":""}</span><span className="annualStoryChoiceText">{l("包含已保存的年度故事全文（可能含私人信息）","保存した物語全文を含む（個人情報に注意）")}</span></button>}
    <button className="add" disabled={!lines.length} onClick={draw}>{l("生成选中内容的图片预览","選択内容の画像プレビュー")}</button>
+   {selectedCount>0&&!pages.length&&<button className="line" onClick={clearChoices}>{l("清除选择","選択を解除")}</button>}
    {pages.map((url,i)=><div className="annualStoryExport" key={i}><SiteImage unoptimized src={url} width={CARD_WIDTH} height={CARD_HEIGHT} alt={l("画报第 "+(i+1)+" 张","カード "+(i+1)+" 枚目")} className="vPreview" style={{height:"auto"}}/><a className="line" download={fileName(i)} href={url}>{l("保存 PNG","PNG保存")} · {i+1}/{pages.length}</a><button className="line" onClick={()=>share(i)}>{l("分享此图","この画像を共有")}</button></div>)}
-   {!!pages.length&&<small>{l("若下载不生效，可尝试长按预览图片保存，或使用系统分享。","保存できない場合は画像を長押し、または共有をお試しください。")}</small>}{!!pages.length&&<button className="line" onClick={()=>{Preview(null);Select(new Set());IncludeStory(false)}}>{l("清除预览与选项","プレビューと選択を解除")}</button>}
+   {!!pages.length&&<small>{l("若下载不生效，可尝试长按预览图片保存，或使用系统分享。","保存できない場合は画像を長押し、または共有をお試しください。")}</small>}{!!pages.length&&<button className="line" onClick={clearChoices}>{l("清除预览与选项","プレビューと選択を解除")}</button>}
   </details>
   {message&&<p role="status">{message}</p>}
  </section>
