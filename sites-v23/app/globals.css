@@ -197,14 +197,12 @@ nav .on{box-shadow:inset 0 2px #e6bd62,inset 0 4px #805f27}.deck .rail .on{backg
 .opening:before{content:"";position:absolute;inset:0;background:linear-gradient(#07152e88,#040e22b8 50%,#07152e66),url(/midnight.webp) center/cover;animation:nightIn .4s both}
 .titleArt{position:relative;display:block;width:min(89vw,460px);aspect-ratio:3;filter:drop-shadow(0 5px 6px #010719aa)}
 .titleArt img,.titleArt i{position:absolute;inset:0;width:100%;height:100%}
-.titleArt img:first-child{clip-path:polygon(0 0,44% 0,38% 94%,38% 100%,0 100%);animation:inkDrop .46s .32s both}
-.titleArt img:nth-child(2){clip-path:polygon(43.8% 0,100% 0,100% 100%,37.8% 100%,37.8% 94%);animation:inkSlide .36s .79s both}
+.titleArt img{animation:inkDrop .5s .32s both}
 .titleArt i{background:linear-gradient(115deg,transparent 40%,#fff9ddc9 50%,transparent 60%) 110% 0/270% 100%;mask:url(/takeru-title.webp) center/contain no-repeat;-webkit-mask:url(/takeru-title.webp) center/contain no-repeat;animation:polish .44s 1.32s both}
 .signature{position:relative;display:flex;align-items:center;gap:12px;margin-top:9px;font:700 clamp(11px,3vw,15px) var(--num);letter-spacing:.24em;text-shadow:0 2px 3px black;animation:nightIn .25s 1s both}
 .signature b{width:16px;height:32px;background:#b22e20 url(/kurusu.png) center/16px 32px no-repeat;box-sizing:content-box;color:#fff2cd;font:900 14px var(--ser);padding:3px 2px;letter-spacing:0;outline:1px solid #f7c48c;outline-offset:-2px;transform:rotate(-7deg);animation:inkDrop .22s 1.18s both}
 @keyframes nightIn{from{opacity:0}to{opacity:1}}
-@keyframes inkDrop{from{opacity:0;transform:translateY(-22%) scale(1.45)}80%{opacity:1;transform:scale(.97)}to{opacity:1}}
-@keyframes inkSlide{from{opacity:0;transform:translateX(34%)}to{opacity:1;transform:none}}
+@keyframes inkDrop{from{opacity:0;transform:translateY(-8%) scale(1.12)}to{opacity:1}}
 @keyframes polish{from{background-position:110% 0}to{background-position:-10% 0}}
 @keyframes intro{0%,90%{opacity:1}100%{opacity:0}}
 .afterDark:is(.trip2,.trip3) .scooter:after,.shopScene.ignition>span:after{content:"";position:absolute;left:76%;top:51%;width:51%;height:33%;clip-path:polygon(0 0,100% 25%,100% 100%,0 13%);background:linear-gradient(90deg,#fffad9b0,transparent);pointer-events:none}
