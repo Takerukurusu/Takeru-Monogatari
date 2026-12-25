@@ -700,3 +700,11 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 .streetStage .heroSprite.memory-crouch{--memory-gap:6.4%}
 
 .roomCalendarInk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;shape-rendering:geometricPrecision}
+
+.annualStoryText{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.annualStoryChoice{display:flex;align-items:center;gap:10px;min-height:44px;padding:5px 0;overflow-wrap:anywhere}
+.annualStoryChoice input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:#e6bd62}
+.annualStoryExport{margin:12px 0;padding:8px;border:1px solid #806337;background:#07152e}
+.annualStoryExport img{display:block;width:min(100%,410px);height:auto;margin:auto}
+.annualStoryExport a{display:block;text-align:center;min-height:44px;padding:12px;color:#f5d78a}
+.annualStoryExport button{min-height:44px}
