@@ -6,7 +6,14 @@ import { configureToolEnvironment } from "./scripts/tool-environment.mjs";
 import { sites } from "./scripts/vite/sites-vite-plugin";
 import { connectorPreview } from "./scripts/vite/connector-preview-plugin.mjs";
 
-const CLOUDFLARE_D1_DATABASE_ID = "1875aa02-5faf-42a0-96ee-43232fa56ff3";
+const backupBuild = process.env.MOU_BACKUP_BUILD === "1";
+const PLACEHOLDER_DATABASE_ID = "00000000-0000-4000-8000-000000000000";
+const backupDatabaseId = process.env.MOU_BACKUP_D1_ID;
+const backupBucket = process.env.MOU_BACKUP_R2_BUCKET;
+if (backupBuild && (!backupDatabaseId || !backupBucket ||
+    backupDatabaseId === PLACEHOLDER_DATABASE_ID)) {
+  throw new Error("Standalone build requires separate backup D1 and R2 configuration");
+}
 
 const { d1, r2 } = hostingConfig;
 
@@ -15,16 +22,15 @@ const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const managedLinux = readExecutionProfile() === "managed-linux";
 
 const localBindingConfig = {
-  name: "takeru",
+  ...(backupBuild ? { name: "takeru-backup", vars: { MOU_BACKUP_MODE: "1" } } : {}),
   main: "./worker/index.ts",
-  vars: { OWNER_EMAIL: "kurusutakeru1999@gmail.com" },
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1
     ? [
         {
           binding: d1,
-          database_name: "backup-drill-db",
-          database_id: CLOUDFLARE_D1_DATABASE_ID,
+          database_name: backupBuild ? "backup-drill-db" : "site-creator-d1",
+          database_id: backupBuild ? backupDatabaseId! : PLACEHOLDER_DATABASE_ID,
         },
       ]
     : [],
@@ -32,7 +38,7 @@ const localBindingConfig = {
     ? [
         {
           binding: r2,
-          bucket_name: "backup-drill-assets",
+          bucket_name: backupBuild ? backupBucket! : "site-creator-r2",
         },
       ]
     : [],
@@ -45,6 +51,7 @@ export default defineConfig(async ({ command }) => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
+    define: { "import.meta.env.VITE_MOU_BACKUP_BUILD": JSON.stringify(backupBuild ? "1" : "0") },
     server: {
       ...(managedLinux
         ? { host: "0.0.0.0", allowedHosts: ["terminal.local"] }

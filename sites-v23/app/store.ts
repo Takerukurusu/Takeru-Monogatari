@@ -27,11 +27,12 @@ async function getSnapshot(owner:string,key:string){
 }
 let tablesReady:Promise<void>|undefined
 async function ensureTables(){
+ if((env as unknown as { MOU_BACKUP_MODE?: string }).MOU_BACKUP_MODE!=="1")return
  if(!env.DB)throw Error("storage")
  tablesReady??=env.DB.batch([
   env.DB.prepare("CREATE TABLE IF NOT EXISTS events (owner text NOT NULL, rev integer NOT NULL, stamp text NOT NULL, body text NOT NULL, PRIMARY KEY(owner, rev))"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS backups (owner text NOT NULL, day text NOT NULL, rev integer NOT NULL, body text NOT NULL, PRIMARY KEY(owner, day))"),
- ]).then(()=>undefined)
+ ]).then(()=>undefined).catch(()=>{tablesReady=undefined;throw Error("storage")})
  await tablesReady
 }
 export async function read(owner:string,after=0):Promise<EventRow[]>{

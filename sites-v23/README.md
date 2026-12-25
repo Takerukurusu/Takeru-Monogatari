@@ -130,3 +130,18 @@ The portable build runs Vinext directly without a host `timeout` command. The ma
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
 - [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+
+### Standalone Cloudflare backup rehearsal (not the Sites deployment)
+
+The normal build retains the Sites gateway and placeholder bindings. A standalone
+build must explicitly use `MOU_BACKUP_BUILD=1`, with separate rehearsal
+`MOU_BACKUP_D1_ID` and `MOU_BACKUP_R2_BUCKET` environment values. Set the
+owner ID, owner email, Access application audience and team domain as runtime
+secrets (`MOU_ACCESS_OWNER_ID`, `MOU_ACCESS_OWNER_EMAIL`,
+`MOU_ACCESS_AUD`, `MOU_ACCESS_TEAM_DOMAIN`); do not commit those values.
+Only use the generated `dist/server/wrangler.json` for standalone deployment,
+after confirming its bindings and Access policies cover every hostname and
+preview. The standalone build independently verifies the Access JWT before
+passing identity to the app. The normal Sites build is not a standalone Worker.
+Use fictional data only until isolated restore and authorization acceptance
+passes. Never change the formal Sites or database for a rehearsal.
