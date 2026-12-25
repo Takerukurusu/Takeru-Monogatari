@@ -2,7 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import {readFileSync,existsSync} from "node:fs"
 import {MEMORY_OUTFIT,MEMORY_ART,memoryFrame,memoryStyle,MEMORY_WALK,memoryWalkFrame} from "../sites-v23/app/outfit-nine.ts"
-import {regularOutfitPose,regularFootGap} from "../sites-v23/app/outfit-motion.ts"
+import {regularOutfitPose,regularFootGap,regularPassingUrl,regularPassingStyle} from "../sites-v23/app/outfit-motion.ts"
 const src=n=>readFileSync(new URL("../sites-v23/app/"+n,import.meta.url),"utf8")
 test("existing automatic and riding choices are stable; ninth is distinct",()=>{
  assert.equal(MEMORY_OUTFIT,9)
@@ -58,4 +58,21 @@ test("all eight legacy outfits use real stride/stand/crouch poses and measured s
  assert.match(src("Street.tsx"),/wear!==7\|\|regularPose==="crouch"/)
  assert.match(src("Street.tsx"),/regularFootGap\(wear,regularPose\)/)
  assert.match(src("globals.css"),/\.streetStage \.groundedOutfit\{translate:0 var\(--ground-gap,0%\)\}/)
+})
+
+
+test("six reviewed intermediate poses appear only during walking; preserve helmet and floral action atlases",()=>{
+ for(const i of [0,1,2,3,5,6]){
+  const url=regularPassingUrl(i)
+  assert.ok(existsSync(new URL("../sites-v23/public"+url.split("?")[0],import.meta.url)))
+  assert.deepEqual(Array.from({length:4},(_,t)=>regularOutfitPose(true,false,t,i)),["stride","pass","stride","pass"])
+  assert.equal(regularOutfitPose(false,false,1,i),"closet")
+  assert.equal(regularOutfitPose(true,true,1,i),"crouch")
+  assert.equal(regularPassingStyle(i).backgroundSize,"100% 100%")
+  assert.ok(parseFloat(regularFootGap(i,"pass"))>1&&parseFloat(regularFootGap(i,"pass"))<2)
+ }
+ for(const i of [4,7,8,9,-1]){assert.equal(regularPassingUrl(i),null);assert.equal(regularOutfitPose(true,false,1,i),"closet")}
+ assert.match(src("Street.tsx"),/regularOutfitPose\(walking,pose===5&&!ride&&!loading,tick,passingReady\?wear:-1\)/)
+ assert.match(src("Street.tsx"),/passingReadySrc===regularPassingUrl\(wear\)/)
+ assert.match(src("Street.tsx"),/regularPose==="pass"\?regularPassingStyle\(wear\):dress\(wear,regularPose\)/)
 })

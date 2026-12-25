@@ -1,6 +1,6 @@
 import {artUrl,dress,effect,Kitty,RIDING_OUTFIT,MEMORY_OUTFIT,MEMORY_ART} from "./World"
 import {MEMORY_WALK,memoryWalkFrame} from "./outfit-nine"
-import {regularOutfitPose,regularFootGap} from "./outfit-motion"
+import {regularOutfitPose,regularFootGap,regularPassingUrl,regularPassingStyle} from "./outfit-motion"
 import {useEffect,useRef,useState,type CSSProperties} from "react"
 import {CompanionAvatar} from "./companion-avatar"
 import {DigitalMotuan} from "./digital-motuan"
@@ -17,13 +17,15 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const [loading,Loading]=useState(false)
  const [space,S]=useState(0)
  const [decodedRig,DecodedRig]=useState<string|null>(null)
+ const [passingReadySrc,PassingReadySrc]=useState<string|null>(null)
  const rideRig=companionRideRig(companion,space%2?"left":"right")
  const rigSrc=rideRig?.src??null
  const rigReady=rigIsReady(rigSrc,decodedRig)
  useEffect(()=>{
  if(!motion||paused||hidden)return
- const preload=window.setTimeout(()=>{const files=legacy?["rider",space%2?"board-l":"board",suit===7?"pet":"crouch"]:["rider",space%2?"left":"park"];for(const file of [...files,suit===MEMORY_OUTFIT?"outfit9":suit===7?"action":"stride"]){const img=new Image();if(file==="outfit9"){for(const src of [...Object.values(MEMORY_ART),MEMORY_WALK]){const part=new Image();part.src=src;void part.decode().catch(()=>{})}}else{img.src=artUrl(file);void img.decode().catch(()=>{})}}},750)
- return()=>clearTimeout(preload)
+ let active=true
+ const preload=window.setTimeout(()=>{const files=legacy?["rider",space%2?"board-l":"board",suit===7?"pet":"crouch"]:["rider",space%2?"left":"park"];for(const file of [...files,suit===MEMORY_OUTFIT?"outfit9":suit===7?"action":"stride"]){const img=new Image();if(file==="outfit9"){for(const src of [...Object.values(MEMORY_ART),MEMORY_WALK]){const part=new Image();part.src=src;void part.decode().catch(()=>{})}}else{img.src=artUrl(file);void img.decode().catch(()=>{})}}const pass=regularPassingUrl(suit);if(pass){const img=new Image();img.src=pass;void img.decode().then(()=>{if(active)PassingReadySrc(pass)},()=>{})}},750)
+ return()=>{active=false;clearTimeout(preload)}
  },[motion,paused,hidden,suit,space,legacy])
  const [nap,N]=useState(-1),[roam,Roam]=useState(false)
  useEffect(()=>{
@@ -95,11 +97,12 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const k=walking?tick%8:pose===0&&rain?11:pose===0&&tick===12?8:pose===0&&tick>23?9:-1
  const wear=ride||loading?RIDING_OUTFIT:suit
  const memoryPose=pose===5&&!ride&&!loading?"crouch":walking?"stride":"closet"
- const regularPose=regularOutfitPose(walking,pose===5&&!ride&&!loading,tick)
+ const passingReady=passingReadySrc!==null&&passingReadySrc===regularPassingUrl(wear)
+ const regularPose=regularOutfitPose(walking,pose===5&&!ride&&!loading,tick,passingReady?wear:-1)
  // The vanilla floral outfit has a separate action atlas. When an alternate
  // companion is petted, use its real crouch instead of an out-of-range cell.
  const regular=wear!==MEMORY_OUTFIT&&(wear!==7||regularPose==="crouch")
- const hero:CSSProperties=wear===MEMORY_OUTFIT?(walking?memoryWalkFrame(tick):dress(wear,memoryPose)):regular?{...dress(wear,regularPose),"--ground-gap":regularFootGap(wear,regularPose)} as CSSProperties:k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
+ const hero:CSSProperties=wear===MEMORY_OUTFIT?(walking?memoryWalkFrame(tick):dress(wear,memoryPose)):regular?{...(regularPose==="pass"?regularPassingStyle(wear):dress(wear,regularPose)),"--ground-gap":regularFootGap(wear,regularPose)} as CSSProperties:k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
  const stroke=strokes[tick%strokes.length]
  const left=space===1||space===3
  return <div className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze||!motion?" frozen":"")+(legacy?"":" alternateCompanion")+(rigReady&&ride>=2?" fullRideRig":"")}>
