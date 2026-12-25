@@ -1,6 +1,6 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**The current release is 6.5 (Sites V35).**
+**The current release is 6.5 (Sites V36).**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<strong>◆ English</strong>　 · 　<a href="./README.ja.md">日本語</a></p>
 
@@ -92,7 +92,7 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 
 ## Versions and development
 
-6.5 is live on the original Sites project (V35), with V34 retained for code rollback. GitHub contains public-safe release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
+6.5 is live on the original Sites project (V36), with V35 retained for code rollback. GitHub contains public-safe release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
 
 [Archive · 6.0 · V26](docs/en/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
 

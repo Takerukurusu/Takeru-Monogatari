@@ -1,6 +1,6 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**当前发布版 6.5（Sites V35）。**
+**当前发布版 6.5（Sites V36）。**
 
 <p align="center"><strong>◆ 简体中文</strong>　 · 　<a href="./README.en.md">English</a>　 · 　<a href="./README.ja.md">日本語</a></p>
 
@@ -103,7 +103,7 @@
 
 ## 版本与开发
 
-6.5 已在原 Sites 发布（V35）；V34 保留代码回退点。GitHub 保留公开安全的版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
+6.5 已在原 Sites 发布（V36）；V35 保留代码回退点。GitHub 保留公开安全的版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
 
 [历史记录 · 6.0 · V26](docs/zh-CN/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [产品档案](docs/product) · [实验模块](labs/README.md)
 

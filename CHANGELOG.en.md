@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
+## 6.5 · Sites V36 · 2026-12-24
+
+### Fixes and quality
+- Map visits now stay inside the running game instead of reloading the page; the music player keeps a single instance and the landmark panel returns to the game (#186).
+- Companion animation, ninth-outfit grounding and a unified HUD (#188).
+
+### Release and verification
+- Producer approved; Sites V36 is live, with V35 retained for rollback. Public source [20ab5ebc](https://github.com/Takerukurusu/Takeru-Monogatari/commit/20ab5ebc97c32a67697cca4fa4059516e6094065).
+- Independent review and CI passed. Physical iPhone, screen-reader and live concurrency checks remain unverified; simulation is not device acceptance. The real save was not read or written.
+
 ## 6.5 · Sites V35 · 2026-12-24
 
 ### Features

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Unified regression gate for the 6.2 tree on main (unreleased).
+// Unified regression gate for the current tree on main.
 // Discovers tools/test_*.mjs and runs each with Node, sequentially.
 // Synthetic data only: tests are expected to stay offline and fictional.
 // This gate never touches the production site, database, or SAVE SLOT 001.
