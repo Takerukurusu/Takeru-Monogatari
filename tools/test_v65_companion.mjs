@@ -43,7 +43,7 @@ test("only room picker can dispatch selection, no duplicated home and outdoor ca
  assert.match(room,/伙伴跟随/);assert.match(room,/picker&&/);assert.match(room,/outside!=="rourou"/);assert.match(room,/outside!=="ruanruan"/);assert.match(room,/outside!=="motuan"/)
  assert.match(layer,/tabbyHome&&<CatVisual id="rourou"/);assert.match(room,/angelVisible=corner&&angelHome/);assert.match(room,/visitorVisible=visitorHome/)
  assert.match(page,/<Sprites companionName=\{companionName\} companion=\{outside\}/);assert.match(page,/<GaragePanel companion=\{outside\}/);assert.match(page,/<MotuanAdvisor tasks=\{live\} companionName=\{companionName\} companion=\{companion.selected\}/)
- assert.match(street,/legacy&&<b\/>/);assert.match(street,/legacy&&pose===5/);assert.match(street,/companionMotion\(companion,ride===2/);assert.doesNotMatch(gallery,/dispatchCompanion/)
+ assert.match(street,/legacy&&<b style=\{\{backgroundImage:"url\("\+retryUrl\(artUrl\(space%2\?"board-l":"board"\)/);assert.doesNotMatch(street,/!legacy&&<b/);assert.match(street,/legacy&&pose===5/);assert.match(street,/companionMotion\(companion,ride===2/);assert.doesNotMatch(gallery,/dispatchCompanion/)
 })
 
 test("only digital companion has one periodically masked cat body, reduced motion supported",()=>{
