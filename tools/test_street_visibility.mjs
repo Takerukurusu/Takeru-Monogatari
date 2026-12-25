@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
-import {MAX_ART_RETRY,nextRetries,retryUrl,streetArtUrls,styleArtUrl} from "../sites-v23/app/street-visibility.ts"
+import {MAX_ART_RETRY,createArtRetryCoordinator,nextRetries,retryUrl,streetArtUrls,styleArtUrl} from "../sites-v23/app/street-visibility.ts"
 const memoryArt={closet:"/outfit9/a.webp?v=1",stride:"/outfit9/b.webp?v=1",crouch:"/outfit9/c.webp?v=1"}
 const urls=(o)=>streetArtUrls({suit:7,wear:7,space:0,legacy:true,memoryOutfit:9,memoryArt,...o})
 test("retry is bound to the actual rendered URL for every outfit",()=>{
@@ -43,10 +43,50 @@ test("watchdog, cleanup and boardReady wiring in Street.tsx",()=>{
  const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")
  assert.match(s,/if\(\(!ride&&!loading\)\|\|paused\|\|hidden\)return/) // never cancels while paused/hidden
  assert.match(s,/\[ride,loading,paused,hidden\]/) // re-arms on visible return
- assert.match(s,/for\(const t of timers\)clearTimeout\(t\)/)
- assert.match(s,/attempted\.current\.has/)
+ assert.match(s,/coordinator\.current\?\.dispose\(\)/);assert.match(s,/committedRef\.current\[artUrl\(file\)\]/)
+ assert.match(s,/createArtRetryCoordinator/)
  assert.doesNotMatch(s,/assetRetry/) // no global retry counter
  assert.doesNotMatch(s,/boardReady\|\|!legacy/) // alternate companion also gated
  assert.match(css,/\.boardReady:is\(\.trip2,\.trip3\) \.actors\{visibility:hidden\}/)
  assert.match(css,/\.trip1:not\(\.boardReady\) \.actors\{animation:none\}/)
+})
+
+test("coordinator: simultaneous fast+slow failures both retry, commit only on decode",async()=>{
+ const pending=new Map(),timers=[],commits=[]
+ const c=createArtRetryCoordinator({
+  decode:url=>new Promise((res,rej)=>pending.set(url,{res,rej})),
+  schedule:(fn,ms)=>timers.push({fn,ms}),
+  onCommit:(url,n)=>commits.push([url,n]),
+ })
+ const tick=async()=>{await Promise.resolve();await Promise.resolve()}
+ c.ensure(["/park.webp?v=21","/takeru.webp?v=21"])
+ pending.get("/park.webp?v=21").rej(new Error("fast"));await tick()
+ assert.equal(timers.length,1)
+ timers.shift().fn() // park retry1 starts while takeru still pending
+ assert.ok(pending.has("/park.webp?v=21&retry=1"))
+ assert.equal(c.committed("/park.webp?v=21"),0) // not committed before decode
+ pending.get("/takeru.webp?v=21").rej(new Error("slow"));await tick()
+ assert.equal(timers.length,1) // slow failure not lost
+ timers.shift().fn()
+ pending.get("/park.webp?v=21&retry=1").res();await tick()
+ pending.get("/takeru.webp?v=21&retry=1").res();await tick()
+ assert.deepEqual(commits.sort(),[["/park.webp?v=21",1],["/takeru.webp?v=21",1]])
+})
+test("coordinator: final retry failure keeps last usable frame; dispose stops scheduling",async()=>{
+ const timers=[],commits=[]
+ const c=createArtRetryCoordinator({
+  decode:()=>Promise.reject(new Error("down")),
+  schedule:fn=>timers.push(fn),
+  onCommit:(url,n)=>commits.push([url,n]),
+ })
+ const tick=async()=>{await Promise.resolve();await Promise.resolve()}
+ c.ensure(["/board.webp?v=21"]);await tick()
+ for(let i=0;i<MAX_ART_RETRY;i++){timers.shift()();await tick()}
+ assert.equal(timers.length,0)
+ assert.equal(c.committed("/board.webp?v=21"),0)
+ assert.deepEqual(commits,[])
+ const timers2=[]
+ const c2=createArtRetryCoordinator({decode:()=>Promise.reject(new Error("x")),schedule:fn=>timers2.push(fn),onCommit:()=>{}})
+ c2.ensure(["/left.webp?v=21"]);c2.dispose();await tick()
+ assert.equal(timers2.length,0)
 })

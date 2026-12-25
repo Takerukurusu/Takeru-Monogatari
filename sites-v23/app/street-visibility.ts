@@ -42,3 +42,46 @@ export function styleArtUrl(style:{backgroundImage?:string}|undefined){
  const m=style?.backgroundImage?.match(/^url\((.+)\)$/)
  return m?m[1]:art("takeru")
 }
+// Per-resource retry coordinator with injected decode/clock (unit-tested).
+// A retry URL is committed to rendering only after it actually decodes, so
+// the last usable frame stays on screen while retries are in flight.
+// Pending decodes are never cancelled by outfit/scene changes: a slow
+// failure still schedules its own retry even if another resource failed
+// first. Only dispose() (unmount) stops scheduling.
+export type ArtRetryCoordinator={
+ ensure:(urls:string[])=>void
+ dispose:()=>void
+ committed:(url:string)=>number
+}
+export function createArtRetryCoordinator({decode,schedule,onCommit}:{
+ decode:(url:string)=>Promise<void>
+ schedule:(fn:()=>void,ms:number)=>void
+ onCommit:(url:string,attempt:number)=>void
+}):ArtRetryCoordinator{
+ const state=new Map<string,{committed:number,pending:number,failed:number}>()
+ let disposed=false
+ const entry=(url:string)=>{
+  let e=state.get(url)
+  if(!e){e={committed:0,pending:-1,failed:-1};state.set(url,e)}
+  return e
+ }
+ const attempt=(url:string,n:number)=>{
+  const e=entry(url)
+  if(disposed||e.pending>=0||e.committed>=n&&n>0)return
+  e.pending=n
+  decode(retryUrl(url,n)).then(()=>{
+   e.pending=-1
+   if(disposed)return
+   if(n>e.committed){e.committed=n;onCommit(url,n)}
+  },()=>{
+   e.pending=-1;e.failed=n
+   if(disposed||n>=MAX_ART_RETRY)return
+   schedule(()=>attempt(url,n+1),600*(n+1))
+  })
+ }
+ return{
+  ensure(urls){for(const url of urls){const e=entry(url);if(e.pending<0&&e.failed<0)attempt(url,0)}},
+  dispose(){disposed=true},
+  committed(url){return state.get(url)?.committed??0},
+ }
+}
