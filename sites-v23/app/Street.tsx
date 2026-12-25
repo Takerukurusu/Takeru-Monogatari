@@ -15,6 +15,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const [loading,Loading]=useState(false)
  const [space,S]=useState(0)
  const [decodedRig,DecodedRig]=useState<string|null>(null)
+ const [assetRetry,AssetRetry]=useState(0),[boardReady,BoardReady]=useState(false)
  const rideRig=companionRideRig(companion,space%2?"left":"right")
  const rigSrc=rideRig?.src??null
  const rigReady=rigIsReady(rigSrc,decodedRig)
@@ -47,11 +48,28 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const limit=setTimeout(()=>{if(alive){alive=false;DecodedRig(null);Loading(false);latest.current(true)}},4000)
  let optionalTimer=0
  const optionalLimit=new Promise<null>(resolve=>{optionalTimer=window.setTimeout(()=>resolve(null),1200)})
- Promise.all([Promise.all(assets),Promise.race([optional,optionalLimit])]).then(([,decoded])=>{if(alive){clearTimeout(limit);DecodedRig(decoded);Loading(false);P(0);F(0);R(1)}}).catch(()=>{if(alive){clearTimeout(limit);DecodedRig(null);Loading(false);latest.current(true)}})
+ Promise.all([Promise.all(assets),Promise.race([optional,optionalLimit])]).then(([,decoded])=>{if(alive){clearTimeout(limit);DecodedRig(decoded);BoardReady(true);Loading(false);P(0);F(0);R(1)}}).catch(()=>{if(alive){clearTimeout(limit);DecodedRig(null);Loading(false);latest.current(true)}})
  return()=>{alive=false;clearTimeout(limit);clearTimeout(optionalTimer)}
  },[loading,motion,hidden,paused,space,legacy,rigSrc])
  useEffect(()=>{latest.current=profile})
  useEffect(()=>{function check(){H(document.hidden)}check();document.addEventListener("visibilitychange",check);return()=>document.removeEventListener("visibilitychange",check)},[])
+ // CSS backgrounds fail silently: preload the parked scooter and hero atlas,
+ // retrying with a cache-busting query so a stale service-worker entry or a
+ // transient network failure cannot leave the person and/or scooter invisible.
+ useEffect(()=>{
+  let alive=true
+  const files=[space%2?"left":"park",suit===7?"action":"closet"]
+  for(const file of files){const img=new Image();img.src=artUrl(file)+(assetRetry?"&retry="+assetRetry:"");img.decode().catch(()=>{if(alive&&assetRetry<3)window.setTimeout(()=>AssetRetry(assetRetry+1),600*(assetRetry+1))})}
+  return()=>{alive=false}
+ },[space,suit,assetRetry])
+ // Departure hides .actors and the parked scooter in trip2/3. If a timer is
+ // ever stranded (backgrounding, paused dialog, decode hang), restore the
+ // street instead of leaving both invisible indefinitely.
+ useEffect(()=>{
+  if(!ride&&!loading)return
+  const id=window.setTimeout(()=>{if(!document.hidden){R(0);Loading(false);BoardReady(false);clock.current.key=""}},7000)
+  return()=>clearTimeout(id)
+ },[ride,loading])
  useEffect(()=>{
    if(ride||loading)return
    let n=0
@@ -93,12 +111,12 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const k=walking?tick%8:pose===0&&rain?11:pose===0&&tick===12?8:pose===0&&tick>23?9:-1
  const wear=ride||loading?RIDING_OUTFIT:suit
  const memoryPose=pose===5&&!ride&&!loading?"crouch":walking&&tick%4<2?"stride":"closet"
- const hero=wear===MEMORY_OUTFIT?dress(wear,memoryPose):wear!==7?dress(wear,(ride===1 ? tick%3!==0 : walking&&tick%4<2)?"stride":"closet"):k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
+ const hero=wear===MEMORY_OUTFIT?dress(wear,memoryPose):wear!==7?dress(wear,(ride===1 ? tick%3!==0 : walking&&tick%4<2)?"stride":"closet"):k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21"+(assetRetry?"&retry="+assetRetry:"")+")",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
  const stroke=strokes[tick%strokes.length]
  const left=space===1||space===3
- return <div className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze||!motion?" frozen":"")+(legacy?"":" alternateCompanion")+(rigReady&&ride>=2?" fullRideRig":"")}>
+ return <div className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze||!motion?" frozen":"")+(legacy?"":" alternateCompanion")+(rigReady&&ride>=2?" fullRideRig":"")+(boardReady||!legacy?" boardReady":"")}>
  <button className="scooter" aria-busy={loading} disabled={!!ride||loading} aria-label={companion?(ja?name+"とガレージへ":"和"+name+"骑车去车库"):(ja?"ガレージへ":"骑车去车库")} onClick={depart}>
- <span/>{legacy&&<b/>}{!legacy&&ride>=2&&(rigReady&&rideRig?<i className="alternateRideRig" data-side={rideRig.side}>
+ <span style={{backgroundImage:"url("+artUrl(space%2?"left":"park")+(assetRetry?"&retry="+assetRetry:"")+")"}}/>{legacy&&<b/>}{!legacy&&ride>=2&&(rigReady&&rideRig?<i className="alternateRideRig" data-side={rideRig.side}>
    {/* eslint-disable-next-line @next/next/no-img-element -- local reviewed transparent rider asset */}
    <img className={rideRig.flip?"rideRigBike rideRigFlip":"rideRigBike"} src={rideRig.src} alt="" draggable={false}/>
    {companion&&<i className={`rigPassenger ${rideRig.passengerPose} ${companionMotion(companion,ride===2?"mount":"ride")}`}><CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action="ride"/></i>}
