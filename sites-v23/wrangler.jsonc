@@ -1,7 +1,0 @@
-{
-  "name": "takeru",
-  "main": "dist/server/index.js",
-  "compatibility_date": "2026-12-10",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": { "directory": "dist/client" }
-}
