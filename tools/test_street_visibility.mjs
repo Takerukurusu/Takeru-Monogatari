@@ -55,7 +55,7 @@ test("coordinator: simultaneous fast+slow failures both retry, commit only on de
  const pending=new Map(),timers=[],commits=[]
  const c=createArtRetryCoordinator({
   decode:url=>new Promise((res,rej)=>pending.set(url,{res,rej})),
-  schedule:(fn,ms)=>timers.push({fn,ms}),
+  schedule:(fn,ms)=>{if(ms<4000)timers.push({fn,ms})},
   onCommit:(url,n)=>commits.push([url,n]),
  })
  const tick=async()=>{await Promise.resolve();await Promise.resolve()}
@@ -72,11 +72,11 @@ test("coordinator: simultaneous fast+slow failures both retry, commit only on de
  pending.get("/takeru.webp?v=21&retry=1").res();await tick()
  assert.deepEqual(commits.sort(),[["/park.webp?v=21",1],["/takeru.webp?v=21",1]])
 })
-test("coordinator: final retry failure keeps last usable frame; dispose stops scheduling",async()=>{
+test("coordinator: exhausted round reports never-succeeded; dispose stops scheduling",async()=>{
  const timers=[],commits=[]
  const c=createArtRetryCoordinator({
   decode:()=>Promise.reject(new Error("down")),
-  schedule:fn=>timers.push(fn),
+  schedule:(fn,ms)=>{if(ms<4000)timers.push(fn)},
   onCommit:(url,n)=>commits.push([url,n]),
  })
  const tick=async()=>{await Promise.resolve();await Promise.resolve()}
@@ -86,7 +86,44 @@ test("coordinator: final retry failure keeps last usable frame; dispose stops sc
  assert.equal(c.committed("/board.webp?v=21"),0)
  assert.deepEqual(commits,[])
  const timers2=[]
- const c2=createArtRetryCoordinator({decode:()=>Promise.reject(new Error("x")),schedule:fn=>timers2.push(fn),onCommit:()=>{}})
+ const c2=createArtRetryCoordinator({decode:()=>Promise.reject(new Error("x")),schedule:(fn,ms)=>{if(ms<4000)timers2.push(fn)},onCommit:()=>{}})
  c2.ensure(["/left.webp?v=21"]);c2.dispose();await tick()
  assert.equal(timers2.length,0)
+})
+
+test("coordinator: all fail, network returns, resetFailed succeeds; succeeded not reloaded",async()=>{
+ let down=true;const timers=[],commits=[],exhausted=[],decoded=[]
+ const c=createArtRetryCoordinator({
+  decode:url=>{decoded.push(url);return down?Promise.reject(new Error("off")):Promise.resolve()},
+  schedule:(fn,ms)=>{if(ms<4000)timers.push(fn)},
+  onCommit:(url,n)=>commits.push([url,n]),
+  onExhausted:url=>exhausted.push(url),
+ })
+ const tick=async()=>{await Promise.resolve();await Promise.resolve()}
+ c.ensure(["/park.webp?v=21"]);await tick()
+ for(let i=0;i<MAX_ART_RETRY;i++){timers.shift()();await tick()}
+ assert.deepEqual(exhausted,["/park.webp?v=21"])
+ assert.equal(c.everSucceeded("/park.webp?v=21"),false)
+ down=false;c.resetFailed(["/park.webp?v=21"]);await tick()
+ assert.equal(c.everSucceeded("/park.webp?v=21"),true)
+ assert.deepEqual(commits,[["/park.webp?v=21",1]])
+ const before=decoded.length
+ c.resetFailed(["/park.webp?v=21"]);await tick()
+ assert.equal(decoded.length,before) // succeeded art never reloads
+})
+test("coordinator: decode timeout retries, late callback ignored",async()=>{
+ const pending=new Map(),timers=[],commits=[]
+ const c=createArtRetryCoordinator({
+  decode:url=>new Promise((res,rej)=>pending.set(url,{res,rej})),
+  schedule:(fn,ms)=>timers.push({fn,ms}),
+  onCommit:(url,n)=>commits.push([url,n]),
+ })
+ const tick=async()=>{await Promise.resolve();await Promise.resolve()}
+ c.ensure(["/takeru.webp?v=21"])
+ timers.find(t=>t.ms===4000).fn() // timeout fires, decode never settled
+ timers.find(t=>t.ms<4000).fn() // retry attempt 1
+ pending.get("/takeru.webp?v=21").res();await tick() // late success ignored
+ assert.deepEqual(commits,[])
+ pending.get("/takeru.webp?v=21&retry=1").res();await tick()
+ assert.deepEqual(commits,[["/takeru.webp?v=21",1]])
 })

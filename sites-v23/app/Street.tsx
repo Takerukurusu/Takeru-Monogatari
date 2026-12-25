@@ -16,7 +16,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const [loading,Loading]=useState(false)
  const [space,S]=useState(0)
  const [decodedRig,DecodedRig]=useState<string|null>(null)
- const [committed,Committed]=useState<Record<string,number>>({}),[boardReady,BoardReady]=useState(false)
+ const [committed,Committed]=useState<Record<string,number>>({}),[boardReady,BoardReady]=useState(false),[exhausted,Exhausted]=useState<string[]>([])
  const committedRef=useRef(committed);committedRef.current=committed
  const rideRig=companionRideRig(companion,space%2?"left":"right")
  const rigSrc=rideRig?.src??null
@@ -65,13 +65,27 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const artUrls=streetArtUrls({suit,wear:wearNow,space,legacy,memoryOutfit:MEMORY_OUTFIT,memoryArt:MEMORY_ART})
  const artKey=artUrls.join("|")
  const coordinator=useRef<ArtRetryCoordinator|null>(null)
- if(!coordinator.current)coordinator.current=createArtRetryCoordinator({
-  decode:url=>{const img=new Image();img.src=url;return img.decode()},
-  schedule:(fn,ms)=>{window.setTimeout(fn,ms)},
-  onCommit:(url,attempt)=>Committed(c=>({...c,[url]:attempt})),
- })
- useEffect(()=>{coordinator.current?.ensure(artKey.split("|"))},[artKey])
- useEffect(()=>()=>coordinator.current?.dispose(),[])
+ const getCoordinator=()=>{
+  if(!coordinator.current)coordinator.current=createArtRetryCoordinator({
+   decode:url=>{const img=new Image();img.src=url;return img.decode()},
+   schedule:(fn,ms)=>{window.setTimeout(fn,ms)},
+   onCommit:(url,attempt)=>{Committed(c=>({...c,[url]:attempt}));Exhausted(x=>x.filter(u=>u!==url))},
+   onExhausted:url=>Exhausted(x=>x.includes(url)?x:[...x,url]),
+  })
+  return coordinator.current
+ }
+ useEffect(()=>{getCoordinator().ensure(artKey.split("|"))},[artKey])
+ // StrictMode remount: dispose and drop the instance so the next setup
+ // creates a fresh coordinator instead of reusing a disposed one.
+ useEffect(()=>()=>{coordinator.current?.dispose();coordinator.current=null},[])
+ // Network back / foreground return: one more bounded round for failed
+ // resources only; succeeded art is never reloaded.
+ useEffect(()=>{
+  const retry=()=>{if(!document.hidden)getCoordinator().resetFailed(artKey.split("|"))}
+  window.addEventListener("online",retry)
+  document.addEventListener("visibilitychange",retry)
+  return()=>{window.removeEventListener("online",retry);document.removeEventListener("visibilitychange",retry)}
+ },[artKey])
  // Departure hides .actors and the parked scooter in trip2/3. If a timer is
  // ever stranded, restore the street instead of leaving both invisible.
  // Paused/hidden never arms it (no cancelling a normal departure), and
@@ -139,7 +153,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  {legacy&&pose===5&&suit!==MEMORY_OUTFIT&&!ride&&!loading&&!roam?<button className={suit===7?"stroke":"stroke pat"} aria-label={ja?"墨団をなでる":"摸摸墨团"} style={suit!==7?{...dress(suit,"crouch"),backgroundImage:"url("+retryUrl(styleArtUrl(dress(suit,"crouch")),committed[styleArtUrl(dress(suit,"crouch"))]??0)+")"}:{backgroundImage:"url("+retryUrl(artUrl("pet"),committed[artUrl("pet")]??0)+")",backgroundPosition:stroke%2*100+"% "+Math.floor(stroke/2)*100+"%"}} onClick={()=>P(6)}/>:<>
  <button disabled={!!ride||loading||!motion} className="walker" aria-label={ja?"動きを変える":"切换角色动作"} onClick={()=>P((pose+1)%6)}><span className={"heroSprite"+(k>=0||wear!==7?" extraPose":"")+(wear===MEMORY_OUTFIT?" memoryPose memory-"+memoryPose:"")} style={hero}/></button>
  {companion&&<button disabled={!!ride||loading} data-companion={companion} className={legacy?"motuan":`companionStreet ${companionMotion(companion,walking?"walk":"idle")} ${pose===5?"petResponse":""}`} aria-label={name} onClick={()=>{effect("cat",ambient);if(!motion)return;F(0);P(5);N(-1)}}>{legacy?(<DigitalMotuan enabled={motion&&!ride&&!freeze}>{nap>=0&&!ride?<Kitty index={nap}/>:<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</DigitalMotuan>):<CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action={pose===5?"interact":walking?"walk":companion==="ruanruan"?"walk":"ride"}/>}</button>}</>}
- </div></div>
+ {exhausted.some(u=>artUrls.includes(u))&&<button className="artRetry" onClick={()=>getCoordinator().resetFailed(artUrls)}>{ja?"素材の読み込みに失敗 · タップで再試行":"素材加载失败 · 点按重试"}</button>}</div></div>
 }
 export function Workshop({arrival,open,ja,parts,suit=7,motor=0,companion="motuan"}:{companion?:CompanionId|null;arrival?:"left"|"right",suit?:number,motor?:number,parts?:(index?:number)=>void,open:()=>void,ja:boolean}){
  const [left,L]=useState(arrival==="left"),[ignition,I]=useState(false)

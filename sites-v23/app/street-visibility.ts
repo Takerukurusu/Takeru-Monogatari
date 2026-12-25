@@ -47,41 +47,64 @@ export function styleArtUrl(style:{backgroundImage?:string}|undefined){
 // the last usable frame stays on screen while retries are in flight.
 // Pending decodes are never cancelled by outfit/scene changes: a slow
 // failure still schedules its own retry even if another resource failed
-// first. Only dispose() (unmount) stops scheduling.
+// first. Each decode has a timeout (late callbacks ignored by generation),
+// and resetFailed() (network back / foreground return) opens one more
+// bounded round for failed resources only; succeeded ones never reload.
+// Only dispose() (unmount) stops scheduling.
 export type ArtRetryCoordinator={
  ensure:(urls:string[])=>void
+ resetFailed:(urls:string[])=>void
  dispose:()=>void
  committed:(url:string)=>number
+ everSucceeded:(url:string)=>boolean
 }
-export function createArtRetryCoordinator({decode,schedule,onCommit}:{
+export const ART_DECODE_TIMEOUT=4000
+export function createArtRetryCoordinator({decode,schedule,onCommit,onExhausted}:{
  decode:(url:string)=>Promise<void>
  schedule:(fn:()=>void,ms:number)=>void
  onCommit:(url:string,attempt:number)=>void
+ onExhausted?:(url:string)=>void
 }):ArtRetryCoordinator{
- const state=new Map<string,{committed:number,pending:number,failed:number}>()
+ type Entry={committed:number,pending:number,roundFails:number,everOk:boolean,gen:number}
+ const state=new Map<string,Entry>()
  let disposed=false
  const entry=(url:string)=>{
   let e=state.get(url)
-  if(!e){e={committed:0,pending:-1,failed:-1};state.set(url,e)}
+  if(!e){e={committed:0,pending:-1,roundFails:0,everOk:false,gen:0};state.set(url,e)}
   return e
+ }
+ const fail=(url:string,n:number)=>{
+  const e=entry(url);e.pending=-1;e.roundFails++
+  if(disposed)return
+  if(e.roundFails>MAX_ART_RETRY){onExhausted?.(url);return}
+  schedule(()=>attempt(url,n+1),600*e.roundFails)
  }
  const attempt=(url:string,n:number)=>{
   const e=entry(url)
-  if(disposed||e.pending>=0||e.committed>=n&&n>0)return
-  e.pending=n
+  if(disposed||e.pending>=0)return
+  e.pending=n;const gen=++e.gen;let settled=false
+  schedule(()=>{if(!settled&&e.gen===gen){settled=true;e.gen++;fail(url,n)}},ART_DECODE_TIMEOUT)
   decode(retryUrl(url,n)).then(()=>{
-   e.pending=-1
+   if(settled||e.gen!==gen)return
+   settled=true;e.pending=-1;e.everOk=true;e.roundFails=0
    if(disposed)return
    if(n>e.committed){e.committed=n;onCommit(url,n)}
   },()=>{
-   e.pending=-1;e.failed=n
-   if(disposed||n>=MAX_ART_RETRY)return
-   schedule(()=>attempt(url,n+1),600*(n+1))
+   if(settled||e.gen!==gen)return
+   settled=true;fail(url,n)
   })
  }
  return{
-  ensure(urls){for(const url of urls){const e=entry(url);if(e.pending<0&&e.failed<0)attempt(url,0)}},
+  ensure(urls){for(const url of urls){const e=entry(url);if(e.pending<0&&!e.everOk&&e.roundFails===0)attempt(url,e.committed)}},
+  resetFailed(urls){
+   for(const url of urls){
+    const e=entry(url)
+    if(e.pending>=0||e.everOk)continue
+    e.roundFails=0;attempt(url,e.committed+1)
+   }
+  },
   dispose(){disposed=true},
   committed(url){return state.get(url)?.committed??0},
+  everSucceeded(url){return state.get(url)?.everOk??false},
  }
 }
