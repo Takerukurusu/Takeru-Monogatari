@@ -60,3 +60,10 @@ export function MotuanStatus({
     />
   )
 }
+
+export function MotuanSleep({motion,ja}:{motion:boolean;ja:boolean}){
+ const [tick,Tick]=useState(0)
+ const reduced=useSyncExternalStore(subscribeReducedMotion,()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches,()=>false)
+ useEffect(()=>{if(!motion||reduced)return;const id=window.setInterval(()=>{if(!document.hidden)Tick(t=>1-t)},1000);return()=>window.clearInterval(id)},[motion,reduced])
+ return <span role="img" aria-label={ja?"墨団は睡眠中":"墨团睡觉"} className="motuanSleep" style={{backgroundImage:"url(/companion/motuan-sleep.webp?v=1)",backgroundSize:"200% 100%",backgroundPosition:(motion&&!reduced&&tick?100:0)+"% 0%",backgroundRepeat:"no-repeat"}}/>
+}

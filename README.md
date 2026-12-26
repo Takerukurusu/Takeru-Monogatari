@@ -1,6 +1,6 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**当前发布版 6.5（Sites V35）。**
+**当前发布版 6.5（Sites V39，制作人已确认实机）。**
 
 <p align="center"><strong>◆ 简体中文</strong>　 · 　<a href="./README.en.md">English</a>　 · 　<a href="./README.ja.md">日本語</a></p>
 
@@ -57,11 +57,13 @@
 - [x] 成田像素地图、地标唱片、四季天气；原有隐私开关和手动播放保留。
 - [x] 音乐收藏墙、年度及进度分享卡预览与下载、九号衣装。
 
+- [x] V39 稳定性更新：九套服装动作、三猫互动、五地点切换、年度图卡选择和挂历；修复人物/车辆素材加载失败、出发卡顿、缓存及语音冻结。
+
 ### 6.5 实际界面（隔离环境）
 
 <p align="center"><a href="./assets/screens/v65-home.jpg"><img width="49%" src="./assets/screens/v65-home.jpg" alt="6.5 Home"></a> <a href="./assets/screens/v65-map.jpg"><img width="49%" src="./assets/screens/v65-map.jpg" alt="6.5 Narita map"></a></p>
 
-<sub>截图为真实 6.5 公版隔离浏览器画面，仅虚构数据；不含私人资料或真实存档，不是 iPhone 真机。</sub>
+<sub>截图为 V39 公版实际房间组件和地图的隔离浏览器运行画面，仅虚构数据；不含私人资料或真实存档，并非 iPhone 真机。</sub>
 
 ## 6.4 发布范围
 
@@ -103,7 +105,7 @@
 
 ## 版本与开发
 
-6.5 已在原 Sites 发布（V35）；V34 保留代码回退点。GitHub 保留公开安全的版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
+6.5 已在原 Sites 发布（V39）；V38 保留代码回退点。GitHub 保留公开安全的版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
 
 [历史记录 · 6.0 · V26](docs/zh-CN/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [产品档案](docs/product) · [实验模块](labs/README.md)
 

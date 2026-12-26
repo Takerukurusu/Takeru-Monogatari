@@ -20,6 +20,6 @@ export function CatVisual({id,action="idle",alt,motion,className="",style,onErro
  },[id,action,key,motion,reduced,frames])
  const frame=catFrame(id,action,tick,motion&&!reduced)
  return <span role="img" aria-label={alt} data-cat={id} data-action={action} data-facing={direction} data-frame={frame.frame} className={`catVisual ${className}`} style={style}>
-  <span className="catCell"><img src={frame.src} alt="" draggable={false} onError={onError} style={{left:-frame.col*100+"%",top:-frame.row*100+"%"}}/></span>
+  <span className="catCell"><img src={frame.src} alt="" draggable={false} onError={onError} style={{left:-frame.col*100+"%",top:-frame.row*100+"%",height:frame.rows*100+"%"}}/></span>
  </span>
 }

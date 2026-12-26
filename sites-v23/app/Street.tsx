@@ -1,11 +1,13 @@
 import {artUrl,dress,effect,Kitty,RIDING_OUTFIT,MEMORY_OUTFIT,MEMORY_ART} from "./World"
-import {MEMORY_WALK,memoryWalkFrame} from "./outfit-nine"
-import {regularOutfitPose,regularFootGap,regularPassingUrl,regularPassingStyle,HELMET_WALK_PAIR,helmetWalkingStyle} from "./outfit-motion"
+import {MEMORY_WALK,memoryWalkFrame,MEMORY_PET_PAIR,memoryPetStyle} from "./outfit-nine"
+import {regularOutfitPose,regularFootGap,regularPassingUrl,regularPassingStyle,HELMET_WALK_PAIR,helmetWalkingStyle,outfitEmoteUrl,idleEmote,outfitEmoteStyle} from "./outfit-motion"
 import {useEffect,useRef,useState,type CSSProperties} from "react"
 import {CompanionAvatar} from "./companion-avatar"
 import {DigitalMotuan} from "./digital-motuan"
+import {MotuanSleep} from "./motuan"
 import {companionLabel,companionMotion,type CompanionId} from "./companion-logic"
 import {companionRideRig,rigIsReady} from "./companion-ride-art"
+import {createArtRetryCoordinator,retryUrl,streetArtUrls,styleArtUrl,type ArtRetryCoordinator} from "./street-visibility"
 type Props={ambient?:number,motor?:number,suit?:number,motion:boolean,ja:boolean,profile:(ridden?:boolean,side?:"left"|"right")=>void,rain?:boolean,win?:boolean,place?:number,paused?:boolean,companion?:CompanionId|null,companionName?:string}
 const poses=[6200,3000,3200,1350,1350,2100,1300]
 const next=[1,2,3,4,5,0,0]
@@ -17,20 +19,15 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const [loading,Loading]=useState(false)
  const [space,S]=useState(0)
  const [decodedRig,DecodedRig]=useState<string|null>(null)
- const [passingReadySrc,PassingReadySrc]=useState<string|null>(null)
- const [helmetPairReady,HelmetPairReady]=useState(false)
+ const [committed,Committed]=useState<Record<string,number>>({}),[boardReady,BoardReady]=useState(false),[exhausted,Exhausted]=useState<string[]>([])
+ const [ready,Ready]=useState<Record<string,boolean>>({})
+ const committedRef=useRef(committed)
+ useEffect(()=>{committedRef.current=committed},[committed])
  const rideRig=companionRideRig(companion,space%2?"left":"right")
  const rigSrc=rideRig?.src??null
  const rigReady=rigIsReady(rigSrc,decodedRig)
- useEffect(()=>{
- if(!motion||paused||hidden)return
- let active=true
- const preload=window.setTimeout(()=>{const files=legacy?["rider",space%2?"board-l":"board",suit===7?"pet":"crouch"]:["rider",space%2?"left":"park"];for(const file of [...files,suit===MEMORY_OUTFIT?"outfit9":suit===7?"action":"stride"]){const img=new Image();if(file==="outfit9"){for(const src of [...Object.values(MEMORY_ART),MEMORY_WALK]){const part=new Image();part.src=src;void part.decode().catch(()=>{})}}else{img.src=artUrl(file);void img.decode().catch(()=>{})}}const pass=regularPassingUrl(suit);if(pass&&suit!==RIDING_OUTFIT){const img=new Image();img.src=pass;void img.decode().then(()=>{if(active)PassingReadySrc(pass)},()=>{})}},750)
- // Preload both together: ride/loading switches wear to 4 regardless of selected suit.
- const helmet=Object.values(HELMET_WALK_PAIR).map(src=>{const img=new Image();img.src=src;return img.decode()})
- void Promise.all(helmet).then(()=>{if(active)HelmetPairReady(true)},()=>{})
- return()=>{active=false;clearTimeout(preload)}
- },[motion,paused,hidden,suit,space,legacy])
+ const helmetPairReady=Object.values(HELMET_WALK_PAIR).every(src=>ready[src])
+ const memoryPetReady=Object.values(MEMORY_PET_PAIR).every(src=>ready[src])
  const [nap,N]=useState(-1),[roam,Roam]=useState(false)
  useEffect(()=>{
  if(!legacy||!motion||ride||loading||paused||hidden){const timer=window.setTimeout(()=>{N(-1);Roam(false)},0);return()=>clearTimeout(timer)}
@@ -48,18 +45,55 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
 
  useEffect(()=>{if(!loading||!motion||hidden||paused)return
  let alive=true
- const assets=(legacy?["rider",space%2?"board-l":"board","workshop"]:["rider",space%2?"left":"park","workshop"]).map(file=>{const img=new Image();img.src=artUrl(file);return img.decode()})
+ const assets=(legacy?["rider",space%2?"board-l":"board","workshop"]:["rider",space%2?"left":"park","workshop"]).map(file=>{const img=new Image();img.src=retryUrl(artUrl(file),committedRef.current[artUrl(file)]??0);return img.decode()})
  // Optional full-rig art must never block navigation. Its failure retains the
  // existing separate rider/vehicle fallback; stale completions are ignored.
  const optional=rigSrc?new Promise<string|null>(resolve=>{const img=new Image();img.src=rigSrc;img.decode().then(()=>resolve(rigSrc),()=>resolve(null))}):Promise.resolve(null)
- const limit=setTimeout(()=>{if(alive){alive=false;DecodedRig(null);Loading(false);latest.current(true)}},4000)
+ const limit=setTimeout(()=>{if(alive){alive=false;DecodedRig(null);BoardReady(false);Loading(false);latest.current(true)}},4000)
  let optionalTimer=0
  const optionalLimit=new Promise<null>(resolve=>{optionalTimer=window.setTimeout(()=>resolve(null),1200)})
- Promise.all([Promise.all(assets),Promise.race([optional,optionalLimit])]).then(([,decoded])=>{if(alive){clearTimeout(limit);DecodedRig(decoded);Loading(false);P(0);F(0);R(1)}}).catch(()=>{if(alive){clearTimeout(limit);DecodedRig(null);Loading(false);latest.current(true)}})
+ Promise.all([Promise.all(assets),Promise.race([optional,optionalLimit])]).then(([,decoded])=>{if(alive){clearTimeout(limit);DecodedRig(decoded);BoardReady(true);Loading(false);P(0);F(0);R(1)}}).catch(()=>{if(alive){clearTimeout(limit);DecodedRig(null);BoardReady(false);Loading(false);latest.current(true)}})
  return()=>{alive=false;clearTimeout(limit);clearTimeout(optionalTimer)}
  },[loading,motion,hidden,paused,space,legacy,rigSrc])
  useEffect(()=>{latest.current=profile})
  useEffect(()=>{function check(){H(document.hidden)}check();document.addEventListener("visibilitychange",check);return()=>document.removeEventListener("visibilitychange",check)},[])
+ // Keep actual V38 optional art and approved retries in one resource list.
+ // Optional assets only replace their original fallback after decode succeeds.
+ const wearNow=ride||loading?RIDING_OUTFIT:suit
+ const coreArt=streetArtUrls({suit,wear:wearNow,space,legacy,memoryOutfit:MEMORY_OUTFIT,memoryArt:MEMORY_ART})
+ const extraArt:string[]=[...Object.values(HELMET_WALK_PAIR)]
+ for(const outfit of new Set([suit,wearNow])){
+  const pass=regularPassingUrl(outfit),emote=outfitEmoteUrl(outfit)
+  if(pass)extraArt.push(pass)
+  if(emote)extraArt.push(emote)
+  if(outfit===MEMORY_OUTFIT){extraArt.push(MEMORY_WALK);if(legacy)extraArt.push(...Object.values(MEMORY_PET_PAIR))}
+ }
+ const artUrls=[...new Set([...coreArt,...extraArt])]
+ const artKey=artUrls.join("|")
+ const coordinator=useRef<ArtRetryCoordinator|null>(null)
+ const getCoordinator=()=>{
+  if(!coordinator.current)coordinator.current=createArtRetryCoordinator({
+   decode:url=>{const img=new Image();img.src=url;return img.decode()},
+   schedule:(fn,ms)=>{window.setTimeout(fn,ms)},
+   onCommit:(url,attempt)=>Committed(c=>({...c,[url]:attempt})),
+   onReady:url=>{Ready(r=>({...r,[url]:true}));Exhausted(x=>x.filter(u=>u!==url))},
+   onExhausted:url=>Exhausted(x=>x.includes(url)?x:[...x,url]),
+  })
+  return coordinator.current
+ }
+ useEffect(()=>{getCoordinator().ensure(artKey.split("|"))},[artKey])
+ useEffect(()=>()=>{coordinator.current?.dispose();coordinator.current=null},[])
+ useEffect(()=>{
+  const retry=()=>{if(!document.hidden)getCoordinator().resetFailed(artKey.split("|"))}
+  window.addEventListener("online",retry)
+  document.addEventListener("visibilitychange",retry)
+  return()=>{window.removeEventListener("online",retry);document.removeEventListener("visibilitychange",retry)}
+ },[artKey])
+ useEffect(()=>{
+  if((!ride&&!loading)||paused||hidden)return
+  const id=window.setTimeout(()=>{if(!document.hidden){R(0);Loading(false);BoardReady(false);DecodedRig(null);clock.current.key=""}},7000)
+  return()=>clearTimeout(id)
+ },[ride,loading,paused,hidden])
  useEffect(()=>{
    if(ride||loading)return
    let n=0
@@ -73,7 +107,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  useEffect(()=>{winContext.current={motion,ride,loading}},[motion,ride,loading])
  useEffect(()=>{const {motion,ride,loading}=winContext.current;if(win&&motion&&!ride&&!loading){const frame=requestAnimationFrame(()=>P(6));return()=>cancelAnimationFrame(frame)}},[win])
  useEffect(()=>{
-  if(!motion){clock.current.key="";const timer=window.setTimeout(()=>{if(ride||loading){R(0);Loading(false);latest.current(true)}P(0)},0);return()=>clearTimeout(timer)}
+  if(!motion){clock.current.key="";const timer=window.setTimeout(()=>{if(ride||loading){R(0);Loading(false);BoardReady(false);latest.current(true)}P(0)},0);return()=>clearTimeout(timer)}
   if(freeze)return
   const key=pose+"-"+ride
   if(clock.current.key!==key)clock.current={key,remaining:ride?[0,1050,1560,1360][ride]:poses[pose]}
@@ -95,33 +129,44 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
    if(ride||loading||paused||hidden)return
    try{sessionStorage.setItem("mou-bay",String((Number(sessionStorage.getItem("mou-bay")||0)+1)%4))}catch{}
    if(!motion)return profile(true)
-   P(0);F(0);N(-1);Roam(false);DecodedRig(null);clock.current.key="";Loading(true)
+   P(0);F(0);N(-1);Roam(false);DecodedRig(null);BoardReady(false);clock.current.key="";Loading(true)
  }
  const frame=tick%[6,8,8,4,5,8,6,6][row]
  const k=walking?tick%8:pose===0&&rain?11:pose===0&&tick===12?8:pose===0&&tick>23?9:-1
  const wear=ride||loading?RIDING_OUTFIT:suit
  const memoryPose=pose===5&&!ride&&!loading?"crouch":walking?"stride":"closet"
- const passingReady=wear===RIDING_OUTFIT?helmetPairReady:passingReadySrc!==null&&passingReadySrc===regularPassingUrl(wear)
- const regularPose=regularOutfitPose(walking,pose===5&&!ride&&!loading,tick,passingReady?wear:-1)
+ const passingReady=wear===RIDING_OUTFIT?helmetPairReady:!!ready[regularPassingUrl(wear)??""]
+ const regularPose=regularOutfitPose(walking,legacy&&pose===5&&!ride&&!loading,tick,passingReady?wear:-1)
  // The vanilla floral outfit has a separate action atlas. When an alternate
  // companion is petted, use its real crouch instead of an out-of-range cell.
- const regular=wear!==MEMORY_OUTFIT&&(wear!==7||regularPose==="crouch")
- const hero:CSSProperties=wear===MEMORY_OUTFIT?(walking?memoryWalkFrame(tick):dress(wear,memoryPose)):regular?{...((wear===RIDING_OUTFIT?helmetWalkingStyle(regularPose,helmetPairReady):null)??(regularPose==="pass"?regularPassingStyle(wear):dress(wear,regularPose))),"--ground-gap":regularFootGap(wear,regularPose,helmetPairReady)} as CSSProperties:k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
- const stroke=strokes[tick%strokes.length]
+ // Every old crouch contains Motuan. Non-Motuan companions use a clean
+ // standing fallback until their own matching crouch is available.
+ const regular=wear!==MEMORY_OUTFIT&&(wear!==7||regularPose==="crouch"||pose===5&&!legacy)
+ const emoteReady=!!ready[outfitEmoteUrl(wear)??""]
+ const emote=emoteReady&&!ride&&!loading&&!walking?outfitEmoteStyle(wear,idleEmote(pose,tick,rain,motion&&!freeze)):null
+ const compositePet=legacy&&pose===5&&!ride&&!loading&&!roam&&(suit!==MEMORY_OUTFIT||memoryPetReady)
+ const petFrame=suit===MEMORY_OUTFIT?{...memoryPetStyle(tick,motion&&!freeze),"--ground-gap":"6.09%"}:suit===7?{backgroundPosition:strokes[tick%strokes.length]%2*100+"% "+Math.floor(strokes[tick%strokes.length]/2)*100+"%"}:((emoteReady&&motion&&!freeze&&Math.floor(tick/3)%2?outfitEmoteStyle(suit,"stroke"):null)??{...dress(suit,"crouch"),"--ground-gap":regularFootGap(suit,"crouch")})
+ const heroBase:CSSProperties=emote?emote as CSSProperties:wear===MEMORY_OUTFIT?(walking&&ready[MEMORY_WALK]?memoryWalkFrame(tick):dress(wear,memoryPose)):regular?{...((wear===RIDING_OUTFIT?helmetWalkingStyle(regularPose,helmetPairReady):null)??(regularPose==="pass"?regularPassingStyle(wear):dress(wear,regularPose))),"--ground-gap":regularFootGap(wear,regularPose,helmetPairReady)} as CSSProperties:k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
+ const heroUrl=styleArtUrl(heroBase)
+ const petUrl=(petFrame as CSSProperties).backgroundImage?styleArtUrl(petFrame as CSSProperties):artUrl("pet")
+ const withRetry=(base:CSSProperties,url:string):CSSProperties=>({...base,backgroundImage:"url("+retryUrl(url,committed[url]??0)+")"})
+ const hero=withRetry(heroBase,heroUrl)
+ const parkedUrl=artUrl(space%2?"left":"park"),boardUrl=artUrl(space%2?"board-l":"board")
+ const requiredArt=[parkedUrl,compositePet?petUrl:heroUrl,...(ride>=2?[legacy?boardUrl:artUrl("rider")]:[])]
  const left=space===1||space===3
- return <div className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze||!motion?" frozen":"")+(legacy?"":" alternateCompanion")+(rigReady&&ride>=2?" fullRideRig":"")}>
+ return <div className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze||!motion?" frozen":"")+(legacy?"":" alternateCompanion")+(rigReady&&ride>=2?" fullRideRig":"")+(boardReady?" boardReady":"")}>
  <button className="scooter" aria-busy={loading} disabled={!!ride||loading} aria-label={companion?(ja?name+"とガレージへ":"和"+name+"骑车去车库"):(ja?"ガレージへ":"骑车去车库")} onClick={depart}>
- <span/>{legacy&&<b/>}{!legacy&&ride>=2&&(rigReady&&rideRig?<i className="alternateRideRig" data-side={rideRig.side}>
+ <span style={withRetry({},parkedUrl)}/>{legacy&&<b style={withRetry({},boardUrl)}/>}{!legacy&&ride>=2&&(rigReady&&rideRig?<i className="alternateRideRig" data-side={rideRig.side}>
    {/* eslint-disable-next-line @next/next/no-img-element -- local reviewed transparent rider asset */}
    <img className={rideRig.flip?"rideRigBike rideRigFlip":"rideRigBike"} src={rideRig.src} alt="" draggable={false}/>
    {companion&&<i className={`rigPassenger ${rideRig.passengerPose} ${companionMotion(companion,ride===2?"mount":"ride")}`}><CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action="ride"/></i>}
-  </i>:<><i className="alternateRider"/>{companion&&<i className={`alternatePassenger ${companionMotion(companion,ride===2?"mount":"ride")}`}><CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action="ride"/></i>}</>)}<u className="standArm"/>{left&&<u className="kickArm"/>}
+  </i>:<><i className="alternateRider" style={withRetry({},artUrl("rider"))}/>{companion&&<i className={`alternatePassenger ${companionMotion(companion,ride===2?"mount":"ride")}`}><CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action="ride"/></i>}</>)}<u className="standArm"/>{left&&<u className="kickArm"/>}
  </button>
  <div className={"actors pose"+(ride||loading?0:pose)}>
- {legacy&&pose===5&&suit!==MEMORY_OUTFIT&&!ride&&!loading&&!roam?<button className={suit===7?"stroke":"stroke pat groundedOutfit"} aria-label={ja?"墨団をなでる":"摸摸墨团"} style={suit!==7?{...dress(suit,"crouch"),"--ground-gap":regularFootGap(suit,"crouch")} as CSSProperties:{backgroundPosition:stroke%2*100+"% "+Math.floor(stroke/2)*100+"%"}} onClick={()=>P(6)}/>:<>
- <button disabled={!!ride||loading||!motion} className="walker" aria-label={ja?"動きを変える":"切换角色动作"} onClick={()=>P((pose+1)%6)}><span className={"heroSprite"+(k>=0||wear!==7||regular?" extraPose":"")+(regular?" groundedOutfit":"")+(wear===MEMORY_OUTFIT?" memoryPose memory-"+memoryPose+(walking?" memory-walk":""):"")} style={hero}/></button>
- {companion&&<button disabled={!!ride||loading} data-companion={companion} className={legacy?"motuan":`companionStreet ${companionMotion(companion,walking?"walk":"idle")} ${pose===5?"petResponse":""}`} aria-label={name} onClick={()=>{effect("cat",ambient);if(!motion)return;F(0);P(5);N(-1)}}>{legacy?(<DigitalMotuan enabled={motion&&!ride&&!freeze}>{nap>=0&&!ride?<Kitty index={nap}/>:<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</DigitalMotuan>):<CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action={pose===5?"interact":walking?"walk":companion==="ruanruan"?"walk":"ride"}/>}</button>}</>}
- </div></div>
+ {compositePet?<button className={suit===7?"stroke":"stroke pat groundedOutfit"} aria-label={ja?"墨団をなでる":"摸摸墨团"} style={withRetry(petFrame as CSSProperties,petUrl)} onClick={()=>P(6)}/>:<>
+ <button disabled={!!ride||loading||!motion} className="walker" aria-label={ja?"動きを変える":"切换角色动作"} onClick={()=>P((pose+1)%6)}><span className={"heroSprite"+(k>=0||wear!==7||regular?" extraPose":"")+(regular?" groundedOutfit":"")+(emote?" outfitEmote":"")+(wear===MEMORY_OUTFIT?" memoryPose memory-"+memoryPose+(walking?" memory-walk":""):"")} style={hero}/></button>
+ {companion&&<button disabled={!!ride||loading} data-companion={companion} className={legacy?"motuan":`companionStreet ${companionMotion(companion,walking?"walk":"idle")} ${pose===5?"petResponse":""}`} aria-label={name} onClick={()=>{effect("cat",ambient);if(!motion)return;F(0);P(5);N(-1)}}>{legacy?(<DigitalMotuan enabled={motion&&!ride&&!freeze}>{nap>=0&&!ride?(nap===0?<MotuanSleep motion={motion&&!paused&&!hidden} ja={ja}/>:<Kitty index={nap}/>):<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</DigitalMotuan>):<CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action={pose===5?"interact":walking?"walk":companion==="ruanruan"?"walk":"idle"}/>}</button>}</>}
+ </div>{exhausted.some(u=>requiredArt.includes(u))&&<button className="artRetry" onClick={()=>getCoordinator().resetFailed(artUrls)}>{ja?"素材の読み込みに失敗 · タップで再試行":"素材加载失败 · 点按重试"}</button>}</div>
 }
 export function Workshop({arrival,open,ja,parts,suit=7,motor=0,companion="motuan"}:{companion?:CompanionId|null;arrival?:"left"|"right",suit?:number,motor?:number,parts?:(index?:number)=>void,open:()=>void,ja:boolean}){
  const [left,L]=useState(arrival==="left"),[ignition,I]=useState(false)

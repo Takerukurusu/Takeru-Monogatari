@@ -25,9 +25,9 @@ test("v13 three separate right-facing frames, no alternating opposite facing cel
 test("street keeps riding uniform and uses separate crouch with independent companion",()=>{
  const s=src("Street.tsx")
  assert.match(s,/const wear=ride\|\|loading\?RIDING_OUTFIT:suit/)
- assert.match(s,/wear===MEMORY_OUTFIT\?\(walking\?memoryWalkFrame\(tick\):dress\(wear,memoryPose\)\)/)
+ assert.match(s,/wear===MEMORY_OUTFIT\?\(walking&&ready\[MEMORY_WALK\]\?memoryWalkFrame\(tick\):dress\(wear,memoryPose\)\)/)
  assert.match(s,/pose===5&&!ride&&!loading\?"crouch"/)
- assert.match(s,/legacy&&pose===5&&suit!==MEMORY_OUTFIT/)
+ assert.match(s,/const compositePet=legacy&&pose===5&&!ride&&!loading&&!roam&&\(suit!==MEMORY_OUTFIT\|\|memoryPetReady\)/);assert.match(s,/Object.values\(MEMORY_PET_PAIR\).every\(src=>ready\[src\]\)/)
 })
 test("ninth outfit grounds visible feet and uses the original return-leg mirror",()=>{
  const street=src("Street.tsx"),css=src("globals.css")
@@ -72,8 +72,8 @@ test("six reviewed intermediate poses appear only during walking; keep floral ac
   assert.ok(parseFloat(regularFootGap(i,"pass"))>1&&parseFloat(regularFootGap(i,"pass"))<2)
  }
  for(const i of [7,8,9,-1]){assert.equal(regularPassingUrl(i),null);assert.equal(regularOutfitPose(true,false,1,i),"closet")}
- assert.match(src("Street.tsx"),/regularOutfitPose\(walking,pose===5&&!ride&&!loading,tick,passingReady\?wear:-1\)/)
- assert.match(src("Street.tsx"),/passingReadySrc===regularPassingUrl\(wear\)/)
+ assert.match(src("Street.tsx"),/regularOutfitPose\(walking,legacy&&pose===5&&!ride&&!loading,tick,passingReady\?wear:-1\)/)
+ assert.match(src("Street.tsx"),/ready\[regularPassingUrl\(wear\)\?\?""\]/)
  assert.match(src("Street.tsx"),/regularPose==="pass"\?regularPassingStyle\(wear\):dress\(wear,regularPose\)/)
 })
 
@@ -89,7 +89,7 @@ test("helmet walk pair requires both successful decodes and keeps the original p
  assert.equal(helmetWalkingStyle("crouch",true),null)
  assert.equal(helmetWalkingStyle("closet",true),null)
  const street=src("Street.tsx")
- assert.match(street,/Promise.all\(helmet\).then/)
+ assert.match(street,/Object.values\(HELMET_WALK_PAIR\).every\(src=>ready\[src\]\)/);assert.match(street,/onReady:url=>\{Ready\(r=>\(\{\.\.\.r,\[url\]:true\}\)\)/)
  assert.match(street,/wear===RIDING_OUTFIT\?helmetPairReady:/)
  assert.match(street,/wear===RIDING_OUTFIT\?helmetWalkingStyle/)
 })

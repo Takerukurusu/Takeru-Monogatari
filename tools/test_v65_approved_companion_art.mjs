@@ -11,7 +11,7 @@ test("reviewed local derivative paths and padded atlases are available; no arbit
   assert.ok(path.startsWith("/companion/"));assert.ok(existsSync(new URL("../sites-v23/public"+path,import.meta.url)))
  }
  for(const path of ["/companion/private.webp","/companion/../original.webp","https://example.invalid/image.webp","/companion/rider-ride-right-nocat.webp"])assert.equal(validRoomArtwork({...art,tabby:path}),false)
- assert.equal(catFrame("rourou","ride",0,true).frame,6)
+ assert.equal(catFrame("rourou","ride",0,true).frame,10)
 })
 test("outdoors, room, gallery and riding all consume one atlas and explicit poses",()=>{
  const avatar=src("companion-avatar.tsx"),street=src("Street.tsx"),gallery=src("companion-gallery.tsx"),layer=src("room-art-layer.tsx")
@@ -19,7 +19,7 @@ test("outdoors, room, gallery and riding all consume one atlas and explicit pose
  assert.match(avatar,/<CatVisual id="rourou"/)
  assert.match(avatar,/<AngelVisual/)
  assert.match(street,/scene="outside" action="ride"/)
- assert.match(street,/action=\{pose===5\?"interact":walking\?"walk":companion==="ruanruan"\?"walk":"ride"\}/)
+ assert.match(street,/action=\{pose===5\?"interact":walking\?"walk":companion==="ruanruan"\?"walk":"idle"\}/)
  assert.doesNotMatch(gallery,/scene="outside"/)
  assert.match(layer,/<CatVisual id="rourou" action=\{tabbyAction\}/)
  assert.match(layer,/<AngelVisual action=\{angelAction\}/)

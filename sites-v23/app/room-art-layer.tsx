@@ -19,7 +19,7 @@ export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,t
  const paw=playing&&playBeat(step)==="paw"
  const tabbyAction=pet==="tabby"?"interact":playing?roomPlayAction(step,0,active):mood==="day"?"idle":"rest"
  const angelAction=pet==="angel"?"interact":playing?roomPlayAction(step,1,active):angelRest?"rest":"idle"
- const visitorAction=pet==="visitor"?"interact":playing?roomPlayAction(step,2,active):"idle"
+ const visitorAction=pet==="visitor"?"interact":playing?roomPlayAction(step,2,active):night?"rest":"idle"
  const moving=playing&&motion
  // Keep visual box size constant throughout each chase, including paw beats.
  const tabbyBox=playing?playBox(step,0,{w:.20,h:.11}):awake||mood==="day"?art.tabbyBox:art.napBox,angelBox=playing?playBox(step,1,art.angelBox):art.angelBox,visitorBox=playing?playBox(step,2,art.visitorBox):art.visitorBox

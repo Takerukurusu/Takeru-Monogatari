@@ -84,7 +84,7 @@
     "typing.gif": "6帧循环预览"
   },
   "usage": {
-    "game": "CSS sprite: background-image /motuan.webp?v=22 (bump from ?v=21 in sites-v23/app/globals.css, 2 places), background-size 800% 1100%, step frames per row; idle loop 6 frames, column 6 neutral only. SW cache bump handled by Shiyin after PR #124 lands, before merge.",
+    "game": "CSS sprite: background-image /motuan.webp?v=23 (cache refresh in app/globals.css; atlas unchanged), background-size 800% 1100%, step frames per row; idle loop 6 frames, column 6 neutral only. SW cache namespace v65-2; exact-path and private-resource exclusions unchanged.",
     "muse": "母版形象与动作语义以本目录 manifest 为准，图集本体为 ../motuan.webp",
     "shiyin": "图集行对应 Work V2 状态，27号重制键盘六帧后更新 ../motuan.webp 并 bump version 与 ?v=/SW 缓存名"
   }
