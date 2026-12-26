@@ -1,5 +1,6 @@
 "use client"
 import {useEffect,useId,useState,type CSSProperties} from "react"
+import {useRoomBackdrop} from "./room-backdrop-hook"
 import {CatVisual} from "./cat-visual"
 import {AngelVisual} from "./angel-visual"
 import {RoomMusicScreen} from "./music-player"
@@ -10,13 +11,20 @@ const pos=(b:ArtBox):CSSProperties=>({position:"absolute",left:b.x*100+"%",top:b
 /* eslint-disable @next/next/no-img-element -- static local WebP artwork, no paid image service */
 export function RoomArtLayer({art,hour,today,weather=0,tabbyHome,angelVisible,visitor,ja,toggleMemorial,petCat,pet,playing,step,motion,onCalendar,onMusic,onRest}:{onCalendar?:()=>void;onMusic?:()=>void;onRest?:()=>void;art:RoomArtwork;hour:number;today:string;weather?:number;tabbyHome:boolean;angelVisible:boolean;visitor:boolean;ja:boolean;toggleMemorial:()=>void;petCat:(cat:"tabby"|"angel"|"visitor")=>void;pet:"tabby"|"angel"|"visitor"|null;playing:boolean;step:number;motion:boolean}){
  const paper=useId()
- const [failed,Fail]=useState(false)
  const [angelRest,AngelRest]=useState(false)
+ const [catFailures,CatFailures]=useState({tabby:false,angel:false})
+ const spriteStatus=(cat:"tabby"|"angel",bad:boolean)=>CatFailures(s=>s[cat]===bad?s:{...s,[cat]:bad})
  useEffect(()=>{const reset=window.setTimeout(()=>AngelRest(false),0);if(!angelVisible||!motion||roomMood(hour)!=="night"||playing||pet==="angel")return()=>clearTimeout(reset);const timer=window.setTimeout(()=>AngelRest(true),12000);return()=>{clearTimeout(reset);clearTimeout(timer)}},[angelVisible,motion,hour,playing,pet])
- const fail=()=>Fail(true)
- if(!validRoomArtwork(art)||failed)return <p role="status">{ja?"部屋の美術素材を読み込めません。再度お試しください。":"房间美术素材暂未加载；请稍后再试。"}</p>
- const mood=roomMood(hour),night=mood==="night",date=roomCalendar(today)
- const background=night?art.night:art.day
+ const valid=validRoomArtwork(art),mood=roomMood(hour),date=roomCalendar(today)
+ const requested=valid?(mood==="night"?art.night:art.day):null
+ const backdrop=useRoomBackdrop(requested)
+ if(!valid)return <p role="status">{ja?"部屋の美術素材を読み込めません。再度お試しください。":"房间美术素材暂未加载；请稍后再试。"}</p>
+ const status=backdrop.waiting?<div role="status" style={{margin:"4px 0"}}>
+  <small>{backdrop.exhausted?(ja?"部屋の背景を読み込めませんでした。":"房间素材暂未加载。"):(ja?"部屋の背景を読み込んでいます…":"正在加载房间素材…")}</small>
+  {backdrop.exhausted&&<button type="button" className="line" onClick={backdrop.retry}>{ja?"背景を再試行":"重试房间素材"}</button>}
+ </div>:null
+ if(!backdrop.picture||!backdrop.src)return status
+ const background=backdrop.picture.url,night=background===art.night
  const awake=pet==="tabby"||playing
  const active=[...(tabbyHome?[0]:[]),...(angelVisible?[1]:[]),...(visitor?[2]:[])]
  const paw=playing&&playBeat(step)==="paw"
@@ -27,7 +35,7 @@ export function RoomArtLayer({art,hour,today,weather=0,tabbyHome,angelVisible,vi
  // Keep visual box size constant throughout each chase, including paw beats.
  const tabbyBox=playing?playBox(step,0,{w:.20,h:.11}):awake||mood==="day"?art.tabbyBox:art.napBox,angelBox=playing?playBox(step,1,art.angelBox):art.angelBox,visitorBox=playing?playBox(step,2,art.visitorBox):art.visitorBox
  const hit=(box:ArtBox,cat:"tabby"|"angel"|"visitor",label:string)=> <button aria-label={label} type="button" className={moving?"roomCatMove":""} onClick={()=>petCat(cat)} style={{...pos(box),minWidth:44,minHeight:44,zIndex:3,border:0,background:"transparent",padding:0,boxShadow:"none",cursor:"pointer"}}/>
- return <div style={{position:"relative",width:`min(100%, ${art.aspect*58}dvh)`,margin:"0 auto",aspectRatio:art.aspect,background:"#07152e",overflow:"hidden",isolation:"isolate",border:"1px solid #806337"}} aria-label={ja?"自室":"我的房间"}>
+ return <>{status}<div style={{position:"relative",width:`min(100%, ${art.aspect*58}dvh)`,margin:"0 auto",aspectRatio:art.aspect,background:"#07152e",overflow:"hidden",isolation:"isolate",border:"1px solid #806337"}} aria-label={ja?"自室":"我的房间"}>
   <style>{`.roomCatMove{transition:left .62s ease,top .62s ease,width .28s ease,height .28s ease}
 .vShell:has(.mouMusic[data-playing="true"]) .roomAmbience::after{content:"";position:absolute;left:74.2%;top:38.9%;width:.8%;aspect-ratio:1;background:#ffe594;box-shadow:0 0 4px #ffa631}
 .roomAmbience .roomSteam{height:auto;stroke-width:2.3;position:absolute;left:53.7%;bottom:43%;width:4%;opacity:0}
@@ -40,7 +48,7 @@ export function RoomArtLayer({art,hour,today,weather=0,tabbyHome,angelVisible,vi
 .roomVisitor[data-ground="rest"]::before{inset:71% -6% -5% -4%}
 .roomCatPet{animation:roomCatPet .65s ease 2}
 @media(prefers-reduced-motion:reduce){.roomCatMove{transition:none!important}.roomCatPet{animation:none!important}}`}</style>
-  <img src={background} alt={ja?"和室の背景":"和室场景"} onError={fail} draggable={false} style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"fill",margin:0,maxWidth:"none"}}/>
+  <img key={backdrop.src} src={backdrop.src} alt={ja?"和室の背景":"和室场景"} onError={()=>backdrop.actualError(backdrop.src)} draggable={false} style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"fill",margin:0,maxWidth:"none"}}/>
   {/* Same desk plane as the pink 初級 book in both original backgrounds. */}
   {(background==="/home/home-room-day.webp"||background==="/home/home-room-night.webp")&&
    <svg viewBox="0 0 160 128" aria-hidden="true" style={{...pos({x:445/1152,y:1103/2048,w:160/1152,h:128/2048}),pointerEvents:"none",textShadow:"none"}} preserveAspectRatio="none">
@@ -86,8 +94,8 @@ export function RoomArtLayer({art,hour,today,weather=0,tabbyHome,angelVisible,vi
       <path d="M10 34C17 24 2 21 10 9M16 27C21 20 10 14 17 3"/>
      </svg>}
    </div>}
-  {tabbyHome&&<CatVisual id="rourou" action={tabbyAction} direction={moving&&!paw?playFacing(step,0):"right"} motion={motion} className={moving?"roomCatMove":""} style={{...pos(tabbyBox),pointerEvents:"none"}} alt={ja?"茶トラ猫":"棕虎斑猫"} onError={fail}/>}
-  {angelVisible&&<AngelVisual action={angelAction} direction={moving&&!paw?playFacing(step,1):"right"} motion={motion} className={`${moving?"roomCatMove":""} ${motion?"angelManifestation":""}`} style={{...pos(angelBox),opacity:1,pointerEvents:"none"}} alt={ja?"天使の猫":"天使猫"} onError={fail}/>}
+  {tabbyHome&&<CatVisual id="rourou" action={tabbyAction} direction={moving&&!paw?playFacing(step,0):"right"} motion={motion} className={moving?"roomCatMove":""} style={{...pos(tabbyBox),pointerEvents:"none"}} alt={ja?"茶トラ猫":"棕虎斑猫"} onError={()=>spriteStatus("tabby",true)} onLoad={()=>spriteStatus("tabby",false)}/>}
+  {angelVisible&&<AngelVisual action={angelAction} direction={moving&&!paw?playFacing(step,1):"right"} motion={motion} className={`${moving?"roomCatMove":""} ${motion?"angelManifestation":""}`} style={{...pos(angelBox),opacity:1,pointerEvents:"none"}} alt={ja?"天使の猫":"天使猫"} onError={()=>spriteStatus("angel",true)} onLoad={()=>spriteStatus("angel",false)}/>}
   {visitor&&<div data-ground={playing?undefined:visitorAction} className={`roomVisitor ${moving?"roomCatMove":motion&&pet==="visitor"?"roomCatPet":""}`} style={{...pos(visitorBox),filter:night?"brightness(.84) sepia(.22)":undefined,display:"grid",placeItems:"center",pointerEvents:"none"}}><CompanionAvatar id="motuan" state="idle" action={visitorAction} direction={moving?playFacing(step,2):"right"} motion={motion} ja={ja}/></div>}
   {tabbyHome&&hit(tabbyBox,"tabby",ja?"茶トラ猫をなでる":"摸摸棕虎斑猫")}
   {angelVisible&&hit(angelBox,"angel",ja?"天使の猫に触れる":"摸摸天使猫")}
@@ -98,5 +106,5 @@ export function RoomArtLayer({art,hour,today,weather=0,tabbyHome,angelVisible,vi
   {onRest&&<button aria-label={ja?"休息コーナー":"点击休息区"} type="button" onClick={onRest} style={{...pos({x:.54,y:.72,w:.44,h:.22}),zIndex:1,minWidth:44,minHeight:44,border:0,background:"transparent"}}/>}
   {/* The room art already depicts the urn. The separate large memorial art appears in the detail panel, not on top of it. */}
   <button aria-label={ja?"骨壺に触れる":"点击骨灰盒，呼唤天使猫"} aria-pressed={angelVisible} type="button" onClick={toggleMemorial} style={{...pos(art.memorialBox),minWidth:44,minHeight:44,zIndex:4,border:0,background:"transparent",padding:0,boxShadow:"none",cursor:"pointer"}}/>
- </div>
+ </div>{(tabbyHome&&catFailures.tabby||angelVisible&&catFailures.angel)&&<small role="status">{ja?"仲間の画像の一部を読み込めません。室内の操作は可能です。":"部分伙伴素材暂未加载，房间设施仍可用。"}</small>}</>
 }
