@@ -2,17 +2,19 @@ import {artUrl,dress,effect,Kitty,RIDING_OUTFIT,MEMORY_OUTFIT,MEMORY_ART} from "
 import {MEMORY_WALK,memoryWalkFrame,MEMORY_PET_PAIR,memoryPetStyle} from "./outfit-nine"
 import {regularOutfitPose,regularFootGap,regularPassingUrl,regularPassingStyle,HELMET_WALK_PAIR,helmetWalkingStyle,outfitEmoteUrl,idleEmote,outfitEmoteStyle} from "./outfit-motion"
 import {useEffect,useRef,useState,type CSSProperties} from "react"
+import {independentCrouchUrl,independentCrouchStyle,independentContactX,canIndependentCrouch} from "./independent-crouch"
 import {CompanionAvatar} from "./companion-avatar"
 import {DigitalMotuan} from "./digital-motuan"
 import {MotuanSleep} from "./motuan"
 import {companionLabel,companionMotion,type CompanionId} from "./companion-logic"
 import {companionRideRig,rigIsReady} from "./companion-ride-art"
-import {createArtRetryCoordinator,retryUrl,streetArtUrls,styleArtUrl,type ArtRetryCoordinator} from "./street-visibility"
-type Props={ambient?:number,motor?:number,suit?:number,motion:boolean,ja:boolean,profile:(ridden?:boolean,side?:"left"|"right")=>void,rain?:boolean,win?:boolean,place?:number,paused?:boolean,companion?:CompanionId|null,companionName?:string}
+import {CATS_ART,MOTUAN_ART,WORKSHOP_ART,createArtRetryCoordinator,retryUrl,streetArtUrls,styleArtUrl,type ArtRetryCoordinator} from "./street-visibility"
+import {useArtRetry} from "./art-retry-hook"
+type Props={ambient?:number,motor?:number,suit?:number,motion:boolean,ja:boolean,profile:(ridden?:boolean,side?:"left"|"right")=>void,rain?:boolean,win?:boolean,place?:number,visualPhase?:number,paused?:boolean,companion?:CompanionId|null,companionName?:string}
 const poses=[6200,3000,3200,1350,1350,2100,1300]
 const next=[1,2,3,4,5,0,0]
 const strokes=[0,1,2,3,2,1,0,1,2,3,2,1]
-export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,win=false,place=0,paused=false,companion="motuan",companionName}:Props){
+export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,win=false,place=0,visualPhase=place,paused=false,companion="motuan",companionName}:Props){
  const legacy=companion==="motuan"
  const name=companion?companionName||companionLabel(companion,ja):""
  const [pose,P]=useState(0),[tick,F]=useState(0),[ride,R]=useState(0),[hidden,H]=useState(false)
@@ -66,6 +68,8 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
   const pass=regularPassingUrl(outfit),emote=outfitEmoteUrl(outfit)
   if(pass)extraArt.push(pass)
   if(emote)extraArt.push(emote)
+  const crouch=!legacy&&companion?independentCrouchUrl(outfit):null
+  if(crouch)extraArt.push(crouch)
   if(outfit===MEMORY_OUTFIT){extraArt.push(MEMORY_WALK);if(legacy)extraArt.push(...Object.values(MEMORY_PET_PAIR))}
  }
  const artUrls=[...new Set([...coreArt,...extraArt])]
@@ -137,24 +141,24 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const memoryPose=pose===5&&!ride&&!loading?"crouch":walking?"stride":"closet"
  const passingReady=wear===RIDING_OUTFIT?helmetPairReady:!!ready[regularPassingUrl(wear)??""]
  const regularPose=regularOutfitPose(walking,legacy&&pose===5&&!ride&&!loading,tick,passingReady?wear:-1)
- // The vanilla floral outfit has a separate action atlas. When an alternate
- // companion is petted, use its real crouch instead of an out-of-range cell.
- // Every old crouch contains Motuan. Non-Motuan companions use a clean
- // standing fallback until their own matching crouch is available.
+ const independentPet=canIndependentCrouch({outfit:wear,companion,pose,ride,loading,roam,motion,ready:!!ready[independentCrouchUrl(wear)??""]})
+ // The guarded independent crouch only renders once its asset decodes.
+ // Preserve old Motuan composites, ninth outfit and clean standing fallback.
  const regular=wear!==MEMORY_OUTFIT&&(wear!==7||regularPose==="crouch"||pose===5&&!legacy)
  const emoteReady=!!ready[outfitEmoteUrl(wear)??""]
  const emote=emoteReady&&!ride&&!loading&&!walking?outfitEmoteStyle(wear,idleEmote(pose,tick,rain,motion&&!freeze)):null
  const compositePet=legacy&&pose===5&&!ride&&!loading&&!roam&&(suit!==MEMORY_OUTFIT||memoryPetReady)
  const petFrame=suit===MEMORY_OUTFIT?{...memoryPetStyle(tick,motion&&!freeze),"--ground-gap":"6.09%"}:suit===7?{backgroundPosition:strokes[tick%strokes.length]%2*100+"% "+Math.floor(strokes[tick%strokes.length]/2)*100+"%"}:((emoteReady&&motion&&!freeze&&Math.floor(tick/3)%2?outfitEmoteStyle(suit,"stroke"):null)??{...dress(suit,"crouch"),"--ground-gap":regularFootGap(suit,"crouch")})
- const heroBase:CSSProperties=emote?emote as CSSProperties:wear===MEMORY_OUTFIT?(walking&&ready[MEMORY_WALK]?memoryWalkFrame(tick):dress(wear,memoryPose)):regular?{...((wear===RIDING_OUTFIT?helmetWalkingStyle(regularPose,helmetPairReady):null)??(regularPose==="pass"?regularPassingStyle(wear):dress(wear,regularPose))),"--ground-gap":regularFootGap(wear,regularPose,helmetPairReady)} as CSSProperties:k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url(/action.webp?v=21)",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
+ const heroBase:CSSProperties=independentPet?independentCrouchStyle(wear) as CSSProperties:emote?emote as CSSProperties:wear===MEMORY_OUTFIT?(walking&&ready[MEMORY_WALK]?memoryWalkFrame(tick):dress(wear,memoryPose)):regular?{...((wear===RIDING_OUTFIT?helmetWalkingStyle(regularPose,helmetPairReady):null)??(regularPose==="pass"?regularPassingStyle(wear):dress(wear,regularPose))),"--ground-gap":regularFootGap(wear,regularPose,helmetPairReady)} as CSSProperties:k<0?{backgroundPosition:(pose===6?0:pose*50)+"% 0%"}:{backgroundImage:"url("+artUrl("action")+")",backgroundSize:"400% 300%",backgroundPosition:k%4*100/3+"% "+Math.floor(k/4)*50+"%"}
  const heroUrl=styleArtUrl(heroBase)
  const petUrl=(petFrame as CSSProperties).backgroundImage?styleArtUrl(petFrame as CSSProperties):artUrl("pet")
  const withRetry=(base:CSSProperties,url:string):CSSProperties=>({...base,backgroundImage:"url("+retryUrl(url,committed[url]??0)+")"})
  const hero=withRetry(heroBase,heroUrl)
  const parkedUrl=artUrl(space%2?"left":"park"),boardUrl=artUrl(space%2?"board-l":"board")
- const requiredArt=[parkedUrl,compositePet?petUrl:heroUrl,...(ride>=2?[legacy?boardUrl:artUrl("rider")]:[])]
+ const requiredArt=[parkedUrl,compositePet?petUrl:heroUrl,...(legacy?[MOTUAN_ART,...(nap>=0?[CATS_ART]:[])]:[]),...(ride>=2?[legacy?boardUrl:artUrl("rider")]:[])]
  const left=space===1||space===3
- return <div className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze||!motion?" frozen":"")+(legacy?"":" alternateCompanion")+(rigReady&&ride>=2?" fullRideRig":"")+(boardReady?" boardReady":"")}>
+ const cssArtVars=legacy?{"--motuan-art":"url("+retryUrl(MOTUAN_ART,committed[MOTUAN_ART]??0)+")","--cats-art":"url("+retryUrl(CATS_ART,committed[CATS_ART]??0)+")"} as CSSProperties:undefined
+ return <div style={cssArtVars} className={"streetStage light"+visualPhase+" "+(visualPhase>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze||!motion?" frozen":"")+(legacy?"":" alternateCompanion")+(rigReady&&ride>=2?" fullRideRig":"")+(boardReady?" boardReady":"")}>
  <button className="scooter" aria-busy={loading} disabled={!!ride||loading} aria-label={companion?(ja?name+"とガレージへ":"和"+name+"骑车去车库"):(ja?"ガレージへ":"骑车去车库")} onClick={depart}>
  <span style={withRetry({},parkedUrl)}/>{legacy&&<b style={withRetry({},boardUrl)}/>}{!legacy&&ride>=2&&(rigReady&&rideRig?<i className="alternateRideRig" data-side={rideRig.side}>
    {/* eslint-disable-next-line @next/next/no-img-element -- local reviewed transparent rider asset */}
@@ -162,17 +166,23 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
    {companion&&<i className={`rigPassenger ${rideRig.passengerPose} ${companionMotion(companion,ride===2?"mount":"ride")}`}><CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action="ride"/></i>}
   </i>:<><i className="alternateRider" style={withRetry({},artUrl("rider"))}/>{companion&&<i className={`alternatePassenger ${companionMotion(companion,ride===2?"mount":"ride")}`}><CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action="ride"/></i>}</>)}<u className="standArm"/>{left&&<u className="kickArm"/>}
  </button>
- <div className={"actors pose"+(ride||loading?0:pose)}>
+ <div className={"actors pose"+(ride||loading?0:pose)+(independentPet?" independentPet":"")} style={independentPet?{"--pet-hand-x":independentContactX(wear)} as CSSProperties:undefined}>
  {compositePet?<button className={suit===7?"stroke":"stroke pat groundedOutfit"} aria-label={ja?"墨団をなでる":"摸摸墨团"} style={withRetry(petFrame as CSSProperties,petUrl)} onClick={()=>P(6)}/>:<>
- <button disabled={!!ride||loading||!motion} className="walker" aria-label={ja?"動きを変える":"切换角色动作"} onClick={()=>P((pose+1)%6)}><span className={"heroSprite"+(k>=0||wear!==7||regular?" extraPose":"")+(regular?" groundedOutfit":"")+(emote?" outfitEmote":"")+(wear===MEMORY_OUTFIT?" memoryPose memory-"+memoryPose+(walking?" memory-walk":""):"")} style={hero}/></button>
+ <button disabled={!!ride||loading||!motion} className="walker" aria-label={ja?"動きを変える":"切换角色动作"} onClick={()=>P((pose+1)%6)}><span className={"heroSprite"+(k>=0||wear!==7||regular?" extraPose":"")+(regular||independentPet?" groundedOutfit":"")+(emote?" outfitEmote":"")+(wear===MEMORY_OUTFIT?" memoryPose memory-"+memoryPose+(walking?" memory-walk":""):"")} style={hero}/></button>
  {companion&&<button disabled={!!ride||loading} data-companion={companion} className={legacy?"motuan":`companionStreet ${companionMotion(companion,walking?"walk":"idle")} ${pose===5?"petResponse":""}`} aria-label={name} onClick={()=>{effect("cat",ambient);if(!motion)return;F(0);P(5);N(-1)}}>{legacy?(<DigitalMotuan enabled={motion&&!ride&&!freeze}>{nap>=0&&!ride?(nap===0?<MotuanSleep motion={motion&&!paused&&!hidden} ja={ja}/>:<Kitty index={nap}/>):<span style={{backgroundPosition:frame*100/7+"% "+row*10+"%"}}/>}</DigitalMotuan>):<CompanionAvatar id={companion} state="idle" motion={motion&&!freeze} ja={ja} label={name} scene="outside" action={pose===5?"interact":walking?"walk":companion==="ruanruan"?"walk":"idle"}/>}</button>}</>}
  </div>{exhausted.some(u=>requiredArt.includes(u))&&<button className="artRetry" onClick={()=>getCoordinator().resetFailed(artUrls)}>{ja?"素材の読み込みに失敗 · タップで再試行":"素材加载失败 · 点按重试"}</button>}</div>
 }
 export function Workshop({arrival,open,ja,parts,suit=7,motor=0,companion="motuan"}:{companion?:CompanionId|null;arrival?:"left"|"right",suit?:number,motor?:number,parts?:(index?:number)=>void,open:()=>void,ja:boolean}){
  const [left,L]=useState(arrival==="left"),[ignition,I]=useState(false)
+ // Same coordinator mechanism as the street: workshop backdrop for every
+ // companion, Motuan atlas only for the legacy companion. The CSS vars
+ // feed .shopScene and .shopScene>em; without a commit they resolve to
+ // the exact fallback URLs in globals.css.
+ const artCommitted=useArtRetry(companion==="motuan"?[WORKSHOP_ART,MOTUAN_ART]:[WORKSHOP_ART])
+ const cssArtVars={"--workshop-art":"url("+retryUrl(WORKSHOP_ART,artCommitted[WORKSHOP_ART]??0)+")",...(companion==="motuan"?{"--motuan-art":"url("+retryUrl(MOTUAN_ART,artCommitted[MOTUAN_ART]??0)+")"}:{})} as CSSProperties
  const [parking,Park]=useState(!!arrival&&companion==="motuan")
  useEffect(()=>{if(!parking)return;const t=setTimeout(()=>Park(false),1250);return()=>clearTimeout(t)},[parking])
- return <><div className={parking?"workStage arriving":"workStage"}><button className={"shopScene"+(ignition?" ignition":"")+(left?" port":"")} onClick={open} aria-label={ja?"車両情報":"查看车辆状态"}><b>V161S</b>{parking&&<strong className="dismount" onAnimationEnd={()=>Park(false)}/>}<i style={suit!==7?dress(suit):undefined}/><span/>{companion==="motuan"?<em/>:companion&&<em className="garageCompanion"><CompanionAvatar id={companion} motion={false} ja={ja}/></em>}{left&&<u className="kickArm"/>}</button>{parts&&[2,3,4].map((v,i)=><button className="bolt" style={{left:(left?[74,51,42]:[50,85,43])[i]+"%",top:[68,71,80][i]+"%"}} key={v} onClick={()=>parts(v)} aria-label={(ja?["ベルト","ブレーキ","タイヤ"]:["皮带","刹车","轮胎"])[i]}>{["Ⅰ","Ⅱ","Ⅲ"][i]}</button>)}</div>
+ return <><div style={cssArtVars} className={parking?"workStage arriving":"workStage"}><button className={"shopScene"+(ignition?" ignition":"")+(left?" port":"")} onClick={open} aria-label={ja?"車両情報":"查看车辆状态"}><b>V161S</b>{parking&&<strong className="dismount" onAnimationEnd={()=>Park(false)}/>}<i style={suit!==7?dress(suit):undefined}/><span/>{companion==="motuan"?<em/>:companion&&<em className="garageCompanion"><CompanionAvatar id={companion} motion={false} ja={ja}/></em>}{left&&<u className="kickArm"/>}</button>{parts&&[2,3,4].map((v,i)=><button className="bolt" style={{left:(left?[74,51,42]:[50,85,43])[i]+"%",top:[68,71,80][i]+"%"}} key={v} onClick={()=>parts(v)} aria-label={(ja?["ベルト","ブレーキ","タイヤ"]:["皮带","刹车","轮胎"])[i]}>{["Ⅰ","Ⅱ","Ⅲ"][i]}</button>)}</div>
  {parts&&<div className="chips"><button onClick={()=>{Park(false);effect(ignition?"stop":"engine",motor);I(!ignition)}}>{ignition?ja?"停止":"熄火":ja?"始動":"点火"}</button><button onClick={()=>parts()}>{ja?"部品点検":"部件检查"}</button><small>{ja?"Ⅰベルト Ⅱブレーキ Ⅲタイヤ":"Ⅰ皮带 Ⅱ刹车 Ⅲ轮胎"}　{ignition?"● ON · 0 km/h":"OFF"}</small></div>}
  <button className="line" onClick={()=>{Park(false);L(!left)}}>{ja?"車体の向き":"车辆视角"}<em>{left?(ja?"左側":"左侧"):(ja?"右側":"右侧")}　⇄</em></button></>
 }

@@ -15,8 +15,8 @@ test('nine outfits, both bays and all companions use shipped URLs including newl
   if(suit===9){extra.push(MEMORY_WALK);if(legacy)extra.push(...Object.values(MEMORY_PET_PAIR))}
   for(const url of [...core,...extra].filter(Boolean))assert.ok(existsSync(cwd+'/public'+url.split('?')[0]),url)
  }
- assert.equal(outfitEmoteUrl(1),'/outfit-pass/outfit1-emotes.webp?v=2')
- assert.equal(outfitEmoteUrl(2),'/outfit-pass/outfit2-emotes.webp?v=1')
+ assert.equal(outfitEmoteUrl(1),'/outfit-pass/outfit1-emotes.webp?v=3')
+ assert.equal(outfitEmoteUrl(2),'/outfit-pass/outfit2-emotes.webp?v=2')
  assert.equal(styleArtUrl(outfitEmoteStyle(1,'rain')),outfitEmoteUrl(1))
  assert.equal(styleArtUrl(regularPassingStyle(3)),regularPassingUrl(3))
  assert.equal(styleArtUrl(helmetWalkingStyle('pass',true)),HELMET_WALK_PAIR.pass)
@@ -79,7 +79,7 @@ test('renewed rounds never repeat failed URLs, even after timeout and duplicate 
 })
 test('asset cache namespace advances without widening cache scope, all Motuan CSS URLs consistent',()=>{
  const sw=readFileSync(cwd+'/public/mou-sw.js','utf8'),css=readFileSync(cwd+'/app/globals.css','utf8'),manifest=JSON.parse(readFileSync(cwd+'/public/motuan/manifest.json','utf8'))
- assert.match(sw,/mou-art-takeru-monogatari-v65-2/)
+ assert.match(sw,/mou-art-takeru-monogatari-v65-3/)
  assert.match(sw,/url\.origin!==location\.origin\|\|e\.request\.method!=="GET"\|\|url\.search\)return/)
  assert.doesNotMatch(css,/motuan\.webp\?v=22/)
  assert.equal([...css.matchAll(/url\(\/motuan\.webp\?v=23\)/g)].length,4)
