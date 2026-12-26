@@ -247,5 +247,5 @@ test("garage only exposes explicit private photo replacement and verifies from s
 test("vehicle CSS no longer requests a private static file and service worker skips query routes",()=>{
  const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")
  const sw=readFileSync(new URL("../sites-v23/public/mou-sw.js",import.meta.url),"utf8")
- assert.doesNotMatch(css,/v161s\.jpg/);assert.match(css,/url\(\/media\?asset=vehicle\).*url\(\/workshop\.webp\)/);assert.match(sw,/url\.search\)return/)
+ assert.doesNotMatch(css,/v161s\.jpg/);assert.match(css,/url\(\/media\?asset=vehicle\).*var\(--workshop-art,url\(\/workshop\.webp\?v=21\)\)/);assert.match(sw,/url\.search\)return/)
 })
