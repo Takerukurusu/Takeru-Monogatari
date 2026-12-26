@@ -270,3 +270,26 @@ test("invalid enums/ranges/dates and locked xp/code/arch are rejected", () => {
   storage.map.set(DRAFT_STORAGE_KEY, JSON.stringify({ v: 2, drafts: { "demo-1": { task: { ...rank, title: "新", code: "rank-s-87654321" }, initial: JSON.stringify(rank), link: false, initialLink: false, savedAt: 1000 } } }));
   assert.equal(restorableDraft(storage, rank, undefined, 2000).task.code, "rank-s-87654321");
 });
+
+test("safeText: sensitive-shaped text never reaches storage or restore", () => {
+  const storage = fakeStorage();
+  // A safe draft first.
+  assert.equal(flushDraft(storage, edited, initial, false, false, 1000), "saved");
+  // Reviewer's fictional probe: flush must refuse and keep the safe draft.
+  const unsafe = { ...edited, note: "密码：TEST-ONLY-FIXTURE" };
+  assert.equal(flushDraft(storage, unsafe, initial, false, false, 2000), "failed");
+  assert.ok(!storage.map.get(DRAFT_STORAGE_KEY).includes("TEST-ONLY-FIXTURE"), "marker not in localStorage");
+  assert.equal(restorableDraft(storage, base, undefined, 3000).task.title, "新标题", "previous safe draft kept");
+  // Long digit runs in any text field are refused too, with nothing stored.
+  const fresh = fakeStorage();
+  assert.equal(flushDraft(fresh, { ...edited, title: "编号1234567890" }, initial, false, false, 1000), "failed");
+  assert.equal(fresh.map.has(DRAFT_STORAGE_KEY), false);
+  // A planted unsafe draft (older build / tamper) is never restored.
+  storage.map.set(DRAFT_STORAGE_KEY, JSON.stringify({ v: 2, drafts: { "demo-1": { task: unsafe, initial, link: false, initialLink: false, savedAt: 1000 } } }));
+  assert.equal(readDraft(storage, "demo-1", 2000), null);
+  assert.equal(restorableDraft(storage, base, undefined, 2000), null);
+  // Blank/incomplete ordinary drafts are still kept (not a submission).
+  const blank = fakeStorage();
+  assert.equal(flushDraft(blank, { ...base, title: "" }, initial, false, false, 1000), "saved");
+  assert.equal(restorableDraft(blank, base, undefined, 2000).task.title, "");
+});

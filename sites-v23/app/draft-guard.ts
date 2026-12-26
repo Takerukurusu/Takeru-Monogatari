@@ -26,11 +26,19 @@
 //   not imported: it pulls in server-only modules) and locks on fields
 //   this editor cannot change. Corrupt entries are dropped, never
 //   spread over a real task.
+// - Text fields must pass the shared safeText rule (app/safe-text.ts,
+//   the same pure function store.ts applies on save) before anything
+//   is written locally, and again before restore: a draft must never
+//   park sensitive-shaped text in localStorage that the server would
+//   refuse. An unsafe flush writes nothing and keeps the previous
+//   safe draft. Blank/incomplete ordinary text is still kept.
 // - Flushing the same task id again replaces that id's draft: that is
 //   the same account actively editing, including a new unsaved task
 //   (id "") replacing the previous new-task draft. Cross-base drafts
 //   for one id are therefore not both kept; different ids never
 //   overwrite each other.
+
+import { safeText } from "./safe-text"
 
 export const DRAFT_STORAGE_KEY = "mou-draft-v1"
 export const DRAFT_MAX = 5
@@ -155,7 +163,15 @@ function validFieldRanges(
   }
   for (const [key, max] of Object.entries(TEXT_MAX)) {
     if (!(key in task)) continue
-    if (typeof task[key] !== "string" || (task[key] as string).length > max) return false
+    if (
+      typeof task[key] !== "string" ||
+      (task[key] as string).length > max ||
+      !safeText(task[key] as string)
+    ) {
+      return false
+    }
+    // The stored base is persisted too; it must be safe as well.
+    if (typeof base[key] === "string" && !safeText(base[key] as string)) return false
   }
   for (const key of ["date", "due", "period"]) {
     if (key in task && !validDateField(task[key])) return false
@@ -341,6 +357,10 @@ export function flushDraft<T extends DraftTaskLike>(
   if (!draftChanged(edit, initial, link, initialLink)) {
     return clearDraft(storage, edit.id, initial, now) ? "cleared" : "noop"
   }
+  // Never write a snapshot the restore path would reject (shape,
+  // ranges, safeText): unsafe text must not reach localStorage, and
+  // the previous safe draft for this id stays untouched.
+  if (!validTaskShape(edit, initial)) return "failed"
   const drafts = readDrafts<T>(storage, now)
   const stored = drafts[edit.id]
   if (
