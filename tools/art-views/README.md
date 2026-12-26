@@ -25,3 +25,24 @@ WebKit 在移动视口先用 elementFromPoint 核对地点中心，再以真实�
 For WebKit integration use a candidate with the map tap fix. Verify the center hit before sending a touchscreen tap. Older builds may lose the compatibility click. Do not force it.
 
 WebKit は地図タップ修正を含む隔離候補で確認します。中心のヒット判定後にタッチ操作を行います。旧版でクリックが失われた場合は強制せず、失敗として記録します。
+
+## Local diagnostics · 本地诊断 · ローカル診断
+
+Run `node --test tools/browser-lab/quality.test.cjs` after the locked install.
+Every capture writes `quality.json`. The visual gate remains byte-exact. For
+changed PNGs of matching dimensions, Pixelmatch marks changed pixels in pink
+in `*.diff.png`. A byte-only mismatch can have zero visibly different pixels.
+The report includes all changes before the final assertion. Keep output outside
+the repository. Use fresh output directories and compare the same engine/version.
+
+Web Vitals observes the first synthetic page per viewport and language before
+navigation to the multi-track fixture. LCP and INP are milliseconds, CLS is a
+unitless score. Observations are lab samples only. A supported metric without a
+sample is pending, unavailable APIs are unsupported, and both have null values.
+No beacon, analytics account, online data, or production dependency is used.
+
+中文：截图时本地生成 quality.json 和粉色差异图，字节对比仍严格执行。
+仅采集虚构页面指标。LCP、INP 以毫秒计，CLS 无单位。未采到和不支持均记为 null，不能按零计算。
+
+日本語：撮影時に quality.json と差分画像をローカル生成します。架空画面のみを測定し、
+外部送信は行いません。未観測・非対応の値は null とし、ゼロとして扱いません。

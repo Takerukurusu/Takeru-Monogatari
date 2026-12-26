@@ -1,5 +1,6 @@
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict")
 const tool=require("node:module").createRequire(path.join(__dirname,"../browser-lab/package.json"))
+const quality=tool("./quality.cjs")
 const {chromium,webkit}=tool("playwright")
 const engine=process.env.BROWSER==="webkit"?webkit:chromium
 const app=path.resolve(__dirname,"../../sites-v23/app")
@@ -18,7 +19,9 @@ async function capture(){
     'export default function Link(){return null}; export const useCompanion=()=>null,outdoorCompanion=()=>null,companionLabel=()=>"",MusicPlayer=()=>null,useSky=()=>null,seasonFor=()=>3,sceneEffect=()=>0'}))
   }}]})
  const html='<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+read("globals.css")+read("gallery-art.css")+'</style><div class="vShell" id="root"></div><script src="/app.js"></script>'
+ const monitor=quality.observer()
  const browser=await engine.launch(engine===chromium&&process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})
+ const report={engine:engine.name(),version:browser.version(),compared:0,changes:[],metrics:[]}
  try{
   for(const width of [390,320,430])for(const lang of ["zh","ja"]){
    const page=await browser.newPage({viewport:{width,height:844},deviceScaleFactor:2,reducedMotion:"reduce",hasTouch:true,isMobile:true})
@@ -43,6 +46,7 @@ async function capture(){
      return draw.apply(this,args)
     }
    })
+   await page.addInitScript({content:monitor})
    await page.goto("https://art.invalid/?"+lang)
    await page.locator(".sceneMapImage").evaluate(img=>img.decode())
    await page.evaluate(async()=>{await document.fonts.ready;const img=new Image();img.src="/yoru-narita-cover.webp";await img.decode()})
@@ -52,7 +56,11 @@ async function capture(){
    const save=(name,buf)=>{
     const file=lang+"-"+width+"-"+name+".png"
     fs.writeFileSync(path.join(out,file),buf)
-    if(reference)assert.ok(buf.equals(fs.readFileSync(path.join(reference,file))),file+" changed")
+    if(reference){
+     const diff=quality.compare(fs.readFileSync(path.join(reference,file)),buf,path.join(out,file+".diff.png"))
+     report.compared++
+     if(!diff.equal)report.changes.push({file,...diff})
+    }
    }
    for(const [i,name] of ["map","vinyl","medals","progress","seasons","year"].entries()){
     const el=sections.nth(i)
@@ -104,6 +112,9 @@ async function capture(){
    await page.waitForFunction(()=>document.querySelector(".sceneMapZoom output").textContent==="1.0×")
    await tapPin(page.locator(".sceneMapPin-station"))
    await page.waitForFunction(()=>window.place===3)
+   const metrics=await page.evaluate(()=>window.labMetrics)
+   assert.ok(metrics?.LCP&&metrics.INP&&metrics.CLS,"metrics observer missing")
+   report.metrics.push({lang,width,...metrics})
    await page.goto("https://art.invalid/?"+lang+"&many")
    await page.locator(".musicWall__pending").waitFor()
    assert.equal(await page.locator(".musicWall button").count(),3)
@@ -115,6 +126,10 @@ async function capture(){
    console.log(lang,width,"OK")
    await page.close()
   }
- }finally{await browser.close()}
+  assert.equal(report.changes.length,0,"Screenshot changes: see quality.json")
+ }finally{
+  await browser.close()
+  quality.writeReport(out,report)
+ }
 }
 capture().catch(e=>{console.error(e);process.exitCode=1})
