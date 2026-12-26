@@ -34,17 +34,25 @@ export function tap(volume=55,decay=240){
   try{const b=a.createBuffer(1,1200,44100),v=b.getChannelData(0);for(let i=0;i<v.length;i++)v[i]=(Math.random()-.5)*.0025*volume*Math.exp(-i/decay);const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start()}catch{}
  }
  if(a.state==="running")play()
- else void ready.then(ok=>{if(ok)play()})
+ else void ready.then(ok=>{if(ok)play()}).catch(()=>{})
 }
 export function effect(id:string,volume:number){
  const level=Math.min(volume,id==="engine"||id==="stop"?MOTOR_VOLUME_MAX:AMBIENT_VOLUME_MAX)
- if(id==="stop"&&!level){motorGeneration++;for(const src of motorSources)try{src.stop()}catch{}motorSources=[];engineUntil=0;return}
- if(!level||document.hidden)return
+ // Stop cancels synchronously, before any resume: if the context is
+ // suspended and resume lands late (or never), the scheduled engine
+ // tail must already be cancelled, not kept alive by the deadline
+ // check below. The optional stop tail still plays afterwards.
+ if(id==="stop"){
+  motorGeneration++
+  for(const src of motorSources)try{src.stop()}catch{}
+  motorSources=[];engineUntil=0
+  if(!level||document.hidden)return
+ }else if(!level||document.hidden)return
  // Engine/stop supersede any still-pending motor sound: a stop tapped
  // while resume() is in flight must not let the queued engine start
  // afterwards, and a late resume must not replay a stale trigger.
  const motor=id==="engine"||id==="stop"
- const generation=motor?++motorGeneration:motorGeneration
+ const generation=id==="engine"?++motorGeneration:motorGeneration
  const deadline=performance.now()+1500
  void wake().then(ok=>{
   if(!ok||!ctx||document.hidden||performance.now()>deadline)return
@@ -68,7 +76,7 @@ export function effect(id:string,volume:number){
   else if(id==="engine"){sound(0,.09,3700,1200,.18);sound(.1,.4,370,110,.7);sound(.35,1.8,100,265,.92);sound(2.1,.4,220,75,.5)}
   else if(id==="stop")sound(0,.58,180,60,.9)
   else sound(0,3.5,id==="rain"?4400:320,id==="rain"?3000:580,.14)
- })
+ }).catch(()=>{})
 }
 export function outfit(v:number,m:number){return v===8?m<3||m===12?5:m<6?6:m<10?7:1:v}
 // Every outfit cell is square. Keep the atlas cell ratio independent of its scene.

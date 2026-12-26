@@ -58,7 +58,7 @@ test("no ineffective BGM volume control is added for iPhone", () => {
 // Behaviour regression with a fictional AudioContext (no audio output):
 // extract the real wake/tap/effect source, strip its type annotations,
 // and drive the exact call sequences from independent review.
-function harness(state = "running") {
+function harness(state = "running", failBuffer = false) {
   const slice = world
     .slice(world.indexOf("let ctx"), world.indexOf("export function outfit"))
     .replace(/export /g, "")
@@ -85,7 +85,7 @@ function harness(state = "running") {
       this.resumeCount++
       return new Promise((resolve) => { release = () => { this.state = "running"; resolve() } })
     }
-    createBuffer(_channels, length) { return { getChannelData: () => new Float32Array(length) } }
+    createBuffer(_channels, length) { if (failBuffer) throw new Error("fictional buffer failure"); return { getChannelData: () => new Float32Array(length) } }
     createBufferSource() {
       const src = { buffer: null, onended: null, stopped: 0, startedAt: null,
         connect: (node) => node,
@@ -154,4 +154,34 @@ test("behaviour: a late resume does not replay a stale or backgrounded trigger",
   bg.doc.hidden = true
   bg.release(); await tick()
   assert.equal(bg.ctx().sources.length, 0)
+})
+
+test("behaviour: stop while suspended cancels synchronously, late resume keeps it cancelled", async () => {
+  const h = harness()
+  h.api.effect("engine", 50); await tick()
+  assert.equal(h.ctx().sources.length, 4)
+  h.ctx().state = "suspended"
+  h.api.effect("stop", 50)
+  assert.ok(h.ctx().sources.every((s) => s.stopped === 1), "cancelled before resume resolves")
+  h.clock.now = 2000
+  h.release(); await tick()
+  assert.equal(h.ctx().sources.length, 4, "late resume does not replay the stop tail")
+  h.ctx().currentTime = 0.8
+  h.api.effect("engine", 50); await tick()
+  assert.equal(h.ctx().sources.length, 8, "guard was reset, re-ignition plays")
+})
+
+test("behaviour: a throwing createBuffer does not reject unhandled", async () => {
+  const seen = []
+  const onRejection = (err) => seen.push(err)
+  process.on("unhandledRejection", onRejection)
+  try {
+    const h = harness("running", true)
+    h.api.effect("engine", 50)
+    h.api.tap(55)
+    await tick(); await tick()
+    assert.deepEqual(seen, [])
+  } finally {
+    process.off("unhandledRejection", onRejection)
+  }
 })
