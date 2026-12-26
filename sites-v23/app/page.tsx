@@ -258,7 +258,7 @@ useEffect(()=>{
  // iOS backgrounding/kill delivers pagehide + visibilitychange(hidden), not
  // beforeunload: flush the unsaved edit to local draft storage on all three.
  // This only copies the draft locally; saving/settling still needs the owner.
- const flush=()=>{try{flushDraft(localStorage,edit,initial.current,link,initialLink.current)}catch{}}
+ const flush=()=>{if(entry.publicFixture)return;try{flushDraft(localStorage,edit,initial.current,link,initialLink.current)}catch{}}
  function leave(e:BeforeUnloadEvent){flush();if(edit&&draftChanged(edit,initial.current,link,initialLink.current)){e.preventDefault();e.returnValue=""}}
  window.addEventListener("beforeunload",leave)
  const uninstall=installDraftGuard(window,document,flush)
@@ -294,8 +294,8 @@ function go(i:number,skip=false,ridden=false){K(0);Dir(i>view?1:i<view?-1:0);
  if(!i)stack.current=[]
  else if(!skip&&view!==i){stack.current.push({v:view,y:window.scrollY,f,st,q,cat,filterKind,drawer,more});if(stack.current.length>15)stack.current.shift()}
  if(location.hash)window.history.replaceState(null,"",location.pathname+location.search);V(i);G(false);F(0);S(0);C(0);Q("");P([]);Z(false);More(false);J(0);window.scrollTo(0,0)}
-function open(t:Task){if(t.id===cash.id){go(3);return}Collision(null);if(t.id.startsWith("linked-")&&at(t.id.slice(7)))t=at(t.id.slice(7));if(!ready||busy){T(l("读取存档中","読込中"));return}H("");Discard(false);initialLink.current=!!at("linked-"+t.id)&&at("linked-"+t.id).code!=="detached";Link(initialLink.current);initial.current=JSON.stringify(t);lock.current=true;let restored:DraftSnapshot<Task>|null=null;try{restored=restorableDraft<Task>(localStorage,t)}catch{}if(restored){Link(restored.link);E({...t,...restored.task});T(l("已恢复未保存草稿","未保存の下書きを復元しました"))}else E({...t})}
-function close(force=false){if(!busy){if(!force&&collision){Discard(true);return}if(!force&&edit&&draftChanged(edit,initial.current,link,initialLink.current)){Discard(true);return}if(force&&edit){try{clearDraft(localStorage,edit.id)}catch{}}Collision(null);Discard(false);lock.current=false;E(null);Y(false);H("");load()}}
+function open(t:Task){if(t.id===cash.id){go(3);return}Collision(null);if(t.id.startsWith("linked-")&&at(t.id.slice(7)))t=at(t.id.slice(7));if(!ready||busy){T(l("读取存档中","読込中"));return}H("");Discard(false);initialLink.current=!!at("linked-"+t.id)&&at("linked-"+t.id).code!=="detached";Link(initialLink.current);initial.current=JSON.stringify(t);lock.current=true;let restored:DraftSnapshot<Task>|null=null;if(!entry.publicFixture)try{restored=restorableDraft<Task>(localStorage,t,initialLink.current)}catch{}if(restored){Link(restored.link);E({...t,...restored.task});T(l("已恢复未保存草稿","未保存の下書きを復元しました"))}else E({...t})}
+function close(force=false){if(!busy){if(!force&&collision){Discard(true);return}if(!force&&edit&&draftChanged(edit,initial.current,link,initialLink.current)){Discard(true);return}if(force&&edit&&!entry.publicFixture){try{clearDraft(localStorage,edit.id,initial.current)}catch{}}Collision(null);Discard(false);lock.current=false;E(null);Y(false);H("");load()}}
 async function recheck(){
  if(!edit||busy)return
  A(true)
@@ -359,7 +359,7 @@ async function save(input:Task[],settle=true):Promise<boolean>{
  const boundary=!log.length||log[log.length-1].stamp!==own[0].stamp
  const saved=restore(a,today,baseline),gain=saved.exp-exp
  Undo(!extra&&boundary?{rev:end,source:log.length}:null)
- W(false);L(a);if(edit){try{clearDraft(localStorage,edit.id)}catch{}}E(null);Y(false);P([]);lock.current=false
+ W(false);L(a);if(edit&&!entry.publicFixture){try{clearDraft(localStorage,edit.id,initial.current)}catch{}}E(null);Y(false);P([]);lock.current=false
  if(extra){
    FX("");Grade(0)
    T(l("保存后还有其他更新，请核对历史。","保存後に別の更新があります。履歴を確認してください。"))
