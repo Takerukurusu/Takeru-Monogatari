@@ -51,6 +51,19 @@ export function MusicPlayer({ ja = false, children }: { ja?: boolean; children?:
             url,
             play: () => audio.play(),
             pause: () => audio.pause(),
+            paused: () => audio.paused,
+            watch: (notify) => {
+              // Pause events queue asynchronously; if playback has
+              // already resumed, this event is stale — drop it.
+              const onPause = () => { if (audio.paused) notify("paused") }
+              const onError = () => notify("error")
+              audio.addEventListener("pause", onPause)
+              audio.addEventListener("error", onError)
+              return () => {
+                audio.removeEventListener("pause", onPause)
+                audio.removeEventListener("error", onError)
+              }
+            },
           }
         },
         loadCover: (selected) => loadBlobUrl(selected.coverSrc, selected.coverType),
