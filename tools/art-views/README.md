@@ -19,3 +19,9 @@ node tools/art-views/capture.cjs /tmp/takeru-after /tmp/takeru-before
 42 PNGs per run. Compare on the same OS, browser and fonts. Exact byte differences fail the second command. Review intentional changes by eye. The clock, sky, companions, navigation and Next image wrapper are fixtures. No production saves or audio are accessed.
 
 毎回42枚の PNG を出力します。同じ OS・ブラウザ・フォントで比較してください。意図した変更は目視で確認してください。実際のセーブや音源にはアクセスしません。
+
+WebKit 在移动视口先用 elementFromPoint 核对地点中心，再以真实触摸事件点按。请在含地图触屏修复的隔离候选上跑联合验证。旧基线可能出现触摸命中、后续 click 丢失，保留失败记录，禁止强制点击。
+
+For WebKit integration use a candidate with the map tap fix. Verify the center hit before sending a touchscreen tap. Older builds may lose the compatibility click. Do not force it.
+
+WebKit は地図タップ修正を含む隔離候補で確認します。中心のヒット判定後にタッチ操作を行います。旧版でクリックが失われた場合は強制せず、失敗として記録します。

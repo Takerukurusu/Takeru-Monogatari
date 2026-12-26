@@ -21,8 +21,8 @@ async function capture(){
  const browser=await engine.launch(engine===chromium&&process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})
  try{
   for(const width of [390,320,430])for(const lang of ["zh","ja"]){
-   const page=await browser.newPage({viewport:{width,height:844},deviceScaleFactor:2,reducedMotion:"reduce",hasTouch:true})
-   page.setDefaultTimeout(5000)
+   const page=await browser.newPage({viewport:{width,height:844},deviceScaleFactor:2,reducedMotion:"reduce",hasTouch:true,isMobile:true})
+   page.setDefaultTimeout(20000)
    const errors=[]
    await page.clock.setFixedTime(new Date("2026-12-26T03:00:00Z"))
    page.on("pageerror",e=>{console.error(e.message);errors.push(e.message)})
@@ -79,11 +79,22 @@ async function capture(){
    assert.equal(await page.locator(".lifeMedal").count(),4)
    await page.locator(".musicWall button").first().tap();await page.waitForFunction(()=>window.chosen)
    assert.equal(await page.evaluate(()=>window.chosen),"yoru-narita-8bit")
-   await page.locator(".sceneMapCanvas").evaluate(e=>e.scrollIntoView({block:"center"}))
+   const tapPin=async pin=>{
+    if(engine!==webkit)return pin.tap()
+    await pin.scrollIntoViewIfNeeded()
+    const {x,y,hit}=await pin.evaluate(el=>{
+     const rect=el.getBoundingClientRect()
+     const x=Math.round(rect.left+rect.width/2),y=Math.round(rect.top+rect.height/2)
+     return {x,y,hit:el.contains(document.elementFromPoint(x,y))}
+    })
+    assert.ok(hit,"Map pin center obscured: "+await pin.getAttribute("aria-label"))
+    await page.touchscreen.tap(x,y)
+   }
+   await page.locator(".sceneMapCanvas").evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"}))
    for(const [i,id] of ["residential","airport","station","convenience","omotesando"].entries()){
     const pin=page.locator(".sceneMapPin-"+id)
     assert.ok(await pin.evaluate(e=>e.offsetWidth>=44&&e.offsetHeight>=44&&e.scrollHeight<=e.clientHeight+1),id)
-    await pin.tap();await page.waitForFunction(n=>window.place===n,i+1)
+    await tapPin(pin);await page.waitForFunction(n=>window.place===n,i+1)
     assert.equal(await page.evaluate(()=>window.place),i+1)
    }
    await page.locator(".sceneMapZoom button").nth(1).click()
@@ -91,7 +102,7 @@ async function capture(){
    save("zoom",await sections.first().screenshot())
    await page.locator(".sceneMapZoom button").last().click()
    await page.waitForFunction(()=>document.querySelector(".sceneMapZoom output").textContent==="1.0×")
-   await page.locator(".sceneMapPin-station").tap()
+   await tapPin(page.locator(".sceneMapPin-station"))
    await page.waitForFunction(()=>window.place===3)
    await page.goto("https://art.invalid/?"+lang+"&many")
    await page.locator(".musicWall__pending").waitFor()
