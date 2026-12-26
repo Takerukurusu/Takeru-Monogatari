@@ -19,6 +19,9 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 转达即可按已获授权的范围执行，不要求另一方二次确认。仍遵守本人最新撤回、
 真实数据/权限/费用边界、交叉复核与正式发布顺序。
 
+2026-12-27 制作人确认：凡任一协作者收到对双方共同生效的明确要求，需主动同步本唯一规则源及对应 GitHub 研发议题；
+长期规则写本文件，具体任务/交付/验收记录归对应议题或 PR，不另建规则副本、不让制作人重复传话。敏感详情仅记录于已授权私有交接区。
+
 | 角色 | 交付内容 | 边界 |
 |---|---|---|
 | 制作人 | 产品决策、最终验收、发布范围 | 保留最终决策及正式发布批准 |
@@ -47,13 +50,17 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
   各对应贡献者，以及来源与许可状态；有双方贡献分别列明，历史来源未知标为「待核实」不乱署名。
   AI 辅助素材如实标注制作方式；协作贡献署名不等于法律上的著作权声明。公开区仅记录已批准
   可公开的素材和非敏感贡献信息，原稿和详细交接仍留私有区，不公布私人照片或位置记录。
+- 2026-12-27 制作人明确：新素材替代旧素材后，确认旧版本不再使用即清理以节省空间。
+  每次替换应先核对所有运行时、动态路径、预加载、PWA/SW、图集 manifest 和历史回退所需引用；
+  新版通过独立回归及制作人真机确认、可恢复性有证据后，只移除已确定被替代的旧运行素材及冗余候选。
+  不因文件名相似盲删，不删仍供回退、母版或历史证据使用的资产，不擅自改写 Git 历史。记录移除项及节省体积。
 - 正式发布顺序：获批准候选部署原 Sites → 制作人 iPhone 真机确认 →
   GitHub 正式 Release/RC、三语更新说明与真实脱敏截图。未通过不发正式版本。
 
 EN: From 2026-12-26, Shiyin leads new artwork, integration, tests and release preparation; Muse focuses on development and independent review.
-Cross-review; private handoff; producer device acceptance before GitHub release. Attribute art/music creation, asset processing, integration and review separately in the manifest; record actual contributions, source and license status.
+Cross-review; private handoff; producer device acceptance before GitHub release. Attribute art/music creation, asset processing, integration and review separately in the manifest; record actual contributions, source and license status. Remove superseded, unreferenced runtime assets after the replacement and rollback are validated; do not rewrite history.
 JA: 2026-12-26より拾音が新規画像制作・実装・テスト・公開準備を担当し、Muse は開発と独立確認を担当。相互確認と非公開素材引継ぎを行い、
-制作者の実機確認後に GitHub 正式公開。素材 manifest には原画・楽曲制作、加工、実装、確認の担当を明記し、実際の寄与と出典・許諾状態を記録する。
+制作者の実機確認後に GitHub 正式公開。素材 manifest には原画・楽曲制作、加工、実装、確認の担当を明記し、実際の寄与と出典・許諾状態を記録する。置換・回帰・復旧可能性を確認した未使用の旧ランタイム素材のみ整理し、履歴は改変しない。
 
 ### 夜间自主研发（2026-12-25 制作人授权）
 
@@ -155,6 +162,12 @@ GitHub tag/Release 统一 `vMAJOR.MINOR.PATCH`，Sites 内部 V 编号
 先完成 6.5 修复，再用独立候选按实际收益逐项验证；测量现有与原型包体、
 手机帧率、内存、离线/恢复及存档零影响，能力缺失时保留原实现回退；
 许可核验、零新增费用，验证不过不引入。以上为 12-25 路线决策的历史记录。12-26 V40 已实际将 Tiled、Fuse.js、Dexie、PixiJS、Howler 局部接入地图与搜索，Playwright 仅开发验证；XState 尚为隔离试验方向，不是 V40 运行依赖。实际版本/许可与作用边界见 [第三方清单](../assets/THIRD_PARTY_NOTICES.md)。7.0 全场景/渲染引擎迁移仍未完成。
+
+2026-12-27 制作人确认：新功能与已采用第三方技术相辅相成，不以依赖数量为目标。
+以现有产品数据与状态为唯一事实源；每项设计标注技术分工、复用接口及整合验收，不重复造轮子或并置两套同用途引擎。
+PixiJS统一角色/场景渲染；Tiled负责场景几何，获准的NavMesh先隔离锁定、许可核查再接入寻路；Howler与既有播放控制器统一音频上下文/场景BGM、脚步和CD优先级。
+Fuse.js复用任务/档案搜索，Dexie复用离线层（不另立业务存档）；XState仍为隔离状态模型试验，通过收益与回归才迁移；Playwright验证三宽、触屏和跨模块回退，不替代真机。
+以真实基础测量和验收决定保留或回退；功能不需某库就不强行使用，避免体积、重复预载和多状态源。
 
 2026-12-25 19:13 JST 制作人拍板：**6.6 定位为沉浸感更新**。先完成 6.5
 修复与验收；6.6 以家/街道/雨天氛围、猫互动及机车/任务/升级音效、
