@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**The current release is 6.5 (Sites V39, producer device acceptance confirmed).**
+**Current release: 6.5.1 (game 6.5 · Sites V40, producer iPhone acceptance confirmed).**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<strong>◆ English</strong>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>Turn the things you do today into a story you can revisit.</strong></p>
 
-<p align="center"><a href="CHANGELOG.en.md"><strong>6.5 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
+<p align="center"><a href="CHANGELOG.en.md"><strong>6.5.1 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
 
 Takeru Monogatari began as an autobiographical album. In this personal life RPG, a finished quest, a fuel stop and a journal entry each leave a record you can find later.
 
@@ -47,6 +47,15 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 - [x] Music collection wall, annual/progress share cards with preview/download, and outfit nine.
 
 - [x] V39 stability update: nine outfits, three companions, five scene transitions, annual card selection and calendar; fixes for disappearing sprites, stuck departure, caching and voice input.
+
+
+- [x] V40 / 6.5.1: refined outfits and companions, distinctive map landmarks, offline public map preview, fuzzy title search, trip estimates, vinyl collection, medals, seasonal share cards, and staged Tiled, Fuse.js, Dexie, PixiJS and Howler integration.
+
+### New 6.5.1 / V40 views (isolated environment)
+
+<p align="center"><a href="./assets/screens/v40-map.jpg"><img width="32%" src="./assets/screens/v40-map.jpg" alt="Narita map and landmarks"></a> <a href="./assets/screens/v40-vinyl.jpg"><img width="32%" src="./assets/screens/v40-vinyl.jpg" alt="Vinyl collection"></a> <a href="./assets/screens/v40-seasons.jpg"><img width="32%" src="./assets/screens/v40-seasons.jpg" alt="Seasonal share card"></a></p>
+
+<sub>V40 public components running in isolated WebKit with fictional data only; not physical iPhone captures.</sub>
 
 ### Actual 6.5 interface (isolated environment)
 
@@ -94,7 +103,7 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 
 ## Versions and development
 
-6.5 is live on the original Sites project (V39), with V38 retained for code rollback. GitHub contains public-safe release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
+6.5 is live on the original Sites project (V40), with V39 retained for rollback. GitHub release: 6.5.1. GitHub contains public-safe release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
 
 [Archive · 6.0 · V26](docs/en/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
 

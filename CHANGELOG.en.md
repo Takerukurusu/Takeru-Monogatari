@@ -2,6 +2,22 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
+## 6.5.1 · Sites V40 · 2026-12-26
+
+### Features and art
+- Five Narita landmarks: Tiled landmark data, Fuse.js fallback title search, Dexie offline public map preview, PixiJS map precipitation, and Howler zoom ticks; existing DOM controls, music player and privacy boundaries remain.
+- Garage trip estimates, earlier-year memoir browsing, pixel record and scene icons, vinyl collection wall, medal gallery, seasonal reviews and share cards.
+- Refined nine outfits, independent crouch poses, umbrellas, riding helmet, scene lighting and companion grounding; richer room book, steam and music indicators.
+
+### Fixes and quality
+- Fixed map tap handling, asset retry, audio interruption recovery and draft safeguards; offline map preview recovers after a failed online image and retains camera/zoom when the full image returns.
+- Nine pinned dependency upgrades; local visual comparison and quality observations. Business's reusable QA and technology experiments have been transferred; historical branches are retained.
+
+### Release and verification
+- Original Sites V40 published and accepted by the producer on iPhone on December 26. V39 remains available for rollback. Public source [ce246676](https://github.com/Takerukurusu/Takeru-Monogatari/commit/ce246676c4debc3e400fc18627b7c9adc17ea97f).
+- 88/88 regression and 23/23 Business QA tests, independent review, main CI, public/private builds and WebKit map and technology pilots passed; all 124 client files match by content, zero privacy scan hits. No real save was read or written. Device audio, frame pacing, memory, battery, cold offline starts, screen reader and live concurrency were not measured separately.
+- The RC ZIP contains the exact accepted public source, without production private settings, real saves or credentials.
+
 ## 6.5 · V39 stability update · 2026-12-26
 
 - Additional walking, petting/crouching, idle and rain poses for nine outfits; refined pixel umbrella, scale, edges and facing. More rest and interaction animations for the three companions; companion choice preserved.

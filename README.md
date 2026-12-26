@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**当前发布版 6.5（Sites V39，制作人已确认实机）。**
+**当前发布版 6.5.1（游戏 6.5 · Sites V40，制作人已确认 iPhone 实机）。**
 
 <p align="center"><strong>◆ 简体中文</strong>　 · 　<a href="./README.en.md">English</a>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>把今天做过的事，写进自己的冒险。</strong></p>
 
-<p align="center"><a href="CHANGELOG.md"><strong>6.5 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
+<p align="center"><a href="CHANGELOG.md"><strong>6.5.1 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
 
 《猛物語》从同名自传式音乐专辑走到手机屏幕上。在这款个人生活 RPG 里，完成一项委托、给车加一次油、写下一段回忆，都会成为以后能查到的记录。
 
@@ -59,6 +59,15 @@
 
 - [x] V39 稳定性更新：九套服装动作、三猫互动、五地点切换、年度图卡选择和挂历；修复人物/车辆素材加载失败、出发卡顿、缓存及语音冻结。
 
+
+- [x] V40 / 6.5.1：九套衣装和三猫动作细化、地图独有地标、离线公开底图预览、标题模糊搜索、车库出行估算、黑胶收藏墙、勋章及四季分享卡。地图逐步接入 Tiled、Fuse.js、Dexie、PixiJS 与 Howler。
+
+### 6.5.1 / V40 新界面（隔离环境）
+
+<p align="center"><a href="./assets/screens/v40-map.jpg"><img width="32%" src="./assets/screens/v40-map.jpg" alt="成田地图与地标"></a> <a href="./assets/screens/v40-vinyl.jpg"><img width="32%" src="./assets/screens/v40-vinyl.jpg" alt="黑胶收藏墙"></a> <a href="./assets/screens/v40-seasons.jpg"><img width="32%" src="./assets/screens/v40-seasons.jpg" alt="四季分享卡"></a></p>
+
+<sub>V40 公版组件在 WebKit 隔离浏览器运行，仅虚构数据，非 iPhone 实机截图。</sub>
+
 ### 6.5 实际界面（隔离环境）
 
 <p align="center"><a href="./assets/screens/v65-home.jpg"><img width="49%" src="./assets/screens/v65-home.jpg" alt="6.5 Home"></a> <a href="./assets/screens/v65-map.jpg"><img width="49%" src="./assets/screens/v65-map.jpg" alt="6.5 Narita map"></a></p>
@@ -105,7 +114,7 @@
 
 ## 版本与开发
 
-6.5 已在原 Sites 发布（V39）；V38 保留代码回退点。GitHub 保留公开安全的版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
+6.5 已在原 Sites 发布（V40）；V39 保留代码回退点。GitHub 版本为 6.5.1。GitHub 保留公开安全的版本记录、研发文档和独立实验。不要用仓库归档覆盖正式站。
 
 [历史记录 · 6.0 · V26](docs/zh-CN/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [产品档案](docs/product) · [实验模块](labs/README.md)
 
