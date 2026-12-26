@@ -37,7 +37,7 @@ test("play uses only visible companions and foreground chase boxes are bounded",
  for(const a of [true,false])for(const b of [true,false])for(const c of [true,false])assert.equal(roomPlayCount(a,b,c),Number(a)+Number(b)+Number(c))
  for(let t=0;t<20;t++){const boxes=[0,1,2].map(i=>playBox(t,i));assert.equal(new Set(boxes.map(b=>b.x+":"+b.y)).size,3);for(const b of boxes){assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=1&&b.y+b.h<=1)}}
  const r=view("home-room.tsx"),layer=view("room-art-layer.tsx")
- assert.match(r,/clearInterval/);assert.match(r,/clearTimeout/);assert.match(r,/prefers-reduced-motion/);assert.match(r,/if\(!document.hidden\)/);assert.match(layer,/prefers-reduced-motion:reduce/)
+ assert.match(r,/clearInterval/);assert.match(r,/clearTimeout/);assert.match(r,/prefers-reduced-motion/);assert.match(r,/if\(!document.hidden&&!reduced.matches\)/);assert.match(layer,/prefers-reduced-motion:reduce/)
  assert.match(r,/visibleCount>=2/);assert.match(layer,/petCat\(cat\)/);assert.match(layer,/tabbyHome&&hit\(tabbyBox/);assert.match(layer,/angelVisible&&hit\(angelBox/);assert.match(layer,/visitor&&hit\(visitorBox/)
 })
 
@@ -67,4 +67,15 @@ test("paw beats rotate among the at-home cats without animating the absent cat",
   for(const i of active)assert.equal(roomPlayAction(1,i,active),"walk")
  }
  assert.match(view("home-room.tsx"),/11600/)
+})
+
+test("chase timer subscribes to changing motion and visibility, with separate expiry",()=>{
+ const room=view("home-room.tsx")
+ assert.match(room,/reduced\.addEventListener\("change",sync\)/)
+ assert.match(room,/reduced\.removeEventListener\("change",sync\)/)
+ assert.match(room,/document\.addEventListener\("visibilitychange",sync\)/)
+ assert.match(room,/document\.removeEventListener\("visibilitychange",sync\)/)
+ assert.match(room,/if\(document.hidden\|\|reduced.matches\)\{pause\(\);return\}/)
+ assert.match(room,/if\(id===null\)id=window.setInterval/)
+ assert.match(room,/clearTimeout\(end\);document.removeEventListener\("visibilitychange",checkDeadline.*?\n \},\[playing,canChase\]\)/s)
 })
