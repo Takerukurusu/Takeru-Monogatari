@@ -1,5 +1,5 @@
 "use client"
-import {useEffect,useState,type CSSProperties} from "react"
+import {useEffect,useId,useState,type CSSProperties} from "react"
 import {CatVisual} from "./cat-visual"
 import {AngelVisual} from "./angel-visual"
 import {CompanionAvatar} from "./companion-avatar"
@@ -7,6 +7,7 @@ import {calendarPixelDigits,playBox,playFacing,playBeat,roomPlayAction,roomCalen
 const pos=(b:ArtBox):CSSProperties=>({position:"absolute",left:b.x*100+"%",top:b.y*100+"%",width:b.w*100+"%",height:b.h*100+"%"})
 /* eslint-disable @next/next/no-img-element -- static local WebP artwork, no paid image service */
 export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,toggleMemorial,petCat,pet,playing,step,motion,onCalendar,onMusic,onRest}:{onCalendar?:()=>void;onMusic?:()=>void;onRest?:()=>void;art:RoomArtwork;hour:number;today:string;tabbyHome:boolean;angelVisible:boolean;visitor:boolean;ja:boolean;toggleMemorial:()=>void;petCat:(cat:"tabby"|"angel"|"visitor")=>void;pet:"tabby"|"angel"|"visitor"|null;playing:boolean;step:number;motion:boolean}){
+ const paper=useId()
  const [failed,Fail]=useState(false)
  const [angelRest,AngelRest]=useState(false)
  useEffect(()=>{const reset=window.setTimeout(()=>AngelRest(false),0);if(!angelVisible||!motion||roomMood(hour)!=="night"||playing||pet==="angel")return()=>clearTimeout(reset);const timer=window.setTimeout(()=>AngelRest(true),12000);return()=>{clearTimeout(reset);clearTimeout(timer)}},[angelVisible,motion,hour,playing,pet])
@@ -32,22 +33,25 @@ export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,t
   <img src={background} alt={ja?"和室の背景":"和室场景"} onError={fail} draggable={false} style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"fill",margin:0,maxWidth:"none"}}/>
   {/* Same desk plane as the pink 初級 book in both original backgrounds. */}
   {(background==="/home/home-room-day.webp"||background==="/home/home-room-night.webp")&&
-   <svg viewBox="0 0 160 128" aria-hidden="true" style={{...pos({x:460/1152,y:1090/2048,w:160/1152,h:128/2048}),pointerEvents:"none",textShadow:"none"}} preserveAspectRatio="none">
-    <g strokeLinejoin="round" stroke="#251324" strokeWidth="2">
-     <path fill="#10091c" opacity=".44" d="M2 69l70-54 85 53-70 51z"/>
-     <path fill={night?"#ac7653":"#f6d8af"} d="M85 99l69-47v11l-69 51z"/>
-     <path fill={night?"#a4541b":"#d58818"} d="M4 53l81 49v12L4 65z"/>
-     <path fill={night?"#deb02e":"#ffce32"} d="M4 53L73 2l81 50-69 51z"/>
-    </g>
-    <path stroke="#6e3825" opacity=".6" strokeWidth="1.6" d="M87 107l66-49M8 62l75 47"/>
-    <g transform="matrix(.69 -.51 .6 .37 4 53)" fill="#301c21" fontFamily="sans-serif" fontWeight="900" lang="ja">
-     <path fill="#fff2ac" d="M2 2h96v3H2zM2 5h2v109H2z"/>
-     <text x="8" y="29" fontSize="14">できる日本語</text>
-     <text x="8" y="49" fontSize="14">初中級</text>
-     <text x="54" y="49" fontSize="11">A2–B1</text>
-     <text x="9" y="65" fontSize="10">本冊　第２版</text>
-     <path d="M2 114Q73 116 99 21V134H2Z"/>
-     <path stroke={night?"#e4b663":"#fff0af"} strokeWidth="4" fill="none" d="M15 132l15-15 15 15m-9-20 18 18 19-19 20 20m-44-28 9 9 29-29-10-10m-5 23 24 24M84 65l11 11m-8-24 10 10M65 132l9-9 9 9"/>
+   <svg viewBox="0 0 160 128" aria-hidden="true" style={{...pos({x:445/1152,y:1103/2048,w:160/1152,h:128/2048}),pointerEvents:"none",textShadow:"none"}} preserveAspectRatio="none">
+    <defs><filter id={paper}><feGaussianBlur stdDeviation=".63"/></filter></defs>
+    <g shapeRendering="crispEdges" filter={`url(#${paper})`} transform="rotate(2 80 60)">
+     <g strokeLinejoin="round" stroke="#251324" strokeWidth="2">
+      <path fill="#10091c" opacity=".55" d="M2 69l70-54 85 53-70 51z"/>
+      <path fill={night?"#ac7653":"#f6d8af"} d="M85 99l69-47v11l-69 51z"/>
+      <path fill={night?"#a4541b":"#d58818"} d="M4 53l81 49v12L4 65z"/>
+      <path fill={night?"#deb02e":"#f5bb2d"} d="M4 53L73 2l81 50-69 51z"/>
+     </g>
+     <path stroke="#6e3825" opacity=".6" strokeWidth="1.6" d="M87 107l66-49M8 62l75 47"/>
+     <g transform="matrix(.69 -.51 .6 .37 4 53)" fill="#42262a" fontFamily="sans-serif" fontWeight="900" lang="ja">
+      <path fill="#eed49c" d="M2 2h96v3H2zM2 5h2v109H2z"/>
+      <text x="8" y="29" fontSize="14">できる日本語</text>
+      <text x="8" y="49" fontSize="14">初中級</text>
+      <text x="54" y="49" fontSize="11">A2–B1</text>
+      <text x="9" y="65" fontSize="10">本冊　第２版</text>
+      <path d="M2 114Q73 116 99 21V134H2Z"/>
+      <path stroke={night?"#e4b663":"#f5dfb0"} strokeWidth="4" fill="none" d="M15 132l15-15 15 15m-9-20 18 18 19-19 20 20m-44-28 9 9 29-29-10-10m-5 23 24 24M84 65l11 11m-8-24 10 10M65 132l9-9 9 9"/>
+     </g>
     </g>
    </svg>}
   {date&&<svg role="img" aria-label={today} viewBox="0 0 1152 2048" preserveAspectRatio="none" className="roomCalendarInk">
