@@ -27,6 +27,8 @@ export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,t
  return <div style={{position:"relative",width:`min(100%, ${art.aspect*58}dvh)`,margin:"0 auto",aspectRatio:art.aspect,background:"#07152e",overflow:"hidden",isolation:"isolate",border:"1px solid #806337"}} aria-label={ja?"自室":"我的房间"}>
   <style>{`.roomCatMove{transition:left .62s ease,top .62s ease,width .28s ease,height .28s ease}
 @keyframes roomCatPet{0%,100%{transform:translateY(0)}45%{transform:translateY(-5%) rotate(-2deg)}}
+.roomVisitor[data-ground]::before{content:"";position:absolute;inset:80% 2% -4% 6%;background:radial-gradient(ellipse closest-side,#20101cdc 8%,#28131a91 54%,transparent)}
+.roomVisitor[data-ground="rest"]::before{inset:71% -6% -5% -4%}
 .roomCatPet{animation:roomCatPet .65s ease 2}
 @media(prefers-reduced-motion:reduce){.roomCatMove{transition:none!important}.roomCatPet{animation:none!important}}`}</style>
   <img src={background} alt={ja?"和室の背景":"和室场景"} onError={fail} draggable={false} style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"fill",margin:0,maxWidth:"none"}}/>
@@ -45,7 +47,7 @@ export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,t
   </svg>}
   {tabbyHome&&<CatVisual id="rourou" action={tabbyAction} direction={moving&&!paw?playFacing(step,0):"right"} motion={motion} className={moving?"roomCatMove":""} style={{...pos(tabbyBox),pointerEvents:"none"}} alt={ja?"茶トラ猫":"棕虎斑猫"} onError={fail}/>}
   {angelVisible&&<AngelVisual action={angelAction} direction={moving&&!paw?playFacing(step,1):"right"} motion={motion} className={`${moving?"roomCatMove":""} ${motion?"angelManifestation":""}`} style={{...pos(angelBox),opacity:1,pointerEvents:"none"}} alt={ja?"天使の猫":"天使猫"} onError={fail}/>}
-  {visitor&&<div className={`roomVisitor ${moving?"roomCatMove":motion&&pet==="visitor"?"roomCatPet":""}`} style={{...pos(visitorBox),display:"grid",placeItems:"center",pointerEvents:"none"}}><CompanionAvatar id="motuan" state="idle" action={visitorAction} direction={moving?playFacing(step,2):"right"} motion={motion} ja={ja}/></div>}
+  {visitor&&<div data-ground={playing?undefined:visitorAction} className={`roomVisitor ${moving?"roomCatMove":motion&&pet==="visitor"?"roomCatPet":""}`} style={{...pos(visitorBox),filter:night?"brightness(.84) sepia(.22)":undefined,display:"grid",placeItems:"center",pointerEvents:"none"}}><CompanionAvatar id="motuan" state="idle" action={visitorAction} direction={moving?playFacing(step,2):"right"} motion={motion} ja={ja}/></div>}
   {tabbyHome&&hit(tabbyBox,"tabby",ja?"茶トラ猫をなでる":"摸摸棕虎斑猫")}
   {angelVisible&&hit(angelBox,"angel",ja?"天使の猫に触れる":"摸摸天使猫")}
   {visitor&&hit(visitorBox,"visitor",ja?"墨団をなでる":"摸摸墨团")}
@@ -56,3 +58,4 @@ export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,t
   <button aria-label={ja?"骨壺に触れる":"点击骨灰盒，呼唤天使猫"} aria-pressed={angelVisible} type="button" onClick={toggleMemorial} style={{...pos(art.memorialBox),minWidth:44,minHeight:44,zIndex:4,border:0,background:"transparent",padding:0,boxShadow:"none",cursor:"pointer"}}/>
  </div>
 }
+
