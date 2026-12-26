@@ -230,6 +230,23 @@ REPO_NAME_ALLOWLIST={
 }
 
 
+# Ratchet budgets (#95): the two largest source files may only shrink.
+# Growing one fails CI; split code into a new module instead, and lower
+# the budget here after a split so the gain cannot silently rebound.
+# Measured on main 9f01c6ed: page.tsx 76706 B (Game spans lines 130-483),
+# globals.css 87840 B (502 top-level selectors, 39 media queries).
+SOURCE_SIZE_BUDGET={
+    'sites-v23/app/page.tsx':76706,
+    'sites-v23/app/globals.css':87840,
+}
+
+def size_budget(name, data):
+    budget=SOURCE_SIZE_BUDGET.get(name)
+    if budget is not None:
+        require(len(data)<=budget,
+                f'source size budget exceeded: {name} is {len(data)} B, '
+                f'budget {budget} B; split instead of growing (#95)')
+
 def repo():
     root=Path.cwd()
     names=set(subprocess.check_output(['git','ls-files','-z']).decode().split('\0'))-{''}
@@ -239,6 +256,7 @@ def repo():
         p=Path(name)
         require(not p.is_symlink() and p.resolve().is_relative_to(root) and p.is_file(),'unexpected file')
         data=p.read_bytes()
+        size_budget(name,data)
         require(not secret.search(data),'possible credential')
         if name in REPO_NAME_ALLOWLIST:
             classify(name,data)

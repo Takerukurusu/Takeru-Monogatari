@@ -1,6 +1,6 @@
 import hashlib, json, subprocess, sys, tempfile, unittest, zipfile, stat
 from pathlib import Path
-from check import REPO_NAME_ALLOWLIST, client_audit, intake, namecheck
+from check import REPO_NAME_ALLOWLIST, SOURCE_SIZE_BUDGET, client_audit, intake, namecheck, size_budget
 
 class ArchiveTests(unittest.TestCase):
     def test_intake(self):
@@ -71,6 +71,16 @@ class ArchiveTests(unittest.TestCase):
                 self.assertNotIn(name, REPO_NAME_ALLOWLIST)
                 with self.assertRaises(ValueError):
                     namecheck(name)
+
+class SizeBudgetTests(unittest.TestCase):
+    def test_ratchet_budget(self):
+        self.assertEqual(set(SOURCE_SIZE_BUDGET),
+                         {'sites-v23/app/page.tsx','sites-v23/app/globals.css'})
+        for name,budget in SOURCE_SIZE_BUDGET.items():
+            size_budget(name,b'x'*budget)  # exactly at budget passes
+            with self.assertRaises(ValueError):
+                size_budget(name,b'x'*(budget+1))  # one byte over fails
+        size_budget('sites-v23/app/other.tsx',b'x'*10**6)  # unbudgeted passes
 
 class ClientAuditTests(unittest.TestCase):
     def setUp(self):
