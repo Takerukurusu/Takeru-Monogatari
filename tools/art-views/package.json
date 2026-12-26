@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "name": "takeru-art-views",
+  "scripts": { "capture": "node capture.cjs" },
+  "devDependencies": { "esbuild": "0.25.12", "playwright": "1.62.1" }
+}

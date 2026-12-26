@@ -18,10 +18,10 @@ function airport(b:Paint,x:number,y:number){
  b(x,y-34,1,6,navy);b(x,y-35,1,1,"#ff825e")
  b(x-4,y-32,1,4,navy)
 }
-function flight(b:Paint,x:number,y:number){
- b(x,y,15,2,butter);b(x+6,y-1,10,2,butter);b(x+14,y-2,4,2,butter)
- b(x+6,y-2,4,1,butter);b(x+4,y-3,4,1,butter);b(x+2,y-4,4,1,butter)
- b(x+8,y+2,4,1,butter);b(x+6,y+3,4,1,butter);b(x+4,y+4,4,1,butter)
+function flight(b:Paint,x:number,y:number,color=butter){
+ b(x,y,15,2,color);b(x+6,y-1,10,2,color);b(x+14,y-2,4,2,color)
+ b(x+6,y-2,4,1,color);b(x+4,y-3,4,1,color);b(x+2,y-4,4,1,color)
+ b(x+8,y+2,4,1,color);b(x+6,y+3,4,1,color);b(x+4,y+4,4,1,color)
  b(x-1,y-2,2,3,"#ff7859");b(x-7,y+1,5,1,"#fff0bf88")
 }
 export function runway(c:CanvasRenderingContext2D){
@@ -30,13 +30,14 @@ export function runway(c:CanvasRenderingContext2D){
  sky.addColorStop(0,"#071329");sky.addColorStop(.57,"#223c69");sky.addColorStop(.79,"#785988");sky.addColorStop(.94,"#fd906a");sky.addColorStop(1,"#ffdb91")
  c.fillStyle=sky;c.fillRect(0,0,1080,790)
  for(let i=0;i<115;i++){
-  const x=i*71%216,y=(i*43+i*i*5)%99
+  const x=11+i*71%194,y=10+(i*43+i*i*5)%85
+  if(x>50&&x<166&&y>15&&y<95)continue
   b(x,y,1,1,i%4?"#9ab9e184":butter)
   if(i%21===0){b(x-1,y,3,1,butter);b(x,y-1,1,3,butter)}
  }
  disk(b,171,85,19,"#fff3cf16");disk(b,171,85,15,"#fff3cf25");disk(b,171,85,12,"#ffe8ac")
  for(let i=0;i<26;i++)b(i*47%216,95+i*7%23,6+i%5*6,1,i%3?"#ffbaa255":"#f7a3928c")
- flight(b,152,90)
+ flight(b,165,85,navy)
  for(let i=0;i<54;i++){
   const y=121-(i*7%5)-(i*i*3%8)
   b(i*4,y,5,128-y,"#484070")

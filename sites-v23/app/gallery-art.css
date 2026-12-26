@@ -1,4 +1,4 @@
-.sceneMapPin span{font-size:12px;line-height:1.15;color:#fff2c7;text-wrap:balance}
+.sceneMapPin span{font-size:12px;line-height:1;color:#fff2c7;text-wrap:balance}
 .sceneMapPin{background:#07152eeb;border-color:#d0a450;box-shadow:0 2px 2px #07152e77}
 .sceneMapPin[aria-current=location]{background:#f4d17d;box-shadow:inset 0 0 0 2px #392e1c;border-color:#ffefb9}
 .sceneMapPin[aria-current=location] span{color:#16223b;font-weight:bold}
@@ -15,14 +15,14 @@
 .musicWall__landmarks{gap:5px}
 .musicWall__landmarks button{font-size:14px;padding-inline:9px}
 .sceneMapPin span{display:block;pointer-events:none}
-.sceneMapPin span svg{display:block;width:14px;height:14px;margin:0 auto 1px}
+.sceneMapPin span svg{display:block;width:13px;height:13px;margin:0 auto 1px}
 .musicWall button.musicWall__disc{order:-1;max-width:440px;justify-self:center;width:100%;min-width:0;overflow-wrap:anywhere}
 .musicWall:has(.musicWall__disc--locked)::before{content:"未发行";font-size:11px;color:#a5b6cd;align-self:center;text-align:center}
 .musicWall[lang=ja]:has(.musicWall__disc--locked)::before{content:"未発売"}
 .v61Gallery .v61Grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,302px),1fr));gap:6px}
 .v61Gallery .v61Badge{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:2px 7px;padding:9px}
 .v61Gallery .v61Badge[data-tier]{border-top-width:1px;border-left:3px solid var(--metal)}
-.v61Gallery .v61Badge .lifeMedal{grid-row:1/3;grid-column:1;width:30px;height:35px;filter:none}
+.v61Gallery .v61Badge[data-earned] .lifeMedal{grid-row:1/3;grid-column:1;width:30px;height:35px;filter:none}
 .v61Gallery .v61Badge strong{grid-area:1/2;margin:0;font-size:14px}
 .v61Gallery .v61Badge .vMetal{grid-area:1/3;margin:0;font-size:12px;text-align:right}
 .v61Gallery .v61Badge div{grid-area:2/3;text-align:right;font-size:12px}
