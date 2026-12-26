@@ -13,7 +13,7 @@ function verifyMap(){
   const {sceneMapArt:art} = require("node:vm").runInNewContext(
     bundle('module.exports=require("../../sites-v23/app/scene-map-art.ts")',"node")+";module.exports",
     {module:{exports:{}}})
-  const map = JSON.parse(fs.readFileSync(process.env.TILED_MAP || path.join(__dirname,"narita.tmj"),"utf8"))
+  const map = JSON.parse(fs.readFileSync(process.env.TILED_MAP || path.resolve(__dirname,"../../sites-v23/scripts/map/narita.tmj"),"utf8"))
   function extract(m){
     assert.ok(m.type==="map" && m.orientation==="orthogonal" && m.infinite===false)
     assert.equal(m.width*m.tilewidth,art.width)
