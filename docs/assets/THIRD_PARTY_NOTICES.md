@@ -64,7 +64,7 @@ XState 已有批准的隔离状态机试验计划，**尚未作为 V40 的生产
 | sites-v23 | devDependencies | typescript | 6.0.3 | 6.0.3 | Apache-2.0 |
 | sites-v23 | devDependencies | vinext | 1.4.9 | 1.4.9 | MIT |
 | sites-v23 | devDependencies | vite | 8.4.6 | 8.4.6 | MIT |
-| sites-v23 | devDependencies | wrangler | 4.176.1 | 4.176.1 | MIT OR Apache-2.0 |
+| sites-v23 | devDependencies | wrangler | 4.177.0 | 4.177.0 | MIT OR Apache-2.0 |
 | tools/browser-lab | devDependencies | esbuild | 0.28.2 | 0.28.2 | MIT |
 | tools/browser-lab | devDependencies | pixelmatch | 8.0.0 | 8.0.0 | ISC |
 | tools/browser-lab | devDependencies | playwright | 1.66.1 | 1.66.1 | Apache-2.0 |
