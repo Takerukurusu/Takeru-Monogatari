@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**現在の公開版は 6.5（Sites V39、制作者の実機確認済み）です。**
+**公開版は 6.5.1（ゲーム 6.5 · Sites V40、制作者の iPhone 実機確認済み）です。**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<a href="./README.en.md">English</a>　 · 　<strong>◆ 日本語</strong></p>
 
 <p align="center"><strong>今日やったことが、あとで読み返せる冒険になる。</strong></p>
 
-<p align="center"><a href="CHANGELOG.ja.md"><strong>6.5 公開済み</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
+<p align="center"><a href="CHANGELOG.ja.md"><strong>6.5.1 公開済み</strong></a>　◆　<a href="docs/ja/ORIGINS.md">制作の背景</a>　◆　<a href="CHANGELOG.ja.md">更新履歴</a></p>
 
 自伝的な同名アルバムから生まれた、日々の暮らしを記録する個人用 RPG です。依頼を終えた日も、給油した場所での出来事も、思い出と一緒に振り返れます。
 
@@ -48,11 +48,29 @@
 
 - [x] V39 安定化：9衣装、3匹の仲間、5地点の遷移、年間カードの選択とカレンダー。人物・車両の表示消失、出発停止、キャッシュ、音声入力の不具合を修正。
 
+
+- [x] V40 / 6.5.1：衣装と仲間の改善、地点別のピクセル地図、公開地図のオフライン縮小表示、件名のあいまい検索、車庫の移動費見積り、レコード棚、勲章、四季の共有カード。Tiled、Fuse.js、Dexie、PixiJS、Howler を段階導入。
+
+### 6.5.1 / V40 新画面（隔離環境）
+
+<p align="center"><a href="./assets/screens/v40-map.jpg"><img width="32%" src="./assets/screens/v40-map.jpg" alt="成田の地図と地点"></a> <a href="./assets/screens/v40-vinyl.jpg"><img width="32%" src="./assets/screens/v40-vinyl.jpg" alt="レコードコレクション"></a> <a href="./assets/screens/v40-seasons.jpg"><img width="32%" src="./assets/screens/v40-seasons.jpg" alt="四季の共有カード"></a></p>
+
+<sub>V40 の公開コンポーネントを架空データだけで WebKit の隔離環境に実行した画面です。iPhone 実機撮影ではありません。</sub>
+
 ### 6.5 の実際の画面（隔離環境）
 
 <p align="center"><a href="./assets/screens/v65-home.jpg"><img width="49%" src="./assets/screens/v65-home.jpg" alt="6.5 Home"></a> <a href="./assets/screens/v65-map.jpg"><img width="49%" src="./assets/screens/v65-map.jpg" alt="6.5 Narita map"></a></p>
 
 <sub>V39 公開版の自室コンポーネントと地図を隔離ブラウザで実際に動作させた画面です。架空データのみで個人資料・本物のセーブを含みません。iPhone実機撮影ではありません。</sub>
+
+## 第三者オープンソース技術
+
+V40 は無料で利用できるオープンソースのローカル機能を採用し、新規の有料 API・購読・外部分析送信は導入していません。
+
+- **地図・検索：** [Tiled](https://github.com/mapeditor/tiled)（開発用エディター）、[Fuse.js](https://github.com/krisk/Fuse) 7.5.0（件名のあいまい検索）、[Dexie.js](https://github.com/dexie/Dexie.js) 4.4.7（公開地図のオフライン縮小表示）、[PixiJS](https://github.com/pixijs/pixijs) 8.24.0（地図の天気）、[Howler.js](https://github.com/goldfire/howler.js) 2.2.4（地図操作音）。
+- **開発専用：** [Playwright](https://github.com/microsoft/playwright) 1.66.1、[Pixelmatch](https://github.com/mapbox/pixelmatch)、[PNGJS](https://github.com/pngjs/pngjs)、[Web Vitals](https://github.com/GoogleChrome/web-vitals)、[esbuild](https://github.com/evanw/esbuild) はローカル試験・画面比較・診断用です。
+
+[依存関係・ライセンス・利用範囲の一覧](docs/assets/THIRD_PARTY_NOTICES.md)。本作独自の著作権は留保されます。
 
 ## 6.4 で公開した機能
 
@@ -94,7 +112,7 @@
 
 ## バージョンと開発
 
-既存 Sites で 6.5（V39）を公開し、V38 をコードの切り戻し点として保持しています。GitHub には公開可能なリリース記録、開発資料、独立した実験を収録しています。アーカイブで本番を上書きしないでください。
+既存 Sites で 6.5（V40）を公開し、V39 を切り戻し点として保持しています。GitHub 公開版は 6.5.1 です。GitHub には公開可能なリリース記録、開発資料、独立した実験を収録しています。アーカイブで本番を上書きしないでください。
 
 [過去の記録 · 6.0 · V26](docs/ja/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [製品資料](docs/product) · [実験](labs/README.md)
 

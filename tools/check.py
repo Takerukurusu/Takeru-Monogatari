@@ -251,6 +251,7 @@ def repo():
     for home in homes:
         body=Path(home).read_text()
         require(home in names and 'assets/brand/monogatari.svg' in body and all(x in body for x in homes if x!=home),'README navigation')
+    subprocess.run([sys.executable,'-B','tools/check_dependency_inventory.py'],check=True)
     print('Checked tracked files:',len(names))
     subprocess.run(['node','--test',*[str(p.relative_to('labs')) for p in sorted(Path('labs/tests').glob('*.test.mjs'))]],cwd='labs',check=True)
 

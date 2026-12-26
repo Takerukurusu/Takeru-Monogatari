@@ -1,8 +1,10 @@
-# Fonts · 字体
+# Fonts · 字体 · フォント
 
-空白模板。仅登记已获准审查的材料，权利不明时暂停使用。
+Current V40 public revision (2026-12-26): no tracked `.woff`, `.woff2`, `.ttf`, `.otf` or `.eot` binaries. The UI uses CSS system font stacks and does not add a hosted font subscription. Source artwork can contain vector outlines; this is distinct from shipping a font binary.
 
-Add one row per reviewed item. Cite approved evidence without private links. Keep unresolved items out of distribution.
+| Family / usage | Source evidence | Status |
+|---|---|---|
+| System serif, Hiragino Sans, Yu Gothic, monospace | CSS font-family stacks in app/globals.css | Existing OS fonts are referenced by name; no font file redistributed by this repo. |
+| Noto Serif CJK JP / DejaVu | Historical logo provenance in [COPYRIGHT](../../COPYRIGHT.md), vector title outlines | No separate font files found. Exact upstream version/license provenance for the original vector conversion remains to be verified before reusing or redistributing font source. |
 
-| Family and weight | Path | Version | Source | Embedding and redistribution rights | Evidence | Review |
-|---|---|---|---|---|---|---|
+Do not add downloaded fonts without exact version, upstream license and required notices. See [third-party notices](THIRD_PARTY_NOTICES.md). Unverified historical artwork must not be represented as a new verified font license.

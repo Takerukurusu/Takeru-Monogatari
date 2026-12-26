@@ -8,7 +8,7 @@ English/Japanese are summaries only.
 
 ## 团队与授权
 
-2026-12-23：拾音与 Muse 共同研发，Business 已正式退出，只遗留归档验收，不再是交接执行人；
+2026-12-26：拾音与 Muse 共同研发，Business 工作空间已正式停用，对话不可用；有效遗产已由 #217 收敛 main，历史证据保留，见 [BUSINESS_LEGACY](../development/BUSINESS_LEGACY.md)。Business 不再是交接执行人；
 Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固定最新 head、
 相关测试通过、无冲突和已知阻塞、有另一方核对证据时可自主合并；不重复
 全套已通过验收，不自审自合。正式 Sites 发布、正式数据/权限变更、远程
@@ -25,7 +25,7 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 | 拾音 | 联合开发、测试、原 Sites 版本保存及获准发布、GitHub 公开资料维护 | 独立分支；按上文合并；不自审自合、不擅自部署、改权限或访问真实存档 |
 | [Muse](../../MUSE.md) | 联合开发、独立审查与复测 | 独立分支；按上文合并；不自审自合或擅自部署 |
 | Personal | 研发建议或复核（另行安排） | 不再负责 Sites 发布 |
-| Business | 已正式退出；遗留归档验收 | 保留历史贡献；不再承担交接执行 |
+| Business | 已正式退出；有效研发成果收敛主线 | 保留历史贡献；不再承担交接执行 |
 
 ## 美术与场景共同规范（2026-12-24 制作人确认，12-25 更新）
 
@@ -78,7 +78,7 @@ GitHub tag/Release 统一 `vMAJOR.MINOR.PATCH`，Sites 内部 V 编号
 继续递增并只用于交接/回退，不替代产品版本。旧标签和历史不重写。
 版本号体现改动内容，不因修复而抬高世代号；发布规则及真机批准不变。
 
-## 6.5 计划（2026-12-24 制作人定）
+## 6.5 计划（2026-12-24 制作人定；历史需求，V40 已发布）
 
 6.4 V34 已发布，以下功能全部属 6.5。6.5 必须包含十一项，缺一不算
 6.5 完成。分工（2026-12-24 03:53 JST 制作人批准，交换第 6 与第 8
@@ -147,7 +147,7 @@ GitHub tag/Release 统一 `vMAJOR.MINOR.PATCH`，Sites 内部 V 编号
 
 先完成 6.5 修复，再用独立候选按实际收益逐项验证；测量现有与原型包体、
 手机帧率、内存、离线/恢复及存档零影响，能力缺失时保留原实现回退；
-许可核验、零新增费用，验证不过不引入。当前仅路线决策，未安装/实装。
+许可核验、零新增费用，验证不过不引入。以上为 12-25 路线决策的历史记录。12-26 V40 已实际将 Tiled、Fuse.js、Dexie、PixiJS、Howler 局部接入地图与搜索，Playwright 仅开发验证；XState 尚为隔离试验方向，不是 V40 运行依赖。实际版本/许可与作用边界见 [第三方清单](../assets/THIRD_PARTY_NOTICES.md)。7.0 全场景/渲染引擎迁移仍未完成。
 
 2026-12-25 19:13 JST 制作人拍板：**6.6 定位为沉浸感更新**。先完成 6.5
 修复与验收；6.6 以家/街道/雨天氛围、猫互动及机车/任务/升级音效、
@@ -318,8 +318,7 @@ separate approval. Minor versions (6.1/6.2/6.3) continue internal
 numbering; major versions restart as `V7-001`. Claim before editing,
 one writer per task, independent branches, fictional data only, never
 touch SAVE SLOT 001 or the live site/database. This file is the single
-source of collaboration rules; other files only point here. Version 6.5 (6.4 V34
-released) must include eleven items: Motuan AI companion, Narita
+source of collaboration rules; other files only point here. The historical 6.5 plan included eleven required items; V40 is now released: Motuan AI companion, Narita
 weather/season sync, home room with Rourou, angel Ruanruan and the
 memorial corner, outing preparation, GPT check bridge and evening
 summary (Shiyin); voice task splitting with confirmed settlement,
@@ -331,7 +330,7 @@ PR は固定 head・テスト成功・他担当の確認で統合でき、本番
 変更・履歴改変・未承認削除は別途承認が必要です。小バージョンは採番を
 継続し、大バージョンは `V7-001` から再採番します。着手前に担当を登録し、
 架空データのみで検証し、実存档・本番 DB には触れません。本ファイルが
-共同作業ルールの単一情報源です。6.5（6.4 V34 公開済み）必須11項目：
+共同作業ルールの単一情報源です。6.5（V40 公開済み）の既定11項目：
 墨団 AI パートナー、成田の天気・季節同期、自室（肉肉・天使の軟軟・
 記念コーナー）、出征準備、GPT 照合ブリッジ、夜のまとめ（拾音）；
 音声タスク分割と確認決済、章叙事、クリック移動、音楽現場／
