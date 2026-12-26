@@ -1,0 +1,27 @@
+.musicWall{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.musicWall .musicWall__disc--locked{display:grid;place-items:center;border-radius:2px;min-height:26px;padding:0;opacity:.86;color:#93aaca;border:1px solid #b7d4fa28}
+.musicWall__disc--locked small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.musicWall__disc--locked strong{font:12px monospace}
+.musicWall button.musicWall__disc{position:relative;display:grid;grid-column:1/-1;grid-template-columns:48% 1fr;grid-template-rows:1fr 1fr;gap:4px 8px;padding:12px;text-align:left;border-radius:2px;background:linear-gradient(115deg,#273b5a,#08152c 76%);border:1px solid #a68847}
+.musicWall button .musicWall__cover{width:76%;height:auto;aspect-ratio:1;grid-row:1/3;border-radius:1px;box-shadow:0 3px 6px #0009;border:1px solid #dcb96866;z-index:1}
+.musicWall button::before{content:"";position:absolute;left:17%;top:50%;transform:translateY(-50%);width:30%;aspect-ratio:1;border-radius:50%;box-shadow:0 3px 6px #0009;background:repeating-radial-gradient(circle,#ffffff14 0 1px,transparent 1px 3px),conic-gradient(#091322,#3d465f,#050d1e,#101626,#2d3448,#091322)}
+.musicWall button strong{align-self:end;font-size:19px;color:#ffe3a5}
+.musicWall button small{align-self:start;letter-spacing:.8px}
+.musicWall__landmarks{gap:5px}
+.musicWall__landmarks button{font-size:14px;padding-inline:9px}
+.musicWall button.musicWall__disc{max-width:440px;justify-self:center;width:100%;min-width:0;overflow-wrap:anywhere}
+.v61Gallery .v61Grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,302px),1fr));gap:6px}
+.v61Gallery .v61Badge{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:2px 7px;padding:9px}
+.v61Gallery .v61Badge[data-tier]{border-top-width:1px;border-left:3px solid var(--metal)}
+.v61Gallery .v61Badge[data-earned] .lifeMedal{grid-row:1/3;grid-column:1;width:30px;height:35px;filter:none}
+.v61Gallery .v61Badge strong{grid-area:1/2;margin:0;font-size:14px}
+.v61Gallery .v61Badge .vMetal{grid-area:1/3;margin:0;font-size:12px;text-align:right}
+.v61Gallery .v61Badge div{grid-area:2/3;text-align:right;font-size:12px}
+.v61Gallery .v61Badge progress{grid-area:2/2;min-width:0;width:100%;margin:0}
+@media(max-width:370px){
+ .v61Gallery .v61Badge .vMetal{grid-area:2/2;text-align:left}
+ .v61Gallery .v61Badge strong{grid-column:2/4}
+ .v61Gallery .v61Badge progress{grid-area:3/2/4/4}
+}
+.musicWall .musicWall__pending{grid-column:1/-1;font-size:12px;color:#b9cbe4}
+.musicWall button.musicWall__disc strong,.musicWall button.musicWall__disc small{min-width:0;overflow-wrap:anywhere}

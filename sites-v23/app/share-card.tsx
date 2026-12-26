@@ -1,4 +1,5 @@
 "use client"
+import {runway} from "./narita-art"
 import SiteImage from "next/image"
 import {useState} from "react"
 import type {L} from "./language"
@@ -10,21 +11,18 @@ function paint(c:CanvasRenderingContext2D,s:ProgressCard,ja:boolean){
  const type=(str:string,x:number,y:number,size:number,color=milk,max=945)=>{
   c.font='bold '+size+'px "Noto Serif CJK SC","Hiragino Mincho ProN",serif'
   c.fillStyle=color;c.textAlign="center";c.fillText(str,x,y,max)}
- const sky=c.createLinearGradient(0,0,0,740)
- sky.addColorStop(0,"#08162e");sky.addColorStop(.57,"#285780");sky.addColorStop(.86,"#ec957c");sky.addColorStop(1,"#ffd497")
- c.fillStyle=sky;c.fillRect(0,0,1080,740);box(0,740,1080,610,ink)
- for(let i=0;i<105;i++){const x=(i*479+53)%1070,y=(i*i*17+i*5+41)%460
-  box(x,y,i%9===0?4:2,i%9===0?4:2,i%4?"#b5d9f1":"#f5d58f")}
- c.fillStyle="#ffebb3";c.beginPath();c.arc(800,441,94,0,Math.PI*2);c.fill()
- for(let x=0;x<1080;x+=8){const h=8*Math.floor((427+Math.abs(x-300)*.45+22*Math.sin(x*.019))/8)
-  box(x,h,8,740-h,"#40547b");box(x,8*Math.round(74+Math.sin(x/79)*5+Math.cos(x/51)*4),8,740,"#1c3356")}
- box(0,662,1080,84,"#295276")
- type("猛 物 語",540,150,56,gold)
- type("Lv. "+s.lv,540,340,150)
- if(s.title)type(s.title,540,440,46)
- if(s.chapter)type(s.chapter,540,510,34,ice)
- type("T A K E R U    /    P R O G R E S S",540,830,24,ice)
- type(s.exp.toLocaleString("en-US")+" EXP",540,930,72)
+ runway(c)
+ box(0,790,1080,560,ink)
+ box(54,790,972,3,gold)
+ for(const x of [42,998])for(const y of [42,1268]){
+  box(x,y,40,40,gold);box(x+5,y+5,30,30,ink);box(x+13,y+13,14,14,gold)
+ }
+ type("猛 物 語",540,144,56,gold)
+ type("Lv. "+s.lv,540,324,150)
+ if(s.title)type(s.title,540,413,42,milk,550)
+ if(s.chapter)type(s.chapter,540,475,30,milk)
+ type("TAKERU MONOGATARI   /   NARITA",540,851,24,ice)
+ type(s.exp.toLocaleString("en-US")+" EXP",540,943,72)
  box(154,980,772,22,"#3e5772");box(154,980,Math.round(772*s.progress/s.need),22,gold)
  type(s.progress+" / "+s.need,540,1050,32,gold)
  type((ja?"クリア ":"完成 ")+s.done+(s.date?"　·　"+s.date.replaceAll("-","."):""),540,1140,36)
@@ -72,4 +70,3 @@ export function ShareCard({lv,exp,progress,need,title,chapter,date,done,ja,l}:
   {failed&&<p role="alert">{l("无法生成图片，请稍后重试","画像の作成に失敗しました。再試行してください")}</p>}
  </section>
 }
-
