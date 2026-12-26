@@ -88,7 +88,7 @@ test("page wires real app state into the companion and the reward box", () => {
   const page = read("sites-v23/app/page.tsx")
   assert.match(page, /import \{CompanionAvatar\} from "\.\/companion-avatar"/)
   const avatar=read("sites-v23/app/companion-avatar.tsx")
-  assert.match(avatar,/id==="motuan"\)return <DigitalMotuan[^>]+><MotuanStatus state=\{state\}/)
+  assert.match(avatar,/id==="motuan"\)return <DigitalMotuan[^>]+>\{action==="rest"&&state==="idle"\?<MotuanSleep[^>]+\/>:<MotuanStatus state=\{state\}/)
   assert.match(page, /import \{resolveMotuanState\} from "\.\/motuan-logic"/)
   // Companion shows only for non-idle busy/review and never over readNotice:
   // idle has no second resident cat, offline/warn waiting lives in the notice.
@@ -100,6 +100,6 @@ test("page wires real app state into the companion and the reward box", () => {
   // The companion must not intercept taps meant for the game.
   const css = read("sites-v23/app/globals.css")
   assert.match(css, /\.motuanCompanion\{[^}]*pointer-events:none/)
-  assert.match(css, /\.motuanStatus\{[^}]*url\(\/motuan\.webp\?v=22\)[^}]*800% 1100%/)
+  assert.match(css, /\.motuanStatus\{[^}]*url\(\/motuan\.webp\?v=23\)[^}]*800% 1100%/)
   assert.match(css, /prefers-reduced-motion:reduce\)\{\.motuanStatus\{animation:none/)
 })

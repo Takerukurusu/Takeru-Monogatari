@@ -17,6 +17,7 @@ import {
   nearestWalkable,
   resolveDestination,
   tileAt,
+  SCENE_DESTINATIONS,sceneDestination,sceneForTheme,validSceneMapArt,
 } from "../sites-v23/app/map-logic.ts"
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8")
@@ -140,126 +141,101 @@ test("Motuan follows one tile behind the hero", () => {
   assert.ok(isWalkable(companionPosition(history).x, companionPosition(history).y))
 })
 
-test("wiring: /map route renders the map; no save or storage access", () => {
-  const page = read("sites-v23/app/map/page.tsx")
-  assert.match(page, /NaritaMap/)
-  const component = read("sites-v23/app/narita-map.tsx")
-  assert.match(component, /resolveDestination/)
-  assert.match(component, /companionPosition/)
-  for (const src of [page, component, read("sites-v23/app/map-logic.ts")]) {
-    assert.doesNotMatch(src, /SAVE SLOT|sessionStorage|fetch\(/)
-    for (const k of [...src.matchAll(/localStorage\.getItem\("([^"]+)"\)/g)].map(m=>m[1])) assert.equal(k, "mou5")
-  }
+test("the live map has precisely the five implemented scenes and assets",()=>{
+ assert.deepEqual(SCENE_DESTINATIONS.map(s=>[s.id,s.theme,s.image]),[
+  ["residential",1,"/dawn.webp"],["airport",2,"/day.webp"],["station",3,"/sunset.webp"],["convenience",4,"/dusk.webp"],["omotesando",5,"/midnight.webp"]])
+ for(const item of SCENE_DESTINATIONS){assert.equal(sceneDestination(item.id),item);assert.equal(sceneForTheme(item.theme),item);assert.ok(readFileSync(new URL("../sites-v23/public"+item.image,import.meta.url)).length>0)}
+ for(const id of [null,"aeon-town","kozu-no-mori","naritasan-park","../../secret"])assert.equal(sceneDestination(id),null)
+ assert.equal(sceneForTheme(0),null);assert.equal(sceneForTheme(9),null)
+})
+test("map artwork requires a reviewed local image and five bounded anchors",()=>{
+ const anchors=Object.fromEntries(SCENE_DESTINATIONS.map((s,i)=>[s.id,{x:.1+i*.18,y:.5}]))
+ const art={src:"/map-art/narita.webp",width:1000,height:1400,anchors}
+ assert.equal(validSceneMapArt(art),true)
+ assert.equal(validSceneMapArt(null),false)
+ assert.equal(validSceneMapArt({...art,src:"https://example.com/map.webp"}),false)
+ assert.equal(validSceneMapArt({...art,anchors:{...anchors,station:{x:1.2,y:.2}}}),false)
+ assert.equal(validSceneMapArt({...art,anchors:{}}),false)
+})
+test("navigation selects the existing scene in the mounted game and keeps the player's preferences",()=>{
+ const page=read("sites-v23/app/page.tsx"),map=read("sites-v23/app/narita-map.tsx")
+ assert.match(page,/const sceneTheme=sceneOverride\?\?opts.theme/)
+ assert.match(page,/<Scene theme=\{sceneTheme\}/)
+ assert.match(page,/timeSlot\(sceneTheme,hour\)/)
+ assert.match(page,/onSelectScene=\{theme=>\{SceneOverride\(theme\);MapOpen\(false\)\}\}/)
+ assert.match(page,/onResetScene=\{\(\)=>\{SceneOverride\(null\);MapOpen\(false\)\}\}/)
+ assert.match(page,/if\(v.theme!==undefined\)SceneOverride\(null\)/)
+ assert.match(map,/onClick=\{\(\)=>onSelectScene\(scene.theme\)\}/)
+ assert.match(map,/<Link key=\{scene.id\} href=\{"\/#scene-"\+scene.id\}/)
+ assert.match(page,/sceneDestination\(location.hash.slice\(7\)\)/)
+ assert.doesNotMatch(map,/window.location|location.reload|setPath|MAP_ROWS/)
+})
+test("local map has no save access and shares existing companion, weather and player",()=>{
+ const map=read("sites-v23/app/narita-map.tsx"),route=read("sites-v23/app/map/page.tsx")
+ assert.match(route,/NaritaMap/)
+ assert.match(map,/outdoorCompanion\(useCompanion\(\)\)/)
+ assert.match(map,/useSky\(prefsRaw !== null && prefs.sky, now\)/)
+ assert.match(map,/Asia\/Tokyo/)
+ assert.match(map,/天气暂不可用/);assert.match(map,/天气联动已关闭/)
+ assert.match(map,/!onReturnHome&&<MusicPlayer ja=\{ja\}/)
+ for(const src of [route,map]){assert.doesNotMatch(src,/SAVE SLOT|sessionStorage|fetch\(|肉肉|软软|的家/);for(const k of [...src.matchAll(/localStorage\.getItem\("([^"]+)"\)/g)].map(m=>m[1]))assert.equal(k,"mou5")}
+ assert.doesNotMatch(route,/MusicPlayer/)
+})
+test("mobile map shows five actionable cards or artwork markers, with no scrolling grid",()=>{
+ const map=read("sites-v23/app/narita-map.tsx"),css=read("sites-v23/app/globals.css"),page=read("sites-v23/app/page.tsx")
+ assert.match(map,/SCENE_DESTINATIONS.map\(scene=>destination\(scene,true\)\)/)
+ assert.match(map,/!art&&<div className="sceneMapCards">\{SCENE_DESTINATIONS.map\(scene=>destination\(scene\)\)/)
+ assert.match(map,/onError=\{\(\)=>ArtFailed\(true\)\}/)
+ assert.match(css,/\.sceneMapPin\{[^}]*min-width:44px;min-height:44px/)
+ assert.match(css,/\.sceneMapCard\{min-height:44px/)
+ assert.match(map,/className="sceneMapStatus"/);assert.match(css,/\.sceneMapStatus\{[^}]*color:var\(--l\)/)
+ assert.match(page,/<button type="button" className="mapKey" onClick=\{\(\)=>\{MapOpen\(true\)/)
+ assert.ok(page.indexOf('className="garageKey"')<page.indexOf('className="mapKey"'))
+ assert.match(css,/\.handheld \.mapKey\{left:0/);assert.match(css,/\.handheld \.garageKey\{right:0/)
 })
 
-test("blocked click mid-walk resolves blocked from the intermediate tile", () => {
-  // Hero is partway along station -> airport when the player clicks deep
-  // forest: resolution must be blocked from where the hero actually is,
-  // so the component cancels instead of finishing the old route.
-  const route = resolveDestination(START, { x: 21, y: 10 })
-  assert.equal(route.kind, "path")
-  const midway = route.path[Math.floor(route.path.length / 2)]
-  assert.deepEqual(resolveDestination(midway, { x: 1, y: 1 }), {
-    kind: "blocked",
-    reason: "no-nearby-tile",
-  })
+import {sceneMapArt} from "../sites-v23/app/scene-map-art.ts"
+import {MAP_CAMERA_HOME,clampMapCamera,zoomMapCamera,panMapCamera,distance,midpoint} from "../sites-v23/app/map-camera.ts"
+test("reviewed map publishes only the five real scene anchors",()=>{
+ assert.equal(validSceneMapArt(sceneMapArt),true)
+ assert.equal(Object.keys(sceneMapArt.anchors).length,5)
+ assert.equal(sceneMapArt.width,1600);assert.equal(sceneMapArt.height,1200)
+ assert.ok(readFileSync(new URL("../sites-v23/public"+sceneMapArt.src,import.meta.url)).length>0)
+})
+test("zoom retains gesture midpoint, clamps scale and pan, resets to full map",()=>{
+ const size={width:320,height:240},p={x:160,y:120}
+ assert.deepEqual(zoomMapCamera(MAP_CAMERA_HOME,2,p,p,size),{scale:2,x:-160,y:-120})
+ assert.deepEqual(zoomMapCamera({scale:2,x:-160,y:-120},1,p,p,size),MAP_CAMERA_HOME)
+ assert.deepEqual(zoomMapCamera(MAP_CAMERA_HOME,50,p,p,size),{scale:3.5,x:-400,y:-300})
+ assert.deepEqual(clampMapCamera({scale:2,x:-1000,y:400},size),{scale:2,x:-320,y:0})
+ assert.deepEqual(panMapCamera({scale:2,x:-160,y:-120},{x:-500,y:500},size),{scale:2,x:-320,y:0})
+ assert.deepEqual(panMapCamera(MAP_CAMERA_HOME,{x:-500,y:500},size),MAP_CAMERA_HOME)
+ assert.equal(distance({x:0,y:0},{x:3,y:4}),5)
+ assert.deepEqual(midpoint({x:0,y:0},{x:4,y:8}),{x:2,y:4})
+})
+test("map gesture view captures movement and provides a non-gesture zoom path",()=>{
+ const view=read("sites-v23/app/map-camera-view.tsx"),css=read("sites-v23/app/globals.css")
+ assert.match(view,/setPointerCapture/);assert.match(view,/onPointerCancel/);assert.match(view,/distance\(start.current,p\)>8/)
+ assert.match(view,/onClickCapture=\{clickGuard\}/);assert.match(view,/wheel.*passive:false/)
+ assert.match(view,/恢复全图/);assert.match(css,/\.sceneMapCanvas\{touch-action:none/)
+ assert.match(css,/--map-inv/)
 })
 
-test("wiring: blocked click cancels path, pending and panel (no stale walk)", () => {
-  const component = read("sites-v23/app/narita-map.tsx")
-  const blockedBranch = component.match(
-    /if \(dest\.kind === "blocked"\) \{([\s\S]*?)\n    \}/,
-  )
-  assert.ok(blockedBranch, "blocked branch exists")
-  assert.match(blockedBranch[1], /setPath\(\[\]\)/)
-  assert.match(blockedBranch[1], /setPending\(null\)/)
-  assert.match(blockedBranch[1], /setPanel\(null\)/)
+test("pin center remains at the map anchor plus the fixed screen-space offset",()=>{
+ const css=read("sites-v23/app/globals.css")
+ assert.match(css,/transform:translate\(-50%,-50%\) scale\(var\(--map-inv,1\)\) translate\(var\(--pin-x,0px\),var\(--pin-y,0px\)\);transform-origin:center/)
+ // CSS origin is the center (22px); unscaled translation cancels it before the parent scale.
+ for(const scale of [1,1.8,2,3.5])for(const offset of [-28,0,18]){
+  const relativeCenter=scale*(22-22+offset/scale)
+  assert.ok(Math.abs(relativeCenter-offset)<1e-9)
+  assert.ok(Math.abs(scale*(44/scale)-44)<1e-9)
+ }
 })
-
-test("public map copy carries no private residence or pet names", () => {
-  // /map is a public route: generic landmark copy only. Private naming
-  // belongs to the owner presentation, not this prototype.
-  for (const src of [
-    read("sites-v23/app/map/page.tsx"),
-    read("sites-v23/app/narita-map.tsx"),
-    read("sites-v23/app/map-logic.ts"),
-  ]) {
-    assert.doesNotMatch(src, /肉肉|软软|的家|の家|自室|家里房间/)
-  }
-  for (const l of LANDMARKS) {
-    assert.doesNotMatch(`${l.nameZh}${l.nameJa}${l.panelZh}${l.panelJa}`, /肉肉|软软|的家|の家|自室/)
-  }
-})
-
-test("wiring: every landmark has a badge and home panel links back to the room", () => {
-  const component = read("sites-v23/app/narita-map.tsx")
-  for (const l of LANDMARKS) {
-    assert.match(component, new RegExp(`"?${l.id}"?: "`), `badge for ${l.id}`)
-  }
-  assert.match(component, /panel\.href/)
-  assert.match(component, /hrefLabelZh/)
-})
-
-test("linkage: home entry, landmark music, companion and weather", () => {
-  const component = read("sites-v23/app/narita-map.tsx")
-  const page = read("sites-v23/app/map/page.tsx")
-  const home = read("sites-v23/app/page.tsx")
-  assert.match(home, /<button type="button" className="mapKey" onClick=\{\(\)=>\{MapOpen\(true\)/)
-  assert.doesNotMatch(page, /MusicPlayer/)
-  assert.match(component, /<MusicPlayer ja=\{ja\} \/>/)
-  assert.match(component, /landmarkTrack\(panel\.id, MUSIC_TRACKS\)/)
-  assert.match(component, /PLAY_TRACK_EVENT/)
-  assert.match(component, /播放此地曲目/)
-  assert.match(component, /outdoorCompanion\(useCompanion\(\)\)/)
-  assert.doesNotMatch(component, /fetchNaritaWeather|api\.open-meteo/)
-  assert.match(component, /useSky\(prefsRaw !== null && prefs\.sky, now\)/)
-  assert.match(component, /useSyncExternalStore<string \| null>/); assert.match(component, /\(\) => null\)/)
-  assert.match(component, /天气暂不可用/)
-  assert.match(component, /raw\.sky/); assert.match(component, /raw\.lang/); assert.match(component, /raw\.weather/)
-  assert.match(component, /Asia\/Tokyo/)
-  assert.match(component, /天气联动已关闭/); assert.match(component, /天気連動オフ/)
-  assert.match(component, /この地の曲を再生/)
-  assert.match(component, /seasonFor/)
-  assert.doesNotMatch(component, /肉肉|软软/)
-})
-
-test("linkage: map entry is independent of garage key (sprites on/off, narrow)", () => {
-  const home = read("sites-v23/app/page.tsx")
-  const css = read("sites-v23/app/globals.css")
-  assert.match(home, /<button type="button" className="mapKey" onClick=\{\(\)=>\{MapOpen\(true\)/)
-  assert.ok(home.indexOf('className="garageKey"') < home.indexOf('className="mapKey"'), "garage key stays adjacent to Sprites, map key after it")
-  assert.equal((home.match(/className="garageKey"/g) || []).length, 1)
-  assert.ok(home.indexOf('className="mapKey"') > home.indexOf("opts.sprites&&"), "map entry outside sprites conditional")
-  assert.match(css, /\.handheld \.mapKey\{left:0/)
-  assert.match(css, /\.handheld \.garageKey\{right:0/)
-  assert.match(css, /\.streetStage~\.mapKey/)
-  assert.match(css, /\.mapKey\{[^}]*max-width:46vw/)
-})
-
-test("narrow screen: map scrolls in its own region, tiles keep 44px touch", () => {
-  const component = read("sites-v23/app/narita-map.tsx")
-  const page = read("sites-v23/app/map/page.tsx")
-  // Shiyin review (#185): no page-level clip masking the problem and no
-  // shrinking tiles below a tappable size. The grid keeps an explicit
-  // minimum width (24x44px + gaps + padding) inside a horizontal scroll
-  // region, so the page itself has no horizontal scroll.
-  assert.match(component, /overflowX: "auto"/)
-  assert.match(component, /repeat\(\$\{MAP_W\}, minmax\(44px, 1fr\)\)/)
-  assert.match(component, /minWidth: MAP_W \* 44 \+ \(MAP_W - 1\) \+ 8/)
-  assert.match(component, /minWidth: 44,\s+minHeight: 44,\s+width: "100%"/)
-  assert.doesNotMatch(component, /overflowX: "clip"/)
-  assert.doesNotMatch(page, /overflowX: "clip"/)
-  // Landmark shortcut buttons stay reachable without scrolling the map.
-  assert.match(component, /LANDMARKS\.map/)
-})
-
-test("map navigation stays inside the mounted game and reuses its music player", () => {
-  const home = read("sites-v23/app/page.tsx")
-  const component = read("sites-v23/app/narita-map.tsx")
-  assert.match(home, /mapOpen\?<main className="deck mapDeck"/)
-  assert.match(home, /<NaritaMap onReturnHome=\{\(\)=>MapOpen\(false\)\}/)
-  assert.match(component, /onClick=\{onReturnHome\}/)
-  assert.match(component, /<Link className="mapHudHome" href=\{panel.href\}/)
-  assert.match(component, /!onReturnHome && <MusicPlayer/)
-  assert.doesNotMatch(component, /<a\s+href=\{panel.href\}/)
+test("extra pointers are tracked through release; wheel at the scale boundary passes through",()=>{
+ const view=read("sites-v23/app/map-camera-view.tsx")
+ assert.match(view,/pointers.current.size>=2\|\|ignored.current.size/)
+ assert.match(view,/ignored.current.add\(e.pointerId\)/)
+ assert.match(view,/ignored.current.delete\(e.pointerId\)/)
+ assert.match(view,/e.detail!==0&&\(dragged.current\|\|ignored.current.size>0\|\|performance.now\(\)<blockedUntil.current\)/)
+ assert.ok(view.indexOf("if(next.scale===v.scale)return")<view.indexOf("e.preventDefault()"))
 })

@@ -35,7 +35,7 @@ ok(!validDraft({title:"虚构",due:"2026-12-24",xp:999},"2026-12-24"),"xp whitel
 ok(draftsValid([{title:"甲",due:"2026-12-25",xp:10}],"2026-12-24")&&!draftsValid([],"2026-12-24"),"draftsValid non-empty");
 ok(ui.includes("Promise<boolean>")&&ui.includes("await save(")&&ui.includes("草案已保留"),"draft kept unless save confirmed");
 ok(ui.includes("submitting"),"double-submit lock");
-ok(ui.includes("并非保证本地处理")&&ui.includes("不要口述敏感信息")&&ui.includes("停止聆听")&&ui.includes("abort()"),"speech privacy + stop + unmount cleanup");
+ok(ui.includes("并非保证本地处理")&&ui.includes("不要口述敏感信息")&&ui.includes("停止聆听")&&ui.includes("cancel(false)")&&fs.readFileSync(new URL("../sites-v23/app/speech-control.ts",import.meta.url),"utf8").includes("rec.abort()"),"speech privacy + stop + unmount cleanup");
 ok(page.includes("annualCompletions(log,today.slice(0,4),baseline).filter(t=>t.date===today)"),"diary uses today-only completions");
 ok(!page.includes("all.filter(t=>!t.section&&t.status===2).slice(-8)"),"no historical-as-today diary source");
 ok(page.includes("Promise<boolean>")&&page.includes("return true")&&page.includes("return false"),"save reports confirmed commit");

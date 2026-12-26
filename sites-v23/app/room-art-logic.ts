@@ -20,6 +20,24 @@ export function roomCalendar(today:string){
  return {year:today.slice(0,4),month:today.slice(5,7),day:today.slice(8,10)}
 }
 
+// The wall calendar's numbers use actual bitmap-like glyphs rather than a
+// device-dependent monospace font. The SVG remains aligned with the paper.
+const pixelDigits=[
+ "111101101101111","010110010010111","111001111100111",
+ "111001111001111","101101111001001","111100111001111",
+ "111100111101111","111001010010010","111101111101111","111101111001111"
+] as const
+export function calendarPixelDigits(value:string,center:number,top:number,unit:number){
+ if(!/^\d{1,2}$/.test(value)||!Number.isFinite(center)||!Number.isFinite(top)||!Number.isFinite(unit)||unit<=0)return ""
+ const width=(value.length*4-1)*unit
+ const x=center-width/2
+ return [...value].flatMap((digit,i)=>[...pixelDigits[Number(digit)]].flatMap((bit,j)=>{
+  if(bit!=="1")return []
+  const left=x+(i*4+j%3)*unit,y=top+Math.floor(j/3)*unit
+  return [`M${left} ${y}h${unit}v${unit}h-${unit}z`]
+ })).join("")
+}
+
 // Four staggered foot anchors in the open foreground tatami, not bounding
 // box corners. The angel's feet are higher to preserve actual flight.
 export const playSteps=[{x:.15,y:.79},{x:.37,y:.81},{x:.43,y:.93},{x:.16,y:.96}] as const
@@ -40,4 +58,15 @@ export function playBox(step:number,cat:number,size:Pick<ArtBox,"w"|"h">={w:.17,
  const {x,y}=playSteps[playIndex(step,cat)],{w,h}=size
  return {x:Math.max(0,Math.min(x-w/2,1-w)),y:Math.max(0,Math.min(y-h-(cat===1?.04:0),1-h)),w,h}
 }
-export function canPlay(angel:boolean,visitor:boolean){return angel&&visitor}
+
+// Play uses visible companions only. Never fabricate a companion away from home.
+// The paw beat rotates who initiates, while the other cats hold their positions.
+export function roomPlayCount(tabby:boolean,angel:boolean,visitor:boolean){
+ return Number(tabby)+Number(angel)+Number(visitor)
+}
+export function roomPlayAction(step:number,cat:number,active:readonly number[]):"walk"|"idle"|"interact"{
+ if(!active.includes(cat))return "idle"
+ if(playBeat(step)==="chase")return "walk"
+ const n=Number.isFinite(step)?Math.max(0,Math.floor(step)):0
+ return active[Math.floor(n/5)%active.length]===cat?"interact":"idle"
+}

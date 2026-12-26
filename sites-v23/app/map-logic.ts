@@ -251,3 +251,26 @@ export function companionPosition(history: readonly Point[]): Point {
   const beside = { x: here.x - 1, y: here.y }
   return isWalkable(beside.x, beside.y) ? beside : here
 }
+
+// Released scene destinations, distinct from the old 24x16 prototype.
+// IDs stay stable so later artwork can add new locations without changing the controller.
+export type SceneTheme=1|2|3|4|5
+export const SCENE_DESTINATIONS=[
+ {id:"residential",theme:1,nameZh:"住宅区",nameJa:"住宅街",image:"/dawn.webp"},
+ {id:"airport",theme:2,nameZh:"机场外周",nameJa:"空港外周",image:"/day.webp"},
+ {id:"station",theme:3,nameZh:"成田站前",nameJa:"成田駅前",image:"/sunset.webp"},
+ {id:"convenience",theme:4,nameZh:"便利店",nameJa:"コンビニ",image:"/dusk.webp"},
+ {id:"omotesando",theme:5,nameZh:"表参道",nameJa:"表参道",image:"/midnight.webp"}
+] as const
+export type SceneDestination=typeof SCENE_DESTINATIONS[number]
+export function sceneDestination(id:unknown){
+ return SCENE_DESTINATIONS.find(scene=>scene.id===id)??null
+}
+export function sceneForTheme(theme:number){
+ return SCENE_DESTINATIONS.find(scene=>scene.theme===theme)??null
+}
+export type SceneMapArt={src:string;width:number;height:number;anchors:Partial<Record<SceneDestination["id"],Point>>}
+export function validSceneMapArt(art:SceneMapArt|null):art is SceneMapArt{
+ if(!art||!/^\/map-art\/[a-z0-9-]+\.webp$/.test(art.src)||!Number.isFinite(art.width)||!Number.isFinite(art.height)||art.width<=0||art.height<=0)return false
+ return SCENE_DESTINATIONS.every(({id})=>{const p=art.anchors[id];return !!p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=.05&&p.x<=.95&&p.y>=.05&&p.y<=.95})
+}

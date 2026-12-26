@@ -1,6 +1,6 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**The current release is 6.5 (Sites V35).**
+**The current release is 6.5 (Sites V39, producer device acceptance confirmed).**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<strong>◆ English</strong>　 · 　<a href="./README.ja.md">日本語</a></p>
 
@@ -46,11 +46,13 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 - [x] Narita pixel map, landmark records and seasonal weather; existing privacy settings and manual music playback preserved.
 - [x] Music collection wall, annual/progress share cards with preview/download, and outfit nine.
 
+- [x] V39 stability update: nine outfits, three companions, five scene transitions, annual card selection and calendar; fixes for disappearing sprites, stuck departure, caching and voice input.
+
 ### Actual 6.5 interface (isolated environment)
 
 <p align="center"><a href="./assets/screens/v65-home.jpg"><img width="49%" src="./assets/screens/v65-home.jpg" alt="6.5 Home"></a> <a href="./assets/screens/v65-map.jpg"><img width="49%" src="./assets/screens/v65-map.jpg" alt="6.5 Narita map"></a></p>
 
-<sub>Actual 6.5 public fixture browser screenshots, fictional data only; no private details or real saves. Not physical iPhone captures.</sub>
+<sub>Actual V39 public room component and map running in an isolated browser, fictional data only; no private details or real saves. Not physical iPhone captures.</sub>
 
 ## Shipped in 6.4
 
@@ -92,7 +94,7 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 
 ## Versions and development
 
-6.5 is live on the original Sites project (V35), with V34 retained for code rollback. GitHub contains public-safe release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
+6.5 is live on the original Sites project (V39), with V38 retained for code rollback. GitHub contains public-safe release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
 
 [Archive · 6.0 · V26](docs/en/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
 

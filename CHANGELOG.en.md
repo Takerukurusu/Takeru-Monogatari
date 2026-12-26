@@ -2,6 +2,13 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
+## 6.5 · V39 stability update · 2026-12-26
+
+- Additional walking, petting/crouching, idle and rain poses for nine outfits; refined pixel umbrella, scale, edges and facing. More rest and interaction animations for the three companions; companion choice preserved.
+- Five Narita scenes switch within the game; refined pixel map, room calendar and unified HUD. Improved annual life-story selection/export and mobile voice-input timeout and cleanup.
+- Fixed intermittent disappearance of characters and vehicles and stuck departures: per-asset decoding, last successful resource, monotonically increasing retry URLs, timeouts and stale callback isolation. Cache v65-2, no broader caching scope.
+- Original Sites V39 published successfully and accepted by the producer on iPhone on December 26; V38 remains the code rollback point. Six isolated regression tests, typecheck, lint (zero errors), build and client privacy scan passed. No production save, access or storage changes; screen reader and production concurrency remain unverified.
+
 ## 6.5 · Sites V35 · 2026-12-24
 
 ### Features

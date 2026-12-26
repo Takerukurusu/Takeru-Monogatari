@@ -27,7 +27,7 @@ test("full rig and default fallback exclusive, wing stays independently animated
  const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")
  assert.match(street,/rigReady&&rideRig\?<i className="alternateRideRig"/)
  assert.match(street,/scene="outside" action="ride"/)
- assert.match(street,/\):<>|<\/i>:<><i className="alternateRider"\/>/)
+ assert.match(street,/<\/i>:<><i className="alternateRider" style=\{withRetry\(\{\},artUrl\("rider"\)\)\}/);assert.match(street,/const withRetry=.*retryUrl\(url,committed\[url\]\?\?0\)/)
  assert.match(street,/Promise.race\(\[optional,optionalLimit\]\)/)
  assert.match(street,/DecodedRig\(null\)/)
  assert.match(css,/fullRideRig:is\(\.trip2,\.trip3\) \.scooter>span/)
