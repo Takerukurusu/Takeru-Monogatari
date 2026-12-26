@@ -68,10 +68,17 @@ export function prefForState(state: MusicState): MusicPref {
   return { on: state === "playing" }
 }
 
+export type MusicInterrupt = "paused" | "error"
+
 export type MusicAudioHandle = {
   url: string
   play: () => Promise<void>
   pause: () => void
+  // Optional: report pauses/errors the controller did not cause
+  // (iOS audio interruption, another app taking the session, a
+  // media error) so the HUD never claims "looping" while silent.
+  // Returns an unsubscribe function.
+  watch?: (notify: (kind: MusicInterrupt) => void) => () => void
 }
 
 export type MusicControllerDeps = {
@@ -103,6 +110,10 @@ export class MusicController {
   // still the latest caller; after a rapid reopen the newer
   // attempt owns the handle and must not be stopped (QA10/QA20).
   private playOwner = 0
+  private unwatch: (() => void) | null = null
+  // True only while the controller itself calls pause(), so the
+  // resulting pause event is not mistaken for an interruption.
+  private selfPause = false
   private disposed = false
   private deps: MusicControllerDeps
 
@@ -128,9 +139,33 @@ export class MusicController {
     this.emit()
   }
 
+  private pauseHandle(handle: MusicAudioHandle) {
+    this.selfPause = true
+    try { handle.pause() } finally { this.selfPause = false }
+  }
+
+  private adopt(handle: MusicAudioHandle) {
+    this.audio = handle
+    this.unwatch = handle.watch?.((kind) => {
+      if (this.disposed || this.selfPause || this.audio !== handle ||
+          this.state !== "playing") return
+      if (kind === "error") {
+        this.setState("error")
+        this.deps.remember(false, this.track)
+        this.releaseLoaded()
+        this.emit()
+      } else {
+        this.setState("paused")
+        this.deps.remember(false, this.track)
+      }
+    }) ?? null
+  }
+
   private releaseLoaded() {
+    this.unwatch?.()
+    this.unwatch = null
     if (this.audio) {
-      this.audio.pause()
+      this.pauseHandle(this.audio)
       this.deps.revoke(this.audio.url)
       this.audio = null
     }
@@ -143,7 +178,7 @@ export class MusicController {
   async toggle(): Promise<MusicState> {
     if (this.disposed) return this.state
     if (this.state === "playing") {
-      this.audio?.pause()
+      if (this.audio) this.pauseHandle(this.audio)
       this.setState("paused")
       this.deps.remember(false, this.track)
       return this.state
@@ -179,12 +214,12 @@ export class MusicController {
         if (!current()) {
           // Only clean up a handle no newer attempt has adopted.
           if (this.audio !== handle) {
-            handle.pause()
+            this.pauseHandle(handle)
             this.deps.revoke(handle.url)
           }
           return this.state
         }
-        this.audio = handle
+        this.adopt(handle)
       }
       const handle = this.audio
       this.playOwner = attempt
@@ -197,12 +232,12 @@ export class MusicController {
         // handle (or loads a new one); pausing/releasing then
         // would stop the current playback (QA10/QA20).
         if (this.audio === handle && this.playOwner === attempt) {
-          handle.pause()
+          this.pauseHandle(handle)
           if (this.state === "off" || this.disposed) this.releaseLoaded()
         } else if (this.audio !== handle) {
           // A different track owns playback now. A late play resolution
           // must silence the old handle without touching the new one.
-          handle.pause()
+          this.pauseHandle(handle)
         }
         return this.state
       }
