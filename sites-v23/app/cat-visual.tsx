@@ -3,7 +3,7 @@ import {useEffect,useState,type CSSProperties} from "react"
 import {catFrame,catInterval,type ArtCat,type CatAction} from "./cat-atlas"
 import {catClockKey,resetCatClock,advanceCatClock} from "./cat-clock"
 /* eslint-disable @next/next/no-img-element -- local reviewed sprite atlas */
-export function CatVisual({id,action="idle",alt,motion,className="",style,onError,direction="right"}:{id:ArtCat;action?:CatAction;alt:string;motion:boolean;className?:string;style?:CSSProperties;onError?:()=>void;direction?:"left"|"right"}){
+export function CatVisual({id,action="idle",alt,motion,className="",style,onError,onLoad,direction="right"}:{id:ArtCat;action?:CatAction;alt:string;motion:boolean;className?:string;style?:CSSProperties;onError?:()=>void;onLoad?:()=>void;direction?:"left"|"right"}){
  const [reduced,Reduce]=useState(false)
  useEffect(()=>{
   const query=window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -27,6 +27,6 @@ export function CatVisual({id,action="idle",alt,motion,className="",style,onErro
  },[id,action,key,playing,generation])
  const frame=catFrame(id,action,tick,playing)
  return <span role="img" aria-label={alt} data-cat={id} data-action={action} data-facing={direction} data-frame={frame.frame} className={`catVisual ${className}`} style={style}>
-  <span className="catCell"><img src={frame.src} alt="" draggable={false} onError={onError} style={{left:-frame.col*100+"%",top:-frame.row*100+"%",height:frame.rows*100+"%"}}/></span>
+  <span className="catCell"><img src={frame.src} alt="" draggable={false} onError={onError} onLoad={onLoad} style={{left:-frame.col*100+"%",top:-frame.row*100+"%",height:frame.rows*100+"%"}}/></span>
  </span>
 }
