@@ -4,18 +4,18 @@
 
 ## 当前版本 / Current version / 現在のバージョン
 
-当前正式版见 [README](README.md) 与 [更新日志](CHANGELOG.md)；**v6.5.0 已发布**（[Release](https://github.com/Takerukurusu/Takeru-Monogatari/releases/tag/v6.5.0)）。后续验收见 [#14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)。开工前核对工单、分工与固定 SHA，仅公开脱敏摘要。
+当前正式版见 [README](README.md) 与 [更新日志](CHANGELOG.md)；**v6.5.1 已发布**（[Release](https://github.com/Takerukurusu/Takeru-Monogatari/releases/tag/v6.5.1)）。后续验收见 [#14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)。开工前核对工单、分工与固定 SHA，仅公开脱敏摘要。
 
-Current release: see [README](README.en.md) and [Changelog](CHANGELOG.en.md); **v6.5.0 is published**. Check assignments and pinned revisions before editing; share only sanitized summaries.
+Current release: see [README](README.en.md) and [Changelog](CHANGELOG.en.md); **v6.5.1 is published**. Check assignments and pinned revisions before editing; share only sanitized summaries.
 
-現行版は [README](README.ja.md) と [更新履歴](CHANGELOG.ja.md) を参照。**v6.5.0 公開済み**。担当と固定 SHA を確認し、公開可能な要約のみ共有してください。
+現行版は [README](README.ja.md) と [更新履歴](CHANGELOG.ja.md) を参照。**v6.5.1 公開済み**。担当と固定 SHA を確認し、公開可能な要約のみ共有してください。
 
 现行职责与合并/发布授权见 [TEAM.md](docs/governance/TEAM.md)。 / Current roles and merge/release rules: [TEAM.md](docs/governance/TEAM.md). / 現行の役割・統合・公開規則は [TEAM.md](docs/governance/TEAM.md) を参照。
 
 ## 既往协作 / Previous work / これまでの作業
 
 - 早期实验与工具、首次接入、独立复核和交接讨论均为历史记录。以新工单和对应版本的验收结果为准。
-- 6.0 至 6.3 的版本记录见[更新日志](CHANGELOG.md)。版本基线以发布回执为准。
+- 6.0 至 6.5.1 的版本记录见[更新日志](CHANGELOG.md)。版本基线以发布回执为准。
 - 历史工单索引 / Discussion index / 過去の議題　#5 · #7 · #8 · #9 · #11 · #12 · #13 · #14 · #15 · #16 · #17 · #18 · #19 · #20 · #21 · #22 · #23 · #24 · #25 · #26 · #27 · #28 · #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #37 · #38 · #39 · #40 · #41 · #42
 
 ## 留言格式 / Update format / 報告書式

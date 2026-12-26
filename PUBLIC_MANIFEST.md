@@ -1,4 +1,7 @@
-# V27 public manifest
+# V27 public manifest (historical snapshot)
+
+Not the current asset set. See [current asset inventory](docs/assets/ASSET_INVENTORY.md) and the pinned latest release. Do not interpret historical paths as live ingress or restore them into production.
+
 
 Actual Sites source `8a4b456ad84192e646cffe44dd46c1c96fcf0b18` — 51 tracked files. All preserved, no runtime uploads.
 

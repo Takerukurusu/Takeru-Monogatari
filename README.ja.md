@@ -63,6 +63,15 @@
 
 <sub>V39 公開版の自室コンポーネントと地図を隔離ブラウザで実際に動作させた画面です。架空データのみで個人資料・本物のセーブを含みません。iPhone実機撮影ではありません。</sub>
 
+## 第三者オープンソース技術
+
+V40 は無料で利用できるオープンソースのローカル機能を採用し、新規の有料 API・購読・外部分析送信は導入していません。
+
+- **地図・検索：** [Tiled](https://github.com/mapeditor/tiled)（開発用エディター）、[Fuse.js](https://github.com/krisk/Fuse) 7.5.0（件名のあいまい検索）、[Dexie.js](https://github.com/dexie/Dexie.js) 4.4.7（公開地図のオフライン縮小表示）、[PixiJS](https://github.com/pixijs/pixijs) 8.24.0（地図の天気）、[Howler.js](https://github.com/goldfire/howler.js) 2.2.4（地図操作音）。
+- **開発専用：** [Playwright](https://github.com/microsoft/playwright) 1.66.1、[Pixelmatch](https://github.com/mapbox/pixelmatch)、[PNGJS](https://github.com/pngjs/pngjs)、[Web Vitals](https://github.com/GoogleChrome/web-vitals)、[esbuild](https://github.com/evanw/esbuild) はローカル試験・画面比較・診断用です。
+
+[依存関係・ライセンス・利用範囲の一覧](docs/assets/THIRD_PARTY_NOTICES.md)。本作独自の著作権は留保されます。
+
 ## 6.4 で公開した機能
 
 - [x] レコードに現在のカバー画像を表示、再生中に回転・一時停止で停止。曲の選択と拡張可能な曲リスト

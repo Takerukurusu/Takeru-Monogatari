@@ -74,6 +74,15 @@
 
 <sub>截图为 V39 公版实际房间组件和地图的隔离浏览器运行画面，仅虚构数据；不含私人资料或真实存档，并非 iPhone 真机。</sub>
 
+## 第三方开源技术
+
+V40 选择免费开源库的本地功能，不使用付费 API、新增订阅或外部分析服务。
+
+- **地图/搜索：** [Tiled](https://github.com/mapeditor/tiled)（开发期地图编辑）、[Fuse.js](https://github.com/krisk/Fuse) 7.5.0（标题模糊检索）、[Dexie.js](https://github.com/dexie/Dexie.js) 4.4.7（公开地图离线预览）、[PixiJS](https://github.com/pixijs/pixijs) 8.24.0（地图天气）、[Howler.js](https://github.com/goldfire/howler.js) 2.2.4（地图刻度音效）。
+- **开发测试：** [Playwright](https://github.com/microsoft/playwright) 1.66.1、[Pixelmatch](https://github.com/mapbox/pixelmatch)、[PNGJS](https://github.com/pngjs/pngjs)、[Web Vitals](https://github.com/GoogleChrome/web-vitals)、[esbuild](https://github.com/evanw/esbuild)，仅本地测试、画面比较与诊断，不是新增生产功能。
+
+[查看完整依赖、许可证、版本与边界](docs/assets/THIRD_PARTY_NOTICES.md)。本项目原创内容并未因此授予开源许可。
+
 ## 6.4 发布范围
 
 - [x] 黑胶唱片显示当前专辑封面，播放时旋转、暂停冻结；新增可扩展曲库与选曲

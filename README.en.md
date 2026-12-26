@@ -70,7 +70,16 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 - [x] Owner-only garage photo upload, viewing and replacement, with read-back verification and safe failure
 - [x] Private content isolation, stronger security regression tests, cache and offline recovery checks, and removal of unused assets
 
-### 6.4 interface in action (isolated environment)
+### Third-party open-source technology
+
+V40 uses free, local-use open-source functionality; no new paid API, subscription or external analytics service is enabled.
+
+- **Map and search:** [Tiled](https://github.com/mapeditor/tiled) (development editor), [Fuse.js](https://github.com/krisk/Fuse) 7.5.0 (fuzzy title search), [Dexie.js](https://github.com/dexie/Dexie.js) 4.4.7 (offline public map preview), [PixiJS](https://github.com/pixijs/pixijs) 8.24.0 (map weather), [Howler.js](https://github.com/goldfire/howler.js) 2.2.4 (map ticks).
+- **Development only:** [Playwright](https://github.com/microsoft/playwright) 1.66.1, [Pixelmatch](https://github.com/mapbox/pixelmatch), [PNGJS](https://github.com/pngjs/pngjs), [Web Vitals](https://github.com/GoogleChrome/web-vitals), [esbuild](https://github.com/evanw/esbuild) for local tests, visual checks and diagnostics.
+
+[Full dependency, license and scope ledger](docs/assets/THIRD_PARTY_NOTICES.md). Original project material remains rights-reserved.
+
+## 6.4 interface in action (isolated environment)
 
 <p align="center"><a href="./assets/screens/v64-music.jpg"><img width="32%" src="./assets/screens/v64-music.jpg" alt="Vinyl player and track selection"></a> <a href="./assets/screens/v64-motuan.jpg"><img width="32%" src="./assets/screens/v64-motuan.jpg" alt="Motuan status animations"></a> <a href="./assets/screens/v64-vehicle.jpg"><img width="32%" src="./assets/screens/v64-vehicle.jpg" alt="Owner-only garage photo controls"></a></p>
 

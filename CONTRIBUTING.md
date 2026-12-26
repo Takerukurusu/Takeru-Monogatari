@@ -8,6 +8,10 @@
 合作规则（边界、认领、合并/发布授权、防臃肿、交接）唯一事实源为
 [docs/governance/TEAM.md](docs/governance/TEAM.md)，本页只留入口与命令。
 
+## 第三方依赖
+
+新增或更新开源库请先记录用途、适用许可与免费边界；依赖锁更新后运行 `python3 -B tools/check_dependency_inventory.py --write` 刷新 [依赖清单](docs/assets/THIRD_PARTY_NOTICES.md) 并交叉复核。
+
 ## 本地验证
 
 仓库层（任何分支都应能跑）：
@@ -21,10 +25,10 @@ python3 -B tools/test_check.py  # 门禁本身的单元测试
 在该目录内）：
 
 ```bash
-npm ci                  # 有 package-lock.json 时；否则 npm install
+npm run install:ci       # 主工程锁定安装方式，和 CI 一致
 npm run lint
-npx tsc --noEmit        # 或 npm run typecheck（若已定义）
-npm test --if-present
+npm run typecheck
+npm test
 npm run build
 ```
 
@@ -36,7 +40,7 @@ Node 版本以根目录 `.nvmrc` 为唯一口径（CI 也读它）；`package.js
 正式候选的 AS-01 静态检查（仅在私有隔离环境执行）：
 
 ```bash
-python3 -B tools/check.py --client dist/client /path/outside/repo/inventory.json
+python3 -B tools/check.py --client sites-v23/dist/client /path/outside/repo/inventory.json  # 从仓库根执行
 ```
 
 库存格式为 JSON 对象 `{"version":1,"text":[...],"sha256":[...]}`：列出已知
