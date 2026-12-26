@@ -18,7 +18,7 @@ CHROME_BIN may point to an existing Chromium executable. Install browser system 
 
 ```sh
 out=$(mktemp -d)
-QT_QPA_PLATFORM=offscreen tiled --export-map tools/tech-lab/narita.tmj "$out/export.tmj" &&
+QT_QPA_PLATFORM=offscreen tiled --export-map sites-v23/scripts/map/narita.tmj "$out/export.tmj" &&
 TILED_MAP="$out/export.tmj" node tools/tech-lab/check.cjs
 ```
 
