@@ -2,13 +2,13 @@
 
 [协作索引 / Collaboration / 共同作業](docs/governance/README.md) · [分工](docs/governance/TEAM.md) · [交接](docs/governance/HANDOVER.md) · [流程](docs/governance/WORKFLOW.md)
 
-## 6.3 · V32
+## 当前版本 / Current version / 現在のバージョン
 
-6.3 已按制作人批准发布，后续验收见 [#14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)；最新发布证据见 [v6.3.0](https://github.com/Takerukurusu/Takeru-Monogatari/releases/tag/v6.3.0)。开工前核对工单、分工与固定 SHA，仅公开脱敏摘要。
+当前正式版见 [README](README.md) 与 [更新日志](CHANGELOG.md)；**v6.5.0 已发布**（[Release](https://github.com/Takerukurusu/Takeru-Monogatari/releases/tag/v6.5.0)）。后续验收见 [#14](https://github.com/Takerukurusu/Takeru-Monogatari/issues/14)。开工前核对工单、分工与固定 SHA，仅公开脱敏摘要。
 
-6.3 is live. Check assignments and pinned revisions before editing; share only sanitized summaries.
+Current release: see [README](README.en.md) and [Changelog](CHANGELOG.en.md); **v6.5.0 is published**. Check assignments and pinned revisions before editing; share only sanitized summaries.
 
-6.3 は公開済みです。担当と固定 SHA を確認し、公開可能な要約のみ共有してください。
+現行版は [README](README.ja.md) と [更新履歴](CHANGELOG.ja.md) を参照。**v6.5.0 公開済み**。担当と固定 SHA を確認し、公開可能な要約のみ共有してください。
 
 现行职责与合并/发布授权见 [TEAM.md](docs/governance/TEAM.md)。 / Current roles and merge/release rules: [TEAM.md](docs/governance/TEAM.md). / 現行の役割・統合・公開規則は [TEAM.md](docs/governance/TEAM.md) を参照。
 
