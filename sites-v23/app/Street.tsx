@@ -1,7 +1,7 @@
 import {artUrl,dress,effect,Kitty,RIDING_OUTFIT,MEMORY_OUTFIT,MEMORY_ART} from "./World"
 import {MEMORY_WALK,memoryWalkFrame,MEMORY_PET_PAIR,memoryPetStyle} from "./outfit-nine"
 import {regularOutfitPose,regularFootGap,regularPassingUrl,regularPassingStyle,HELMET_WALK_PAIR,helmetWalkingStyle,outfitEmoteUrl,idleEmote,outfitEmoteStyle} from "./outfit-motion"
-import {useEffect,useRef,useState,type CSSProperties} from "react"
+import {useCallback,useEffect,useRef,useState,useSyncExternalStore,type CSSProperties} from "react"
 import {independentCrouchUrl,independentCrouchStyle,independentContactX,canIndependentCrouch} from "./independent-crouch"
 import {CompanionAvatar} from "./companion-avatar"
 import {DigitalMotuan} from "./digital-motuan"
@@ -14,7 +14,15 @@ type Props={ambient?:number,motor?:number,suit?:number,motion:boolean,ja:boolean
 const poses=[6200,3000,3200,1350,1350,2100,1300]
 const next=[1,2,3,4,5,0,0]
 const strokes=[0,1,2,3,2,1,0,1,2,3,2,1]
-export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,win=false,place=0,visualPhase=place,paused=false,companion="motuan",companionName}:Props){
+const reducedMotionQuery="(prefers-reduced-motion: reduce)"
+function subscribeStreetReducedMotion(change:()=>void){
+ const query=window.matchMedia(reducedMotionQuery)
+ query.addEventListener("change",change)
+ return()=>query.removeEventListener("change",change)
+}
+export function Sprites({suit=7,motor=0,ambient=0,motion:requestedMotion,ja,profile,rain=false,win=false,place=0,visualPhase=place,paused=false,companion="motuan",companionName}:Props){
+ const reduced=useSyncExternalStore(subscribeStreetReducedMotion,()=>window.matchMedia(reducedMotionQuery).matches,()=>false)
+ const motion=requestedMotion&&!reduced
  const legacy=companion==="motuan"
  const name=companion?companionName||companionLabel(companion,ja):""
  const [pose,P]=useState(0),[tick,F]=useState(0),[ride,R]=useState(0),[hidden,H]=useState(false)
@@ -43,7 +51,12 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const currentMotor=useRef(motor)
  useEffect(()=>{currentMotor.current=motor},[motor])
  useEffect(()=>{if(hidden||paused)return;const volume=currentMotor.current;if(ride===2)effect("engine",volume);if(ride===3){const id=setTimeout(()=>effect("stop",volume),1100);return()=>clearTimeout(id)}},[ride,hidden,paused])
- const latest=useRef(profile),clock=useRef({key:"",remaining:0})
+ const latest=useRef(profile),clock=useRef({key:"",remaining:0}),navigationSent=useRef(false)
+ const finishRide=useCallback((side?:"left"|"right")=>{
+  if(navigationSent.current)return
+  navigationSent.current=true
+  if(side)latest.current(true,side);else latest.current(true)
+ },[])
 
  useEffect(()=>{if(!loading||!motion||hidden||paused)return
  let alive=true
@@ -51,12 +64,12 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  // Optional full-rig art must never block navigation. Its failure retains the
  // existing separate rider/vehicle fallback; stale completions are ignored.
  const optional=rigSrc?new Promise<string|null>(resolve=>{const img=new Image();img.src=rigSrc;img.decode().then(()=>resolve(rigSrc),()=>resolve(null))}):Promise.resolve(null)
- const limit=setTimeout(()=>{if(alive){alive=false;DecodedRig(null);BoardReady(false);Loading(false);latest.current(true)}},4000)
+ const limit=setTimeout(()=>{if(alive){alive=false;DecodedRig(null);BoardReady(false);Loading(false);finishRide()}},4000)
  let optionalTimer=0
  const optionalLimit=new Promise<null>(resolve=>{optionalTimer=window.setTimeout(()=>resolve(null),1200)})
- Promise.all([Promise.all(assets),Promise.race([optional,optionalLimit])]).then(([,decoded])=>{if(alive){clearTimeout(limit);DecodedRig(decoded);BoardReady(true);Loading(false);P(0);F(0);R(1)}}).catch(()=>{if(alive){clearTimeout(limit);DecodedRig(null);BoardReady(false);Loading(false);latest.current(true)}})
+ Promise.all([Promise.all(assets),Promise.race([optional,optionalLimit])]).then(([,decoded])=>{if(alive){clearTimeout(limit);DecodedRig(decoded);BoardReady(true);Loading(false);P(0);F(0);R(1)}}).catch(()=>{if(alive){clearTimeout(limit);DecodedRig(null);BoardReady(false);Loading(false);finishRide()}})
  return()=>{alive=false;clearTimeout(limit);clearTimeout(optionalTimer)}
- },[loading,motion,hidden,paused,space,legacy,rigSrc])
+ },[loading,motion,hidden,paused,space,legacy,rigSrc,finishRide])
  useEffect(()=>{latest.current=profile})
  useEffect(()=>{function check(){H(document.hidden)}check();document.addEventListener("visibilitychange",check);return()=>document.removeEventListener("visibilitychange",check)},[])
  // Keep actual V38 optional art and approved retries in one resource list.
@@ -111,19 +124,19 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  useEffect(()=>{winContext.current={motion,ride,loading}},[motion,ride,loading])
  useEffect(()=>{const {motion,ride,loading}=winContext.current;if(win&&motion&&!ride&&!loading){const frame=requestAnimationFrame(()=>P(6));return()=>cancelAnimationFrame(frame)}},[win])
  useEffect(()=>{
-  if(!motion){clock.current.key="";const timer=window.setTimeout(()=>{if(ride||loading){R(0);Loading(false);BoardReady(false);latest.current(true)}P(0)},0);return()=>clearTimeout(timer)}
+  if(!motion){clock.current.key="";if((ride||loading)&&(hidden||paused))return;const timer=window.setTimeout(()=>{if(ride||loading){R(0);Loading(false);BoardReady(false);DecodedRig(null);finishRide()}P(0)},0);return()=>clearTimeout(timer)}
   if(freeze)return
   const key=pose+"-"+ride
   if(clock.current.key!==key)clock.current={key,remaining:ride?[0,1050,1560,1360][ride]:poses[pose]}
   const start=performance.now()
   const id=setTimeout(()=>{
    clock.current.key=""
-   if(ride===3){latest.current(true,space%2?"left":"right");return}
+   if(ride===3){finishRide(space%2?"left":"right");return}
    if(ride){R(ride+1);return}
    P(next[pose])
   },clock.current.remaining)
   return()=>{clearTimeout(id);if(clock.current.key===key)clock.current.remaining=Math.max(0,clock.current.remaining-(performance.now()-start))}
- },[motion,pose,ride,loading,freeze,space])
+ },[motion,pose,ride,loading,freeze,space,hidden,paused,finishRide])
  useEffect(()=>{
   const frame=requestAnimationFrame(()=>F(0));if(!motion||freeze||ride>=2)return()=>cancelAnimationFrame(frame)
   const id=setInterval(()=>F(f=>(f+1)%840),walking?130:170)
@@ -133,6 +146,7 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
    if(ride||loading||paused||hidden)return
    try{sessionStorage.setItem("mou-bay",String((Number(sessionStorage.getItem("mou-bay")||0)+1)%4))}catch{}
    if(!motion)return profile(true)
+   navigationSent.current=false
    P(0);F(0);N(-1);Roam(false);DecodedRig(null);BoardReady(false);clock.current.key="";Loading(true)
  }
  const frame=tick%[6,8,8,4,5,8,6,6][row]
