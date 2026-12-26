@@ -194,6 +194,20 @@ class ClientAuditTests(unittest.TestCase):
         self.assertEqual(client_audit(self.root, self.manifest)['asset_matches'], 1)
         self.assertNotEqual(self.run_cli().returncode, 0)
 
+    def test_unquoted_html_resource_ends_at_tag(self):
+        from base64 import b64encode
+        value = b64encode(self.asset).decode().rstrip('=')
+        (self.root / 'inline.html').write_text(f'<img src=data:image/png;base64,{value}>')
+        result = client_audit(self.root, self.manifest)
+        self.assertEqual((result['asset_matches'], result['unsupported']), (1, 0))
+        cli = self.run_cli()
+        self.assertNotEqual(cli.returncode, 0)
+        self.assertNotIn(value, cli.stdout + cli.stderr)
+
+    def test_unquoted_unrelated_image_is_clean(self):
+        (self.root / 'inline.html').write_text('<img src=data:image/png;base64,YWJj>')
+        self.assertEqual(self.run_cli().returncode, 0)
+
     def test_bad_inline_length_blocks_without_echo(self):
         (self.root / 'example.js').write_text('"data:text/plain;base64,ABCDE"')
         cli = self.run_cli()

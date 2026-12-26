@@ -106,7 +106,7 @@ def client_files(root):
 # in code such as "data:image/png;base64," + value.
 INLINE_DATA = re.compile(
     rb'data:[a-z0-9.+/;=_-]{0,256};base64,([a-z0-9+/]+={0,2})'
-    rb'''(?=$|["')\s])''', re.I)
+    rb'''(?=$|[>"')\s])''', re.I)
 
 
 def inline_payloads(content):
