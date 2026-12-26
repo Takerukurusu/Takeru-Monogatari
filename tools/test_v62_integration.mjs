@@ -57,7 +57,17 @@ test("candidate carries 6.5 version marks", () => {
   const sw=readFileSync("sites-v23/public/mou-sw.js","utf8")
   assert.ok(sw.includes("v65-3")&&sw.includes("猛物語 6.5"))
   assert.ok(readFileSync("sites-v23/public/reader.html","utf8").includes("猛物語 6.5"))
-  assert.equal(JSON.parse(readFileSync("sites-v23/package.json","utf8")).version,"6.5.0")
+  // Package identity must not lag the latest released version in CHANGELOG
+  // (it sat at 6.5.0 after the 6.5.1 release); a dev bump ahead is allowed.
+  const pkgVersion=JSON.parse(readFileSync("sites-v23/package.json","utf8")).version
+  const lock=JSON.parse(readFileSync("sites-v23/package-lock.json","utf8"))
+  assert.equal(lock.version,pkgVersion,"lock root version matches package.json")
+  assert.equal(lock.packages[""].version,pkgVersion,"lock packages[\"\"] version matches package.json")
+  const released=readFileSync("CHANGELOG.md","utf8").match(/^## (\d+)\.(\d+)\.(\d+)/m)
+  assert.ok(released,"CHANGELOG latest heading carries a x.y.z version")
+  const cmp=(a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]
+  assert.ok(cmp(pkgVersion.split(".").map(Number),released.slice(1).map(Number))>=0,
+    `package version ${pkgVersion} lags released ${released[0].slice(3)}`)
   const banner=readFileSync("assets/brand/monogatari.svg","utf8")
   assert.ok(!/aria-label="6\.\d+"/.test(banner)&&banner.includes('aria-label="TAKERU MONOGATARI"'))
 })
