@@ -31,7 +31,20 @@ export function GlobalSearch({
   const [q, setQ] = useState("")
   const [selectedIndex, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
-  const hits = useMemo(() => searchRecords(records, q), [records, q])
+  const exact = useMemo(() => searchRecords(records, q), [records, q])
+  const [suggestions, setSuggestions] = useState<{query:string,source:Task[],rows:typeof exact}>()
+  useEffect(() => {
+    const term = q.trim()
+    if (exact.length || term.length < 3 || term.length > 32 || /[\s\d０-９]/u.test(term)) return
+    let active = true
+    const timer = setTimeout(() => {
+      import("./title-suggestions").then(({suggest}) => {
+        if (active) setSuggestions({query:q,source:records,rows:suggest(records,term)})
+      }).catch(() => {}) // Exact search remains available offline.
+    }, 180)
+    return () => { active = false; clearTimeout(timer) }
+  }, [q,records,exact])
+  const hits = !exact.length && suggestions?.query === q && suggestions.source === records ? suggestions.rows : exact
   useEffect(() => {
     input.current?.focus()
   }, [])
@@ -99,6 +112,7 @@ export function GlobalSearch({
             )}
           </small>
         )}
+        {!exact.length && hits.length > 0 && <small role="status">{l("相近标题", "近いタイトル")}</small>}
         {q.trim() && !hits.length && (
           <small role="status">{l("没有找到匹配的记录", "一致する記録はありません")}</small>
         )}

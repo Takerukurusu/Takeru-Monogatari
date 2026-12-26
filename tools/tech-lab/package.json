@@ -1,0 +1,1 @@
+{"name":"takeru-optional-pilots","private":true,"scripts":{"test":"node check.cjs"},"devDependencies":{"dexie":"4.4.7","fuse.js":"7.5.0","howler":"2.2.4","pixi.js":"8.24.0"}}
