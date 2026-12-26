@@ -21,8 +21,16 @@
 //   which the page gates out entirely) opening a same-id task with
 //   different content can neither see nor delete it.
 // - Stored snapshots are structurally validated against their own base:
-//   same fields, same primitive types, immutable id/section. Corrupt
-//   entries are dropped, never spread over a real task.
+//   same fields, same primitive types, immutable id/section, plus the
+//   client-safe field ranges mirrored from the server schema (store.ts,
+//   not imported: it pulls in server-only modules) and locks on fields
+//   this editor cannot change. Corrupt entries are dropped, never
+//   spread over a real task.
+// - Flushing the same task id again replaces that id's draft: that is
+//   the same account actively editing, including a new unsaved task
+//   (id "") replacing the previous new-task draft. Cross-base drafts
+//   for one id are therefore not both kept; different ids never
+//   overwrite each other.
 
 export const DRAFT_STORAGE_KEY = "mou-draft-v1"
 export const DRAFT_MAX = 5
@@ -92,6 +100,91 @@ function validTaskShape(task: unknown, initial: string): boolean {
   }
   for (const key of Object.keys(base)) {
     if (key !== "prerequisiteId" && !(key in task)) return false
+  }
+  return validFieldRanges(task, base)
+}
+
+// Client-safe mirror of the server schema ranges (store.ts). Only
+// fields present are checked (shape above already pins the field set),
+// so partial records stay valid. Fields the editor cannot change on an
+// existing task are locked to the base: xp is preset-only, arch flips
+// through its own save button, and a section-0 code is read-only once
+// set. A tampered draft must not smuggle any of those into the editor.
+const XP_VALUES = [0, 10, 30, 80, 200, 500, 2000]
+const INT_RANGES: Record<string, [number, number]> = {
+  cat: [0, 7],
+  status: [0, 3],
+  action: [0, 2],
+  kind: [0, 7],
+  section: [0, 16],
+  km: [0, 999999],
+  cost: [0, 99999999],
+}
+const TEXT_MAX: Record<string, number> = {
+  title: 80,
+  code: 50,
+  next: 1400,
+  note: 1400,
+  jTitle: 1400,
+  jNext: 1400,
+  jNote: 1400,
+}
+
+function validDateField(value: unknown): boolean {
+  if (value === "") return true
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const [y, m, d] = value.split("-").map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
+}
+
+function validFieldRanges(
+  task: Record<string, unknown>,
+  base: Record<string, unknown>,
+): boolean {
+  for (const [key, [min, max]] of Object.entries(INT_RANGES)) {
+    if (!(key in task)) continue
+    const value = task[key]
+    if (typeof value !== "number" || !Number.isInteger(value) || value < min || value > max) {
+      return false
+    }
+  }
+  if ("litres" in task) {
+    const value = task.litres
+    if (typeof value !== "number" || value < 0 || value > 100) return false
+  }
+  for (const [key, max] of Object.entries(TEXT_MAX)) {
+    if (!(key in task)) continue
+    if (typeof task[key] !== "string" || (task[key] as string).length > max) return false
+  }
+  for (const key of ["date", "due", "period"]) {
+    if (key in task && !validDateField(task[key])) return false
+  }
+  if ("xp" in task) {
+    if (typeof task.xp !== "number") return false
+    // Existing task: xp is locked to its base (even a legacy value).
+    // New task: only the preset values the server accepts.
+    if (base.id !== "" ? task.xp !== base.xp : !XP_VALUES.includes(task.xp)) return false
+  }
+  if ("arch" in task && task.arch !== base.arch) return false
+  if (
+    task.section === 0 &&
+    typeof base.code === "string" &&
+    base.code !== "" &&
+    task.code !== base.code
+  ) {
+    return false
+  }
+  const prerequisiteId = task.prerequisiteId
+  if (prerequisiteId !== undefined && prerequisiteId !== "") {
+    if (
+      typeof prerequisiteId !== "string" ||
+      !/^[a-z0-9-]{1,50}$/.test(prerequisiteId) ||
+      prerequisiteId === task.id ||
+      task.section !== 0
+    ) {
+      return false
+    }
   }
   return true
 }

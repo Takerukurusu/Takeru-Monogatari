@@ -225,3 +225,48 @@ test("legacy v1 single draft migrates and coexists with new drafts", () => {
   assert.equal(Object.keys(readDrafts(storage, 3000)).length, 2);
   assert.equal(JSON.parse(storage.map.get(DRAFT_STORAGE_KEY)).v, 2);
 });
+
+test("invalid enums/ranges/dates and locked xp/code/arch are rejected", () => {
+  const storage = fakeStorage();
+  const full = { id: "demo-1", section: 0, title: "旧", cat: 1, status: 0, action: 1, date: "2026-12-26", due: "", next: "", note: "", arch: false, code: "Q-1", kind: 0, xp: 30, priority: false, jTitle: "", jNext: "", jNote: "", km: 0, cost: 0, litres: 0, full: false, period: "" };
+  const fullInitial = JSON.stringify(full);
+  const put = (task) => storage.map.set(DRAFT_STORAGE_KEY, JSON.stringify({ v: 2, drafts: { "demo-1": { task, initial: fullInitial, link: false, initialLink: false, savedAt: 1000 } } }));
+  // The reviewer's combined tamper case, plus each field alone.
+  const tampered = [
+    { ...full, title: "新", status: 99, cat: -1, kind: 99, xp: 2000, code: "CHANGED", arch: true },
+    { ...full, title: "新", status: 99 },
+    { ...full, title: "新", cat: -1 },
+    { ...full, title: "新", cat: 8 },
+    { ...full, title: "新", kind: 99 },
+    { ...full, title: "新", action: 3 },
+    { ...full, title: "新", xp: 2000 },
+    { ...full, title: "新", xp: 31 },
+    { ...full, title: "新", code: "CHANGED" },
+    { ...full, title: "新", arch: true },
+    { ...full, title: "新", date: "2026-02-30" },
+    { ...full, title: "新", due: "26/12/2026" },
+    { ...full, title: "新", cost: -1 },
+    { ...full, title: "新", km: 1000000 },
+    { ...full, title: "新", litres: 101 },
+    { ...full, title: "新", status: 1.5 },
+    { ...full, title: "x".repeat(81) },
+    { ...full, title: "新", prerequisiteId: "demo-1" },
+    { ...full, title: "新", prerequisiteId: "BAD ID!" },
+  ];
+  for (const task of tampered) {
+    put(task);
+    assert.equal(readDraft(storage, "demo-1", 2000), null, JSON.stringify(task));
+    assert.equal(restorableDraft(storage, full, undefined, 2000), null);
+  }
+  // Legitimate editor changes still restore: status/cat/kind/action,
+  // dates, prerequisite, and code on a task whose code was empty.
+  put({ ...full, title: "新", status: 1, cat: 7, kind: 3, action: 2, due: "2027-01-31", prerequisiteId: "demo-0" });
+  assert.equal(restorableDraft(storage, full, undefined, 2000).task.title, "新");
+  const noCode = { ...full, code: "" };
+  storage.map.set(DRAFT_STORAGE_KEY, JSON.stringify({ v: 2, drafts: { "demo-1": { task: { ...noCode, title: "新", code: "Q-2" }, initial: JSON.stringify(noCode), link: false, initialLink: false, savedAt: 1000 } } }));
+  assert.equal(restorableDraft(storage, noCode, undefined, 2000).task.code, "Q-2");
+  // Non-section-0 code stays editable (rank/part/mood labels).
+  const rank = { ...full, section: 3, code: "rank-a-12345678" };
+  storage.map.set(DRAFT_STORAGE_KEY, JSON.stringify({ v: 2, drafts: { "demo-1": { task: { ...rank, title: "新", code: "rank-s-87654321" }, initial: JSON.stringify(rank), link: false, initialLink: false, savedAt: 1000 } } }));
+  assert.equal(restorableDraft(storage, rank, undefined, 2000).task.code, "rank-s-87654321");
+});
