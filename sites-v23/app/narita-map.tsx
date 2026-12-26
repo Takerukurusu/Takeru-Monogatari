@@ -1,6 +1,6 @@
 "use client"
 
-import {useEffect,useState,useSyncExternalStore} from "react"
+import {useEffect,useRef,useState,useSyncExternalStore} from "react"
 import Link from "next/link"
 import {MusicPlayer} from "./music-player"
 import {sceneEffect,seasonFor} from "./weather-logic"
@@ -21,12 +21,6 @@ export default function NaritaMap({onReturnHome,onSelectScene,currentTheme,onRes
  const [artFailed,ArtFailed]=useState(false)
  const [backup,setBackup]=useState<string>()
  const [broken,setBroken]=useState(false)
- useEffect(()=>{
-  if(!artFailed||broken||navigator.onLine)return
-  let active=true
-  import("./map-cache").then(m=>m.preview()).then(url=>{if(active&&url)setBackup(url)}).catch(()=>{})
-  return ()=>{active=false}
- },[artFailed,broken])
   // Only UI prefs (sky/lang/weather) from mou5; never the save. Weather goes
   // through the same-origin useSky (/sky), honoring the user's sky setting.
   // Server snapshot is null = prefs not read yet, so a disabled sky setting
@@ -34,6 +28,29 @@ export default function NaritaMap({onReturnHome,onSelectScene,currentTheme,onRes
   const prefsRaw = useSyncExternalStore<string | null>(() => () => {}, () => { try { return localStorage.getItem("mou5") || "{}" } catch { return "{}" } }, () => null)
   const prefs = (() => { try { const raw = JSON.parse(prefsRaw ?? "{}") as Record<string, unknown>; return { motion:raw.motion!==false, sky: typeof raw.sky === "boolean" ? raw.sky : true, lang: typeof raw.lang === "number" && [0, 1, 2].includes(raw.lang) ? raw.lang : 0, weather: typeof raw.weather === "number" && Number.isInteger(raw.weather) ? raw.weather : 0 } } catch { return { motion:true, sky: true, lang: 0, weather: 0 } } })()
   const online = useSyncExternalStore((cb) => { window.addEventListener("online", cb); window.addEventListener("offline", cb); return () => { window.removeEventListener("online", cb); window.removeEventListener("offline", cb) } }, () => navigator.onLine, () => true)
+  const lostConnection=useRef(false)
+  useEffect(()=>{
+    if(!online)lostConnection.current=true
+    if(!artFailed||!sceneMapArt)return
+    let active=true
+    if(!online){
+      if(!broken&&!backup)import("./map-cache").then(m=>m.preview()).then(url=>{
+        if(active&&url)setBackup(url)
+      }).catch(()=>{})
+    }else if(lostConnection.current){
+      // Keep the preview and camera mounted until the original has decoded.
+      const source=new Image()
+      source.src=sceneMapArt.src
+      source.decode().then(()=>{
+        if(!active)return
+        lostConnection.current=false
+        ArtFailed(false)
+        setBackup(undefined)
+        setBroken(false)
+      }).catch(()=>{}) // No retry timer. Next offline/online cycle can try again.
+    }
+    return ()=>{active=false}
+  },[artFailed,backup,broken,online])
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => { const tick = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(tick) }, [])
   const ja = prefs.lang > 0

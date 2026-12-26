@@ -12,7 +12,20 @@ async function main(){
     import {makeTick} from "./map-tick"
     const row={id:"a",section:0,title:"Narita Airport",jTitle:"ナリタ空港"}
     const root=createRoot(document.getElementById("root"))
+    import {Howler} from "howler"
     const tick=makeTick()
+    window.tickGuard=async()=>{
+      const zero=tick.play(0)
+      Object.defineProperty(document,"hidden",{configurable:true,value:true})
+      document.dispatchEvent(new Event("visibilitychange"))
+      const hidden=tick.play(20)
+      delete document.hidden
+      document.dispatchEvent(new Event("visibilitychange"))
+      await Howler.ctx.suspend()
+      const interrupted=tick.play(20)
+      await Howler.ctx.resume()
+      return [zero,hidden,interrupted]
+    }
     window.cleanup=()=>{tick.dispose();root.unmount()}
     window.showSearch=()=>root.render(<GlobalSearch records={[row]} l={s=>s} title={t=>t.title}
       sectionLabel={()=>"Test"} close={()=>{}} open={t=>window.picked=t.id}/>)
@@ -32,12 +45,12 @@ async function main(){
   page.setDefaultTimeout(12000)
   const errors=[]
   page.on("pageerror",e=>{console.error(e);errors.push(e.message)})
-  let offline=false
+  let unavailable=false
   await page.route("**/*",r=>{
     const url=r.request().url()
     if(url==="https://test.invalid/")return r.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width"><div id="root" class="vShell"></div>'})
-    if(url==="https://test.invalid"+map)return offline?r.abort():r.fulfill({path:path.join(root,"public",map)})
-    if(offline&&(url==="https://test.invalid/offline-miss.webp"||url.startsWith("https://test.invalid/")&&r.request().resourceType()==="image"))return r.abort()
+    if(url==="https://test.invalid"+map)return unavailable?r.abort():r.fulfill({path:path.join(root,"public",map)})
+    if(unavailable&&(url==="https://test.invalid/offline-miss.webp"||url.startsWith("https://test.invalid/")&&r.request().resourceType()==="image"))return r.abort()
     errors.push(url);return r.abort()
   })
   await page.goto("https://test.invalid/")
@@ -59,8 +72,13 @@ async function main(){
   await page.locator(".sceneMapZoom button").nth(1).tap()
   assert.equal(await page.evaluate(()=>window.tick),true)
   await page.locator(".sceneMapZoom button").last().tap()
+  await page.waitForFunction(()=>document.querySelector(".sceneMapZoom output").textContent==="1.0×")
   const pin=page.locator(".sceneMapPin-airport")
   const {x,y,width,height}=await pin.boundingBox()
+  assert.ok(await pin.evaluate(el=>{
+   const b=el.getBoundingClientRect()
+   return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
+  }))
   await page.touchscreen.tap(x+width/2,y+height/2)
   await page.waitForFunction(()=>window.place===2)
   await page.emulateMedia({reducedMotion:"reduce"})
@@ -73,12 +91,47 @@ async function main(){
   await page.waitForFunction(()=>window.picked==="a")
   await input.fill("Narita Airport")
   assert.equal(await page.getByText("相近标题").count(),0)
-  offline=true
-  await page.evaluate(()=>{Object.defineProperty(navigator,"onLine",{value:false});window.showMap(1)})
-  // WebKit can reuse its decoded bitmap even after going offline. Force a real image error.
-  await page.locator(".sceneMapImage").evaluate(img=>{if(img.src.startsWith("https:"))img.src="/offline-miss.webp"})
-  await page.waitForFunction(()=>document.querySelector(".sceneMapImage")?.naturalWidth===640)
+  // A failed image load is not proof that the browser is offline.
+  const network=online=>page.evaluate(value=>{
+   Object.defineProperty(navigator,"onLine",{configurable:true,value})
+   window.dispatchEvent(new Event(value?"online":"offline"))
+  },online)
+  const widthIs=n=>page.waitForFunction(w=>document.querySelector(".sceneMapImage")?.naturalWidth===w,n)
+  const miss=async()=>{
+   unavailable=true
+   // Force an actual image error even with WebKit's decoded bitmap cache.
+   await page.evaluate(()=>{const img=document.querySelector(".sceneMapImage");if(img)img.src="/offline-miss.webp"})
+   await page.locator(".sceneMapCards").waitFor()
+   assert.equal(await page.locator(".sceneMapCard").count(),5)
+  }
+  await page.evaluate(()=>window.showMap(1))
+  await widthIs(1600)
+  await miss()
+  await network(false)
+  await widthIs(640)
   assert.equal(await page.locator(".sceneMapPin").count(),5)
+  await page.locator(".sceneMapZoom button").nth(1).tap()
+  await page.waitForFunction(()=>document.querySelector(".sceneMapZoom output").textContent!=="1.0×")
+  const before=await page.evaluate(()=>{
+   window.savedCamera=document.querySelector(".sceneMapCanvas")
+   return document.querySelector(".sceneMapZoom output").textContent
+  })
+  unavailable=false
+  await network(true)
+  await widthIs(1600)
+  assert.equal(await page.evaluate(()=>window.savedCamera===document.querySelector(".sceneMapCanvas")),true)
+  assert.equal(await page.locator(".sceneMapZoom output").textContent(),before)
+  assert.equal(await page.evaluate(()=>window.place),2)
+  // Cold, empty cache: leave five usable controls instead of a broken preview.
+  await page.evaluate(()=>new Promise((resolve,reject)=>{
+   const req=indexedDB.deleteDatabase("narita-map-art")
+   req.onsuccess=()=>resolve();req.onerror=req.onblocked=()=>reject(Error("cache still open"))
+  }))
+  await network(false)
+  await miss()
+  await page.locator(".sceneMapCard").first().tap()
+  await page.waitForFunction(()=>window.place===1)
+  assert.deepEqual(await page.evaluate(()=>window.tickGuard()),[false,false,false])
   await page.evaluate(()=>window.cleanup())
   assert.deepEqual(errors,[])
   console.log(engine.name(),browser.version(),"PASS")
