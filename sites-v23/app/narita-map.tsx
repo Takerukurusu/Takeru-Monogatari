@@ -10,6 +10,7 @@ import {companionLabel,outdoorCompanion} from "./companion-logic"
 import {SCENE_DESTINATIONS,sceneForTheme,validSceneMapArt,type SceneDestination,type SceneTheme} from "./map-logic"
 import {MapCameraView} from "./map-camera-view"
 import {sceneMapArt} from "./scene-map-art"
+import {MapLandmarkIcon} from "./map-landmark-icon"
 
 /* eslint-disable @next/next/no-img-element -- static reviewed map art and scene previews */
 export default function NaritaMap({onReturnHome,onSelectScene,currentTheme,onResetScene}:{
@@ -47,7 +48,7 @@ export default function NaritaMap({onReturnHome,onSelectScene,currentTheme,onRes
   const pos=art?.anchors[scene.id]
   const common={className:overlay?"sceneMapPin sceneMapPin-"+scene.id:"sceneMapCard",style:overlay&&pos?{left:pos.x*100+"%",top:pos.y*100+"%"}:undefined,
    "aria-label":(ja?"移動：":"前往：")+label(scene),"aria-current":current?.id===scene.id?"location" as const:undefined}
-  const inside=overlay?<span>{label(scene)}</span>:<><img src={scene.image} alt="" draggable={false}/><span>{label(scene)}</span></>
+  const inside=overlay?<><MapLandmarkIcon id={scene.id}/><span className="sceneMapLandmarkLabel">{label(scene)}</span></>:<><img src={scene.image} alt="" draggable={false}/><span>{label(scene)}</span></>
   return onSelectScene?<button key={scene.id} type="button" {...common} onClick={()=>onSelectScene(scene.theme)}>{inside}</button>:
    <Link key={scene.id} href={"/#scene-"+scene.id} {...common}>{inside}</Link>
  }

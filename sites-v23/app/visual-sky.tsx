@@ -17,13 +17,13 @@ export function useSceneMotion(motion:boolean){
  return sky
 }
 
-export function SkyLight({phase,season,fx,motion}:{phase:number,season:number,fx:number,motion:boolean}){
+export function SkyLight({phase,season,fx,motion,showDisc=true}:{phase:number,season:number,fx:number,motion:boolean,showDisc?:boolean}){
  const evening=phase>=4
  const winter=season===3
  const clear=fx!==2&&fx!==4&&fx!==6
  const fireflies=season===2&&evening&&fx===0
  return <div aria-hidden="true" className={"vSky vPhase"+phase+(motion?" vAlive":"")}>
-   {clear&&<div className={evening?"vMoon":"vSun"}/>}
+   {clear&&showDisc&&<div className={evening?"vMoon":"vSun"}/>}
    {winter&&evening&&clear&&<span className="vAurora"/>}
    {(fx===2||fx===6)&&<span className="vMist"/>}
    {motion&&(fireflies||fx===4||evening&&clear)&&Array.from({length:fx===4?26:14},(_,i)=>

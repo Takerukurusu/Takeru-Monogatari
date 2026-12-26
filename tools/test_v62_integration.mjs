@@ -55,7 +55,7 @@ test("candidate carries 6.5 version marks", () => {
   const manifest=JSON.parse(readFileSync("sites-v23/public/manifest.webmanifest","utf8"))
   assert.ok(manifest.name.includes("6.5")&&manifest.short_name.includes("6.5"))
   const sw=readFileSync("sites-v23/public/mou-sw.js","utf8")
-  assert.ok(sw.includes("v65-2")&&sw.includes("猛物語 6.5"))
+  assert.ok(sw.includes("v65-3")&&sw.includes("猛物語 6.5"))
   assert.ok(readFileSync("sites-v23/public/reader.html","utf8").includes("猛物語 6.5"))
   assert.equal(JSON.parse(readFileSync("sites-v23/package.json","utf8")).version,"6.5.0")
   const banner=readFileSync("assets/brand/monogatari.svg","utf8")
