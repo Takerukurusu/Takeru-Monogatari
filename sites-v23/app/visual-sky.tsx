@@ -1,3 +1,22 @@
+import {useEffect,useRef} from "react"
+import "./street-particles.css"
+
+export function useSceneMotion(motion:boolean){
+ const sky=useRef<HTMLDivElement>(null)
+ useEffect(()=>{
+   const layer=sky.current
+   if(!motion || !layer) return
+   const sync=()=>layer.toggleAttribute("data-sky-paused",document.hidden)
+   sync()
+   document.addEventListener("visibilitychange",sync)
+   return ()=>{
+     document.removeEventListener("visibilitychange",sync)
+     layer.removeAttribute("data-sky-paused")
+   }
+ },[motion])
+ return sky
+}
+
 export function SkyLight({phase,season,fx,motion,showDisc=true}:{phase:number,season:number,fx:number,motion:boolean,showDisc?:boolean}){
  const evening=phase>=4
  const winter=season===3

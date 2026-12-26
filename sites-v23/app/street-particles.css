@@ -1,0 +1,90 @@
+/* Reuse Scene's weather nodes. No additional sprite sheet or frame loop. */
+@media (prefers-reduced-motion:no-preference) {
+  .art.move .fx:is(.f1,.f3) {
+    --wind: 1; --depth:1;
+    width: calc(9px * var(--depth)); height: calc(11px * var(--depth));
+    animation-name: streetTumble;
+    background: linear-gradient(135deg,#fff4f7 45%,#ff88b8 46%);
+    clip-path: polygon(0 35%,35% 0,55% 22%,90% 0,100% 50%,55% 100%,15% 80%);
+  }
+  .art.move .fx.f3 {
+    width: calc(12px * var(--depth)); height: calc(13px * var(--depth)); border-radius: 0;
+    background: linear-gradient(70deg,#ea5725 45%,#ffb447 46%);
+    clip-path: polygon(48% 0,67% 37%,93% 17%,83% 53%,100% 57%,58% 80%,50% 100%,43% 80%,0 57%,17% 53%,7% 17%,33% 37%);
+  }
+  .art.move :is(.f1,.f3,.vSnow):nth-of-type(even) { --wind: -1 }
+  .art.move :is(.f1,.f3,.vSnow):nth-of-type(3n) { --depth:.65; opacity:.62 }
+  .art.move :is(.f1,.f3,.vSnow):nth-of-type(4n) { --depth:1.32; opacity:.98 }
+  .art.move .vSnow { --wind:1; width:calc(4px * var(--depth,1)); height:calc(4px * var(--depth,1)); animation-name:streetFlurry }
+  .art.move .vFirefly {
+    --drift: 1;
+    animation-name:streetWander;
+    box-shadow:0 0 3px 1px #fff9a8,0 0 10px 4px #dbfc6080;
+  }
+  .art.move .vFirefly:nth-child(even) { --drift:-1; scale:.72 }
+  .art.move .vFirefly:nth-child(3n) { animation-direction:alternate-reverse }
+  .art.move:has(.f2)::before { content:none }
+  .art.move .f2 { --hit:75dvh; background:#cee6ffab; animation-name:streetRain; border-radius:0 }
+  .art.move .f2:nth-of-type(3n) { --hit:66dvh; background:none; animation-name:streetImpact }
+  .art.move .f2:nth-of-type(6n) { --hit:72dvh }
+  .art.move .f2:nth-of-type(9n) { --hit:62dvh }
+  .art.move .f2:nth-of-type(3n)::before,
+  .art.move .f2:nth-of-type(3n)::after {
+    content:""; position:absolute; inset:0;
+    animation:inherit; animation-name:streetDrop;
+    background:#d4eaffac;
+  }
+  .art.move .f2:nth-of-type(3n)::after {
+    inset:auto auto -3px -11px; width:22px; height:6px;
+    background:none; border:1px solid #e0f4ff; border-radius:50%;
+    animation-name:streetRing;
+  }
+  @media (max-width:360px), (update:slow) {
+    .art.move .fx:nth-of-type(even), .art.move :is(.vSnow,.vFirefly):nth-of-type(even) { display:none }
+  }
+  @keyframes streetRain {
+    0% { transform:translate(4dvh,0) rotate(6deg) }
+    72%,100% { transform:translate(-3dvh,var(--hit)) rotate(6deg); opacity:0 }
+    71% { opacity:.88 }
+  }
+  @keyframes streetImpact {
+    from { transform:translate(4dvh,0) }
+    72%,100% { transform:translate(-3dvh,var(--hit)) }
+  }
+  @keyframes streetDrop {
+    0%,71% { opacity:1; transform:rotate(6deg) }
+    72%,100% { opacity:0 }
+  }
+  @keyframes streetRing {
+    0%,71% { opacity:0; transform:scale(.1) }
+    72% { opacity:1; transform:scale(.2) }
+    100% { opacity:0; transform:scale(1.2) }
+  }
+  @keyframes streetTumble {
+    0% { transform:translate(0,0) rotate(0deg) }
+    21% { transform:translate(calc(32px * var(--wind)),19dvh) rotate(95deg) scaleX(.45) }
+    42% { transform:translate(calc(-9px * var(--wind)),36dvh) rotate(192deg) }
+    63% { transform:translate(calc(44px * var(--wind)),55dvh) rotate(260deg) scaleX(.35) }
+    83% { opacity:.8; transform:translate(calc(16px * var(--wind)),72dvh) rotate(370deg) }
+    100% { transform:translate(calc(55px * var(--wind)),89dvh) rotate(445deg); opacity:0 }
+  }
+  @keyframes streetFlurry {
+    0% { transform:translate(0,0) }
+    34% { transform:translate(calc(17px * var(--wind)),36dvh) }
+    65% { transform:translate(calc(-14px * var(--wind)),70dvh) }
+    100% { transform:translate(calc(20px * var(--wind)),106dvh) }
+  }
+  @keyframes streetWander {
+    0% { opacity:.08; transform:translateY(6px) }
+    38% { opacity:.95; transform:translate(calc(14px * var(--drift)),-12px) }
+    64% { opacity:.38; transform:translate(calc(23px * var(--drift)),-6px) }
+    100% { opacity:.85; transform:translate(calc(30px * var(--drift)),-25px) }
+  }
+}
+.art[data-sky-paused] :is(.fx,.vSky>*,.flight,.sky),
+.art[data-sky-paused] :is(.f2,.sky)::before,
+.art[data-sky-paused] :is(.f2,.sky)::after { animation-play-state:paused }
+@media (prefers-reduced-motion:reduce) {
+  .art.move :is(.fx,.vSnow,.vFirefly,.flight), .art.move .sky::after { display:none }
+  .art.move .sky { animation:none }
+}
