@@ -1,3 +1,4 @@
+import {GarageTrip} from "./garage-trip-panel"
 import {expenseWithoutPurchase} from "./profile-presentation"
 import SiteImage from "next/image"
 import {Workshop} from "./Street"
@@ -44,6 +45,6 @@ return <div className="garage">
 {tab===1&&<><button className="add" onClick={()=>add(3)}><Plus/>{l("记录保养","整備記録")}</button>{active.map(log)}{service.map(([d,k,c,j,cost])=><section key={d}><small>{d}　{k} km　·　¥{n(cost)}</small><p>{l(c,j)}</p></section>)}</>}
 {tab===2&&<><button className="add" onClick={()=>add(4)}><Plus/>{l("记录改装","改造記録")}</button>{active.map(log)}{mods.map(([a,b,c,d])=><section key={a}><h3>{l(a,b)}</h3><p>{l(c,d)}</p></section>)}<small>{summary?.modsNote??l("改装历史以记录为准","改造履歴は記録を参照")}</small></>}
 {tab===3&&<><button className="add" onClick={()=>add(5)}><Plus/>{l("记录开销","支出を記録")}</button><section><h3>{l("含归档，除车价外","車体代を除く")}<em>≈ ¥{n(expenseWithoutPurchase(cost,baseline?.profileDefaults?.expenses[0]))}</em></h3>{totals.map((a,i)=><div className="cost" key={i}><div className="between"><span>{(ja?expenseJa:expenseNames)[i]}</span><span>¥{n(a)}　{(cost>0?100*a/cost:0).toFixed(2)}%</span></div><div className="track"><i style={{width:(cost>0?a/cost*100:0)+"%"}}/></div></div>)}<small>{summary?l(...summary.costNote):l("仅按已登记的金额汇总。","記録済みの金額のみ集計。")}</small></section>{active.map(log)}</>}
-{tab===4&&<><button className="add" onClick={()=>add(2)}><Plus/>{l("记录加油","給油記録")}</button>{logs.map(log)}<section><h3>{summary?.fuelTitle??l("燃油记录","給油記録")}</h3>{summary&&<p>{summary.fuelBody}</p>}<small>{l("末次升数反推，按中间无补油且每次加满估算。","最終給油量は逆算。途中給油なし・満タンを仮定。")}</small><table><thead><tr>{[presentation?.vehicleAnnualBaseYear??"Date","km","L","¥","km/L"].map(a=><th key={a}>{a}</th>)}</tr></thead><tbody>{fuel.map(row=><tr key={row[0]}>{row.map((s,i)=><td key={i}>{s}</td>)}</tr>)}</tbody></table></section></>}
+{tab===4&&<><button className="add" onClick={()=>add(2)}><Plus/>{l("记录加油","給油記録")}</button><GarageTrip l={l} logs={logs} remaining={km>0 && oil>0 ? remain : null}/>{logs.map(log)}<section><h3>{summary?.fuelTitle??l("燃油记录","給油記録")}</h3>{summary&&<p>{summary.fuelBody}</p>}<small>{l("末次升数反推，按中间无补油且每次加满估算。","最終給油量は逆算。途中給油なし・満タンを仮定。")}</small><table><thead><tr>{[presentation?.vehicleAnnualBaseYear??"Date","km","L","¥","km/L"].map(a=><th key={a}>{a}</th>)}</tr></thead><tbody>{fuel.map(row=><tr key={row[0]}>{row.map((s,i)=><td key={i}>{s}</td>)}</tr>)}</tbody></table></section></>}
 {tab===0&&active.map(log)}{tab===5&&extras}
 </div>}

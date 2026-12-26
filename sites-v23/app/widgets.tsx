@@ -1,7 +1,7 @@
 import {JapanTiles} from "./visual-map"
 import {ratings} from "./visual-core"
 import {seasonFor} from "./weather-logic"
-import {SkyLight} from "./visual-sky"
+import {SkyLight,useSceneMotion} from "./visual-sky"
 import {sceneLocation,sceneLighting,needsSyntheticDisc} from "./scene-lighting"
 export {sceneClockPhase} from "./scene-lighting"
 import {useState,type CSSProperties} from "react"
@@ -38,10 +38,11 @@ export function timeSlot(theme:number,hour:number){
  return sceneLocation(theme,hour)
 }
 export function Scene({hour,month,theme,weather,motion}:{hour:number,month:number,theme:number,weather:number,motion:boolean}){
+const art=useSceneMotion(motion)
 const {location,phase,filter,shifted}=sceneLighting(theme,hour)
 // The selected location controls background asset identity; phase only changes lighting.
 const scenery=sceneryArtUrl(location)
 const artCommitted=useArtRetry([scenery])
 const season=seasonFor(month)
 const fx=weather===5||weather===7?0:weather||[3,1,0,0][season]
-return <div style={{"--scenery-art":"url("+retryUrl(scenery,artCommitted[scenery]??0)+")"} as CSSProperties} className={"art p"+location+" m"+season+(motion?" move":"")} data-light-phase={phase} data-light-shifted={shifted?"true":"false"}><div className="sceneLandTone" style={{filter}}><div className="land"/></div>{shifted&&<div aria-hidden className="sceneAtmosphere" data-tone={phase}/>}{weather!==5&&<div aria-hidden className="sceneWeatherDetail" data-season={season} data-rain={fx===2?"true":"false"}/>}<div className="sky"/>{weather!==5&&<SkyLight phase={phase} fx={fx} season={season} motion={motion} showDisc={needsSyntheticDisc(location)}/>}{motion&&<>{phase!==2&&phase!==5&&<div className="flight"/>}{fx>0&&fx<4&&Array.from({length:fx===2?36:14},(_,i)=><i key={i} className={"fx f"+fx} style={{left:(i*37%101)+"%",animationDelay:-i*1.67+"s",animationDuration:(fx===2?0.8+i%4*.14:8+i%6)+"s"}}/>)}</>}</div>}
+return <div ref={art} style={{"--scenery-art":"url("+retryUrl(scenery,artCommitted[scenery]??0)+")"} as CSSProperties} className={"art p"+location+" m"+season+(motion?" move":"")} data-light-phase={phase} data-light-shifted={shifted?"true":"false"}><div className="sceneLandTone" style={{filter}}><div className="land"/></div>{shifted&&<div aria-hidden className="sceneAtmosphere" data-tone={phase}/>}{weather!==5&&<div aria-hidden className="sceneWeatherDetail" data-season={season} data-rain={fx===2?"true":"false"}/>}<div className="sky"/>{weather!==5&&<SkyLight phase={phase} fx={fx} season={season} motion={motion} showDisc={needsSyntheticDisc(location)}/>}{motion&&<>{phase!==2&&phase!==5&&<div className="flight"/>}{fx>0&&fx<4&&Array.from({length:fx===2?36:14},(_,i)=><i key={i} className={"fx f"+fx} style={{left:(i*37%101)+"%",animationDelay:-i*1.67+"s",animationDuration:(fx===2?0.8+i%4*.14:8+i%6)+"s"}}/>)}</>}</div>}

@@ -117,6 +117,104 @@ class ClientAuditTests(unittest.TestCase):
         (self.root/'invalid.js').write_text(r'fixture-\u{ffffff}-\uD800-\xzz')
         self.assertEqual(client_audit(self.root,self.manifest)['text_matches'],len(encoded))
         self.assertNotEqual(self.run_cli().returncode,0)
+    def test_percent_encoded_paths_and_content(self):
+        from urllib.parse import quote
+        escaped = quote(self.marker)
+        (self.root / (escaped + '.txt')).write_text('public demo')
+        (self.root / 'links.css').write_text('url(/' + escaped.lower() + ')')
+        (self.root / 'both.js').write_text(self.marker + ' ' + escaped)
+        (self.root / 'other.js').write_text('100% %xx %00 %f %20')
+        self.assertEqual(client_audit(self.root, self.manifest)['text_matches'], 3)
+        cli = self.run_cli()
+        self.assertNotEqual(cli.returncode, 0)
+        for value in (self.marker, escaped, escaped.lower(), 'links.css'):
+            self.assertNotIn(value, cli.stdout + cli.stderr)
+
+    def test_inline_assets_and_text_count_once_per_container(self):
+        from base64 import b64encode
+        asset = b64encode(self.asset).decode()
+        message = b64encode(self.marker.encode()).decode()
+        image = f'data:image/png;base64,{asset}'
+        note = f'DATA:text/plain;charset=utf-8;BASE64,{message}'
+        (self.root / 'style.css').write_text(f'url({image}) url("{image}")')
+        (self.root / 'inline.js').write_text(f'["{image}","{note}","{note}"]')
+        self.assertEqual(client_audit(self.root, self.manifest),
+                         dict(files=3, text_matches=1, asset_matches=2, unsupported=0))
+        cli = self.run_cli()
+        self.assertNotEqual(cli.returncode, 0)
+        for value in (self.marker, asset, message, 'inline.js'):
+            self.assertNotIn(value, cli.stdout + cli.stderr)
+
+    def test_public_inline_content_and_unrelated_literals(self):
+        (self.root / 'style.css').write_text('url(data:image/png;base64,YWJj) 50%')
+        (self.root / 'demo.js').write_text('"data:image/png;base64," + variable')
+        self.assertEqual(self.run_cli().returncode, 0)
+
+    def test_partial_directory_scan_is_an_error(self):
+        import os
+        from unittest.mock import patch
+        hidden = self.root / 'nested'
+        hidden.mkdir()
+        (hidden / 'demo.txt').write_text('public demo')
+        scan = os.scandir
+
+        def selective_scan(path):
+            if Path(path) == hidden:
+                raise PermissionError('fixture unreadable')
+            return scan(path)
+
+        with patch('os.scandir', selective_scan), self.assertRaises(OSError):
+            client_audit(self.root, self.manifest)
+
+    def test_unreadable_subtree_cli_does_not_echo_path(self):
+        private_dir = self.root / self.marker
+        private_dir.mkdir()
+        private_dir.chmod(0)
+        try:
+            try:
+                list(private_dir.iterdir())
+            except PermissionError:
+                cli = self.run_cli()
+                self.assertNotEqual(cli.returncode, 0)
+                self.assertNotIn(self.marker, cli.stdout + cli.stderr)
+                self.assertNotIn(str(self.root), cli.stdout + cli.stderr)
+                self.assertNotIn('Traceback', cli.stdout + cli.stderr)
+            else:
+                self.skipTest('directory permissions not enforced')
+        finally:
+            private_dir.chmod(0o700)
+
+    def test_unpadded_inline_resource_with_hash_only_inventory(self):
+        from base64 import b64encode
+        data = b'abcde'
+        encoded = b64encode(data).decode().rstrip('=')
+        self.manifest.write_text(json.dumps(dict(version=1, text=[],
+            sha256=[hashlib.sha256(data).hexdigest()])))
+        (self.root / 'image.html').write_text(f'<img src="data:;base64,{encoded}">')
+        self.assertEqual(client_audit(self.root, self.manifest)['asset_matches'], 1)
+        self.assertNotEqual(self.run_cli().returncode, 0)
+
+    def test_unquoted_html_resource_ends_at_tag(self):
+        from base64 import b64encode
+        value = b64encode(self.asset).decode().rstrip('=')
+        (self.root / 'inline.html').write_text(f'<img src=data:image/png;base64,{value}>')
+        result = client_audit(self.root, self.manifest)
+        self.assertEqual((result['asset_matches'], result['unsupported']), (1, 0))
+        cli = self.run_cli()
+        self.assertNotEqual(cli.returncode, 0)
+        self.assertNotIn(value, cli.stdout + cli.stderr)
+
+    def test_unquoted_unrelated_image_is_clean(self):
+        (self.root / 'inline.html').write_text('<img src=data:image/png;base64,YWJj>')
+        self.assertEqual(self.run_cli().returncode, 0)
+
+    def test_bad_inline_length_blocks_without_echo(self):
+        (self.root / 'example.js').write_text('"data:text/plain;base64,ABCDE"')
+        cli = self.run_cli()
+        self.assertNotEqual(cli.returncode, 0)
+        self.assertNotIn('ABCDE', cli.stdout + cli.stderr)
+        self.assertNotIn('example.js', cli.stdout + cli.stderr)
+
     def test_archive_magic_under_renamed_file(self):
         samples=[b'\xfd7zXZ\x00',b'\x28\xb5\x2f\xfd',b'BZh9',b'7z\xbc\xaf\x27\x1c',
                  b'Rar!\x1a\x07\x00',b'Rar!\x1a\x07\x01\x00',b'\0'*257+b'ustar',

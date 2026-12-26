@@ -1,3 +1,4 @@
+import {seasons} from "./narita-art"
 // Draw only aggregates on a fresh canvas. No record strings, media, requests or metadata.
 export type Summary={year:number, done:number, xp:number, days:number, monthly:number[]}
 export function summary(year:number, dates:string[], gains:number[]):Summary {
@@ -26,23 +27,8 @@ export function paint(c:CanvasRenderingContext2D,s:Summary,ja:boolean){
    box(x,y,r,r,i%4?"#b5d9f1":"#f5d58f")
    if(i%13===0){box(x-5,y,14,2,gold);box(x+1,y-5,2,14,gold)}
  }
- c.fillStyle="#ffebb3";c.beginPath();c.arc(800,441,94,0,Math.PI*2);c.fill()
- // Stepped mountain ridges and an original coastal lighthouse.
- for(let x=0;x<1080;x+=8){
-   const h=8*Math.floor((427+Math.abs(x-300)*.45+22*Math.sin(x*.019))/8)
-   box(x,h,8,740-h,"#40547b")
-   if(h<534)box(x,h,8,Math.max(8,8*Math.round((542-h)/16+Math.sin(x*.043)*2)),"#d7d3db")
-   const y=8*Math.round(74+Math.sin(x/79)*5+Math.cos(x/51)*4)
-   box(x,y,8,740-y,"#1c3356")
- }
- box(0,662,1080,84,"#295276")
- for(let i=0;i<54;i++)box(i*191%1040,670+i*17%70,12+i%5*10,3,i%4?"#6189a5":gold)
- c.fillStyle="#ffe5a34a";c.beginPath();c.moveTo(760,519);c.lineTo(432,471);c.lineTo(432,558);c.closePath();c.fill()
- box(744,543,60,133,milk);box(752,522,44,22,gold);box(739,511,70,10,ink)
- for(let i=0;i<4;i++)box(746+i*6,503-i*8,56-i*12,8,ink)
- box(733,542,82,12,ink);box(744,579,60,21,"#ce644e");box(764,631,20,46,ink)
- for(let i=0;i<60;i++)box(560+i*9,Math.round(655+Math.min(60,Math.abs(i-25)*2.5)),10,94,ink)
- box(0,742,1080,94,ink)
+ c.save();c.translate(0,408);seasons(c);c.restore()
+ box(0,728,1080,112,ink);box(0,405,1080,3,gold);box(0,728,1080,3,gold)
  type("猛 物 語",540,130,52,gold)
  type(String(s.year),540,282,147)
  type(ja?"年 間 の 足 跡":"年 度 足 迹",540,362,40)
