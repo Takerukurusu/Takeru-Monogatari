@@ -185,7 +185,7 @@ test("mobile map shows five actionable cards or artwork markers, with no scrolli
  const map=read("sites-v23/app/narita-map.tsx"),css=read("sites-v23/app/globals.css"),page=read("sites-v23/app/page.tsx")
  assert.match(map,/SCENE_DESTINATIONS.map\(scene=>destination\(scene,true\)\)/)
  assert.match(map,/!art&&<div className="sceneMapCards">\{SCENE_DESTINATIONS.map\(scene=>destination\(scene\)\)/)
- assert.match(map,/onError=\{\(\)=>ArtFailed\(true\)\}/)
+ assert.match(map,/onError=\{\(\)=>\{if\(artFailed\)setBroken\(true\);else ArtFailed\(true\)\}\}/)
  assert.match(css,/\.sceneMapPin\{[^}]*min-width:44px;min-height:44px/)
  assert.match(css,/\.sceneMapCard\{min-height:44px/)
  assert.match(map,/className="sceneMapStatus"/);assert.match(css,/\.sceneMapStatus\{[^}]*color:var\(--l\)/)
