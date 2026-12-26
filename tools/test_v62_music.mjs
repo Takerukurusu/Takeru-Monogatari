@@ -538,3 +538,103 @@ test("error while paused releases the dead handle; retry reloads", async () => {
   await controller.toggle(); await tick()
   assert.equal(controller.state, "playing")
 })
+
+test("media error while play() pending releases dead handle; retry reloads", async () => {
+  const calls = { loads: 0, revoked: [], remembered: [] }
+  let notify = null
+  let rejectPlay = null
+  const controller = new MusicController({
+    loadAudio: () => {
+      calls.loads++
+      const n = calls.loads
+      return Promise.resolve({
+        url: `blob:audio${n}`,
+        // First handle: play() stays pending until the test rejects
+        // it, after the media error event has already fired.
+        play: () => n === 1
+          ? new Promise((_, reject) => { rejectPlay = reject })
+          : Promise.resolve(),
+        pause: () => {},
+        paused: () => true,
+        watch: (cb) => { notify = cb; return () => {} },
+      })
+    },
+    loadCover: () => Promise.resolve("blob:cover"),
+    revoke: (url) => calls.revoked.push(url),
+    remember: (on) => calls.remembered.push(on),
+  })
+  const pending = controller.toggle()
+  await tick() // handle adopted, play() pending, still loading
+  assert.equal(controller.state, "loading")
+  notify("error") // genuine media error mid-load
+  assert.equal(controller.state, "error")
+  assert.equal(controller.cover, "")
+  assert.ok(calls.revoked.includes("blob:audio1"))
+  rejectPlay(new Error("decode")) // pending play() now rejects
+  await pending; await tick()
+  assert.equal(controller.state, "error") // stale attempt cannot overwrite
+  assert.deepEqual(calls.remembered, []) // never played, pref untouched
+  await controller.toggle(); await tick() // retry must load a fresh handle
+  assert.equal(calls.loads, 2)
+  assert.equal(controller.state, "playing")
+})
+
+test("media error arriving after play() rejection releases; plain rejection keeps handle", async () => {
+  const calls = { loads: 0, revoked: [], remembered: [] }
+  let notify = null
+  let failPlay = true
+  const controller = new MusicController({
+    loadAudio: () => {
+      calls.loads++
+      return Promise.resolve({
+        url: `blob:audio${calls.loads}`,
+        play: () => failPlay
+          ? Promise.reject(new Error("decode"))
+          : Promise.resolve(),
+        pause: () => {},
+        paused: () => true,
+        watch: (cb) => { notify = cb; return () => {} },
+      })
+    },
+    loadCover: () => Promise.resolve("blob:cover"),
+    revoke: (url) => calls.revoked.push(url),
+    remember: (on) => calls.remembered.push(on),
+  })
+  await controller.toggle(); await tick() // play() rejects first
+  assert.equal(controller.state, "error")
+  notify("error") // media error event lands after the rejection
+  assert.equal(controller.state, "error")
+  assert.ok(calls.revoked.includes("blob:audio1"))
+  failPlay = false
+  await controller.toggle(); await tick() // retry reloads, not dead handle
+  assert.equal(calls.loads, 2)
+  assert.equal(controller.state, "playing")
+
+  // A plain play() rejection with no media error (e.g. NotAllowed)
+  // keeps the handle: retry reuses it instead of refetching.
+  const plain = { loads: 0 }
+  let plainFail = true
+  const plainController = new MusicController({
+    loadAudio: () => {
+      plain.loads++
+      return Promise.resolve({
+        url: "blob:plain",
+        play: () => plainFail
+          ? Promise.reject(new Error("NotAllowedError"))
+          : Promise.resolve(),
+        pause: () => {},
+        paused: () => true,
+        watch: () => () => {},
+      })
+    },
+    loadCover: () => Promise.resolve("blob:cover"),
+    revoke: () => {},
+    remember: () => {},
+  })
+  await plainController.toggle(); await tick()
+  assert.equal(plainController.state, "error")
+  plainFail = false
+  await plainController.toggle(); await tick()
+  assert.equal(plain.loads, 1) // same handle reused
+  assert.equal(plainController.state, "playing")
+})

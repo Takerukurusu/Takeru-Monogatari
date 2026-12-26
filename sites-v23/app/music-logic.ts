@@ -153,10 +153,18 @@ export class MusicController {
     this.unwatch = handle.watch?.((kind) => {
       if (this.disposed || this.selfPause || this.audio !== handle) return
       if (kind === "error") {
-        if (this.state !== "playing" && this.state !== "paused") return
+        // A real media error kills the handle in every state that
+        // still holds one — including "loading" (play() still
+        // pending: its later rejection must not leave a dead
+        // handle that every retry replays) and "error" (play()
+        // rejected first, the error event arrived after). A plain
+        // play() rejection without a media error (e.g. NotAllowed)
+        // never reaches here, so that handle stays reusable.
+        if (this.state === "off") return
         const wasPlaying = this.state === "playing"
-        // Invalidate any in-flight cover load: a late resolution
-        // must be revoked on arrival, not refill the released HUD.
+        // Invalidate the pending attempt and any in-flight cover
+        // load: late resolutions must be revoked on arrival, not
+        // refill the released HUD or rewrite the state.
         this.generation++
         this.setState("error")
         if (wasPlaying) this.deps.remember(false, this.track)
