@@ -36,3 +36,13 @@ test("no new asset fetch, timer, frame loop, background swap or hit target",()=>
   assert.doesNotMatch(css,/url\(|@import|\.land\b|pointer-events:\s*auto/)
   assert.doesNotMatch(sky,/requestAnimationFrame|setInterval|setTimeout|fetch\(|<canvas/)
 })
+test("weather off removes SkyLight but keeps visibility on the persistent art layer",()=>{
+  const body=scene.slice(scene.indexOf("export function Scene("))
+  assert.match(body,/const art=useSceneMotion\(motion\)/)
+  assert.match(body,/<div ref=\{art\} className=\{"art p"/)
+  assert.match(body,/weather!==5&&<SkyLight/)
+  assert.doesNotMatch(sky.slice(sky.indexOf("export function SkyLight")) ,/visibilitychange/)
+  assert.match(sky,/if\(!motion \|\| !layer\) return/)
+  assert.match(sky,/sync\(\)\s*document\.addEventListener/)
+  assert.match(css,/data-sky-paused.*\.flight,\.sky/)
+})
