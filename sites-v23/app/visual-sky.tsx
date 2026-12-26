@@ -1,10 +1,10 @@
 import {useEffect,useRef} from "react"
 import "./street-particles.css"
 
-export function SkyLight({phase,season,fx,motion}:{phase:number,season:number,fx:number,motion:boolean}){
+export function useSceneMotion(motion:boolean){
  const sky=useRef<HTMLDivElement>(null)
  useEffect(()=>{
-   const layer=sky.current?.parentElement
+   const layer=sky.current
    if(!motion || !layer) return
    const sync=()=>layer.toggleAttribute("data-sky-paused",document.hidden)
    sync()
@@ -14,11 +14,15 @@ export function SkyLight({phase,season,fx,motion}:{phase:number,season:number,fx
      layer.removeAttribute("data-sky-paused")
    }
  },[motion])
+ return sky
+}
+
+export function SkyLight({phase,season,fx,motion}:{phase:number,season:number,fx:number,motion:boolean}){
  const evening=phase>=4
  const winter=season===3
  const clear=fx!==2&&fx!==4&&fx!==6
  const fireflies=season===2&&evening&&fx===0
- return <div ref={sky} aria-hidden="true" className={"vSky vPhase"+phase+(motion?" vAlive":"")}>
+ return <div aria-hidden="true" className={"vSky vPhase"+phase+(motion?" vAlive":"")}>
    {clear&&<div className={evening?"vMoon":"vSun"}/>}
    {winter&&evening&&clear&&<span className="vAurora"/>}
    {(fx===2||fx===6)&&<span className="vMist"/>}
