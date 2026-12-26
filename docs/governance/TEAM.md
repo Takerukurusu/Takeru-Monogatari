@@ -40,13 +40,20 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 - 美术原稿只在既有私有交接区交付，附 manifest、尺寸/帧/锚点、前后预览与
   版本证据；公开仓只接入审核后的可公开衍生素材。制作人真机确认与可恢复性
   核验前保留交接稿；不公开原始个人照片、真人截图或精确私人地址。
+- 2026-12-27 02:40 JST 制作人新增素材贡献标注规则：拾音主导原创场景、角色和原创场景 BGM；
+  Muse 负责功能/素材工程（切帧、图集、透明边缘、规格转换、实装）、独立复核，以及已认领的小型美术。
+  双方均须按实际贡献分别标注，不以 PR 作者或提交账户推断原画归属。每个新建或修改素材在
+  manifest 或素材清单记录文件/版本、制作（原画或原创音乐）、后期/切帧/压缩、实装、复核
+  各对应贡献者，以及来源与许可状态；有双方贡献分别列明，历史来源未知标为「待核实」不乱署名。
+  AI 辅助素材如实标注制作方式；协作贡献署名不等于法律上的著作权声明。公开区仅记录已批准
+  可公开的素材和非敏感贡献信息，原稿和详细交接仍留私有区，不公布私人照片或位置记录。
 - 正式发布顺序：获批准候选部署原 Sites → 制作人 iPhone 真机确认 →
   GitHub 正式 Release/RC、三语更新说明与真实脱敏截图。未通过不发正式版本。
 
 EN: From 2026-12-26, Shiyin leads new artwork, integration, tests and release preparation; Muse focuses on development and independent review.
-Cross-review; private handoff; producer device acceptance before GitHub release.
+Cross-review; private handoff; producer device acceptance before GitHub release. Attribute art/music creation, asset processing, integration and review separately in the manifest; record actual contributions, source and license status.
 JA: 2026-12-26より拾音が新規画像制作・実装・テスト・公開準備を担当し、Muse は開発と独立確認を担当。相互確認と非公開素材引継ぎを行い、
-制作者の実機確認後に GitHub 正式公開。
+制作者の実機確認後に GitHub 正式公開。素材 manifest には原画・楽曲制作、加工、実装、確認の担当を明記し、実際の寄与と出典・許諾状態を記録する。
 
 ### 夜间自主研发（2026-12-25 制作人授权）
 
