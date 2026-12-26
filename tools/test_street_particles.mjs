@@ -22,12 +22,14 @@ test("ground impact and ripple use the same timing as the parent drop",()=>{
     const block=css.split("@keyframes "+name+" {")[1].split("@keyframes")[0]
     assert.match(block,/72%/)
   }
-  assert.match(css,/:has\(\.f2\)::before\s*\{\s*content:none/)
+  assert.match(css,/:has\(\.f2\)::before\s*\{\s*content:none;\s*animation:none/)
 })
 test("preserve reduced motion, low density and visibility cleanup",()=>{
   assert.match(css,/prefers-reduced-motion:reduce/)
+  assert.match(css,/\.art\.move \.sky, \.art\.move \.sky::after \{ animation:none \}/)
   assert.match(css,/update:slow/)
   assert.match(css,/animation-play-state:paused/)
+  assert.match(css,/data-sky-paused\]::before,/) // legacy wet pseudo layer cannot run in background
   assert.match(sky,/document\.hidden/)
   for(const op of ["add","remove"])assert.ok(sky.includes(op+'EventListener("visibilitychange",sync)'))
   assert.ok(sky.includes('removeAttribute("data-sky-paused")'))

@@ -23,7 +23,7 @@
   }
   .art.move .vFirefly:nth-child(even) { --drift:-1; scale:.72 }
   .art.move .vFirefly:nth-child(3n) { animation-direction:alternate-reverse }
-  .art.move:has(.f2)::before { content:none }
+  .art.move:has(.f2)::before { content:none; animation:none }
   .art.move .f2 { --hit:75dvh; background:#cee6ffab; animation-name:streetRain; border-radius:0 }
   .art.move .f2:nth-of-type(3n) { --hit:66dvh; background:none; animation-name:streetImpact }
   .art.move .f2:nth-of-type(6n) { --hit:72dvh }
@@ -82,9 +82,10 @@
   }
 }
 .art[data-sky-paused] :is(.fx,.vSky>*,.flight,.sky),
+.art[data-sky-paused]::before,
 .art[data-sky-paused] :is(.f2,.sky)::before,
 .art[data-sky-paused] :is(.f2,.sky)::after { animation-play-state:paused }
 @media (prefers-reduced-motion:reduce) {
   .art.move :is(.fx,.vSnow,.vFirefly,.flight), .art.move .sky::after { display:none }
-  .art.move .sky { animation:none }
+  .art.move .sky, .art.move .sky::after { animation:none }
 }
