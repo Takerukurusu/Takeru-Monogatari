@@ -36,7 +36,8 @@ export async function authorizeBackupRequest(
     const headers = new Headers(request.headers);
     // Never let incoming headers impersonate the Sites gateway on standalone hosting.
     for (const name of [...headers.keys()]) {
-      if (name.startsWith("oai-authenticated-user-") || name === "cf-access-authenticated-user-email") headers.delete(name);
+      if (name.startsWith("oai-authenticated-user-") || name === "cf-access-authenticated-user-email" ||
+          name === "cf-access-jwt-assertion") headers.delete(name);
     }
     headers.set("oai-authenticated-user-id", ownerId);
     headers.set("oai-authenticated-user-email", ownerEmail);

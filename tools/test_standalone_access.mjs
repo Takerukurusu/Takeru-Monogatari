@@ -28,6 +28,7 @@ test("valid JWT gives configured identity, not caller-provided headers",async()=
   assert.equal(r.headers.get("oai-authenticated-user-email"),"owner@example.test");
   assert.equal(r.headers.get("oai-authenticated-user-full-name"),null);
   assert.equal(r.headers.get("cf-access-authenticated-user-email"),null);
+  assert.equal(r.headers.get("cf-access-jwt-assertion"),null);
   assert.equal(await r.text(),"{}");
 });
 for (const [name,claim] of [["wrong audience",{aud:"other"}],["wrong issuer",{iss:"https://other.cloudflareaccess.com"}],

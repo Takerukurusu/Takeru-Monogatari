@@ -52,6 +52,8 @@ export default defineConfig(async ({ command }) => {
 
   return {
     define: { "import.meta.env.VITE_MOU_BACKUP_BUILD": JSON.stringify(backupBuild ? "1" : "0") },
+    // AS-01: never ship source maps in client output; explicit, not a default.
+    build: { sourcemap: false },
     server: {
       ...(managedLinux
         ? { host: "0.0.0.0", allowedHosts: ["terminal.local"] }
