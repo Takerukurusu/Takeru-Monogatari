@@ -56,3 +56,13 @@ test("maximum affordable leg agrees with cost in both modes",()=>{
     }
   }
 })
+test("price follows valid dates independently of descending odometers",()=>{
+  const records=Object.freeze([fill(1000,2,400),fill(900,2,300,true,"2026-12-01")])
+  assert.deepEqual(tripDefaults(records),{price:"150",rate:"",intervals:0})
+  for(const date of ["","2026-02-29","2026-13-01","2026-1-02",undefined]){
+    const invalid={...fill(1100),date}
+    assert.equal(tripDefaults([invalid]).price,"")
+    assert.equal(tripDefaults([invalid,...records]).price,"150")
+  }
+  assert.equal(tripDefaults([fill(800,2,312,true,"2024-02-29")]).price,"156")
+})

@@ -12,8 +12,15 @@ export function tripDefaults(logs:readonly Fill[]){
     litres+=a.litres
     intervals++
   }
-  const priced=logs.find(t=>t.cost>0 && t.litres>0 &&
-    Number.isFinite(t.cost) && Number.isFinite(t.litres))
+  // Odometer order is only a tie-breaker for fills on the same day.
+  let priced:Fill|undefined
+  for(const t of logs){
+    if(!(t.cost>0 && t.litres>0) || !Number.isFinite(t.cost) || !Number.isFinite(t.litres))continue
+    if(typeof t.date!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(t.date))continue
+    const day=new Date(t.date+"T00:00:00Z")
+    if(!Number.isFinite(day.getTime()) || day.toISOString().slice(0,10)!==t.date)continue
+    if(!priced || t.date>priced.date)priced=t
+  }
   const rate=distance/litres
   const price=priced ? priced.cost/priced.litres : 0
   return {
