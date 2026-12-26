@@ -29,10 +29,26 @@ export function HomeRoom({ja,hour,today,motion=true,onClose,labels,quick,art=rev
  const choose=(id:CompanionId)=>{stop();Pet(null);dispatchCompanion({kind:"take",id});Picker(false)}
  const returnHome=()=>{stop();Pet(null);dispatchCompanion({kind:"return"});Picker(false)}
  useEffect(()=>{if(!pet)return;const id=window.setTimeout(()=>Pet(null),2200);return()=>window.clearTimeout(id)},[pet])
- useEffect(()=>{if(!playing||!canChase)return;const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  const id=motion&&!reduced?window.setInterval(()=>{if(!document.hidden)Step(s=>s+1)},720):null
-  const end=window.setTimeout(()=>{Playing(false);Step(0)},11600)
-  return()=>{if(id!==null)window.clearInterval(id);window.clearTimeout(end)}
+ // Keep the original wall-clock play limit even if motion preferences change.
+ useEffect(()=>{if(!playing||!canChase)return
+  const deadline=performance.now()+11600
+  const finish=()=>{Playing(false);Step(0)}
+  const end=window.setTimeout(finish,11600)
+  const checkDeadline=()=>{if(!document.hidden&&performance.now()>=deadline)finish()}
+  document.addEventListener("visibilitychange",checkDeadline)
+  return()=>{window.clearTimeout(end);document.removeEventListener("visibilitychange",checkDeadline)}
+ },[playing,canChase])
+ useEffect(()=>{if(!playing||!canChase||!motion)return
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)")
+  let id:number|null=null
+  const pause=()=>{if(id!==null){window.clearInterval(id);id=null}}
+  const sync=()=>{if(document.hidden||reduced.matches){pause();return}
+   if(id===null)id=window.setInterval(()=>{if(!document.hidden&&!reduced.matches)Step(s=>s+1)},720)
+  }
+  reduced.addEventListener("change",sync)
+  document.addEventListener("visibilitychange",sync)
+  sync()
+  return()=>{pause();reduced.removeEventListener("change",sync);document.removeEventListener("visibilitychange",sync)}
  },[playing,motion,canChase])
  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close()}},[])
  return <dialog ref={ref} className="roomHud" aria-label={l("家里房间","自室")} onCancel={e=>{e.preventDefault();onClose()}} style={{width:"min(96vw,420px)",maxHeight:"88dvh",overflow:"auto",background:"#102342",color:"#f5d78a",border:"1px solid #806337",padding:12,margin:"auto"}}>
