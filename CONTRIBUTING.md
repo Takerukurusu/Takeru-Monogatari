@@ -45,6 +45,20 @@ python3 -B tools/check.py --client dist/client /path/outside/repo/inventory.json
 空/格式无效的清单均阻断；输出仅计数。不保证发现分段/重新编码数据，不替代实际网关、
 服务器数据隔离或发布人工核查；留在服务端且不进入 client 的数据不算命中。
 
+AS-01 扫描需要完整可读的静态目录。任何读取失败都应停止并在本地复查。
+文件名和正文额外匹配一层 URL 百分号编码。常见连续 Base64 data URL
+解码后匹配清单中的原始资产摘要与文本。每个文件每类只计一次。
+不追踪外链，不递归解包，不保证识别拼接、换行、嵌套或其他编码。
+工具自测通过仍须在私有环境核对同一候选的实际产物，只回传脱敏计数。
+
+EN · AS-01 blocks incomplete reads, checks one percent-encoding layer and
+common contiguous Base64 data URLs, and counts each file once per category.
+Run privately on the actual candidate. Split or nested content needs manual review.
+
+JA · AS-01 は読み取り失敗時に停止します。1 回分のパーセント符号化と一般的な
+連続 Base64 データ URL を確認し、各項目をファイル単位で集計します。
+実際の候補を非公開環境で検査し、分割・多重符号化は手動で確認してください。
+
 ## CI 与依赖更新
 
 - CI（[.github/workflows/ci.yml](.github/workflows/ci.yml)）
