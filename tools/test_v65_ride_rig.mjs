@@ -35,3 +35,11 @@ test("full rig and default fallback exclusive, wing stays independently animated
  assert.match(css,/\.rigPassenger\.fly-mount\{animation:companionFlyMount/)
  assert.match(css,/prefers-reduced-motion:reduce\)\{\.rigPassenger,\.alternateRideRig\{animation:none!important/)
 })
+
+test("decoded full rig does not expose animated duplicate supports; legacy fold is retained",()=>{
+ const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")
+ assert.match(css,/\.streetStage\.fullRideRig:is\(\.trip2,\.trip3\) \.scooter>\.standArm,\s*\.streetStage\.fullRideRig:is\(\.trip2,\.trip3\) \.scooter>\.kickArm\{display:none\}/)
+ assert.match(css,/\.trip2 \.standArm\{[^}]*animation:foldStand 1560ms linear both/)
+ assert.match(css,/\.trip3 \.standArm\{display:none;visibility:hidden\}/)
+ assert.match(css,/\.shopScene\.ignition>span\{animation:none\}/)
+})

@@ -627,9 +627,11 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 
 /* 6.5 alternate rider rig: one intact rider and vehicle, one independent
    companion. The street already mirrors the entire stage for left departure. */
-.streetStage.fullRideRig:is(.trip2,.trip3) .scooter>span,
+.streetStage.fullRideRig:is(.trip2,.trip3) .scooter>span{visibility:hidden}
+/* A running foldStand keyframe overrides visibility:hidden. Remove the
+   separate support layers entirely when the decoded intact rig is shown. */
 .streetStage.fullRideRig:is(.trip2,.trip3) .scooter>.standArm,
-.streetStage.fullRideRig:is(.trip2,.trip3) .scooter>.kickArm{visibility:hidden}
+.streetStage.fullRideRig:is(.trip2,.trip3) .scooter>.kickArm{display:none}
 .alternateRideRig{display:block;position:absolute;left:0;right:0;bottom:0;aspect-ratio:1032/780;pointer-events:none}
 .rideRigBike{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:contain;object-position:bottom center}
 .rideRigBike.rideRigFlip{transform:scaleX(-1)}
