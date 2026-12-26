@@ -10,7 +10,7 @@ import {dispatchCompanion,useCompanion} from "./companion-store"
 
 type RoomQuickLinks={calendar:()=>void;music:()=>void;evening:(close:()=>void)=>ReactNode}
 type RoomLabels={tabby?:string;angel?:string;caption?:string}
-export function HomeRoom({ja,hour,today,motion=true,onClose,labels,quick,art=reviewedRoomArtwork}:{ja:boolean;hour:number;today:string;motion?:boolean;onClose:()=>void;labels?:RoomLabels;quick?:RoomQuickLinks;art?:RoomArtwork}){
+export function HomeRoom({ja,hour,today,weather=0,motion=true,onClose,labels,quick,art=reviewedRoomArtwork}:{ja:boolean;hour:number;today:string;weather?:number;motion?:boolean;onClose:()=>void;labels?:RoomLabels;quick?:RoomQuickLinks;art?:RoomArtwork}){
  const l=(cn:string,jp:string)=>ja?jp:cn
  const tabbyName=labels?.tabby||l("棕虎斑猫","茶トラ猫"),angelName=labels?.angel||l("天使猫","天使の猫")
  const name=(id:CompanionId)=>id==="rourou"?tabbyName:id==="ruanruan"?angelName:companionLabel(id,ja)
@@ -53,7 +53,7 @@ export function HomeRoom({ja,hour,today,motion=true,onClose,labels,quick,art=rev
  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close()}},[])
  return <dialog ref={ref} className="roomHud" aria-label={l("家里房间","自室")} onCancel={e=>{e.preventDefault();onClose()}} style={{width:"min(96vw,420px)",maxHeight:"88dvh",overflow:"auto",background:"#102342",color:"#f5d78a",border:"1px solid #806337",padding:12,margin:"auto"}}>
   <header style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><h2>{l("家里 · 房间","家・自室")}</h2><button type="button" className="gold" onClick={onClose}>{l("返回","戻る")}</button></header>
-  <RoomArtLayer art={art} hour={hour} today={today} tabbyHome={tabbyHome} angelVisible={angelVisible} visitor={visitorVisible} ja={ja} toggleMemorial={toggleMemorial} petCat={petCat} pet={pet} playing={playing&&canChase} step={step} motion={motion} onCalendar={calendar} onMusic={music} onRest={restNow}/>
+  <RoomArtLayer art={art} hour={hour} today={today} weather={weather} tabbyHome={tabbyHome} angelVisible={angelVisible} visitor={visitorVisible} ja={ja} toggleMemorial={toggleMemorial} petCat={petCat} pet={pet} playing={playing&&canChase} step={step} motion={motion} onCalendar={calendar} onMusic={music} onRest={restNow}/>
   <div className="buttons"><button type="button" className="line" onClick={toggleMemorial} aria-expanded={corner}>{l("触碰骨灰盒","骨壺に触れる")}</button><button type="button" className="line" disabled={!visitorHome} onClick={()=>petCat("visitor")} style={{gap:3}}>{visitorHome&&<span style={{display:"flex"}}><PawIcon/></span>}{visitorHome?l("摸摸墨团","墨団をなでる"):l("墨团正在同行","墨団は同行中")}</button></div>
   <div className="buttons"><button type="button" className="line" disabled={!tabbyHome} onClick={()=>petCat("tabby")}>{l("摸摸"+tabbyName,tabbyName+"をなでる")}</button>{angelVisible&&<button type="button" className="line" onClick={()=>petCat("angel")}>{l("摸摸"+angelName,angelName+"に触れる")}</button>}</div>
   {canChase&&<button type="button" className="gold" aria-pressed={playing} onClick={togglePlay}>{playing?l("休息一下","ひと休み"):visibleCount===3?l("三只猫一起玩","3匹で遊ぶ"):l("两只猫一起玩","2匹で遊ぶ")}</button>}
@@ -66,8 +66,8 @@ export function HomeRoom({ja,hour,today,motion=true,onClose,labels,quick,art=rev
  </dialog>
 }
 
-export function HomeRoomEntry({ja,hour,today,motion,labels,quick}:{ja:boolean;hour:number;today:string;motion:boolean;labels?:RoomLabels;quick?:RoomQuickLinks}){
+export function HomeRoomEntry({ja,hour,today,weather=0,motion,labels,quick}:{ja:boolean;hour:number;today:string;weather?:number;motion:boolean;labels?:RoomLabels;quick?:RoomQuickLinks}){
  const [shown,Show]=useState(false)
  if(!validRoomArtwork(reviewedRoomArtwork))return null
- return <><button type="button" className="roomEntry" onClick={()=>Show(true)}><HouseIcon/>{ja?"自室":"回到房间"}</button>{shown&&<HomeRoom ja={ja} hour={hour} today={today} motion={motion} labels={labels} quick={quick} onClose={()=>Show(false)}/>}</>
+ return <><button type="button" className="roomEntry" onClick={()=>Show(true)}><HouseIcon/>{ja?"自室":"回到房间"}</button>{shown&&<HomeRoom ja={ja} hour={hour} today={today} weather={weather} motion={motion} labels={labels} quick={quick} onClose={()=>Show(false)}/>}</>
 }

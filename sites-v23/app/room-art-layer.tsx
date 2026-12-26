@@ -4,11 +4,12 @@ import {useRoomBackdrop} from "./room-backdrop-hook"
 import {CatVisual} from "./cat-visual"
 import {AngelVisual} from "./angel-visual"
 import {RoomMusicScreen} from "./music-player"
+import {RoomWindowAtmosphere} from "./room-window-atmosphere"
 import {CompanionAvatar} from "./companion-avatar"
 import {calendarPixelDigits,playBox,playFacing,playBeat,roomPlayAction,roomCalendar,roomMood,validRoomArtwork,type ArtBox,type RoomArtwork} from "./room-art-logic"
 const pos=(b:ArtBox):CSSProperties=>({position:"absolute",left:b.x*100+"%",top:b.y*100+"%",width:b.w*100+"%",height:b.h*100+"%"})
 /* eslint-disable @next/next/no-img-element -- static local WebP artwork, no paid image service */
-export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,toggleMemorial,petCat,pet,playing,step,motion,onCalendar,onMusic,onRest}:{onCalendar?:()=>void;onMusic?:()=>void;onRest?:()=>void;art:RoomArtwork;hour:number;today:string;tabbyHome:boolean;angelVisible:boolean;visitor:boolean;ja:boolean;toggleMemorial:()=>void;petCat:(cat:"tabby"|"angel"|"visitor")=>void;pet:"tabby"|"angel"|"visitor"|null;playing:boolean;step:number;motion:boolean}){
+export function RoomArtLayer({art,hour,today,weather=0,tabbyHome,angelVisible,visitor,ja,toggleMemorial,petCat,pet,playing,step,motion,onCalendar,onMusic,onRest}:{onCalendar?:()=>void;onMusic?:()=>void;onRest?:()=>void;art:RoomArtwork;hour:number;today:string;weather?:number;tabbyHome:boolean;angelVisible:boolean;visitor:boolean;ja:boolean;toggleMemorial:()=>void;petCat:(cat:"tabby"|"angel"|"visitor")=>void;pet:"tabby"|"angel"|"visitor"|null;playing:boolean;step:number;motion:boolean}){
  const paper=useId()
  const [angelRest,AngelRest]=useState(false)
  const [catFailures,CatFailures]=useState({tabby:false,angel:false})
@@ -86,8 +87,8 @@ export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,t
   </svg>}
   {/* Coordinates belong to the two original room paintings only. */}
   {(background==="/home/home-room-day.webp"||background==="/home/home-room-night.webp")&&
-   <div aria-hidden="true" className="roomAmbience" style={{position:"absolute",inset:0,pointerEvents:"none",
-    background:night?undefined:hour<10?"radial-gradient(ellipse 44% 38% at 0 39%,#aadfff47,transparent)":hour>=15?"radial-gradient(ellipse 47% 39% at 0 39%,#ff9e3454,transparent)":undefined}}>
+   <div aria-hidden="true" className="roomAmbience" style={{position:"absolute",inset:0,pointerEvents:"none"}}>
+    <RoomWindowAtmosphere hour={hour} weather={weather} motion={motion}/>
     {motion&&date&&["12","01","02"].includes(date.month)&&
      <svg className="roomSteam" viewBox="0 0 24 36" fill="none" stroke="#fff4de" strokeLinecap="round">
       <path d="M10 34C17 24 2 21 10 9M16 27C21 20 10 14 17 3"/>
