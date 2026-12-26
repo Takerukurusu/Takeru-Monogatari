@@ -71,7 +71,7 @@ JA · AS-01 は読み取り失敗時に停止します。1 回分のパーセン
   应用源码或锁文件缺失会失败，不假装通过。
   CI 只读、无密钥、不连正式环境，不能合并、部署或发布。
 - [Dependabot](.github/dependabot.yml) 每周分组开依赖 PR
-  （GitHub Actions 与应用 npm 依赖）；不自动合并；常规 PR 测试通过且无阻塞可依制作人授权合并，正式发布单独批准。
+  （GitHub Actions、应用 npm 依赖与开发工具 labs 的 npm 依赖）；不自动合并；常规 PR 测试通过且无阻塞可依制作人授权合并，正式发布单独批准。
 - [CODEOWNERS](.github/CODEOWNERS) 让制作人成为默认评审人。
 
 ## 提交与交接

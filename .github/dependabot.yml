@@ -42,3 +42,37 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+
+  # Development-only tool labs (Issue #95, separately reviewed 2026-12-27).
+  # These never ship in the app; monitoring only surfaces update PRs for
+  # review. A lock change must also refresh docs/assets/THIRD_PARTY_NOTICES.md
+  # (tools/check_dependency_inventory.py) before merging.
+  - package-ecosystem: npm
+    directory: /tools/browser-lab
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "deps(tools)"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /tools/tech-lab
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "deps(tools)"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
