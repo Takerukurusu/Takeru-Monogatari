@@ -49,7 +49,7 @@ test("only room picker can dispatch selection, no duplicated home and outdoor ca
 test("only digital companion has one periodically masked cat body, reduced motion supported",()=>{
  const read=(p)=>readFileSync(new URL("../sites-v23/app/"+p,import.meta.url),"utf8")
  const avatar=read("companion-avatar.tsx"),street=read("Street.tsx"),room=read("room-art-layer.tsx"),css=read("globals.css")
- assert.match(avatar,/id==="motuan"\)return <DigitalMotuan/);assert.match(street,/legacy\?\(<DigitalMotuan/);assert.match(room,/<CompanionAvatar id="motuan"/);assert.match(css,/motuanCodeBody 18s/);assert.match(css,/mask:url\(\/motuan.webp/);assert.match(css,/prefers-reduced-motion:reduce[^}]+digitalNormal/)
+ assert.match(avatar,/id==="motuan"\)return <DigitalMotuan/);assert.match(street,/legacy\?\(<DigitalMotuan/);assert.match(room,/<CompanionAvatar id="motuan"/);assert.match(css,/motuanCodeBody 18s/);assert.match(css,/mask-image:var\(--motuan-art,url\(\/motuan\.webp\?v=23\)\)/);assert.match(css,/prefers-reduced-motion:reduce[^}]+digitalNormal/)
 })
 
 test("angel manifests once over three seconds, then stays opaque inside and outside",()=>{

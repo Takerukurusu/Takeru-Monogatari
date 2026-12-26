@@ -7,7 +7,8 @@ import {DigitalMotuan} from "./digital-motuan"
 import {MotuanSleep} from "./motuan"
 import {companionLabel,companionMotion,type CompanionId} from "./companion-logic"
 import {companionRideRig,rigIsReady} from "./companion-ride-art"
-import {createArtRetryCoordinator,retryUrl,streetArtUrls,styleArtUrl,type ArtRetryCoordinator} from "./street-visibility"
+import {CATS_ART,MOTUAN_ART,WORKSHOP_ART,createArtRetryCoordinator,retryUrl,streetArtUrls,styleArtUrl,type ArtRetryCoordinator} from "./street-visibility"
+import {useArtRetry} from "./art-retry-hook"
 type Props={ambient?:number,motor?:number,suit?:number,motion:boolean,ja:boolean,profile:(ridden?:boolean,side?:"left"|"right")=>void,rain?:boolean,win?:boolean,place?:number,paused?:boolean,companion?:CompanionId|null,companionName?:string}
 const poses=[6200,3000,3200,1350,1350,2100,1300]
 const next=[1,2,3,4,5,0,0]
@@ -152,9 +153,10 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
  const withRetry=(base:CSSProperties,url:string):CSSProperties=>({...base,backgroundImage:"url("+retryUrl(url,committed[url]??0)+")"})
  const hero=withRetry(heroBase,heroUrl)
  const parkedUrl=artUrl(space%2?"left":"park"),boardUrl=artUrl(space%2?"board-l":"board")
- const requiredArt=[parkedUrl,compositePet?petUrl:heroUrl,...(ride>=2?[legacy?boardUrl:artUrl("rider")]:[])]
+ const requiredArt=[parkedUrl,compositePet?petUrl:heroUrl,...(legacy?[MOTUAN_ART,...(nap>=0?[CATS_ART]:[])]:[]),...(ride>=2?[legacy?boardUrl:artUrl("rider")]:[])]
  const left=space===1||space===3
- return <div className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze||!motion?" frozen":"")+(legacy?"":" alternateCompanion")+(rigReady&&ride>=2?" fullRideRig":"")+(boardReady?" boardReady":"")}>
+ const cssArtVars=legacy?{"--motuan-art":"url("+retryUrl(MOTUAN_ART,committed[MOTUAN_ART]??0)+")","--cats-art":"url("+retryUrl(CATS_ART,committed[CATS_ART]??0)+")"} as CSSProperties:undefined
+ return <div style={cssArtVars} className={"streetStage light"+place+" "+(place>=4?"afterDark ":"")+(roam?"roaming ":"")+"bay"+space+" trip"+ride+(left?" reverseBay":"")+(freeze||!motion?" frozen":"")+(legacy?"":" alternateCompanion")+(rigReady&&ride>=2?" fullRideRig":"")+(boardReady?" boardReady":"")}>
  <button className="scooter" aria-busy={loading} disabled={!!ride||loading} aria-label={companion?(ja?name+"とガレージへ":"和"+name+"骑车去车库"):(ja?"ガレージへ":"骑车去车库")} onClick={depart}>
  <span style={withRetry({},parkedUrl)}/>{legacy&&<b style={withRetry({},boardUrl)}/>}{!legacy&&ride>=2&&(rigReady&&rideRig?<i className="alternateRideRig" data-side={rideRig.side}>
    {/* eslint-disable-next-line @next/next/no-img-element -- local reviewed transparent rider asset */}
@@ -170,9 +172,15 @@ export function Sprites({suit=7,motor=0,ambient=0,motion,ja,profile,rain=false,w
 }
 export function Workshop({arrival,open,ja,parts,suit=7,motor=0,companion="motuan"}:{companion?:CompanionId|null;arrival?:"left"|"right",suit?:number,motor?:number,parts?:(index?:number)=>void,open:()=>void,ja:boolean}){
  const [left,L]=useState(arrival==="left"),[ignition,I]=useState(false)
+ // Same coordinator mechanism as the street: workshop backdrop for every
+ // companion, Motuan atlas only for the legacy companion. The CSS vars
+ // feed .shopScene and .shopScene>em; without a commit they resolve to
+ // the exact fallback URLs in globals.css.
+ const artCommitted=useArtRetry(companion==="motuan"?[WORKSHOP_ART,MOTUAN_ART]:[WORKSHOP_ART])
+ const cssArtVars={"--workshop-art":"url("+retryUrl(WORKSHOP_ART,artCommitted[WORKSHOP_ART]??0)+")",...(companion==="motuan"?{"--motuan-art":"url("+retryUrl(MOTUAN_ART,artCommitted[MOTUAN_ART]??0)+")"}:{})} as CSSProperties
  const [parking,Park]=useState(!!arrival&&companion==="motuan")
  useEffect(()=>{if(!parking)return;const t=setTimeout(()=>Park(false),1250);return()=>clearTimeout(t)},[parking])
- return <><div className={parking?"workStage arriving":"workStage"}><button className={"shopScene"+(ignition?" ignition":"")+(left?" port":"")} onClick={open} aria-label={ja?"車両情報":"查看车辆状态"}><b>V161S</b>{parking&&<strong className="dismount" onAnimationEnd={()=>Park(false)}/>}<i style={suit!==7?dress(suit):undefined}/><span/>{companion==="motuan"?<em/>:companion&&<em className="garageCompanion"><CompanionAvatar id={companion} motion={false} ja={ja}/></em>}{left&&<u className="kickArm"/>}</button>{parts&&[2,3,4].map((v,i)=><button className="bolt" style={{left:(left?[74,51,42]:[50,85,43])[i]+"%",top:[68,71,80][i]+"%"}} key={v} onClick={()=>parts(v)} aria-label={(ja?["ベルト","ブレーキ","タイヤ"]:["皮带","刹车","轮胎"])[i]}>{["Ⅰ","Ⅱ","Ⅲ"][i]}</button>)}</div>
+ return <><div style={cssArtVars} className={parking?"workStage arriving":"workStage"}><button className={"shopScene"+(ignition?" ignition":"")+(left?" port":"")} onClick={open} aria-label={ja?"車両情報":"查看车辆状态"}><b>V161S</b>{parking&&<strong className="dismount" onAnimationEnd={()=>Park(false)}/>}<i style={suit!==7?dress(suit):undefined}/><span/>{companion==="motuan"?<em/>:companion&&<em className="garageCompanion"><CompanionAvatar id={companion} motion={false} ja={ja}/></em>}{left&&<u className="kickArm"/>}</button>{parts&&[2,3,4].map((v,i)=><button className="bolt" style={{left:(left?[74,51,42]:[50,85,43])[i]+"%",top:[68,71,80][i]+"%"}} key={v} onClick={()=>parts(v)} aria-label={(ja?["ベルト","ブレーキ","タイヤ"]:["皮带","刹车","轮胎"])[i]}>{["Ⅰ","Ⅱ","Ⅲ"][i]}</button>)}</div>
  {parts&&<div className="chips"><button onClick={()=>{Park(false);effect(ignition?"stop":"engine",motor);I(!ignition)}}>{ignition?ja?"停止":"熄火":ja?"始動":"点火"}</button><button onClick={()=>parts()}>{ja?"部品点検":"部件检查"}</button><small>{ja?"Ⅰベルト Ⅱブレーキ Ⅲタイヤ":"Ⅰ皮带 Ⅱ刹车 Ⅲ轮胎"}　{ignition?"● ON · 0 km/h":"OFF"}</small></div>}
  <button className="line" onClick={()=>{Park(false);L(!left)}}>{ja?"車体の向き":"车辆视角"}<em>{left?(ja?"左側":"左侧"):(ja?"右側":"右侧")}　⇄</em></button></>
 }

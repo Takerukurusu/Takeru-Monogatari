@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
-import {MAX_ART_RETRY,createArtRetryCoordinator,nextRetries,retryUrl,streetArtUrls,styleArtUrl} from "../sites-v23/app/street-visibility.ts"
+import {CATS_ART,MAX_ART_RETRY,MOTUAN_ART,WORKSHOP_ART,createArtRetryCoordinator,nextRetries,retryUrl,sceneryArtUrl,streetArtUrls,styleArtUrl} from "../sites-v23/app/street-visibility.ts"
 const memoryArt={closet:"/outfit9/a.webp?v=1",stride:"/outfit9/b.webp?v=1",crouch:"/outfit9/c.webp?v=1"}
 const urls=(o)=>streetArtUrls({suit:7,wear:7,space:0,legacy:true,memoryOutfit:9,memoryArt,...o})
 test("retry is bound to the actual rendered URL for every outfit",()=>{
@@ -175,4 +175,52 @@ test("coordinator: exhausted round reopened once; stale timers after success are
  for(const fn of timers.splice(0))fn()
  await tick()
  assert.equal(decoded.length,before) // any stale timer decodes nothing
+})
+
+test("CSS var art: legacy motuan/cats, workshop for all, scenery by phase only",()=>{
+ // Legacy street renders the Motuan atlas (.motuan span, digital mask)
+ // and cats atlas (Kitty); alternate companions must not load either.
+ assert.ok(urls({legacy:true}).includes(MOTUAN_ART))
+ assert.ok(urls({legacy:true}).includes(CATS_ART))
+ assert.ok(!urls({legacy:false}).includes(MOTUAN_ART))
+ assert.ok(!urls({legacy:false}).includes(CATS_ART))
+ assert.equal(MOTUAN_ART,"/motuan.webp?v=23")
+ assert.equal(CATS_ART,"/cats.webp?v=21")
+ // Workshop backdrop is decoded on depart for every companion, from the
+ // same committed attempt the coordinator retries.
+ assert.ok(urls({legacy:true}).includes(WORKSHOP_ART))
+ assert.ok(urls({legacy:false}).includes(WORKSHOP_ART))
+ assert.equal(WORKSHOP_ART,"/workshop.webp?v=21")
+ // Scenery mapping mirrors .home .art .land p0-p5; Scene ensures only
+ // the current phase URL, never all five.
+ assert.deepEqual([0,1,2,3,4,5].map(sceneryArtUrl),
+  ["/dusk.webp","/dawn.webp","/day.webp","/sunset.webp","/dusk.webp","/midnight.webp"])
+ assert.equal(sceneryArtUrl(99),"/dusk.webp")
+ const widgets=readFileSync(new URL("../sites-v23/app/widgets.tsx",import.meta.url),"utf8")
+ assert.match(widgets,/const scenery=sceneryArtUrl\(phase\)/)
+ assert.match(widgets,/useArtRetry\(\[scenery\]\)/)
+ assert.match(widgets,/"--scenery-art":"url\("\+retryUrl\(scenery,artCommitted\[scenery\]\?\?0\)/)
+})
+test("globals.css var fallbacks keep original URLs; containers inject committed retry",()=>{
+ const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")
+ const street=readFileSync(new URL("../sites-v23/app/Street.tsx",import.meta.url),"utf8")
+ // Every motuan/cats/workshop/scenery consumer reads the var and falls
+ // back to the exact original URL, so uncoordinated containers (room,
+ // status avatar, fx kitten) keep the original cache key unchanged.
+ assert.equal([...css.matchAll(/var\(--motuan-art,url\(\/motuan\.webp\?v=23\)\)/g)].length,4)
+ assert.equal([...css.matchAll(/var\(--cats-art,url\(\/cats\.webp\?v=21\)\)/g)].length,2)
+ assert.equal([...css.matchAll(/var\(--workshop-art,url\(\/workshop\.webp\?v=21\)\)/g)].length,2)
+ for(const name of ["dusk","dawn","day","sunset","midnight"])
+  assert.ok(css.includes(`var(--scenery-art,url(/${name}.webp))`),name)
+ // No unversioned workshop cache key remains (carLink unified to ?v=21).
+ assert.doesNotMatch(css,/url\(\/workshop\.webp\)/)
+ assert.match(css,/\.digitalMask\{[^}]*mask-image:var\(--motuan-art,url\(\/motuan\.webp\?v=23\)\);mask-position:0 0;mask-size:800% 1100%;mask-repeat:no-repeat/)
+ // Street legacy container and Workshop container follow committed attempts.
+ assert.match(street,/const cssArtVars=legacy\?\{"--motuan-art":"url\("\+retryUrl\(MOTUAN_ART,committed\[MOTUAN_ART\]\?\?0\)/)
+ assert.match(street,/"--cats-art":"url\("\+retryUrl\(CATS_ART,committed\[CATS_ART\]\?\?0\)/)
+ assert.match(street,/useArtRetry\(companion==="motuan"\?\[WORKSHOP_ART,MOTUAN_ART\]:\[WORKSHOP_ART\]\)/)
+ assert.match(street,/"--workshop-art":"url\("\+retryUrl\(WORKSHOP_ART,artCommitted\[WORKSHOP_ART\]\?\?0\)/)
+ // Depart decode already reads the committed attempt per file; workshop
+ // is in that list and now also in the coordinator set above.
+ assert.match(street,/"workshop"\]\)\.map\(file=>\{const img=new Image\(\);img\.src=retryUrl\(artUrl\(file\),committedRef\.current\[artUrl\(file\)\]\?\?0\)/)
 })
