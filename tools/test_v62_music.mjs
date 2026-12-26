@@ -396,7 +396,7 @@ test("room monitor retains the active sleeve and uses the same transport", () =>
   assert.ok(room.includes("<RoomMusicScreen/>"))
   assert.ok(player.includes("<Monitor.Provider value={screen}>{children}</Monitor.Provider>"))
   const screen = player.slice(player.indexOf("const screen ="), player.indexOf("<Monitor.Provider"))
-  assert.ok(screen.includes("<image href={track.coverSrc}"))
+  assert.ok(screen.includes("<image href={cover || track.coverSrc}"))
   assert.ok(screen.includes("aria-pressed={playing}"))
   assert.ok(screen.includes("controller().toggle()"))
   assert.equal(player.split("new MusicController(").length - 1, 1)

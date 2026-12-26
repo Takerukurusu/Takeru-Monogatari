@@ -128,7 +128,7 @@ export function MusicPlayer({ ja = false, children }: { ja?: boolean; children?:
       style={{ position:"absolute", left:"77%", top:"34%", width:"12.5%", height:"6.25%", pointerEvents:"none" }}>
       <g transform="matrix(.86 .36 -.22 .80 29 14)">
         <path fill="#0b1934" d="M0 0H126V80H0Z"/>
-        <image href={track.coverSrc} x="1" y="1" width="78" height="78"/>
+        <image href={cover || track.coverSrc} x="1" y="1" width="78" height="78"/>
         <path fill={playing ? "#ffe298" : "#c1d2eb"} d={
           loading ? "M91 37h5v6h-5zM101 37h5v6h-5zM111 37h5v6h-5z" :
           state === "error" ? "M99 25h7v19h-7zM99 49h7v7h-7z" :
