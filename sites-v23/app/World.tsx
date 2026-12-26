@@ -4,16 +4,43 @@ import type {L} from "./language"
 import {MEMORY_OUTFIT,memoryStyle} from "./outfit-nine"
 export {MEMORY_OUTFIT,MEMORY_ART} from "./outfit-nine"
 let ctx:AudioContext|undefined
-export function wake(){try{ctx??=new AudioContext();if(ctx.state==="suspended")void ctx.resume()}catch{}}
+let engineUntil=0
+// Relative balance against BGM: on iPhone the BGM (HTMLAudio) level is
+// hardware-only, so the WebAudio channels are capped instead of adding
+// an ineffective BGM slider. Defaults stay 0 (opt-in); these ceilings
+// only lower the top end (engine/stop peak gain .92/.9 -> .46/.45,
+// cat .78 -> .546, wind/rain .14 -> .098).
+export const AMBIENT_VOLUME_MAX=70
+export const MOTOR_VOLUME_MAX=50
+export function wake(){try{ctx??=new AudioContext();if(ctx.state!=="running")void ctx.resume().catch(()=>{})}catch{}}
+export function tap(volume=55,decay=240){
+ if(!volume||document.hidden)return
+ wake()
+ const a=ctx
+ if(!a)return
+ const play=()=>{
+  if(document.hidden)return
+  try{const b=a.createBuffer(1,1200,44100),v=b.getChannelData(0);for(let i=0;i<v.length;i++)v[i]=(Math.random()-.5)*.0025*volume*Math.exp(-i/decay);const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start()}catch{}
+ }
+ // After an iOS interruption the shared context may be suspended (or
+ // "interrupted"); resume first so this tap is not lost and later taps
+ // are not silently dead until a page reload.
+ if(a.state==="running")play()
+ else void a.resume().then(play).catch(()=>{})
+}
 export function effect(id:string,volume:number){
- if(!volume||!ctx||ctx.state!=="running"||document.hidden)return
+ const level=Math.min(volume,id==="engine"||id==="stop"?MOTOR_VOLUME_MAX:AMBIENT_VOLUME_MAX)
+ if(!level||document.hidden)return
+ wake()
+ if(!ctx||ctx.state!=="running")return
+ if(id==="engine"){if(ctx.currentTime<engineUntil)return;engineUntil=ctx.currentTime+2.5}
  const a=ctx
  const sound=(delay:number,len:number,hz:number,to:number,gain:number,q=1)=>{
  const start=a.currentTime+delay,b=a.createBuffer(1,Math.ceil(a.sampleRate*len),a.sampleRate),v=b.getChannelData(0)
  for(let i=0;i<v.length;i++)v[i]=(Math.random()*2-1)*(id==="engine"?.55+.45*Math.sin(i/a.sampleRate*155):1)
  const src=a.createBufferSource(),f=a.createBiquadFilter(),amp=a.createGain()
  src.buffer=b;f.type="bandpass";f.Q.value=q;f.frequency.setValueAtTime(hz,start);f.frequency.exponentialRampToValueAtTime(to,start+len)
- amp.gain.setValueAtTime(0,start);amp.gain.linearRampToValueAtTime(gain*volume/100,start+len*.21);amp.gain.setValueAtTime(gain*volume/100,start+len*.68);amp.gain.linearRampToValueAtTime(0,start+len)
+ amp.gain.setValueAtTime(0,start);amp.gain.linearRampToValueAtTime(gain*level/100,start+len*.21);amp.gain.setValueAtTime(gain*level/100,start+len*.68);amp.gain.linearRampToValueAtTime(0,start+len)
  src.connect(f).connect(amp).connect(a.destination);src.start(start)}
  if(id==="cat")sound(0,.42,1020,490,.78,18)
  else if(id==="engine"){sound(0,.09,3700,1200,.18);sound(.1,.4,370,110,.7);sound(.35,1.8,100,265,.92);sound(2.1,.4,220,75,.5)}
