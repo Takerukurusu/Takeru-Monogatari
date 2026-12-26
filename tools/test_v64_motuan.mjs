@@ -100,6 +100,6 @@ test("page wires real app state into the companion and the reward box", () => {
   // The companion must not intercept taps meant for the game.
   const css = read("sites-v23/app/globals.css")
   assert.match(css, /\.motuanCompanion\{[^}]*pointer-events:none/)
-  assert.match(css, /\.motuanStatus\{[^}]*url\(\/motuan\.webp\?v=23\)[^}]*800% 1100%/)
+  assert.match(css, /\.motuanStatus\{[^}]*background:var\(--motuan-art,url\(\/motuan\.webp\?v=23\)\)[^}]*800% 1100%/)
   assert.match(css, /prefers-reduced-motion:reduce\)\{\.motuanStatus\{animation:none/)
 })

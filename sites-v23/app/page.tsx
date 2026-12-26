@@ -20,7 +20,7 @@ import {RewardPixels} from "./visual-fx"
 import {historyIndices,historyPage} from "./history-page"
 import {historyBefore} from "./history-before"
 import {reconcile} from "./reconcile"
-import {dress,effect,Ambience,Opening,Wardrobe,outfit,wake,RIDING_OUTFIT} from "./World"
+import {dress,effect,tap,Ambience,Opening,Wardrobe,outfit,wake,RIDING_OUTFIT,AMBIENT_VOLUME_MAX,MOTOR_VOLUME_MAX} from "./World"
 import {Emblem} from "./Emblem"
 import {Gate,StartTour,PublicTour} from "./showcase"
 import {Pathways,Photo,Memoir,GarageExtras,Sprites,Weather,useSky} from "./collection"
@@ -28,13 +28,14 @@ import {useEffect,useState,useRef,useMemo,useCallback} from "react"
 import {Swords,UserRound,Backpack,Trophy,BookMarked,Plus,X,Check,ChevronDown,ChevronRight,Archive,Eye,EyeOff,CalendarDays,MapPin,Save,Coins,Medal,Music,Users,History,Flag,Bike,ChevronLeft,SlidersHorizontal,Settings,Clock,Star,Compass,CloudCheck,RefreshCw,Volume2,TriangleAlert,Languages,House,Search} from 'lucide-react'
 import {Task,blank,EventRow,restore,cats,groups,actions,states,bike,garageJa,garageTypes,spent} from "./data"
 import {stats,statsJ,dateJ,jp,n,cnPrefs,prefs} from "./language"
-import {Explore,Radar,Scene,timeSlot} from "./widgets"
+import {Explore,Radar,Scene,timeSlot,sceneClockPhase} from "./widgets"
 import {Vault} from "./vault"
 import {Finance,Calendar,Service,Contact,Growth,YearView,parts,partsJ,lessons,lessonsJ,acct,acctJ} from "./life"
 import {annualCompletions,funds,dailyPlan,audit,school,effective,maintenance,recurring} from "./data"
 import {ModulePanel} from "./modules"
 import {homeFocus,budgetDraft,isBudgetRecord,validBudgetRecord,dependency} from "./practical-logic"
 import {PrerequisitePicker} from "./prerequisite-picker"
+import {draftChanged,flushDraft,installDraftGuard,restorableDraft,clearDraft,type DraftSnapshot} from "./draft-guard"
 import {GlobalSearch,MonthCalendar} from "./search-calendar"
 import {AchievementHall} from "./achievements"
 import {moduleData,latestBackupDay,weeklyData,levelData,financeData,garageData,annualData,saveData,exploreData,achievementData,memoirData,historyData} from "./module-adapter"
@@ -84,8 +85,6 @@ function fieldLabel(key:keyof Task,ja:boolean,study:boolean){
 const def={palette:0,wear:7,amb:0,motor:0,lang:0,theme:0,weather:0,motion:true,sound:false,volume:55,alerts:false,sky:true,sprites:true}
 const readings=["","クエスト","キャラクター","しょじひん","じっせき","きろく","ガレージ","せってい","りれき","おんがく","じんぶつ","たんさく","にってい","セーブ"]
 function Select({items,v,set,label}:{items:string[],v:number,set:(i:number)=>void,label:string}){return <span className="sel"><select aria-label={label} value={v} onChange={e=>set(+e.target.value)}>{items.map((a,i)=><option key={i} value={i}>{a}</option>)}</select><ChevronDown/></span>}
-let audio:AudioContext|undefined
-function tap(volume=55,decay=240){try{audio??=new AudioContext();const b=audio.createBuffer(1,1200,44100),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.0025*volume*Math.exp(-i/decay);const s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start()}catch{}}
 export default function Page(){return <Gate><BootstrapGame/></Gate>}
 function BootstrapGame(){
  const [state,Set]=useState<EntryResult|{kind:"loading"}>({kind:"loading"}),[attempt,Attempt]=useState(0)
@@ -125,9 +124,6 @@ function useOffline(){
  return offline
 }
 function LoadingSkeleton(){return <div className="readSkeleton" aria-hidden="true"><span/><span/><span/></div>}
-function draftChanged(task:Task,original:string,linked:boolean,wasLinked:boolean){
- return JSON.stringify(task)!==original||(task.section===7&&linked!==wasLinked)
-}
 function Game({entry,onDenied}:{entry:Entry,onDenied:()=>void}){
 const baseline=entry.baseline,seed=baseline.tasks
 const companion=useCompanion(!entry.publicFixture),outside=outdoorCompanion(companion)
@@ -256,7 +252,16 @@ async function toggleAlerts(){
  T(l("此环境暂不能发送系统通知，站内提醒仍有效。","通知を利用できません。画面内の案内は有効です。"))
 }
 function set(v:Partial<typeof def>){if(v.theme!==undefined)SceneOverride(null);const next={...opts,...v};Opt(next);try{localStorage.setItem("mou5",JSON.stringify(next))}catch{}}
-useEffect(()=>{function leave(e:BeforeUnloadEvent){if(edit&&draftChanged(edit,initial.current,link,initialLink.current)){e.preventDefault();e.returnValue=""}}window.addEventListener("beforeunload",leave);return()=>window.removeEventListener("beforeunload",leave)},[edit,link])
+useEffect(()=>{
+ // iOS backgrounding/kill delivers pagehide + visibilitychange(hidden), not
+ // beforeunload: flush the unsaved edit to local draft storage on all three.
+ // This only copies the draft locally; saving/settling still needs the owner.
+ const flush=()=>{if(entry.publicFixture)return;try{flushDraft(localStorage,edit,initial.current,link,initialLink.current)}catch{}}
+ function leave(e:BeforeUnloadEvent){flush();if(edit&&draftChanged(edit,initial.current,link,initialLink.current)){e.preventDefault();e.returnValue=""}}
+ window.addEventListener("beforeunload",leave)
+ const uninstall=installDraftGuard(window,document,flush)
+ return()=>{window.removeEventListener("beforeunload",leave);uninstall()}
+},[edit,link,entry.publicFixture])
 function returnPage(){
  if(mapOpen){MapOpen(false);return}
  if(search){SearchOpen(false);return}
@@ -287,8 +292,8 @@ function go(i:number,skip=false,ridden=false){K(0);Dir(i>view?1:i<view?-1:0);
  if(!i)stack.current=[]
  else if(!skip&&view!==i){stack.current.push({v:view,y:window.scrollY,f,st,q,cat,filterKind,drawer,more});if(stack.current.length>15)stack.current.shift()}
  if(location.hash)window.history.replaceState(null,"",location.pathname+location.search);V(i);G(false);F(0);S(0);C(0);Q("");P([]);Z(false);More(false);J(0);window.scrollTo(0,0)}
-function open(t:Task){if(t.id===cash.id){go(3);return}Collision(null);if(t.id.startsWith("linked-")&&at(t.id.slice(7)))t=at(t.id.slice(7));if(!ready||busy){T(l("读取存档中","読込中"));return}H("");Discard(false);initialLink.current=!!at("linked-"+t.id)&&at("linked-"+t.id).code!=="detached";Link(initialLink.current);initial.current=JSON.stringify(t);lock.current=true;E({...t})}
-function close(force=false){if(!busy){if(!force&&collision){Discard(true);return}if(!force&&edit&&draftChanged(edit,initial.current,link,initialLink.current)){Discard(true);return}Collision(null);Discard(false);lock.current=false;E(null);Y(false);H("");load()}}
+function open(t:Task){if(t.id===cash.id){go(3);return}Collision(null);if(t.id.startsWith("linked-")&&at(t.id.slice(7)))t=at(t.id.slice(7));if(!ready||busy){T(l("读取存档中","読込中"));return}H("");Discard(false);initialLink.current=!!at("linked-"+t.id)&&at("linked-"+t.id).code!=="detached";Link(initialLink.current);initial.current=JSON.stringify(t);lock.current=true;let restored:DraftSnapshot<Task>|null=null;if(!entry.publicFixture)try{restored=restorableDraft<Task>(localStorage,t,initialLink.current)}catch{}if(restored){Link(restored.link);E({...t,...restored.task});T(l("已恢复未保存草稿","未保存の下書きを復元しました"))}else E({...t})}
+function close(force=false){if(!busy){if(!force&&collision){Discard(true);return}if(!force&&edit&&draftChanged(edit,initial.current,link,initialLink.current)){Discard(true);return}if(force&&edit&&!entry.publicFixture){try{clearDraft(localStorage,edit.id,initial.current)}catch{}}Collision(null);Discard(false);lock.current=false;E(null);Y(false);H("");load()}}
 async function recheck(){
  if(!edit||busy)return
  A(true)
@@ -352,7 +357,7 @@ async function save(input:Task[],settle=true):Promise<boolean>{
  const boundary=!log.length||log[log.length-1].stamp!==own[0].stamp
  const saved=restore(a,today,baseline),gain=saved.exp-exp
  Undo(!extra&&boundary?{rev:end,source:log.length}:null)
- W(false);L(a);E(null);Y(false);P([]);lock.current=false
+ W(false);L(a);if(edit&&!entry.publicFixture){try{clearDraft(localStorage,edit.id,initial.current)}catch{}}E(null);Y(false);P([]);lock.current=false
  if(extra){
    FX("");Grade(0)
    T(l("保存后还有其他更新，请核对历史。","保存後に別の更新があります。履歴を確認してください。"))
@@ -384,7 +389,7 @@ function home(){
 <button className="fastEntry" aria-label={l("快速记录与近期安排","記録と予定")} onClick={()=>Quick(true)}><Plus/><CalendarDays/></button>
 {quick&&<div className="shade" onClick={()=>Quick(false)}><section role="dialog" aria-modal="true" aria-label={l("快速记录","クイック記録")} onClick={e=>e.stopPropagation()}><h3>{l("快速记录","クイック記録")}<button aria-label={l("关闭快速记录","クイック記録を閉じる")} style={{marginLeft:"auto"}} onClick={()=>Quick(false)}><X/></button></h3><div className="library">{l("任务 支出 加油 里程 回忆 照片","任務 支出 給油 距離 思い出 写真").split(" ").map((x,i)=><button key={i} onClick={()=>create(i)}><Emblem i={[1,3,6,11,14,5][i]}/>{x}</button>)}</div><Brief data={schedule} today={today} l={l} title={title} open={t=>{Quick(false);open(t)}}/></section></div>}
 <div className="scene"><div className="chapter">{chapter.code||"CHAPTER 06"}</div><h1>{txt(chapter,"note")}</h1><small><MapPin/>{l("成田 住宅区 机场外周 成田站前 便利店 表参道","成田 住宅街 空港外周 成田駅前 コンビニ 表参道").split(" ")[timeSlot(sceneTheme,hour)]}　{today.replaceAll("-",".")}</small>{!entry.publicFixture&&<HomeRoomEntry ja={ja} hour={hour} today={today} motion={opts.motion} labels={roomLabels} quick={{calendar:()=>{go(1);More(true)},music:()=>window.dispatchEvent(new Event("mou:open-music")),evening:close=><EveningSummaryPanel log={log} baseline={baseline} tasks={live} all={all} today={today} capacity="low" ja={ja} title={title} open={t=>{close();open(t)}} initiallyOpen companionName={companionName}/>}}/>}</div>
-<div className={"controls castBase"+(opts.motion?" moving":"")}>{opts.sprites&&<Sprites companionName={companionName} companion={outside} suit={suit} motor={opts.motor} ambient={opts.amb} place={timeSlot(sceneTheme,hour)} paused={quick||!!edit||report} motion={opts.motion} ja={ja} profile={(ridden,side)=>{go(6,false,!!ridden);Arrival(side)}} rain={skyFx===2} win={!!rewardFx}/>}<button className="garageKey" onClick={()=>go(6)}><Emblem i={6}/>{vehicleName}{(car.remain<=200||maintenance(all,today,baseline).some(a=>a.alert))&&<TriangleAlert/>}</button><button type="button" className="mapKey" onClick={()=>{MapOpen(true);window.scrollTo(0,0)}}><MapPin/>{l("成田地图","成田マップ")}</button>
+<div className={"controls castBase"+(opts.motion?" moving":"")}>{opts.sprites&&<Sprites companionName={companionName} companion={outside} suit={suit} motor={opts.motor} ambient={opts.amb} place={timeSlot(sceneTheme,hour)} visualPhase={sceneClockPhase(hour)} paused={quick||!!edit||report} motion={opts.motion} ja={ja} profile={(ridden,side)=>{go(6,false,!!ridden);Arrival(side)}} rain={skyFx===2} win={!!rewardFx}/>}<button className="garageKey" onClick={()=>go(6)}><Emblem i={6}/>{vehicleName}{(car.remain<=200||maintenance(all,today,baseline).some(a=>a.alert))&&<TriangleAlert/>}</button><button type="button" className="mapKey" onClick={()=>{MapOpen(true);window.scrollTo(0,0)}}><MapPin/>{l("成田地图","成田マップ")}</button>
 {portrait()}
 <div className="focus"><button className="grow" onClick={()=>mission?open(mission):go(1)}><div><small>{l("逾期","超過")} {counts[0]} · {l("今天","今日")} {counts[1]} · {focused?focused.bucket===0?l("逾期事项","超過事項"):focused.bucket===1?l("今日事项","今日の予定"):focused.bucket===2?l("优先事项","優先事項"):focused.bucket===5?l("待处理","要対応"):l("下一日程","次の予定"):l("暂无行动","予定なし")} {focused?.day&&focused.day.slice(5).replace("-",".")}</small><strong>{mission?title(mission):menu[1]}</strong>{focused?.dependency.state==="waiting"&&<small>{focused.actionTask.id!==focused.t.id?l("目标：","目標：")+title(focused.t)+l("（先处理前置）","（前提を先に対応）"):l("前置任务未完成，请核对详情","前提が未完了・詳細を確認")}</small>}{focused?.dependency.state==="review"&&<small>{l("前置关系需核对","前提を要確認")}</small>}{study&&mission&&<small>{mission.title}</small>}</div></button>{focus.length>1&&<button aria-label={l("切换事项","次の予定")} onClick={()=>J((slide+1)%focus.length)}>{slide%focus.length+1}/{focus.length}<ChevronRight/></button>}</div>
 <button className="quest" onClick={()=>go(1)}><Emblem i={1}/>{menu[1]}</button><div className="pad">{[2,3,4,5].map(button)}</div></div></>}</div>}
@@ -412,7 +417,7 @@ return <details className="panel" key={stamp+":"+(log.length-i-1)}><summary><spa
 function annual(){const years=Array.from(new Set([+today.slice(0,4),2026,...log.map(e=>+dateJ(new Date(e.stamp)).slice(0,4))])).sort((a,b)=>b-a)
 const journal=effective(log).filter(e=>Number.isFinite(Date.parse(e.stamp))&&dateJ(new Date(e.stamp))<=today),y=String(year),done=annualCompletions(log,y,baseline).filter(t=>t.date<=today&&Number.isFinite(Date.parse(t.date))&&new Date(t.date).toISOString().slice(0,10)===t.date),gain=journal.filter(e=>dateJ(new Date(e.stamp)).startsWith(y)).reduce((a,b)=>a+(b.award||0),0)
 return <><Select items={years.map(String)} v={years.indexOf(year)} set={i=>Year(years[i])} label={menu[12]}/><section><h3>{year} · {l("年度足迹","年間の歩み")}</h3><h2>{done.length} {l("项完成","件クリア")}</h2><p>{l("本站新增结算","サイトでの獲得分")}　+{n(gain)} EXP</p><small>{l("按完成时间或原始日期统计，未标日期的历史事项不计。历史经验已含在初始存档中。","完了日または元の記録日があるものを集計。過去の経験値は初期記録に含まれます。")}</small></section><AnnualOutlook ja={ja} today={today} year={year} labels={labels} data={annualOutlookData}/><AnnualPanel done={done} events={journal} entries={car.entries} year={year} l={l} ja={ja} today={today} all={all} baseline={baseline} blocked={busy||offline||warn||uncertain||err==="conflict"} save={changes=>save(changes,false)} cardKey={year+"-"+log.length+"-"+opts.lang}/><YearView log={log} year={year} ja={ja} l={l} baseline={baseline}/>{labels.map((c,i)=>done.some(a=>a.cat===i)&&<details className="panel" key={i}><summary>{c}<em>{done.filter(a=>a.cat===i).length}</em><ChevronDown/></summary>{done.filter(a=>a.cat===i).map((t,j)=><p key={t.id+j}>{t.date}　{title(t)}</p>)}</details>)}</>}
-function settings(){return <><Palette v={opts.palette} onPick={palette=>set({palette})} l={l}/><StartTour ja={ja}/><details className="panel"><summary>{l("环境与车辆音效","環境・車両音")}</summary>{(["amb","motor"] as const).map(k=><label key={k}>{k==="amb"?l("环境与墨团","環境と墨団"):l(vehicleName+" 发动机","エンジン")} · {opts[k]}%<input type="range" min="0" max="100" value={opts[k]} onChange={e=>{wake();set({[k]:+e.target.value})}} onPointerUp={()=>effect(k==="amb"?"wind":"engine",opts[k])}/></label>)}</details>{opts.sound&&<section><label>{l("按键音量","音量")} · {opts.volume}%<input type="range" min="0" max="100" value={opts.volume} onChange={e=>set({volume:+e.target.value})} onPointerUp={()=>tap(opts.volume)}/></label></section>}<section><Weather on={opts.sky} set={()=>set({sky:!opts.sky})} l={l}/>{opts.sky&&<small>{code===null?l("本地场景","標準背景"):skyFx===2?l("雨景","雨"):l("普通街景","通常の街並み")}</small>}<button className="line" onClick={()=>set({sprites:!opts.sprites})}>{l("街头角色","街のキャラ")}<em>{opts.sprites?"ON":"OFF"}</em></button></section><details className="panel"><summary><Languages/>{l("语言","言語")}<em>{["中文","日本語","日本語＋中文"][opts.lang]}</em><ChevronDown/></summary><div className="chips">{["中文","日本語","日本語＋中文"].map((s,i)=><button key={i} className={opts.lang===i?"chosen":""} onClick={()=>set({lang:i})}>{s}</button>)}</div><small>{l("新文字未翻译时显示原文，已翻译内容即时切换。","翻訳のない項目は原文を表示します。")}</small>{study&&<p>実績（じっせき）· 成就<br/>期限（きげん）· 期限<br/>要確認（ようかくにん）· 待确认<br/>走行距離（そうこうきょり）· 行驶里程</p>}</details><section><h3>{l("成田场景","成田の風景")}</h3><div className="pair"><label>{l("时间","時間帯")}<Select items={l("东京时间 黎明·住宅区 白昼·机场 黄昏·站前 夜晚·便利店 深夜·表参道","東京時間 朝·住宅街 昼·空港 夕·駅前 夜·コンビニ 深夜·表参道").split(" ")} v={opts.theme} set={theme=>set({theme})} label="JST"/></label><label>{l("环境特效","エフェクト")}<Select items={l("季节 花瓣 雨 落叶 雪 关闭","季節 花びら 雨 落ち葉 雪 なし").split(" ")} v={opts.weather} set={weather=>set({weather,sky:false})} label={l("环境","天候")}/></label></div><small>{l("手动选择特效会关闭天气联动。","手動選択で天気連動を解除します。")}</small>
+function settings(){return <><Palette v={opts.palette} onPick={palette=>set({palette})} l={l}/><StartTour ja={ja}/><details className="panel"><summary>{l("环境与车辆音效","環境・車両音")}</summary>{(["amb","motor"] as const).map(k=>{const max=k==="amb"?AMBIENT_VOLUME_MAX:MOTOR_VOLUME_MAX;return <label key={k}>{k==="amb"?l("环境与墨团","環境と墨団"):l(vehicleName+" 发动机","エンジン")} · {Math.min(opts[k],max)}%<input type="range" min="0" max={max} value={Math.min(opts[k],max)} onChange={e=>{wake();set({[k]:+e.target.value})}} onPointerUp={e=>effect(k==="amb"?"wind":"engine",+e.currentTarget.value)}/></label>})}<small>{l("背景音乐音量请用手机侧边按键调节；环境与发动机音量上限已压低，避免盖过背景音乐。","BGMの音量は端末の側面ボタンで調整してください。環境音とエンジン音はBGMを邪魔しないよう上限を下げています。")}</small></details>{opts.sound&&<section><label>{l("按键音量","音量")} · {opts.volume}%<input type="range" min="0" max="100" value={opts.volume} onChange={e=>set({volume:+e.target.value})} onPointerUp={e=>tap(+e.currentTarget.value)}/></label></section>}<section><Weather on={opts.sky} set={()=>set({sky:!opts.sky})} l={l}/>{opts.sky&&<small>{code===null?l("本地场景","標準背景"):skyFx===2?l("雨景","雨"):l("普通街景","通常の街並み")}</small>}<button className="line" onClick={()=>set({sprites:!opts.sprites})}>{l("街头角色","街のキャラ")}<em>{opts.sprites?"ON":"OFF"}</em></button></section><details className="panel"><summary><Languages/>{l("语言","言語")}<em>{["中文","日本語","日本語＋中文"][opts.lang]}</em><ChevronDown/></summary><div className="chips">{["中文","日本語","日本語＋中文"].map((s,i)=><button key={i} className={opts.lang===i?"chosen":""} onClick={()=>set({lang:i})}>{s}</button>)}</div><small>{l("新文字未翻译时显示原文，已翻译内容即时切换。","翻訳のない項目は原文を表示します。")}</small>{study&&<p>実績（じっせき）· 成就<br/>期限（きげん）· 期限<br/>要確認（ようかくにん）· 待确认<br/>走行距離（そうこうきょり）· 行驶里程</p>}</details><section><h3>{l("成田场景","成田の風景")}</h3><div className="pair"><label>{l("时间","時間帯")}<Select items={l("东京时间 黎明·住宅区 白昼·机场 黄昏·站前 夜晚·便利店 深夜·表参道","東京時間 朝·住宅街 昼·空港 夕·駅前 夜·コンビニ 深夜·表参道").split(" ")} v={opts.theme} set={theme=>set({theme})} label="JST"/></label><label>{l("环境特效","エフェクト")}<Select items={l("季节 花瓣 雨 落叶 雪 关闭","季節 花びら 雨 落ち葉 雪 なし").split(" ")} v={opts.weather} set={weather=>set({weather,sky:false})} label={l("环境","天候")}/></label></div><small>{l("手动选择特效会关闭天气联动。","手動選択で天気連動を解除します。")}</small>
 {(["motion","sound"] as const).map((k,i)=><button key={k} className="line" onClick={()=>{set({[k]:!opts[k]});if(i&&!opts.sound)tap(opts.volume)}}>{i?<Volume2/>:<Star/>}{i?l("按键音","操作音"):l("场景动画","アニメーション")}<em>{opts[k]?"ON":"OFF"}</em></button>)}</section><section><button className="line" onClick={toggleAlerts}><Clock/>{l("本机提醒","端末通知")}<em>{opts.alerts?"ON":"OFF"}</em></button><small>{l("仅在应用打开检查时、存在明天前的日程或保养提醒时触发，每天最多一次。关闭应用后不推送。","起動中に翌日までの予定や整備があれば1日1回まで通知。終了中の配信はありません。")}</small></section></>}
 function slot(){return <><section><h3><Save/>SAVE SLOT 001<em>REV {log.length}</em></h3><p>Lv. {lv}　·　{n(exp)} EXP　·　{free} SP</p><small>{l("站内读取","読込時刻")}　{lastRead||"—"} JST</small><button className="add" onClick={()=>load()}><RefreshCw/>{l("重新读取","再読込")}</button></section><SaveOutlook ja={ja} today={today} data={saveOutlookData}/><Health log={log} day={backupDay} today={today} stale={warn||offline||uncertain} reset={check.reset} pending={check.pending} l={l}/><Vault baseline={baseline} onDenied={onDenied} log={log} done={a=>{L(a);P([]);Z(false)}} l={l} ja={ja} refresh={load}/><section><h3><CloudCheck/>GPT · 10:00 JST</h3>{sync&&<small>{title(sync)}　</small>}<strong>{receipt}</strong>{check.checkedAt&&<p>{new Date(check.checkedAt).toLocaleString(ja?"ja-JP":"zh-CN",{timeZone:"Asia/Tokyo"})} JST</p>}{check.reset?<small>{l("恢复前的回执已失效","復元前の照合は無効です")}</small>:sync?<><p>{sync.date} · {txt(sync,"note")}</p><small>{l("上一次写入的核对记录，后续修改以下方历史为准。","前回の照合記録です。以降の変更は履歴を参照してください。")}</small></>:<p>{l("尚未收到每日任务的核对记录。","定期照合の記録はまだありません。")}</p>}<button className="line" onClick={()=>go(8)}><History/>{menu[8]}<ChevronRight/></button></section></>}
 function add(kind=0){open({...blank,kind,section:sub,cat:Math.max(0,cat-1),date:sub?today:"",...(sub===7?{title:garageTypes[kind],jTitle:garageJa[kind],km:car.km,cat:5}:{})})}

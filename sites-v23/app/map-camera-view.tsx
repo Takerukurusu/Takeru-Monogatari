@@ -5,6 +5,7 @@ import {clampMapCamera,zoomMapCamera,panMapCamera,distance,midpoint,MAP_CAMERA_H
 export function MapCameraView({width,height,children,ja}:{width:number;height:number;children:ReactNode;ja:boolean}){
  const box=useRef<HTMLDivElement>(null),camera=useRef<MapCamera>(MAP_CAMERA_HOME),frame=useRef(0)
  const [view,View]=useState<MapCamera>(MAP_CAMERA_HOME)
+ const downPin=useRef<HTMLElement|null>(null),tapPin=useRef<{element:HTMLElement;point:MapPoint;time:number}|null>(null)
  const pointers=useRef(new Map<number,MapPoint>()),ignored=useRef(new Set<number>()),start=useRef<MapPoint|null>(null),dragged=useRef(false),blockedUntil=useRef(0),lastTap=useRef<{time:number;point:MapPoint}|null>(null)
  const point=(e:{clientX:number;clientY:number}):MapPoint=>{const b=box.current!.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}}
  const apply=(next:MapCamera)=>{camera.current=next;cancelAnimationFrame(frame.current);frame.current=requestAnimationFrame(()=>View(next))}
@@ -23,6 +24,7 @@ export function MapCameraView({width,height,children,ja}:{width:number;height:nu
  },[])
  function down(e:PointerEvent<HTMLDivElement>){
   if(e.pointerType==="mouse"&&e.button!==0)return
+  tapPin.current=null
   if(pointers.current.size>=2||ignored.current.size){
    // Ignore extra fingers without allowing release/click to activate a landmark.
    ignored.current.add(e.pointerId);blockedUntil.current=performance.now()+400;lastTap.current=null
@@ -30,8 +32,8 @@ export function MapCameraView({width,height,children,ja}:{width:number;height:nu
    return
   }
   const p=point(e);pointers.current.set(e.pointerId,p)
-  if(pointers.current.size===1){start.current=p;dragged.current=false;blockedUntil.current=0}
-  else {dragged.current=true;lastTap.current=null;for(const id of pointers.current.keys())try{e.currentTarget.setPointerCapture(id)}catch{}}
+  if(pointers.current.size===1){start.current=p;dragged.current=false;blockedUntil.current=0;downPin.current=(e.target as Element).closest<HTMLElement>(".sceneMapPin")}
+  else {dragged.current=true;downPin.current=null;lastTap.current=null;for(const id of pointers.current.keys())try{e.currentTarget.setPointerCapture(id)}catch{}}
  }
  function move(e:PointerEvent<HTMLDivElement>){
   const old=pointers.current.get(e.pointerId);if(!old)return
@@ -52,14 +54,15 @@ export function MapCameraView({width,height,children,ja}:{width:number;height:nu
   }
   if(!pointers.current.has(e.pointerId))return
   const p=point(e);pointers.current.delete(e.pointerId)
-  if(dragged.current||cancel){blockedUntil.current=performance.now()+400;lastTap.current=null}
+  if(dragged.current||cancel){blockedUntil.current=performance.now()+400;lastTap.current=null;tapPin.current=null}
+  else if(!pointers.current.size&&downPin.current&&downPin.current===(e.target as Element).closest(".sceneMapPin")&&start.current&&distance(p,start.current)<=8){tapPin.current={element:downPin.current,point:p,time:performance.now()}}
   else if(!pointers.current.size&&!(e.target as Element).closest("button,a")){
    const t=performance.now(),previous=lastTap.current
    if(previous&&t-previous.time<300&&distance(p,previous.point)<24){zoom(camera.current.scale>1.05?1:2,p);lastTap.current=null;blockedUntil.current=t+400}
    else lastTap.current={time:t,point:p}
   }
   if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)
-  if(!pointers.current.size){start.current=null;dragged.current=false}
+  if(!pointers.current.size){start.current=null;downPin.current=null;dragged.current=false}
  }
  function focusPin(e:FocusEvent<HTMLDivElement>){
   if(pointers.current.size||!(e.target instanceof HTMLElement)||!e.target.matches(".sceneMapPin"))return
@@ -68,7 +71,18 @@ export function MapCameraView({width,height,children,ja}:{width:number;height:nu
   const y=a.top<b.top?b.top-a.top:a.bottom>b.bottom?b.bottom-a.bottom:0
   if(x||y)apply(panMapCamera(camera.current,{x,y},size()))
  }
- function clickGuard(e:MouseEvent<HTMLDivElement>){if(e.detail!==0&&(dragged.current||ignored.current.size>0||performance.now()<blockedUntil.current)){e.preventDefault();e.stopPropagation()}}
+ function clickGuard(e:MouseEvent<HTMLDivElement>){
+  if(e.detail!==0&&(dragged.current||ignored.current.size>0||performance.now()<blockedUntil.current)){tapPin.current=null;e.preventDefault();e.stopPropagation();return}
+  if(e.detail===0)return // keyboard/assistive activation, and the one forwarded click
+  const tap=tapPin.current;tapPin.current=null
+  // WebKit can retarget a compatibility click on a transformed pin to its
+  // camera wrapper, even though both native pointer events hit the pin.
+  // Recover only a stationary single-pointer tap confirmed on the same pin;
+  // ordinary clicks on the actual pin, zoom, pan and keyboard are unchanged.
+  if(tap&&box.current?.contains(tap.element)&&performance.now()-tap.time<=400&&distance(point(e),tap.point)<=8&&!(e.target as Element).closest(".sceneMapPin")){
+   e.preventDefault();e.stopPropagation();tap.element.click()
+  }
+ }
  return <>
   <div ref={box} className="sceneMapCanvas" style={{aspectRatio:width/height}} onPointerDown={down} onPointerMove={move} onPointerUp={e=>finish(e)} onPointerCancel={e=>finish(e,true)} onLostPointerCapture={e=>{if(e.target===e.currentTarget)finish(e,true)}} onPointerLeave={e=>{if(!e.currentTarget.hasPointerCapture(e.pointerId))finish(e,true)}} onFocusCapture={focusPin} onClickCapture={clickGuard}>
    <div className="sceneMapTransform" style={{transform:`translate(${view.x}px,${view.y}px) scale(${view.scale})`,["--map-inv" as string]:1/view.scale}}>

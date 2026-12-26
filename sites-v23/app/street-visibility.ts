@@ -12,11 +12,30 @@ export function nextRetries(retries:Record<string,number>,url:string,attempt:num
  if(attempt>=MAX_ART_RETRY||(retries[url]??0)!==attempt)return retries
  return {...retries,[url]:attempt+1}
 }
-const art=(name:string)=>"/"+name+".webp?v=21"
+import {artUrl as art} from "./art-version"
+// CSS-only art that globals.css renders through var(--*-art,url(...))
+// fallbacks. The fallback URL in CSS must stay byte-identical to these
+// constants so containers without a coordinator (room, status avatar)
+// keep the exact original cache key, while coordinated containers
+// (street, workshop, scene) inject retryUrl(url,committed) instead.
+export const MOTUAN_ART="/motuan.webp?v=23"
+export const CATS_ART=art("cats")
+export const WORKSHOP_ART=art("workshop")
+// Home scenery by location (Scene p0-p5 in widgets.tsx, mirrored by
+// the .home .art .land rules in globals.css). No ?v= on purpose: these
+// are the exact URLs the CSS fallbacks have always used.
+const SCENERY_ART=["/dusk.webp","/dawn.webp","/day.webp","/sunset.webp","/dusk.webp","/midnight.webp"]
+export function sceneryArtUrl(place:number){
+ return SCENERY_ART[place]??SCENERY_ART[0]
+}
 // Every background URL Sprites can render for the given state: parked
 // scooter (both sides), boarding atlas, hero for the worn outfit
 // (idle takeru + action atlas for suit 7, dress() atlases otherwise,
-// independent art for the ninth outfit) and the pet/stroke atlas.
+// independent art for the ninth outfit), the pet/stroke atlas, the
+// legacy Motuan atlas + cats atlas (CSS var art, legacy only: alternate
+// companions must never load or show baked-in Motuan art) and the
+// workshop backdrop the depart decode waits on. Home scenery is owned
+// by the Scene container instead (sceneryArtUrl), not duplicated here.
 export function streetArtUrls({suit,wear,space,legacy,memoryOutfit,memoryArt}:{
  suit:number,wear:number,space:number,legacy:boolean,
  memoryOutfit:number,memoryArt:Record<string,string>
@@ -33,7 +52,8 @@ export function streetArtUrls({suit,wear,space,legacy,memoryOutfit,memoryArt}:{
  }
  urls.push(...hero(wear))
  if(suit!==wear)urls.push(...hero(suit))
- if(legacy)urls.push(art("pet"))
+ if(legacy)urls.push(art("pet"),MOTUAN_ART,CATS_ART)
+ urls.push(WORKSHOP_ART)
  return [...new Set(urls)]
 }
 // Extract the URL from a dress()/hero style so the retry suffix can be
