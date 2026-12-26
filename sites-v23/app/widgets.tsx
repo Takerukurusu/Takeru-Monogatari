@@ -2,9 +2,13 @@ import {JapanTiles} from "./visual-map"
 import {ratings} from "./visual-core"
 import {seasonFor} from "./weather-logic"
 import {SkyLight} from "./visual-sky"
-import {useState} from "react"
+import {sceneLocation,sceneLighting,needsSyntheticDisc} from "./scene-lighting"
+export {sceneClockPhase} from "./scene-lighting"
+import {useState,type CSSProperties} from "react"
 import {Minus,Plus,MapPin,Compass,Check} from "lucide-react"
 import {Task,spent} from "./data"
+import {retryUrl,sceneryArtUrl} from "./street-visibility"
+import {useArtRetry} from "./art-retry-hook"
 import {L,stats,statsJ,prefs,cnPrefs} from "./language"
 export function Radar({l,grades,total,plan,commit,previous=""}:{previous?:string,l:L,grades:string,total:number,plan?:Task,commit:(v:string)=>void}){
 const [ps,A]=useState(spent(plan))
@@ -31,10 +35,13 @@ return <><section><h3><Compass/>{l("世界足迹","世界の足跡")}</h3><svg v
 <JapanTiles selected={set} choose={A} groups={regions} l={l}/>{regions.map((row,i)=><div key={i} className="pref"><small>{l("北海道 东北 关东 中部 近畿 中国 四国 九州和冲绳","北海道 東北 関東 中部 近畿 中国 四国 九州・沖縄").split(" ")[i]}</small>{row.map(idx=><button key={idx} className={set.includes(idx)?"chosen":""} onClick={()=>A(set.includes(idx)?set.filter(x=>x!==idx):[...set,idx])}>{l(cnPrefs[idx],prefs[idx])}</button>)}</div>)}
 <button className="gold" disabled={!set.length||set.join()===loaded.join()} onClick={()=>save(set)}><Check/>{l("保存足迹","記録を保存")}</button></section></>}
 export function timeSlot(theme:number,hour:number){
- return theme|| (hour<5||hour>=23?5:hour<8?1:hour<16?2:hour<18?3:4)
+ return sceneLocation(theme,hour)
 }
 export function Scene({hour,month,theme,weather,motion}:{hour:number,month:number,theme:number,weather:number,motion:boolean}){
-const phase=timeSlot(theme,hour)
+const {location,phase,filter,shifted}=sceneLighting(theme,hour)
+// The selected location controls background asset identity; phase only changes lighting.
+const scenery=sceneryArtUrl(location)
+const artCommitted=useArtRetry([scenery])
 const season=seasonFor(month)
 const fx=weather===5||weather===7?0:weather||[3,1,0,0][season]
-return <div className={"art p"+phase+" m"+season+(motion?" move":"")}><div className="land"/><div className="sky"/>{weather!==5&&<SkyLight phase={phase} fx={fx} season={season} motion={motion}/>}{motion&&<>{phase!==2&&phase!==5&&<div className="flight"/>}{fx>0&&fx<4&&Array.from({length:fx===2?36:14},(_,i)=><i key={i} className={"fx f"+fx} style={{left:(i*37%101)+"%",animationDelay:-i*1.67+"s",animationDuration:(fx===2?0.8+i%4*.14:8+i%6)+"s"}}/>)}</>}</div>}
+return <div style={{"--scenery-art":"url("+retryUrl(scenery,artCommitted[scenery]??0)+")"} as CSSProperties} className={"art p"+location+" m"+season+(motion?" move":"")} data-light-phase={phase} data-light-shifted={shifted?"true":"false"}><div className="sceneLandTone" style={{filter}}><div className="land"/></div>{shifted&&<div aria-hidden className="sceneAtmosphere" data-tone={phase}/>}{weather!==5&&<div aria-hidden className="sceneWeatherDetail" data-season={season} data-rain={fx===2?"true":"false"}/>}<div className="sky"/>{weather!==5&&<SkyLight phase={phase} fx={fx} season={season} motion={motion} showDisc={needsSyntheticDisc(location)}/>}{motion&&<>{phase!==2&&phase!==5&&<div className="flight"/>}{fx>0&&fx<4&&Array.from({length:fx===2?36:14},(_,i)=><i key={i} className={"fx f"+fx} style={{left:(i*37%101)+"%",animationDelay:-i*1.67+"s",animationDuration:(fx===2?0.8+i%4*.14:8+i%6)+"s"}}/>)}</>}</div>}

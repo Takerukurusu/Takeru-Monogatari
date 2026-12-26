@@ -1,5 +1,5 @@
 "use client"
-import {useEffect,useState,type CSSProperties} from "react"
+import {useEffect,useId,useState,type CSSProperties} from "react"
 import {CatVisual} from "./cat-visual"
 import {AngelVisual} from "./angel-visual"
 import {CompanionAvatar} from "./companion-avatar"
@@ -7,6 +7,7 @@ import {calendarPixelDigits,playBox,playFacing,playBeat,roomPlayAction,roomCalen
 const pos=(b:ArtBox):CSSProperties=>({position:"absolute",left:b.x*100+"%",top:b.y*100+"%",width:b.w*100+"%",height:b.h*100+"%"})
 /* eslint-disable @next/next/no-img-element -- static local WebP artwork, no paid image service */
 export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,toggleMemorial,petCat,pet,playing,step,motion,onCalendar,onMusic,onRest}:{onCalendar?:()=>void;onMusic?:()=>void;onRest?:()=>void;art:RoomArtwork;hour:number;today:string;tabbyHome:boolean;angelVisible:boolean;visitor:boolean;ja:boolean;toggleMemorial:()=>void;petCat:(cat:"tabby"|"angel"|"visitor")=>void;pet:"tabby"|"angel"|"visitor"|null;playing:boolean;step:number;motion:boolean}){
+ const paper=useId()
  const [failed,Fail]=useState(false)
  const [angelRest,AngelRest]=useState(false)
  useEffect(()=>{const reset=window.setTimeout(()=>AngelRest(false),0);if(!angelVisible||!motion||roomMood(hour)!=="night"||playing||pet==="angel")return()=>clearTimeout(reset);const timer=window.setTimeout(()=>AngelRest(true),12000);return()=>{clearTimeout(reset);clearTimeout(timer)}},[angelVisible,motion,hour,playing,pet])
@@ -26,10 +27,41 @@ export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,t
  const hit=(box:ArtBox,cat:"tabby"|"angel"|"visitor",label:string)=> <button aria-label={label} type="button" className={moving?"roomCatMove":""} onClick={()=>petCat(cat)} style={{...pos(box),minWidth:44,minHeight:44,zIndex:3,border:0,background:"transparent",padding:0,boxShadow:"none",cursor:"pointer"}}/>
  return <div style={{position:"relative",width:`min(100%, ${art.aspect*58}dvh)`,margin:"0 auto",aspectRatio:art.aspect,background:"#07152e",overflow:"hidden",isolation:"isolate",border:"1px solid #806337"}} aria-label={ja?"自室":"我的房间"}>
   <style>{`.roomCatMove{transition:left .62s ease,top .62s ease,width .28s ease,height .28s ease}
+.vShell:has(.mouMusic[data-playing="true"]) .roomAmbience::after{content:"";position:absolute;left:74.2%;top:38.9%;width:.8%;aspect-ratio:1;background:#ffe594;box-shadow:0 0 4px #ffa631}
+.roomAmbience .roomSteam{height:auto;stroke-width:2.3;position:absolute;left:53.7%;bottom:43%;width:4%;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .roomSteam{animation:roomSteamRise 10s ease-out infinite}
+ @keyframes roomSteamRise{0%{opacity:0;transform:translateY(18%)}10%{opacity:.40}32%,100%{opacity:0;transform:translate(14%,-54%)}}
+}
 @keyframes roomCatPet{0%,100%{transform:translateY(0)}45%{transform:translateY(-5%) rotate(-2deg)}}
+.roomVisitor[data-ground]::before{content:"";position:absolute;inset:80% 2% -4% 6%;background:radial-gradient(ellipse closest-side,#20101cdc 8%,#28131a91 54%,transparent)}
+.roomVisitor[data-ground="rest"]::before{inset:71% -6% -5% -4%}
 .roomCatPet{animation:roomCatPet .65s ease 2}
 @media(prefers-reduced-motion:reduce){.roomCatMove{transition:none!important}.roomCatPet{animation:none!important}}`}</style>
   <img src={background} alt={ja?"和室の背景":"和室场景"} onError={fail} draggable={false} style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"fill",margin:0,maxWidth:"none"}}/>
+  {/* Same desk plane as the pink 初級 book in both original backgrounds. */}
+  {(background==="/home/home-room-day.webp"||background==="/home/home-room-night.webp")&&
+   <svg viewBox="0 0 160 128" aria-hidden="true" style={{...pos({x:445/1152,y:1103/2048,w:160/1152,h:128/2048}),pointerEvents:"none",textShadow:"none"}} preserveAspectRatio="none">
+    <defs><filter id={paper}><feGaussianBlur stdDeviation=".63"/></filter></defs>
+    <g shapeRendering="crispEdges" filter={`url(#${paper})`} transform="rotate(2 80 60)">
+     <g strokeLinejoin="round" stroke="#251324" strokeWidth="2">
+      <path fill="#10091c" opacity=".55" d="M2 69l70-54 85 53-70 51z"/>
+      <path fill={night?"#ac7653":"#f6d8af"} d="M85 99l69-47v11l-69 51z"/>
+      <path fill={night?"#a4541b":"#d58818"} d="M4 53l81 49v12L4 65z"/>
+      <path fill={night?"#deb02e":"#f5bb2d"} d="M4 53L73 2l81 50-69 51z"/>
+     </g>
+     <path stroke="#6e3825" opacity=".6" strokeWidth="1.6" d="M87 107l66-49M8 62l75 47"/>
+     <g transform="matrix(.69 -.51 .6 .37 4 53)" fill="#42262a" fontFamily="sans-serif" fontWeight="900" lang="ja">
+      <path fill="#eed49c" d="M2 2h96v3H2zM2 5h2v109H2z"/>
+      <text x="8" y="29" fontSize="14">できる日本語</text>
+      <text x="8" y="49" fontSize="14">初中級</text>
+      <text x="54" y="49" fontSize="11">A2–B1</text>
+      <text x="9" y="65" fontSize="10">本冊　第２版</text>
+      <path d="M2 114Q73 116 99 21V134H2Z"/>
+      <path stroke={night?"#e4b663":"#f5dfb0"} strokeWidth="4" fill="none" d="M15 132l15-15 15 15m-9-20 18 18 19-19 20 20m-44-28 9 9 29-29-10-10m-5 23 24 24M84 65l11 11m-8-24 10 10M65 132l9-9 9 9"/>
+     </g>
+    </g>
+   </svg>}
   {date&&<svg role="img" aria-label={today} viewBox="0 0 1152 2048" preserveAspectRatio="none" className="roomCalendarInk">
    {/* The blank paper is part of the existing room art. Transform the ink
        to the same right-wall plane; never place an opaque rectangle on it. */}
@@ -43,9 +75,18 @@ export function RoomArtLayer({art,hour,today,tabbyHome,angelVisible,visitor,ja,t
     <path d="M12 110H56 M12 117H56" opacity=".5" stroke={night?"#594034":"#916342"} strokeWidth="2"/>
    </g>
   </svg>}
+  {/* Coordinates belong to the two original room paintings only. */}
+  {(background==="/home/home-room-day.webp"||background==="/home/home-room-night.webp")&&
+   <div aria-hidden="true" className="roomAmbience" style={{position:"absolute",inset:0,pointerEvents:"none",
+    background:night?undefined:hour<10?"radial-gradient(ellipse 44% 38% at 0 39%,#aadfff47,transparent)":hour>=15?"radial-gradient(ellipse 47% 39% at 0 39%,#ff9e3454,transparent)":undefined}}>
+    {motion&&date&&["12","01","02"].includes(date.month)&&
+     <svg className="roomSteam" viewBox="0 0 24 36" fill="none" stroke="#fff4de" strokeLinecap="round">
+      <path d="M10 34C17 24 2 21 10 9M16 27C21 20 10 14 17 3"/>
+     </svg>}
+   </div>}
   {tabbyHome&&<CatVisual id="rourou" action={tabbyAction} direction={moving&&!paw?playFacing(step,0):"right"} motion={motion} className={moving?"roomCatMove":""} style={{...pos(tabbyBox),pointerEvents:"none"}} alt={ja?"茶トラ猫":"棕虎斑猫"} onError={fail}/>}
   {angelVisible&&<AngelVisual action={angelAction} direction={moving&&!paw?playFacing(step,1):"right"} motion={motion} className={`${moving?"roomCatMove":""} ${motion?"angelManifestation":""}`} style={{...pos(angelBox),opacity:1,pointerEvents:"none"}} alt={ja?"天使の猫":"天使猫"} onError={fail}/>}
-  {visitor&&<div className={`roomVisitor ${moving?"roomCatMove":motion&&pet==="visitor"?"roomCatPet":""}`} style={{...pos(visitorBox),display:"grid",placeItems:"center",pointerEvents:"none"}}><CompanionAvatar id="motuan" state="idle" action={visitorAction} direction={moving?playFacing(step,2):"right"} motion={motion} ja={ja}/></div>}
+  {visitor&&<div data-ground={playing?undefined:visitorAction} className={`roomVisitor ${moving?"roomCatMove":motion&&pet==="visitor"?"roomCatPet":""}`} style={{...pos(visitorBox),filter:night?"brightness(.84) sepia(.22)":undefined,display:"grid",placeItems:"center",pointerEvents:"none"}}><CompanionAvatar id="motuan" state="idle" action={visitorAction} direction={moving?playFacing(step,2):"right"} motion={motion} ja={ja}/></div>}
   {tabbyHome&&hit(tabbyBox,"tabby",ja?"茶トラ猫をなでる":"摸摸棕虎斑猫")}
   {angelVisible&&hit(angelBox,"angel",ja?"天使の猫に触れる":"摸摸天使猫")}
   {visitor&&hit(visitorBox,"visitor",ja?"墨団をなでる":"摸摸墨团")}
