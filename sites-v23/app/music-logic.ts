@@ -222,6 +222,7 @@ export class MusicController {
         this.adopt(handle)
       }
       const handle = this.audio
+      if (!handle) return this.state
       this.playOwner = attempt
       await handle.play()
       if (!current()) {
