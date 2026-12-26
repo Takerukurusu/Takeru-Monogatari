@@ -117,3 +117,12 @@ test("QA22 typing and deleting back to initial value still invalidates pending",
  assert.equal(h.input.value,"1234");assert.equal(h.form.hidden,false)
  assert.doesNotMatch(h.out.textContent,/fixture-row/)
 })
+
+test("vault removal clears passphrase and reports storage failure truthfully",()=>{
+ // Success path: removeItem inside try, cached label and pin both cleared.
+ assert.match(vault,/try\{localStorage\.removeItem\(key\);Z\(""\)\;K\(""\)/)
+ assert.match(vault,/本机副本已移除/)
+ // Failure path: pin still cleared, cached label kept for retry, note shown.
+ assert.match(vault,/catch\{K\(""\)\;N\(l\("本机副本未能移除，请重试。"/)
+ assert.doesNotMatch(vault,/catch\{[^}]*Z\(""\)/)
+})
