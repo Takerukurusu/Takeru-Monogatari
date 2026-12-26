@@ -1,5 +1,6 @@
 import SiteImage from "next/image"
 import {memoirChapter,vehicleHistory} from "./profile-presentation"
+import {memoirPeriod} from "./memoir-period"
 import {memoryKind} from "./visual-core"
 import {useState,useEffect} from "react"
 import {Camera,Plus,ChevronRight,CloudSun} from "lucide-react"
@@ -41,15 +42,20 @@ export function Memoir({all,open,today,l,ja,log,baseline}:Props){
  const [month,Month]=useState(""),[kind,Kind]=useState("")
  const awards=new Set(journal.filter(e=>(e.award||0)>=200).map(e=>e.task.id))
  const options=Array.from(new Set(events.map(e=>e.d.slice(0,7)).filter(d=>/^\d{4}-\d{2}$/.test(d)))).sort().reverse()
- const sorted=events.filter(e=>(!part||chapter(e.d)===part)&&(!month||e.d.startsWith(month))&&(!kind||memoryKind(e.t,awards)===kind)).sort((a,b)=>b.d.localeCompare(a.d))
- return <><button className="add" onClick={()=>open({...blank,section:15,date:today})}><Camera/>{l("写回忆 · 添加照片","思い出を記録")}</button><div className="rail">{l("全部 来日前 初到成田 成家与搬迁 猛物語上线后","すべて 来日前 成田到着 結婚と引越し 公開以降").split(" ").map((x,i)=><button className={i===part?"on":""} key={i} onClick={()=>Part(i)}>{x}</button>)}</div>{(!part||part===1)&&all.filter(t=>t.section===4&&!t.arch&&["澳洲求学","澳洲生活","职业经历"].includes(t.title)).map(t=><button className="line" key={t.id} onClick={()=>open(t)}>{ja?jp(t,"title",baseline):t.title}<ChevronRight/></button>)}<div className="vArchive">
+ const eligible=events.filter(e=>(!part||chapter(e.d)===part)&&(!kind||memoryKind(e.t,awards)===kind))
+ const {rows,dayCount,monthCount,lookingBack}=memoirPeriod(eligible,today,month)
+ const sorted=rows.sort((a,b)=>b.d.localeCompare(a.d))
+ return <><button className="add" onClick={()=>open({...blank,section:15,date:today})}><Camera/>{l("写回忆 · 添加照片","思い出を記録")}</button><div className="rail">{l("全部 来日前 初到成田 成家与搬迁 猛物語上线后","すべて 来日前 成田到着 結婚と引越し 公開以降").split(" ").map((x,i)=><button className={i===part?"on":""} key={i} onClick={()=>Part(i)}>{x}</button>)}</div>{!lookingBack&&(!part||part===1)&&all.filter(t=>t.section===4&&!t.arch&&["澳洲求学","澳洲生活","职业经历"].includes(t.title)).map(t=><button className="line" key={t.id} onClick={()=>open(t)}>{ja?jp(t,"title",baseline):t.title}<ChevronRight/></button>)}<div className="vArchive">
  <select aria-label={l("年月","年月")} value={month} onChange={e=>Month(e.target.value)}>
- <option value="">{l("全部月份","すべての月")}</option>{options.map(d=><option key={d}>{d}</option>)}</select>
+ <option value="">{l("全部月份","すべての月")}</option>
+ {(dayCount>0||month==="day")&&<option value="day">{l("那年今天","過去の今日")} · {dayCount}</option>}
+ {(monthCount>0||month==="month")&&<option value="month">{l("往年本月","過去の同月")} · {monthCount}</option>}
+ {options.map(d=><option key={d}>{d}</option>)}</select>
  <select aria-label={l("记录类型","記録の種類")} value={kind} onChange={e=>Kind(e.target.value)}>
  {["","photo","milestone","memo","task"].map((k,i)=><option value={k} key={k}>{l("全部 照片 里程碑 回忆 任务","すべて 写真 節目 思い出 任務").split(" ")[i]}</option>)}</select>
  <button className="add" onClick={()=>{Month("");Kind("");Part(0)}}>{l("重置","リセット")}</button></div>
  {!sorted.length&&<p role="status">{l("没有符合条件的记录","該当する記録はありません")}</p>}
- <div className="timeline">{sorted.map(({t,d},i)=><div key={t.id||d}>{d.slice(0,7)!==sorted[i-1]?.d.slice(0,7)&&<h3>{d.slice(0,7).replace("-"," / ")}</h3>}<button onClick={()=>open(t)}><span>{d.slice(8)}</span><div className="grow">{memoryKind(t,awards)==="milestone"&&<small className="vMark">◆ {l("里程碑","節目")}</small>}{ja?jp(t,"title",baseline):t.title}{t.section===15&&<><small>{t.code}　{ja?jp(t,"note",baseline):t.note}</small>{t.next&&<SiteImage unoptimized width={1} height={1} style={{height:"auto",aspectRatio:"auto"}} loading="lazy" src={"/media?id="+t.next} className="album" alt={l("回忆照片","思い出の写真")}/>}</>}</div><ChevronRight/></button></div>)}</div></>
+ <div className="timeline">{sorted.map(({t,d},i)=><div key={t.id||d}>{d.slice(0,7)!==sorted[i-1]?.d.slice(0,7)&&<h3>{d.slice(0,7).replace("-"," / ")}{lookingBack&&<em>{Number(today.slice(0,4))-Number(d.slice(0,4))}{l(" 年前","年前")}</em>}</h3>}<button onClick={()=>open(t)}><span>{d.slice(8)}</span><div className="grow">{memoryKind(t,awards)==="milestone"&&<small className="vMark">◆ {l("里程碑","節目")}</small>}{ja?jp(t,"title",baseline):t.title}{t.section===15&&<><small>{t.code}　{ja?jp(t,"note",baseline):t.note}</small>{t.next&&<SiteImage unoptimized width={1} height={1} style={{height:"auto",aspectRatio:"auto"}} loading="lazy" src={"/media?id="+t.next} className="album" alt={l("回忆照片","思い出の写真")}/>}</>}</div><ChevronRight/></button></div>)}</div></>
 }
 export function GarageExtras({all,today,open,l,ja,baseline}:Props){
  const [group,G]=useState(0),b=bike(all,baseline),p=baseline?.profilePresentation
