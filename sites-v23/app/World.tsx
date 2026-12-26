@@ -4,7 +4,10 @@ import type {L} from "./language"
 import {MEMORY_OUTFIT,memoryStyle} from "./outfit-nine"
 export {MEMORY_OUTFIT,MEMORY_ART} from "./outfit-nine"
 let ctx:AudioContext|undefined
+let resumePromise:Promise<boolean>|undefined
 let engineUntil=0
+let motorGeneration=0
+let motorSources:AudioBufferSourceNode[]=[]
 // Relative balance against BGM: on iPhone the BGM (HTMLAudio) level is
 // hardware-only, so the WebAudio channels are capped instead of adding
 // an ineffective BGM slider. Defaults stay 0 (opt-in); these ceilings
@@ -12,40 +15,60 @@ let engineUntil=0
 // cat .78 -> .546, wind/rain .14 -> .098).
 export const AMBIENT_VOLUME_MAX=70
 export const MOTOR_VOLUME_MAX=50
-export function wake(){try{ctx??=new AudioContext();if(ctx.state!=="running")void ctx.resume().catch(()=>{})}catch{}}
+// One shared resume attempt: concurrent wake/tap/effect calls after an
+// iOS interruption await the same promise instead of resuming repeatedly.
+export function wake():Promise<boolean>{
+ try{
+  ctx??=new AudioContext()
+  if(ctx.state==="running")return Promise.resolve(true)
+  resumePromise??=ctx.resume().then(()=>ctx?.state==="running").catch(()=>false).finally(()=>{resumePromise=undefined})
+  return resumePromise
+ }catch{return Promise.resolve(false)}
+}
 export function tap(volume=55,decay=240){
  if(!volume||document.hidden)return
- wake()
- const a=ctx
+ const ready=wake(),a=ctx,deadline=performance.now()+1500
  if(!a)return
  const play=()=>{
-  if(document.hidden)return
+  if(document.hidden||performance.now()>deadline)return
   try{const b=a.createBuffer(1,1200,44100),v=b.getChannelData(0);for(let i=0;i<v.length;i++)v[i]=(Math.random()-.5)*.0025*volume*Math.exp(-i/decay);const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start()}catch{}
  }
- // After an iOS interruption the shared context may be suspended (or
- // "interrupted"); resume first so this tap is not lost and later taps
- // are not silently dead until a page reload.
  if(a.state==="running")play()
- else void a.resume().then(play).catch(()=>{})
+ else void ready.then(ok=>{if(ok)play()})
 }
 export function effect(id:string,volume:number){
  const level=Math.min(volume,id==="engine"||id==="stop"?MOTOR_VOLUME_MAX:AMBIENT_VOLUME_MAX)
+ if(id==="stop"&&!level){motorGeneration++;for(const src of motorSources)try{src.stop()}catch{}motorSources=[];engineUntil=0;return}
  if(!level||document.hidden)return
- wake()
- if(!ctx||ctx.state!=="running")return
- if(id==="engine"){if(ctx.currentTime<engineUntil)return;engineUntil=ctx.currentTime+2.5}
- const a=ctx
- const sound=(delay:number,len:number,hz:number,to:number,gain:number,q=1)=>{
- const start=a.currentTime+delay,b=a.createBuffer(1,Math.ceil(a.sampleRate*len),a.sampleRate),v=b.getChannelData(0)
- for(let i=0;i<v.length;i++)v[i]=(Math.random()*2-1)*(id==="engine"?.55+.45*Math.sin(i/a.sampleRate*155):1)
- const src=a.createBufferSource(),f=a.createBiquadFilter(),amp=a.createGain()
- src.buffer=b;f.type="bandpass";f.Q.value=q;f.frequency.setValueAtTime(hz,start);f.frequency.exponentialRampToValueAtTime(to,start+len)
- amp.gain.setValueAtTime(0,start);amp.gain.linearRampToValueAtTime(gain*level/100,start+len*.21);amp.gain.setValueAtTime(gain*level/100,start+len*.68);amp.gain.linearRampToValueAtTime(0,start+len)
- src.connect(f).connect(amp).connect(a.destination);src.start(start)}
- if(id==="cat")sound(0,.42,1020,490,.78,18)
- else if(id==="engine"){sound(0,.09,3700,1200,.18);sound(.1,.4,370,110,.7);sound(.35,1.8,100,265,.92);sound(2.1,.4,220,75,.5)}
- else if(id==="stop")sound(0,.58,180,60,.9)
- else sound(0,3.5,id==="rain"?4400:320,id==="rain"?3000:580,.14)
+ // Engine/stop supersede any still-pending motor sound: a stop tapped
+ // while resume() is in flight must not let the queued engine start
+ // afterwards, and a late resume must not replay a stale trigger.
+ const motor=id==="engine"||id==="stop"
+ const generation=motor?++motorGeneration:motorGeneration
+ const deadline=performance.now()+1500
+ void wake().then(ok=>{
+  if(!ok||!ctx||document.hidden||performance.now()>deadline)return
+  if(motor&&generation!==motorGeneration)return
+  const a=ctx
+  if(id==="engine"&&a.currentTime<engineUntil)return
+  if(motor){
+   for(const src of motorSources)try{src.stop()}catch{}
+   motorSources=[]
+   engineUntil=id==="engine"?a.currentTime+2.5:0
+  }
+  const sound=(delay:number,len:number,hz:number,to:number,gain:number,q=1)=>{
+  const start=a.currentTime+delay,b=a.createBuffer(1,Math.ceil(a.sampleRate*len),a.sampleRate),v=b.getChannelData(0)
+  for(let i=0;i<v.length;i++)v[i]=(Math.random()*2-1)*(id==="engine"?.55+.45*Math.sin(i/a.sampleRate*155):1)
+  const src=a.createBufferSource(),f=a.createBiquadFilter(),amp=a.createGain()
+  src.buffer=b;f.type="bandpass";f.Q.value=q;f.frequency.setValueAtTime(hz,start);f.frequency.exponentialRampToValueAtTime(to,start+len)
+  amp.gain.setValueAtTime(0,start);amp.gain.linearRampToValueAtTime(gain*level/100,start+len*.21);amp.gain.setValueAtTime(gain*level/100,start+len*.68);amp.gain.linearRampToValueAtTime(0,start+len)
+  src.connect(f).connect(amp).connect(a.destination);src.start(start)
+  if(motor){motorSources.push(src);src.onended=()=>{motorSources=motorSources.filter(x=>x!==src)}}}
+  if(id==="cat")sound(0,.42,1020,490,.78,18)
+  else if(id==="engine"){sound(0,.09,3700,1200,.18);sound(.1,.4,370,110,.7);sound(.35,1.8,100,265,.92);sound(2.1,.4,220,75,.5)}
+  else if(id==="stop")sound(0,.58,180,60,.9)
+  else sound(0,3.5,id==="rain"?4400:320,id==="rain"?3000:580,.14)
+ })
 }
 export function outfit(v:number,m:number){return v===8?m<3||m===12?5:m<6?6:m<10?7:1:v}
 // Every outfit cell is square. Keep the atlas cell ratio independent of its scene.
