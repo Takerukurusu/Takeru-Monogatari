@@ -402,3 +402,67 @@ test("room monitor retains the active sleeve and uses the same transport", () =>
   assert.equal(player.split("new MusicController(").length - 1, 1)
   assert.doesNotMatch(room, /new (Audio|MusicController)\(/)
 })
+
+
+// --- External interruption: OS/other-app pause or media error ---
+function interruptHarness() {
+  const calls = { play: 0, pause: 0, revoked: [], remembered: [], unwatch: 0 }
+  let notify = null
+  const handle = {
+    url: "blob:audio",
+    play: () => { calls.play++; return Promise.resolve() },
+    // Browsers fire "pause" for our own pause() too.
+    pause: () => { calls.pause++; notify?.("paused") },
+    watch: (cb) => { notify = cb; return () => { calls.unwatch++; } },
+  }
+  const controller = new MusicController({
+    loadAudio: () => Promise.resolve(handle),
+    loadCover: () => Promise.resolve("blob:cover"),
+    revoke: (url) => calls.revoked.push(url),
+    remember: (on) => calls.remembered.push(on),
+  })
+  return { controller, calls, handle, interrupt: (kind) => notify?.(kind) }
+}
+
+test("external pause syncs HUD state once; own pause is not double-counted", async () => {
+  const { controller, calls, interrupt } = interruptHarness()
+  await controller.toggle(); await tick()
+  assert.equal(controller.state, "playing")
+  interrupt("paused") // iOS interruption, not our pause()
+  assert.equal(controller.state, "paused")
+  assert.deepEqual(calls.remembered, [true, false])
+  await controller.toggle(); await tick() // resume reuses handle
+  assert.equal(controller.state, "playing")
+  await controller.toggle() // own pause fires the event synchronously
+  assert.equal(controller.state, "paused")
+  assert.deepEqual(calls.remembered, [true, false, true, false])
+})
+
+test("media error while playing releases handle; retry reloads; stale notify ignored", async () => {
+  const { controller, calls, interrupt } = interruptHarness()
+  await controller.toggle(); await tick()
+  assert.equal(controller.state, "playing")
+  interrupt("error")
+  assert.equal(controller.state, "error")
+  assert.equal(controller.cover, "")
+  assert.deepEqual(calls.revoked.sort(), ["blob:audio", "blob:cover"])
+  assert.deepEqual(calls.remembered, [true, false])
+  assert.equal(calls.unwatch, 1)
+  interrupt("paused") // stale subscription callback after release
+  assert.equal(controller.state, "error")
+  assert.deepEqual(calls.remembered, [true, false])
+  await controller.toggle(); await tick() // retry reloads and re-watches
+  assert.equal(controller.state, "playing")
+  controller.close()
+  assert.equal(controller.state, "off")
+  interrupt("paused")
+  assert.equal(controller.state, "off")
+})
+
+test("player wires pause/error listeners with cleanup", () => {
+  const player = readFileSync("sites-v23/app/music-player.tsx", "utf8")
+  assert.match(player, /addEventListener\("pause", onPause\)/)
+  assert.match(player, /addEventListener\("error", onError\)/)
+  assert.match(player, /removeEventListener\("pause", onPause\)/)
+  assert.match(player, /removeEventListener\("error", onError\)/)
+})
