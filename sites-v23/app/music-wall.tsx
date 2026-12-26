@@ -21,7 +21,7 @@ export function MusicWall({ ja = false, albumGoal = 12 }: { ja?: boolean; albumG
   return (
     <section aria-label={t("黑胶收藏墙", "レコードコレクション壁")}>
       <h3>{t("黑胶收藏墙", "レコードコレクション壁")}<em>{MUSIC_TRACKS.length} / {slots.length}</em></h3>
-      <div className="musicWall">
+      <div className="musicWall" lang={ja?"ja":"zh-CN"}>
         {slots.map(slot =>
           slot.kind === "track" ? (
             <button
@@ -61,4 +61,3 @@ export function MusicWall({ ja = false, albumGoal = 12 }: { ja?: boolean; albumG
     </section>
   )
 }
-

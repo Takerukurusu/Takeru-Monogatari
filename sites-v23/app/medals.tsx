@@ -9,6 +9,32 @@ type Props = {
   study: boolean
 }
 
+// Three hand-drawn 24px seals. Ribbon, metal and rim mark the tier.
+function Medal({group,tier}:{group:"quests"|"days"|"categories";tier:number}){
+ const face=["#c97c51","#9ebbd6","#e2a334"][tier]
+ const shine=["#ffc49d","#f3fcff","#fff097"][tier]
+ const ink="#101d39"
+ return <svg className="lifeMedal" aria-hidden="true" viewBox="0 0 24 28" shapeRendering="crispEdges">
+  <path fill={["#a04939","#387590","#993249"][tier]} d="M3 0h7v2h4V0h7v4h-2v3h-2v3H7V7H5V4H3z"/>
+  <path fill={shine} d="M5 0h2v4H5zm12 0h2v4h-2zM8 4h8v3H8z"/>
+  <path fill={face} d="M7 6h10v2h4v4h2v10h-2v2h-3v2H6v-2H3v-2H1V12h2V8h4z"/>
+  <path fill={shine} d="M7 6h10v2H7zM3 8h4v2H5v3H3zM1 13h2v6H1zm16 10h3v2h-3z"/>
+  <path fill={ink} d="M8 9h8v1h3v3h1v7h-2v2h-2v1H8v-1H6v-2H4v-7h1v-3h3z"/>
+  {group==="quests"?<>
+   <path fill={face} d="M7 12h5v2H9v5h6v-2h2v4H7z"/>
+   <path fill={shine} d="M15 11h3v3h-2v2h-3v2h-3v-2h2v-3h3z"/>
+  </>:group==="days"?<>
+   <path fill={face} d="M7 13h2v-2h2v2h2v-2h2v2h2v2H7zm0 7h10v1H7z"/>
+   <path fill={shine} d="M9 19v-2h2v-1h2v1h2v2z"/>
+  </>:<>
+   <path fill={face} d="M11 11h2v4h5v2h-5v5h-2v-5H6v-2h5z"/>
+   <path fill={shine} d="M15 11h2v3h-2v3h-3v2H9v2H7v-3h2v-3h3v-2h3z"/>
+  </>}
+  {tier>0&&<path fill={shine} d="M10 24h4v3h-4z"/>}
+  {tier===2&&<path fill={shine} d="M5 23h3v2H5zm11 0h3v2h-3z"/>}
+ </svg>
+}
+
 export function AchievementGallery({data, ja, study}: Props) {
   const [filter, setFilter] = useState<Filter>("all")
   const l = (cn: string, jp: string) => study ? jp + " · " + cn : ja ? jp : cn
@@ -34,10 +60,8 @@ export function AchievementGallery({data, ja, study}: Props) {
       {!list.length && <p>{l("此筛选下暂无勋章", "該当する勲章はありません")}</p>}
       {list.map(c => <div key={c.key + c.goal} className="v61Badge" data-earned={c.earned} data-tier={c.tier}>
         <span className="vMetal">{["◆","◆◆","◆◆◆"][c.tier]} {[l("铜 · 普通","銅・通常"),l("银 · 稀有","銀・レア"),l("金 · 史诗","金・最高級")][c.tier]}</span>
-        <strong><svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="currentColor">
-          <path d="M2 1h6l2 4 2-4h6l-5 7H7z"/>
-          <path fillRule="evenodd" d="M7 7h6v2h2v2h2v5h-2v2h-2v2H7v-2H5v-2H3v-5h2V9h2zm3 3-4 4 4 3 4-3z"/>
-        </svg> {groups[c.key]} {["I","II","III"][c.tier]}</strong>
+        <Medal group={c.key} tier={c.tier}/>
+        <strong>{groups[c.key]} {["I","II","III"][c.tier]}</strong>
         <div>{c.earned ? labels.earned : labels.pending} · {c.value}/{c.goal}</div>
         <progress aria-label={groups[c.key] + " " + c.goal} max={c.goal} value={c.value}/>
       </div>)}

@@ -1,6 +1,7 @@
 "use client"
 
 import {useEffect,useState,useSyncExternalStore} from "react"
+import {HouseIcon,PlaneIcon,TrainIcon} from "./object-icons"
 import Link from "next/link"
 import {MusicPlayer} from "./music-player"
 import {sceneEffect,seasonFor} from "./weather-logic"
@@ -47,7 +48,8 @@ export default function NaritaMap({onReturnHome,onSelectScene,currentTheme,onRes
   const pos=art?.anchors[scene.id]
   const common={className:overlay?"sceneMapPin sceneMapPin-"+scene.id:"sceneMapCard",style:overlay&&pos?{left:pos.x*100+"%",top:pos.y*100+"%"}:undefined,
    "aria-label":(ja?"移動：":"前往：")+label(scene),"aria-current":current?.id===scene.id?"location" as const:undefined}
-  const inside=overlay?<span>{label(scene)}</span>:<><img src={scene.image} alt="" draggable={false}/><span>{label(scene)}</span></>
+  const Mark=scene.id==="station"?TrainIcon:scene.id==="airport"?PlaneIcon:scene.id==="residential"?HouseIcon:null
+  const inside=overlay?<span>{Mark&&<Mark/>}{label(scene)}</span>:<><img src={scene.image} alt="" draggable={false}/><span>{label(scene)}</span></>
   return onSelectScene?<button key={scene.id} type="button" {...common} onClick={()=>onSelectScene(scene.theme)}>{inside}</button>:
    <Link key={scene.id} href={"/#scene-"+scene.id} {...common}>{inside}</Link>
  }
