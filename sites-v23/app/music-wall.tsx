@@ -1,4 +1,5 @@
 "use client"
+import "./gallery-art.css"
 import { MUSIC_TRACKS } from "./music-logic"
 import { LANDMARK_NAMES, PLAY_TRACK_EVENT, landmarkTrack, wallSlots } from "./music-wall-logic"
 
@@ -22,8 +23,8 @@ export function MusicWall({ ja = false, albumGoal = 12 }: { ja?: boolean; albumG
     <section aria-label={t("黑胶收藏墙", "レコードコレクション壁")}>
       <h3>{t("黑胶收藏墙", "レコードコレクション壁")}<em>{MUSIC_TRACKS.length} / {slots.length}</em></h3>
       <div className="musicWall" lang={ja?"ja":"zh-CN"}>
-        {slots.map(slot =>
-          slot.kind === "track" ? (
+        {slots.filter(slot=>slot.kind==="track").map(slot =>
+          (
             <button
               key={slot.track.id}
               type="button"
@@ -35,9 +36,11 @@ export function MusicWall({ ja = false, albumGoal = 12 }: { ja?: boolean; albumG
               <strong>{slot.track.title}</strong>
               <small>{slot.track.subtitle ?? slot.track.artist}</small>
             </button>
-          ) : (
-            <div key={`locked-${slot.index}`} className="musicWall__disc musicWall__disc--locked" aria-label={t("未发行", "未発売")}>
-              <span className="musicWall__cover" aria-hidden="true" />
+          )
+        )}
+        {slots.some(slot=>slot.kind==="locked")&&<span className="musicWall__pending" aria-hidden="true">{t("未发行", "未発売")}</span>}
+        {slots.filter(slot=>slot.kind==="locked").map(slot => (
+            <div key={`locked-${slot.index}`} className="musicWall__disc musicWall__disc--locked">
               <strong>{String(slot.index + 1).padStart(2, "0")}</strong>
               <small>{t("未发行", "未発売")}</small>
             </div>

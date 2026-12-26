@@ -1,3 +1,4 @@
+import {MUSIC_TRACKS} from "./music-logic"
 import {createRoot} from "react-dom/client"
 import NaritaMap from "./narita-map"
 import {MusicWall} from "./music-wall"
@@ -7,6 +8,8 @@ import {ShareCard} from "./share-card"
 import {Trends} from "./year"
 import {Postcard} from "./visual-postcard"
 
+if(location.search.includes("many"))for(const id of ["demo1","demo2"])
+ MUSIC_TRACKS.push({...MUSIC_TRACKS[0],id,title:"架空の曲・长标题".repeat(4)})
 const ja=location.search.includes("ja"),l=(cn,jp)=>ja?jp:cn
 localStorage.setItem("mou5",JSON.stringify({sky:false,lang:ja?1:0}))
 const done=Array.from({length:14},(_,i)=>({id:"t"+i,section:0,cat:i%3,kind:1,xp:1,date:"2026-02-0"+(1+i%4)}))
