@@ -36,3 +36,18 @@ for(const name of names)test(name+" uses non-overlapping pixel runs inside the 1
   }
   assert.ok(pixels.size>0)
 })
+
+test("room actions keep the original labels and only show the paw at home",()=>{
+  const room=app("home-room")
+  assert.ok(room.includes('<HouseIcon/>{ja?"自室":"回到房间"}'))
+  assert.ok(room.includes('disabled={!visitorHome} onClick={()=>petCat("visitor")}'))
+  assert.match(room,/visitorHome&&<span[^>]+><PawIcon\/><\/span>/)
+  assert.ok(room.includes('<HeadphonesIcon/>{l("音乐角","音楽コーナー")}'))
+})
+test("only airport and station replace the location marker, using the label's slot",()=>{
+  const page=app("page")
+  assert.ok(page.includes("const locationSlot=timeSlot(sceneTheme,hour)"))
+  assert.ok(page.includes("locationSlot===2?PlaneIcon:locationSlot===3?TrainIcon:MapPin"))
+  assert.match(page,/<small><LocationMark\/>\{l\("成田 住宅区 机场外周 成田站前 [^\n]+?\[locationSlot\]/)
+  assert.ok(page.includes('<MapPin/>{l("成田地图","成田マップ")}'))
+})
