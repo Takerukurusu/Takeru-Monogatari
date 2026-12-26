@@ -79,6 +79,10 @@ export type MusicAudioHandle = {
   // media error) so the HUD never claims "looping" while silent.
   // Returns an unsubscribe function.
   watch?: (notify: (kind: MusicInterrupt) => void) => () => void
+  // Live paused flag, when known: pause events are dispatched
+  // asynchronously, so a queued event can arrive after playback
+  // already resumed; such a stale event must be ignored.
+  paused?: () => boolean
 }
 
 export type MusicControllerDeps = {
@@ -147,14 +151,21 @@ export class MusicController {
   private adopt(handle: MusicAudioHandle) {
     this.audio = handle
     this.unwatch = handle.watch?.((kind) => {
-      if (this.disposed || this.selfPause || this.audio !== handle ||
-          this.state !== "playing") return
+      if (this.disposed || this.selfPause || this.audio !== handle) return
       if (kind === "error") {
+        if (this.state !== "playing" && this.state !== "paused") return
+        const wasPlaying = this.state === "playing"
+        // Invalidate any in-flight cover load: a late resolution
+        // must be revoked on arrival, not refill the released HUD.
+        this.generation++
         this.setState("error")
-        this.deps.remember(false, this.track)
+        if (wasPlaying) this.deps.remember(false, this.track)
         this.releaseLoaded()
         this.emit()
       } else {
+        if (this.state !== "playing") return
+        // Stale queued pause event: playback already resumed.
+        if (handle.paused?.() === false) return
         this.setState("paused")
         this.deps.remember(false, this.track)
       }

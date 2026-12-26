@@ -408,11 +408,14 @@ test("room monitor retains the active sleeve and uses the same transport", () =>
 function interruptHarness() {
   const calls = { play: 0, pause: 0, revoked: [], remembered: [], unwatch: 0 }
   let notify = null
+  let actualPaused = true
   const handle = {
     url: "blob:audio",
-    play: () => { calls.play++; return Promise.resolve() },
-    // Browsers fire "pause" for our own pause() too.
-    pause: () => { calls.pause++; notify?.("paused") },
+    play: () => { calls.play++; actualPaused = false; return Promise.resolve() },
+    // Browsers fire "pause" for our own pause() too (asynchronously;
+    // the harness fires synchronously unless a test queues it).
+    pause: () => { calls.pause++; actualPaused = true; notify?.("paused") },
+    paused: () => actualPaused,
     watch: (cb) => { notify = cb; return () => { calls.unwatch++; } },
   }
   const controller = new MusicController({
@@ -421,7 +424,11 @@ function interruptHarness() {
     revoke: (url) => calls.revoked.push(url),
     remember: (on) => calls.remembered.push(on),
   })
-  return { controller, calls, handle, interrupt: (kind) => notify?.(kind) }
+  return { controller, calls, handle,
+    // Genuine external pause: the element really is paused.
+    interrupt: (kind) => { if (kind === "paused") actualPaused = true; notify?.(kind) },
+    // Queued stale event delivered after playback resumed.
+    stalePause: () => notify?.("paused") }
 }
 
 test("external pause syncs HUD state once; own pause is not double-counted", async () => {
@@ -465,4 +472,69 @@ test("player wires pause/error listeners with cleanup", () => {
   assert.match(player, /addEventListener\("error", onError\)/)
   assert.match(player, /removeEventListener\("pause", onPause\)/)
   assert.match(player, /removeEventListener\("error", onError\)/)
+  // Stale queued pause events are dropped at the bridge.
+  assert.match(player, /if \(audio\.paused\) notify\("paused"\)/)
+})
+
+test("stale queued pause event after resume does not pause the HUD", async () => {
+  const { controller, calls, stalePause } = interruptHarness()
+  await controller.toggle(); await tick()
+  assert.equal(controller.state, "playing")
+  await controller.toggle() // own pause; its event is still queued
+  assert.equal(controller.state, "paused")
+  await controller.toggle(); await tick() // resumed before event lands
+  assert.equal(controller.state, "playing")
+  stalePause() // last round's pause event, audio actually playing
+  assert.equal(controller.state, "playing")
+  assert.deepEqual(calls.remembered, [true, false, true])
+})
+
+test("error during cover load revokes the late cover; retry reloads", async () => {
+  const calls = { revoked: [], remembered: [] }
+  let notify = null
+  let resolveCover = null
+  let coverLoads = 0
+  const handle = {
+    url: "blob:audio",
+    play: () => Promise.resolve(),
+    pause: () => {},
+    paused: () => false,
+    watch: (cb) => { notify = cb; return () => {} },
+  }
+  const controller = new MusicController({
+    loadAudio: () => Promise.resolve(handle),
+    loadCover: () => {
+      coverLoads++
+      return coverLoads === 1
+        ? new Promise((resolve) => { resolveCover = resolve })
+        : Promise.resolve("blob:cover2")
+    },
+    revoke: (url) => calls.revoked.push(url),
+    remember: (on) => calls.remembered.push(on),
+  })
+  await controller.toggle(); await tick()
+  assert.equal(controller.state, "playing")
+  assert.equal(controller.cover, "") // cover still loading
+  notify("error")
+  assert.equal(controller.state, "error")
+  resolveCover("blob:latecover") // unfinished load lands after error
+  await tick()
+  assert.equal(controller.cover, "")
+  assert.ok(calls.revoked.includes("blob:latecover"))
+  await controller.toggle(); await tick() // retry reloads audio+cover
+  assert.equal(controller.state, "playing")
+  assert.equal(controller.cover, "blob:cover2")
+})
+
+test("error while paused releases the dead handle; retry reloads", async () => {
+  const { controller, calls, interrupt } = interruptHarness()
+  await controller.toggle(); await tick()
+  await controller.toggle() // own pause
+  assert.equal(controller.state, "paused")
+  interrupt("error")
+  assert.equal(controller.state, "error")
+  assert.equal(controller.cover, "")
+  assert.deepEqual(calls.remembered, [true, false]) // no double remember
+  await controller.toggle(); await tick()
+  assert.equal(controller.state, "playing")
 })
