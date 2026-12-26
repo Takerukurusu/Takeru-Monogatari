@@ -1,0 +1,110 @@
+# Independent automated review, public sanitized code and fictional fixtures only.
+name: Automated quality review
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-review-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  TM_CI_FIXTURE: "1"
+  CI: "true"
+  TZ: Asia/Tokyo
+  DO_NOT_TRACK: "1"
+jobs:
+  workflow-lint:
+    name: Workflow static check (actionlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned actionlint
+        run: |
+          GOBIN="$RUNNER_TEMP/actionlint-bin" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          "$RUNNER_TEMP/actionlint-bin/actionlint" -version
+      - name: Check workflows
+        run: '"$RUNNER_TEMP/actionlint-bin/actionlint" -color'
+  dependency-diff:
+    name: Dependency review (security)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          deny-licenses: GPL-3.0-only, AGPL-3.0-only
+  codeql:
+    name: CodeQL (JavaScript and TypeScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          config: |
+            paths:
+              - sites-v23/app
+              - sites-v23/scripts
+              - tools
+            paths-ignore:
+              - '**/node_modules/**'
+              - '**/dist/**'
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+  browser-regression:
+    name: Browser and visual regression (WebKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            sites-v23/package-lock.json
+            tools/browser-lab/package-lock.json
+      - name: Prepare isolated fixture bindings
+        working-directory: sites-v23
+        run: |
+          mkdir -p .openai
+          printf '%s\n' '{"capabilities":[],"d1":"DB","r2":"BUCKET"}' > .openai/hosting.json
+      - name: Install locked app dependencies
+        working-directory: sites-v23
+        run: npm run install:ci
+      - name: Install locked browser lab and WebKit
+        working-directory: tools/browser-lab
+        run: |
+          npm ci
+          ./node_modules/.bin/playwright install --with-deps webkit
+      - name: Strict Pixelmatch baseline and performance observer checks
+        run: node --test tools/browser-lab/quality.test.cjs
+      - name: Public fixture browser regression
+        env:
+          BROWSER: webkit
+        run: |
+          export NODE_PATH="$GITHUB_WORKSPACE/tools/browser-lab/node_modules"
+          for script in map-browser ride-stand-browser street-motion-browser room-atmosphere-browser room-backdrop-browser room-chase-browser scene-motion-browser; do
+            echo "::group::$script"
+            node "tools/$script.cjs"
+            echo "::endgroup::"
+          done
