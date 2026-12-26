@@ -32,7 +32,7 @@ test("all ten outlooks imported, fed by adapter, rendered once", () => {
 
 test("music player coexists with achievement outlook (sibling branches unified)", () => {
   assert.ok(page.includes('import {MusicPlayer} from "./music-player"'))
-  assert.equal(page.split("<MusicPlayer ja={ja}/>").length - 1, 1)
+  assert.equal(page.split("<MusicPlayer ").length - 1, 1)
   assert.ok(page.includes("<AchievementOutlook "))
   assert.ok(existsSync("sites-v23/app/music-logic.ts"))
   assert.ok(existsSync("sites-v23/public/yoru-narita-8bit.mp3"))
@@ -70,5 +70,5 @@ test("explore preset label fix and memoir coexist with music (unified candidate)
   assert.ok(logic.includes("预置起始点亮（未保存）"))
   assert.ok(logic.includes("初期表示（未保存）"))
   assert.ok(page.includes("<MemoirOutlook ja={ja} today={today} data={memoirOutlookData}/><Memoir {...props}/>"))
-  assert.ok(page.includes("<MusicPlayer ja={ja}/>"))
+  assert.ok(page.includes("<MusicPlayer ja={ja}>") && page.includes("</MusicPlayer>"))
 })
