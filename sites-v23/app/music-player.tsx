@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { createContext, useContext, type ReactNode, useEffect, useRef, useState } from "react"
 import {
   MUSIC_TRACKS,
   MUSIC_STORAGE_KEY,
@@ -21,7 +21,13 @@ async function loadBlobUrl(src: string, type: string): Promise<string> {
   return URL.createObjectURL(new Blob([blob], { type }))
 }
 
-export function MusicPlayer({ ja = false }: { ja?: boolean }) {
+const Monitor = createContext<ReactNode>(null)
+
+export function RoomMusicScreen() {
+  return useContext(Monitor)
+}
+
+export function MusicPlayer({ ja = false, children }: { ja?: boolean; children?: ReactNode }) {
   const [state, setState] = useState<MusicState>("off")
   const [open, setOpen] = useState(false)
   const launcherRef = useRef<HTMLButtonElement | null>(null)
@@ -115,7 +121,29 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
           ? t("已暂停", "一時停止")
           : t("等待播放", "再生待ち")
 
+  // Project the same player into the painted display. Keep the square
+  // sleeve visible even before play and after the audio handle is released.
+  const screen = <>
+    <svg aria-hidden="true" viewBox="0 0 144 128" preserveAspectRatio="none"
+      style={{ position:"absolute", left:"77%", top:"34%", width:"12.5%", height:"6.25%", pointerEvents:"none" }}>
+      <g transform="matrix(.86 .36 -.22 .80 29 14)">
+        <path fill="#0b1934" d="M0 0H126V80H0Z"/>
+        <image href={track.coverSrc} x="1" y="1" width="78" height="78"/>
+        <path fill={playing ? "#ffe298" : "#c1d2eb"} d={
+          loading ? "M91 37h5v6h-5zM101 37h5v6h-5zM111 37h5v6h-5z" :
+          state === "error" ? "M99 25h7v19h-7zM99 49h7v7h-7z" :
+          playing ? "M92 25h8v30h-8zM106 25h8v30h-8z" : "M93 24l23 16-23 16z"
+        }/>
+      </g>
+    </svg>
+    <button type="button" aria-label={track.title+" · "+status+" · "+label} aria-pressed={playing}
+      onClick={() => void controller().toggle()}
+      style={{position:"absolute",left:"83.5%",top:"37.3%",translate:"-50% -50%",width:"14%",height:"7%",minWidth:44,minHeight:44,zIndex:2,border:0,background:"transparent",padding:0,boxShadow:"none"}}/>
+  </>
+
   return (
+    <>
+    <Monitor.Provider value={screen}>{children}</Monitor.Provider>
     <aside
       className="mouMusic"
       data-playing={playing}
@@ -168,6 +196,7 @@ export function MusicPlayer({ ja = false }: { ja?: boolean }) {
         <span className="mouMusic__light" aria-hidden="true"/>
       </button>
     </aside>
+    </>
   )
 }
 
