@@ -1,6 +1,6 @@
 import hashlib, json, subprocess, sys, tempfile, unittest, zipfile, stat
 from pathlib import Path
-from check import REPO_NAME_ALLOWLIST, SOURCE_SIZE_BUDGET, client_audit, intake, namecheck, pwa_assets, size_budget
+from check import REPO_NAME_ALLOWLIST, SOURCE_SIZE_BUDGET, asset_references, client_audit, intake, namecheck, pwa_assets, size_budget
 
 class ArchiveTests(unittest.TestCase):
     def test_intake(self):
@@ -190,6 +190,52 @@ class PwaAssetTests(unittest.TestCase):
                 (self.public/'mou-sw.js').write_text(sw)
                 with self.assertRaises(ValueError):
                     pwa_assets(self.root,self.names)
+
+class AssetReferenceTests(unittest.TestCase):
+    # Fictional app tree (#95): literal root-relative asset paths in
+    # app source must resolve to tracked public files.
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name)
+        (self.root/'sites-v23'/'app').mkdir(parents=True)
+        (self.root/'sites-v23'/'public').mkdir(parents=True)
+        self.names={'sites-v23/public/art.webp',
+                    'sites-v23/public/sub/icon.png',
+                    'sites-v23/public/song.mp3'}
+
+    def write(self,body,name='page.tsx'):
+        (self.root/'sites-v23'/'app'/name).write_text(body)
+        self.names.add('sites-v23/app/'+name)
+
+    def test_literal_references_resolve(self):
+        self.write('const a="/art.webp?v=2",b=\"/sub/icon.png\";'
+                   'const c=`/song.mp3`')
+        self.write('.x{background:url(/art.webp)}','globals.css')
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':2,'references':3})
+
+    def test_missing_reference_blocks(self):
+        self.write('const a="/gone.webp"')
+        with self.assertRaises(ValueError):
+            asset_references(self.root,self.names)
+        self.write('.x{background:url(/sub/gone.png)}','globals.css')
+        with self.assertRaises(ValueError):
+            asset_references(self.root,self.names)
+
+    def test_dynamic_external_and_regex_forms_ignored(self):
+        # Concatenated object-storage key, template/concatenation
+        # builders, external URL and a validation regex are not
+        # literal root paths; the one real reference still counts.
+        self.write(
+            'const key=(owner)=>owner+"/vehicle/current.jpg";'
+            'const dyn=(n)=>"/"+n+".webp?v=1";'
+            'const tpl=(n)=>`/sub/${n}.png`;'
+            'const ext="https://example.invalid/gone.webp";'
+            r'const ok=/^\/home\/[a-z0-9-]+\.webp$/.test(s);'
+            'const real="/art.webp"')
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':1,'references':1})
 
 class ClientAuditTests(unittest.TestCase):
     def setUp(self):
