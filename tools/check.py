@@ -364,15 +364,57 @@ def pwa_assets(root, names):
 # by tools/test_retired_assets.mjs instead; a quoted suffix glued onto
 # a variable (owner + "/vehicle/current.jpg", an object-storage key,
 # with any spacing or line break around the +) is not a root path and
-# is skipped, as are regex patterns and external URLs, whose slashes
-# never start a literal match here. Extensions match case-insensibly
-# so a mistyped "/ART.WEBP" is checked (and rejected) instead of
-# silently passing, since public paths are case-sensitive.
+# is skipped. A match must end at a complete token boundary, so a
+# regex literal (/foo.png/.test(...)) and a longer suffix
+# ("/missing.png.backup") are not truncated into asset paths, and
+# comments are blanked before scanning (string contents such as an
+# https:// URL are kept, so blanking cannot hide a real reference
+# after them). Extensions match case-insensibly so a mistyped
+# "/ART.WEBP" is checked (and rejected) instead of silently
+# passing, since public paths are case-sensitive.
 ASSET_REFERENCE=re.compile(
     r"(?<=[\"'`(=:\s])"
     r"(/(?![/])[A-Za-z0-9._~%+/-]+"
     r"\.(?i:webp|png|jpe?g|svg|gif|avif|ico|mp3|woff2|woff|webmanifest))"
-    r"(?:\?[A-Za-z0-9._=&-]*)?")
+    r"(?:\?[A-Za-z0-9._=&-]*)?"
+    r"(?![A-Za-z0-9._~%+\-/])")
+
+def blank_comments(source, line_comments):
+    # Replace comment text with spaces (newlines and length kept)
+    # while copying string literals verbatim, so "//" inside a
+    # quoted URL does not blank the rest of the line. CSS has no
+    # line comments, only /* */.
+    out=list(source)
+    quote=None
+    i=0
+    while i<len(source):
+        char=source[i]
+        if quote:
+            if char=='\\':
+                i+=2
+                continue
+            if char==quote:
+                quote=None
+            i+=1
+            continue
+        if char in ('"',"'",'`'):
+            quote=char
+            i+=1
+            continue
+        if source.startswith('/*',i):
+            end=source.find('*/',i+2)
+            end=len(source) if end<0 else end+2
+        elif line_comments and source.startswith('//',i):
+            end=source.find('\n',i+2)
+            end=len(source) if end<0 else end
+        else:
+            i+=1
+            continue
+        for j in range(i,end):
+            if out[j]!='\n':
+                out[j]=' '
+        i=end
+    return ''.join(out)
 
 def asset_references(root, names):
     root=Path(root)
@@ -383,7 +425,8 @@ def asset_references(root, names):
                 name.endswith(('.ts','.tsx','.css'))):
             continue
         scanned+=1
-        source=(root/name).read_text(encoding='utf-8')
+        source=blank_comments((root/name).read_text(encoding='utf-8'),
+                              not name.endswith('.css'))
         for match in ASSET_REFERENCE.finditer(source):
             # Skip a quoted suffix concatenated onto a variable,
             # however the + is spaced: owner+"/x.jpg", owner + "/x.jpg"

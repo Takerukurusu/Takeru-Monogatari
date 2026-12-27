@@ -255,6 +255,33 @@ class AssetReferenceTests(unittest.TestCase):
         self.assertEqual(asset_references(self.root,self.names),
                          {'files':1,'references':1})
 
+    def test_regex_comment_and_suffix_forms_ignored(self):
+        # A bare regex literal, example paths inside comments and a
+        # longer suffix are not asset references; the one real
+        # reference still counts, in CSS block comments too.
+        self.write(
+            'const ok=/foo.png/.test(value);'
+            'const flagged=/bar.jpg/gi.test(value);'
+            '// Example string "/sample.png" is not loaded.\n'
+            '/* "/sample.webp" */'
+            'const backup="/missing.png.backup";'
+            'const real="/art.webp"')
+        self.write('/* url(/gone.png) */'
+                   '.x{background:url(/art.webp)}','globals.css')
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':2,'references':1})
+
+    def test_comment_blanking_keeps_real_references(self):
+        # "//" inside a quoted URL must not blank the rest of the
+        # line, and a trailing comment must not hide a missing
+        # reference before it.
+        for body in ('const ext="https://example.invalid/x";'
+                     'const real="/gone.webp"',
+                     'const a="/gone.webp" // was "/art.webp"'):
+            self.write(body)
+            with self.assertRaises(ValueError):
+                asset_references(self.root,self.names)
+
 class ClientAuditTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory()
