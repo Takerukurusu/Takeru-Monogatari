@@ -247,6 +247,114 @@ def size_budget(name, data):
                 f'source size budget exceeded: {name} is {len(data)} B, '
                 f'budget {budget} B; split instead of growing (#95)')
 
+# PWA asset integrity (#95): the web app manifest and the service worker
+# precache list are hand-maintained, so a renamed icon or a stale precache
+# entry would only fail on a real device at install/offline time. Guard
+# them in the repo gate: manifest icons must be tracked same-origin PNGs
+# whose IHDR dimensions match the declared sizes, with distinct square
+# 192x192 and 512x512 installability icons and no duplicate src. Note
+# the PNG check reads only the signature and IHDR dimensions; it does
+# not prove the image decodes. Every precache entry must be a tracked
+# public file with no duplicates, the offline reader paths must be a
+# subset of the precache list, and manifest icons must be precached so
+# the installed app keeps its icon offline.
+PWA_PUBLIC='sites-v23/public'
+
+def _png_dimensions(data):
+    require(len(data)>=24 and data[:8]==b'\x89PNG\r\n\x1a\n' and
+            data[12:16]==b'IHDR','manifest icon is not a PNG')
+    return int.from_bytes(data[16:20],'big'), int.from_bytes(data[20:24],'big')
+
+def _sw_string_list(sw, variable):
+    # Parse one `variable=[...]` array literal without executing JS.
+    # Every element must be a plain single/double-quoted string literal:
+    # external URLs are returned for the caller to reject, while
+    # identifiers, template literals, concatenation or any other
+    # expression are rejected here instead of silently skipped.
+    found=re.findall(r'(?<![A-Za-z0-9_$])'+variable+r'\s*=\s*\[([^\]]*)\]',sw)
+    require(len(found)==1,'service worker '+variable+' list')
+    body=found[0].strip()
+    require(body,'service worker '+variable+' empty')
+    values=[]
+    pos=0
+    while pos<len(body):
+        match=re.match(r'"([^"\\]*)"|\'([^\'\\]*)\'',body[pos:])
+        require(match,'service worker '+variable+' non-literal entry')
+        values.append(match[1] if match[1] is not None else match[2])
+        pos+=match.end()
+        rest=body[pos:].lstrip()
+        pos=len(body)-len(rest)
+        if pos<len(body):
+            require(body[pos]==',','service worker '+variable+' separator')
+            pos+=1
+            rest=body[pos:].lstrip()
+            pos=len(body)-len(rest)
+            require(pos<len(body),'service worker '+variable+' trailing comma')
+    require(len(values)==len(set(values)),
+            'service worker '+variable+' duplicates')
+    return values
+
+def pwa_assets(root, names):
+    root=Path(root)
+    manifest_name=PWA_PUBLIC+'/manifest.webmanifest'
+    sw_name=PWA_PUBLIC+'/mou-sw.js'
+    require(manifest_name in names and sw_name in names,'missing PWA manifest or service worker')
+    def unique_keys(pairs):
+        obj={}
+        for key, value in pairs:
+            require(key not in obj,'duplicate manifest key')
+            obj[key]=value
+        return obj
+    manifest=json.loads((root/manifest_name).read_text(encoding='utf-8'),
+                        object_pairs_hook=unique_keys)
+    require(type(manifest) is dict,'manifest format')
+    require(manifest.get('id')=='/' and manifest.get('start_url')=='/','manifest id/start_url')
+    require(manifest.get('display') in ('standalone','fullscreen','minimal-ui'),'manifest display')
+    require(all(type(manifest.get(k)) is str and manifest[k].strip()
+                for k in ('name','short_name')),'manifest name')
+    for key in ('theme_color','background_color'):
+        if key in manifest:
+            require(type(manifest[key]) is str and
+                    re.fullmatch(r'#[0-9a-fA-F]{6}',manifest[key]),'manifest '+key)
+    icons=manifest.get('icons')
+    require(type(icons) is list and icons,'manifest icons')
+    icon_srcs=[]
+    icon_sizes=set()
+    for icon in icons:
+        require(type(icon) is dict,'manifest icon format')
+        src=icon.get('src')
+        require(type(src) is str and re.fullmatch(r'/[A-Za-z0-9._/-]+',src) and
+                '..' not in src.split('/'),'manifest icon src')
+        require(icon.get('type','image/png')=='image/png','manifest icon type')
+        tracked=PWA_PUBLIC+src
+        require(tracked in names,'manifest icon not tracked: '+src)
+        width,height=_png_dimensions((root/tracked).read_bytes())
+        require(icon.get('sizes')==f'{width}x{height}',
+                f'manifest icon sizes mismatch: {src} declares '
+                f'{icon.get("sizes")}, actual {width}x{height}')
+        require(width==height,'manifest icon not square: '+src)
+        require(src not in icon_srcs,'duplicate manifest icon: '+src)
+        icon_sizes.add(width)
+        icon_srcs.append(src)
+    require({192,512}<=icon_sizes,
+            'manifest needs distinct square 192 and 512 installability icons')
+    sw=(root/sw_name).read_text(encoding='utf-8')
+    cache=re.search(r'name="(mou-art-[A-Za-z0-9-]+-v\d+-\d+)"',sw)
+    require(cache,'service worker cache name')
+    files=_sw_string_list(sw,'files')
+    for path in files:
+        require(re.fullmatch(r'/[A-Za-z0-9._/-]+',path) and
+                '..' not in path.split('/'),'service worker precache path')
+        require(PWA_PUBLIC+path in names,'service worker precache not tracked: '+path)
+    reader_paths=_sw_string_list(sw,'readerPaths')
+    for path in reader_paths:
+        require(re.fullmatch(r'/[A-Za-z0-9._/-]+',path) and
+                '..' not in path.split('/'),'service worker reader path')
+    require(set(reader_paths)<=set(files),
+            'offline reader must be precached')
+    require(set(icon_srcs)<=set(files),'manifest icons must be precached')
+    return {'icons':len(icon_srcs),'precache':len(files),'cache':cache[1]}
+
 def repo():
     root=Path.cwd()
     names=set(subprocess.check_output(['git','ls-files','-z']).decode().split('\0'))-{''}
@@ -269,6 +377,7 @@ def repo():
     for home in homes:
         body=Path(home).read_text()
         require(home in names and 'assets/brand/monogatari.svg' in body and all(x in body for x in homes if x!=home),'README navigation')
+    print('PWA assets:',pwa_assets(root,names))
     subprocess.run([sys.executable,'-B','tools/check_dependency_inventory.py'],check=True)
     print('Checked tracked files:',len(names))
     subprocess.run(['node','--test',*[str(p.relative_to('labs')) for p in sorted(Path('labs/tests').glob('*.test.mjs'))]],cwd='labs',check=True)

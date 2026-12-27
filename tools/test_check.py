@@ -1,6 +1,6 @@
 import hashlib, json, subprocess, sys, tempfile, unittest, zipfile, stat
 from pathlib import Path
-from check import REPO_NAME_ALLOWLIST, SOURCE_SIZE_BUDGET, client_audit, intake, namecheck, size_budget
+from check import REPO_NAME_ALLOWLIST, SOURCE_SIZE_BUDGET, client_audit, intake, namecheck, pwa_assets, size_budget
 
 class ArchiveTests(unittest.TestCase):
     def test_intake(self):
@@ -81,6 +81,115 @@ class SizeBudgetTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 size_budget(name,b'x'*(budget+1))  # one byte over fails
         size_budget('sites-v23/app/other.tsx',b'x'*10**6)  # unbudgeted passes
+
+class PwaAssetTests(unittest.TestCase):
+    # Fictional PWA tree (#95): manifest icons and the service worker
+    # precache list must agree with tracked public files.
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name)
+        self.public=self.root/'sites-v23'/'public'
+        self.public.mkdir(parents=True)
+        self.names=set()
+        for name,size in [('icon-192.png',192),('icon-512.png',512)]:
+            (self.public/name).write_bytes(
+                b'\x89PNG\r\n\x1a\n'+b'\0\0\0\x0dIHDR'+
+                size.to_bytes(4,'big')+size.to_bytes(4,'big')+b'\x08\x06\0\0\0')
+            self.names.add('sites-v23/public/'+name)
+        for name in ('reader.html','reader.js','art.webp'):
+            (self.public/name).write_text('fictional')
+            self.names.add('sites-v23/public/'+name)
+        self.manifest={'id':'/','name':'Fictional','short_name':'Fictional',
+            'start_url':'/','display':'standalone','theme_color':'#07152e',
+            'icons':[{'src':'/icon-192.png','sizes':'192x192','type':'image/png'},
+                     {'src':'/icon-512.png','sizes':'512x512','type':'image/png'}]}
+        self.files=['/art.webp','/icon-192.png','/icon-512.png',
+                    '/reader.html','/reader.js']
+        self.write()
+
+    def write(self):
+        (self.public/'manifest.webmanifest').write_text(json.dumps(self.manifest))
+        listed=','.join(json.dumps(p) for p in self.files)
+        (self.public/'mou-sw.js').write_text(
+            'const name="mou-art-fictional-v1-1",files=['+listed+']\n'
+            'const readerPaths=["/reader.html","/reader.js"]\n')
+        self.names|={'sites-v23/public/manifest.webmanifest',
+                     'sites-v23/public/mou-sw.js'}
+
+    def test_valid_pwa_assets(self):
+        self.assertEqual(pwa_assets(self.root,self.names),
+            {'icons':2,'precache':5,'cache':'mou-art-fictional-v1-1'})
+
+    def test_icon_size_mismatch_blocks(self):
+        self.manifest['icons'][0]['sizes']='180x180'
+        self.write()
+        with self.assertRaises(ValueError): pwa_assets(self.root,self.names)
+
+    def test_missing_or_external_icon_blocks(self):
+        self.manifest['icons'][0]['src']='/gone.png'
+        self.write()
+        with self.assertRaises(ValueError): pwa_assets(self.root,self.names)
+        self.manifest['icons'][0]['src']='https://example.invalid/icon.png'
+        self.write()
+        with self.assertRaises(ValueError): pwa_assets(self.root,self.names)
+
+    def test_precache_gap_duplicate_and_unprecached_icon_block(self):
+        for files in (self.files+['/gone.webp'],
+                      self.files+['/art.webp'],
+                      [p for p in self.files if p!='/icon-512.png']):
+            with self.subTest(files=files):
+                self.files=files
+                self.write()
+                with self.assertRaises(ValueError): pwa_assets(self.root,self.names)
+
+    def test_only_512_nonsquare_and_duplicate_icons_block(self):
+        # Review counterexamples: a lone 512 icon is not both install
+        # sizes, icons must be square, and duplicate src is rejected.
+        self.manifest['icons']=[self.manifest['icons'][1]]
+        self.write()
+        with self.assertRaises(ValueError): pwa_assets(self.root,self.names)
+        (self.public/'icon-wide.png').write_bytes(
+            b'\x89PNG\r\n\x1a\n'+b'\0\0\0\x0dIHDR'+
+            (512).to_bytes(4,'big')+(256).to_bytes(4,'big')+b'\x08\x06\0\0\0')
+        self.names.add('sites-v23/public/icon-wide.png')
+        self.manifest['icons']=[
+            {'src':'/icon-192.png','sizes':'192x192','type':'image/png'},
+            {'src':'/icon-wide.png','sizes':'512x256','type':'image/png'}]
+        self.files=self.files+['/icon-wide.png']
+        self.write()
+        with self.assertRaises(ValueError): pwa_assets(self.root,self.names)
+        self.manifest['icons']=[
+            {'src':'/icon-192.png','sizes':'192x192','type':'image/png'},
+            {'src':'/icon-512.png','sizes':'512x512','type':'image/png'},
+            {'src':'/icon-512.png','sizes':'512x512','type':'image/png'}]
+        self.write()
+        with self.assertRaises(ValueError): pwa_assets(self.root,self.names)
+
+    def test_external_or_nonliteral_sw_entries_block(self):
+        # Review counterexamples: external URLs or non-literal entries
+        # in files/readerPaths must not be silently skipped.
+        listed=','.join(json.dumps(p) for p in self.files)
+        cases=[
+            'const name="mou-art-fictional-v1-1",files=['+listed+
+                ',"https://example.invalid/offline.js"]\n'
+                'const readerPaths=["/reader.html","/reader.js"]\n',
+            'const name="mou-art-fictional-v1-1",files=['+listed+']\n'
+                'const readerPaths=["/reader.html",'
+                '"https://example.invalid/offline.js"]\n',
+            'const name="mou-art-fictional-v1-1",files=['+listed+',extra]\n'
+                'const readerPaths=["/reader.html","/reader.js"]\n',
+            'const name="mou-art-fictional-v1-1",files=['+listed+
+                ',`/art.webp`]\n'
+                'const readerPaths=["/reader.html","/reader.js"]\n',
+            'const name="mou-art-fictional-v1-1",files=['+listed+']\n'
+                'const readerPaths=["/reader.html","/reader.html"]\n',
+        ]
+        for sw in cases:
+            with self.subTest(sw=sw):
+                (self.public/'mou-sw.js').write_text(sw)
+                with self.assertRaises(ValueError):
+                    pwa_assets(self.root,self.names)
 
 class ClientAuditTests(unittest.TestCase):
     def setUp(self):
