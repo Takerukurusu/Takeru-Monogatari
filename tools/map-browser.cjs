@@ -3,6 +3,8 @@ const fs=require("node:fs"),path=require("node:path"),assert=require("node:asser
 const {chromium,webkit}=require("playwright")
 const root=path.resolve(__dirname,"../sites-v23")
 const map="/map-art/narita-scene-map.webp"
+// V43 has 12 additional local landmark icons; whitelist only these exact public fixture paths.
+const extraLandmarks=new Set(["terminal1-arrivals","naritasan-main-hall","keisei-narita-platform","narita-city-hall","soyora-narita-newtown","kozunomori-station-plaza","naritasan-park","higashi-narita-entrance","higashi-narita-concourse","higashi-narita-platform","higashi-narita-link-corridor","narita-airport-t1-observation"].map(id=>"/narita-landmarks/"+id+".svg"))
 async function main(){
  const build=await require("esbuild").build({bundle:true,write:false,jsx:"automatic",minify:true,
   stdin:{resolveDir:path.join(root,"app"),loader:"jsx",contents:`
@@ -50,6 +52,7 @@ async function main(){
     const url=r.request().url()
     if(url==="https://test.invalid/")return r.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width"><div id="root" class="vShell"></div>'})
     if(url==="https://test.invalid"+map)return unavailable?r.abort():r.fulfill({path:path.join(root,"public",map)})
+    if(url.startsWith("https://test.invalid/")&&extraLandmarks.has(new URL(url).pathname)&&!new URL(url).search)return unavailable?r.abort():r.fulfill({path:path.join(root,"public",new URL(url).pathname),contentType:"image/svg+xml"})
     if(unavailable&&(url==="https://test.invalid/offline-miss.webp"||url.startsWith("https://test.invalid/")&&r.request().resourceType()==="image"))return r.abort()
     errors.push(url);return r.abort()
   })
@@ -73,6 +76,10 @@ async function main(){
   assert.equal(await page.evaluate(()=>window.tick),true)
   await page.locator(".sceneMapZoom button").last().tap()
   await page.waitForFunction(()=>document.querySelector(".sceneMapZoom output").textContent==="1.0×")
+  assert.equal(await page.locator(".sceneMapExtraCard").count(),12)
+  await page.waitForFunction(()=>[...document.querySelectorAll(".sceneMapExtraCard img")].length===12&&[...document.querySelectorAll(".sceneMapExtraCard img")].every(i=>i.complete&&i.naturalWidth>0))
+  await page.locator(".sceneMapExtraCard").first().tap()
+  await page.waitForFunction(()=>window.place==="terminal1-arrivals")
   const pin=page.locator(".sceneMapPin-airport")
   const {x,y,width,height}=await pin.boundingBox()
   assert.ok(await pin.evaluate(el=>{
