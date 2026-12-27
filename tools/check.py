@@ -251,8 +251,10 @@ def size_budget(name, data):
 # precache list are hand-maintained, so a renamed icon or a stale precache
 # entry would only fail on a real device at install/offline time. Guard
 # them in the repo gate: manifest icons must be tracked same-origin PNGs
-# whose real IHDR dimensions match the declared sizes (with 192 and 512
-# installability icons present), every precache entry must be a tracked
+# whose IHDR dimensions match the declared sizes, with distinct square
+# 192x192 and 512x512 installability icons and no duplicate src. Note
+# the PNG check reads only the signature and IHDR dimensions; it does
+# not prove the image decodes. Every precache entry must be a tracked
 # public file with no duplicates, the offline reader paths must be a
 # subset of the precache list, and manifest icons must be precached so
 # the installed app keeps its icon offline.
@@ -262,6 +264,35 @@ def _png_dimensions(data):
     require(len(data)>=24 and data[:8]==b'\x89PNG\r\n\x1a\n' and
             data[12:16]==b'IHDR','manifest icon is not a PNG')
     return int.from_bytes(data[16:20],'big'), int.from_bytes(data[20:24],'big')
+
+def _sw_string_list(sw, variable):
+    # Parse one `variable=[...]` array literal without executing JS.
+    # Every element must be a plain single/double-quoted string literal:
+    # external URLs are returned for the caller to reject, while
+    # identifiers, template literals, concatenation or any other
+    # expression are rejected here instead of silently skipped.
+    found=re.findall(r'(?<![A-Za-z0-9_$])'+variable+r'\s*=\s*\[([^\]]*)\]',sw)
+    require(len(found)==1,'service worker '+variable+' list')
+    body=found[0].strip()
+    require(body,'service worker '+variable+' empty')
+    values=[]
+    pos=0
+    while pos<len(body):
+        match=re.match(r'"([^"\\]*)"|\'([^\'\\]*)\'',body[pos:])
+        require(match,'service worker '+variable+' non-literal entry')
+        values.append(match[1] if match[1] is not None else match[2])
+        pos+=match.end()
+        rest=body[pos:].lstrip()
+        pos=len(body)-len(rest)
+        if pos<len(body):
+            require(body[pos]==',','service worker '+variable+' separator')
+            pos+=1
+            rest=body[pos:].lstrip()
+            pos=len(body)-len(rest)
+            require(pos<len(body),'service worker '+variable+' trailing comma')
+    require(len(values)==len(set(values)),
+            'service worker '+variable+' duplicates')
+    return values
 
 def pwa_assets(root, names):
     root=Path(root)
@@ -288,7 +319,7 @@ def pwa_assets(root, names):
     icons=manifest.get('icons')
     require(type(icons) is list and icons,'manifest icons')
     icon_srcs=[]
-    largest=0
+    icon_sizes=set()
     for icon in icons:
         require(type(icon) is dict,'manifest icon format')
         src=icon.get('src')
@@ -301,26 +332,25 @@ def pwa_assets(root, names):
         require(icon.get('sizes')==f'{width}x{height}',
                 f'manifest icon sizes mismatch: {src} declares '
                 f'{icon.get("sizes")}, actual {width}x{height}')
-        largest=max(largest,min(width,height))
+        require(width==height,'manifest icon not square: '+src)
+        require(src not in icon_srcs,'duplicate manifest icon: '+src)
+        icon_sizes.add(width)
         icon_srcs.append(src)
-    require(largest>=512 and any(
-        int(icon['sizes'].split('x')[0])>=192 for icon in icons),
-        'manifest needs 192 and 512 installability icons')
+    require({192,512}<=icon_sizes,
+            'manifest needs distinct square 192 and 512 installability icons')
     sw=(root/sw_name).read_text(encoding='utf-8')
     cache=re.search(r'name="(mou-art-[A-Za-z0-9-]+-v\d+-\d+)"',sw)
     require(cache,'service worker cache name')
-    listed=re.search(r'files=\[([^\]]+)\]',sw)
-    require(listed,'service worker precache list')
-    files=re.findall(r'''["'](/[^"']+)["']''',listed[1])
-    require(files and len(files)==len(set(files)),'service worker precache duplicates')
+    files=_sw_string_list(sw,'files')
     for path in files:
         require(re.fullmatch(r'/[A-Za-z0-9._/-]+',path) and
                 '..' not in path.split('/'),'service worker precache path')
         require(PWA_PUBLIC+path in names,'service worker precache not tracked: '+path)
-    reader=re.search(r'readerPaths=\[([^\]]+)\]',sw)
-    require(reader,'service worker reader paths')
-    reader_paths=re.findall(r'''["'](/[^"']+)["']''',reader[1])
-    require(reader_paths and set(reader_paths)<=set(files),
+    reader_paths=_sw_string_list(sw,'readerPaths')
+    for path in reader_paths:
+        require(re.fullmatch(r'/[A-Za-z0-9._/-]+',path) and
+                '..' not in path.split('/'),'service worker reader path')
+    require(set(reader_paths)<=set(files),
             'offline reader must be precached')
     require(set(icon_srcs)<=set(files),'manifest icons must be precached')
     return {'icons':len(icon_srcs),'precache':len(files),'cache':cache[1]}
