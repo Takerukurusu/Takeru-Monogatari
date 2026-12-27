@@ -362,12 +362,16 @@ def pwa_assets(root, names):
 # ts/tsx/css against the tracked public tree. Dynamic selections
 # (template literals, concatenation, artUrl-style builders) are covered
 # by tools/test_retired_assets.mjs instead; a quoted suffix glued onto
-# a variable (owner+"/vehicle/current.jpg", an object-storage key) is
-# not a root path and is skipped, as are regex patterns and external
-# URLs, whose slashes never start a literal match here.
+# a variable (owner + "/vehicle/current.jpg", an object-storage key,
+# with any spacing or line break around the +) is not a root path and
+# is skipped, as are regex patterns and external URLs, whose slashes
+# never start a literal match here. Extensions match case-insensibly
+# so a mistyped "/ART.WEBP" is checked (and rejected) instead of
+# silently passing, since public paths are case-sensitive.
 ASSET_REFERENCE=re.compile(
     r"(?<=[\"'`(=:\s])"
-    r"(/(?![/])[A-Za-z0-9._/-]+\.(?:webp|png|jpe?g|svg|gif|avif|mp3|woff2|webmanifest))"
+    r"(/(?![/])[A-Za-z0-9._~%+/-]+"
+    r"\.(?i:webp|png|jpe?g|svg|gif|avif|ico|mp3|woff2|woff|webmanifest))"
     r"(?:\?[A-Za-z0-9._=&-]*)?")
 
 def asset_references(root, names):
@@ -381,9 +385,13 @@ def asset_references(root, names):
         scanned+=1
         source=(root/name).read_text(encoding='utf-8')
         for match in ASSET_REFERENCE.finditer(source):
-            # Skip a quoted suffix concatenated onto a variable.
-            if (match.start()>=2 and source[match.start()-1] in "\"'`"
-                    and source[match.start()-2]=='+'):
+            # Skip a quoted suffix concatenated onto a variable,
+            # however the + is spaced: owner+"/x.jpg", owner + "/x.jpg"
+            # and a line-broken owner +\n  "/x.jpg" are the same key.
+            prefix=source[:match.start()].rstrip()
+            while prefix[-1:] in ('"',"'",'`','('):
+                prefix=prefix[:-1].rstrip()
+            if prefix[-1:]=='+':
                 continue
             reference=match[1]
             require('..' not in reference.split('/'),

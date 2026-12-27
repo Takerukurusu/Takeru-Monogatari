@@ -229,11 +229,29 @@ class AssetReferenceTests(unittest.TestCase):
         # literal root paths; the one real reference still counts.
         self.write(
             'const key=(owner)=>owner+"/vehicle/current.jpg";'
+            # Same key with formatter spacing / a line break around +
+            # must not become a false untracked-asset block.
+            'const key2=(owner)=>owner + "/vehicle/current.jpg";'
+            'const key3=(owner)=>owner +\n  ("/vehicle/current.jpg");'
             'const dyn=(n)=>"/"+n+".webp?v=1";'
             'const tpl=(n)=>`/sub/${n}.png`;'
             'const ext="https://example.invalid/gone.webp";'
             r'const ok=/^\/home\/[a-z0-9-]+\.webp$/.test(s);'
             'const real="/art.webp"')
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':1,'references':1})
+
+    def test_case_and_other_extensions_checked(self):
+        # Public paths are case-sensitive: a mistyped uppercase
+        # extension, .ico and .woff references must be checked,
+        # not silently skipped; a tracked +-in-name file resolves.
+        for body in ('const a="/ART.WEBP"','const a="/gone.ico"',
+                     'const a="/gone.woff"'):
+            self.write(body)
+            with self.assertRaises(ValueError):
+                asset_references(self.root,self.names)
+        self.names.add('sites-v23/public/a+b.webp')
+        self.write('const a="/a+b.webp"')
         self.assertEqual(asset_references(self.root,self.names),
                          {'files':1,'references':1})
 
