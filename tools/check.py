@@ -355,6 +355,46 @@ def pwa_assets(root, names):
     require(set(icon_srcs)<=set(files),'manifest icons must be precached')
     return {'icons':len(icon_srcs),'precache':len(files),'cache':cache[1]}
 
+# Literal public-asset references (#95): app source names public files
+# as plain strings ("/art.webp?v=2", CSS url(/art.webp)), so renaming a
+# public file would not fail the build and would only break on a real
+# device. Guard every literal root-relative asset path in app
+# ts/tsx/css against the tracked public tree. Dynamic selections
+# (template literals, concatenation, artUrl-style builders) are covered
+# by tools/test_retired_assets.mjs instead; a quoted suffix glued onto
+# a variable (owner+"/vehicle/current.jpg", an object-storage key) is
+# not a root path and is skipped, as are regex patterns and external
+# URLs, whose slashes never start a literal match here.
+ASSET_REFERENCE=re.compile(
+    r"(?<=[\"'`(=:\s])"
+    r"(/(?![/])[A-Za-z0-9._/-]+\.(?:webp|png|jpe?g|svg|gif|avif|mp3|woff2|webmanifest))"
+    r"(?:\?[A-Za-z0-9._=&-]*)?")
+
+def asset_references(root, names):
+    root=Path(root)
+    references=set()
+    scanned=0
+    for name in sorted(names):
+        if not (name.startswith('sites-v23/app/') and
+                name.endswith(('.ts','.tsx','.css'))):
+            continue
+        scanned+=1
+        source=(root/name).read_text(encoding='utf-8')
+        for match in ASSET_REFERENCE.finditer(source):
+            # Skip a quoted suffix concatenated onto a variable.
+            if (match.start()>=2 and source[match.start()-1] in "\"'`"
+                    and source[match.start()-2]=='+'):
+                continue
+            reference=match[1]
+            require('..' not in reference.split('/'),
+                    'asset reference escapes public tree: '+reference)
+            require(PWA_PUBLIC+reference in names,
+                    'app references untracked public asset: '
+                    +reference+' (in '+name+')')
+            references.add(reference)
+    require(scanned and references,'no app asset references found')
+    return {'files':scanned,'references':len(references)}
+
 def repo():
     root=Path.cwd()
     names=set(subprocess.check_output(['git','ls-files','-z']).decode().split('\0'))-{''}
@@ -378,6 +418,7 @@ def repo():
         body=Path(home).read_text()
         require(home in names and 'assets/brand/monogatari.svg' in body and all(x in body for x in homes if x!=home),'README navigation')
     print('PWA assets:',pwa_assets(root,names))
+    print('Asset references:',asset_references(root,names))
     subprocess.run([sys.executable,'-B','tools/check_dependency_inventory.py'],check=True)
     print('Checked tracked files:',len(names))
     subprocess.run(['node','--test',*[str(p.relative_to('labs')) for p in sorted(Path('labs/tests').glob('*.test.mjs'))]],cwd='labs',check=True)
