@@ -159,15 +159,15 @@ test("map artwork requires a reviewed local image and five bounded anchors",()=>
 })
 test("navigation selects the existing scene in the mounted game and keeps the player's preferences",()=>{
  const page=read("sites-v23/app/page.tsx"),map=read("sites-v23/app/narita-map.tsx")
- assert.match(page,/const sceneTheme=sceneOverride\?\?opts.theme/)
- assert.match(page,/<Scene theme=\{sceneTheme\}/)
+ assert.match(page,/const sceneTheme=legacyTheme\(sceneOverride,opts.theme\)/)
+ assert.match(page,/<WorldScene id=\{newId\} theme=\{sceneTheme\}/)
  assert.match(page,/timeSlot\(sceneTheme,hour\)/)
- assert.match(page,/onSelectScene=\{theme=>\{SceneOverride\(theme\);MapOpen\(false\)\}\}/)
+ assert.match(page,/onSelectScene=\{choice=>void route.select\(choice,\(\)=>MapOpen\(false\)\)\}/)
  assert.match(page,/onResetScene=\{\(\)=>\{SceneOverride\(null\);MapOpen\(false\)\}\}/)
  assert.match(page,/if\(v.theme!==undefined\)SceneOverride\(null\)/)
  assert.match(map,/onClick=\{\(\)=>onSelectScene\(scene.theme\)\}/)
  assert.match(map,/<Link key=\{scene.id\} href=\{"\/#scene-"\+scene.id\}/)
- assert.match(page,/sceneDestination\(location.hash.slice\(7\)\)/)
+ assert.match(page,/RestoreHash\(\)/);assert.match(read("sites-v23/app/scene-navigation.tsx"),/sceneChoice\(location.hash.slice\(7\)\)/)
  assert.doesNotMatch(map,/window.location|location.reload|setPath|MAP_ROWS/)
 })
 test("local map has no save access and shares existing companion, weather and player",()=>{
@@ -181,9 +181,9 @@ test("local map has no save access and shares existing companion, weather and pl
  for(const src of [route,map]){assert.doesNotMatch(src,/SAVE SLOT|sessionStorage|fetch\(|肉肉|软软|的家/);for(const k of [...src.matchAll(/localStorage\.getItem\("([^"]+)"\)/g)].map(m=>m[1]))assert.equal(k,"mou5")}
  assert.doesNotMatch(route,/MusicPlayer/)
 })
-test("mobile map shows five actionable cards or artwork markers, with no scrolling grid",()=>{
+test("mobile map preserves five actionable cards or artwork markers and adds twelve reviewed destinations",()=>{
  const map=read("sites-v23/app/narita-map.tsx"),css=read("sites-v23/app/globals.css"),page=read("sites-v23/app/page.tsx")
- assert.match(map,/SCENE_DESTINATIONS.map\(scene=>destination\(scene,true\)\)/)
+ assert.match(map,/SCENE_DESTINATIONS.map\(scene=>destination\(scene,true\)\)/);assert.match(map,/NEW_SCENES.map\(scene=>/);assert.match(map,/onClick=\{\(\)=>onSelectScene\(scene.id\)\}/)
  assert.match(map,/!art&&<div className="sceneMapCards">\{SCENE_DESTINATIONS.map\(scene=>destination\(scene\)\)/)
  assert.match(map,/onError=\{\(\)=>\{if\(artFailed\)setBroken\(true\);else ArtFailed\(true\)\}\}/)
  assert.match(css,/\.sceneMapPin\{[^}]*min-width:44px;min-height:44px/)

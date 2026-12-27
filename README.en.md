@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**Current release: 6.5.1 (game 6.5 · Sites V40, producer iPhone acceptance confirmed).**
+**Current release: 6.6.0 (game 6.6 · Sites V43, producer iPhone acceptance confirmed).**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<strong>◆ English</strong>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>Turn the things you do today into a story you can revisit.</strong></p>
 
-<p align="center"><a href="CHANGELOG.en.md"><strong>6.5.1 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
+<p align="center"><a href="CHANGELOG.en.md"><strong>6.6.0 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
 
 Takeru Monogatari began as an autobiographical album. In this personal life RPG, a finished quest, a fuel stop and a journal entry each leave a record you can find later.
 
@@ -14,7 +14,7 @@ Takeru Monogatari began as an autobiographical album. In this personal life RPG,
 
 <p align="center"><a href="./assets/screens/street.webp"><img width="49%" src="./assets/screens/street.webp" alt="The character and cat under the lights of the night street"></a> <a href="./assets/screens/garage.webp"><img width="49%" src="./assets/screens/garage.webp" alt="Pixel garage with maintenance hotspots on the scooter"></a></p>
 
-**Home**　Check the next task from the street scene, enter the quest hall or tap the scooter to head to the garage.
+**Home**　Explore the panoramic Narita hub, enter life modules, or walk to a connected scene. In permitted riding zones, approach the scooter and choose riding or the garage.
 
 **Garage**　Log the odometer, fuel volume and cost. Two consecutive full tanks let you see kilometres per litre. Oil changes follow mileage.
 
@@ -37,6 +37,13 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 - **Character growth**　Eligible quests grant experience. Your character sheet shows your level, XP to the next level and progress along each path.
 - **Cash flow and balances**　Review monthly income and spending. Linked vehicle costs enter cash flow. Record account balances separately to reconcile them with your statements.
 - **History and memories**　History tracks edits. The memoir captures what the day felt like. The web interface and GPT share an event history.
+
+## Shipped in 6.6
+
+- Panoramic Narita hub, unified navy-and-gold HUD, 17 explorable scenes (12 new), seven bidirectional walking links and free Keisei station travel.
+- Nine four-direction outfits, depth scaling, footsteps, occlusion, and three distinctive companions; two permitted riding areas with mounting, parking and wheel rotation.
+- 17 original 8-bit scene tracks, CD priority, time of day, seasons, weather and ambient transport. Companion gallery, annual life-card image export and daily verification deltas.
+- PixiJS targets 60 FPS while walking; NavMesh plans safe paths, Howler supports audio, and Playwright tests remain development-only. [Asset credits](docs/assets/ASSET_INVENTORY.md) · [Third-party notices](docs/assets/THIRD_PARTY_NOTICES.md).
 
 ## Shipped in 6.5
 
@@ -112,7 +119,7 @@ V40 uses free, local-use open-source functionality; no new paid API, subscriptio
 
 ## Versions and development
 
-6.5 is live on the original Sites project (V40), with V39 retained for rollback. GitHub release: 6.5.1. GitHub contains public-safe release notes, development materials and isolated experiments. Do not deploy a repository archive over the live site.
+6.6 is live on the original Sites project (V43); V42, V41 and V40 are retained for rollback. The 6.6.0 public source excludes real saves, private material and production configuration. Do not deploy the public archive over the live site.
 
 [Archive · 6.0 · V26](docs/en/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
 

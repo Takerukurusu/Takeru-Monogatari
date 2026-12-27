@@ -48,15 +48,15 @@ test("outlook data only derives after ready (real records, no mock fallback)", (
   }
 })
 
-test("candidate carries 6.5 version marks", () => {
-  assert.ok(page.includes("<span>6.5</span>"))
+test("candidate carries 6.6 version marks", () => {
+  assert.ok(page.includes("<span>6.6</span>"))
   const layout = readFileSync("sites-v23/app/layout.tsx", "utf8")
-  assert.ok(layout.includes("猛物語 6.5"))
+  assert.ok(layout.includes("猛物語 6.6"))
   const manifest=JSON.parse(readFileSync("sites-v23/public/manifest.webmanifest","utf8"))
-  assert.ok(manifest.name.includes("6.5")&&manifest.short_name.includes("6.5"))
+  assert.ok(manifest.name.includes("6.6")&&manifest.short_name.includes("6.6"))
   const sw=readFileSync("sites-v23/public/mou-sw.js","utf8")
-  assert.ok(sw.includes("v65-3")&&sw.includes("猛物語 6.5"))
-  assert.ok(readFileSync("sites-v23/public/reader.html","utf8").includes("猛物語 6.5"))
+  assert.ok(sw.includes("v66-3")&&sw.includes("猛物語 6.6"))
+  assert.ok(readFileSync("sites-v23/public/reader.html","utf8").includes("猛物語 6.6"))
   // Package identity must not lag the latest released version in CHANGELOG
   // (it sat at 6.5.0 after the 6.5.1 release); a dev bump ahead is allowed.
   const pkgVersion=JSON.parse(readFileSync("sites-v23/package.json","utf8")).version
@@ -80,5 +80,5 @@ test("explore preset label fix and memoir coexist with music (unified candidate)
   assert.ok(logic.includes("预置起始点亮（未保存）"))
   assert.ok(logic.includes("初期表示（未保存）"))
   assert.ok(page.includes("<MemoirOutlook ja={ja} today={today} data={memoirOutlookData}/><Memoir {...props}/>"))
-  assert.ok(page.includes("<MusicPlayer ja={ja}>") && page.includes("</MusicPlayer>"))
+  assert.ok(page.includes("<MusicPlayer ja={ja} sceneLocation={locationSlot} sceneId={newId}>") && page.includes("</MusicPlayer>"))
 })

@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "creator": "拾音",
+  "status": "isolated candidate",
+  "source": "941×1672 world, scene-walk-geometry-v3-candidate; source images unchanged",
+  "timing": "Use existing JST sceneClockPhase 1 dawn 2 day 3 evening 4 dusk 5 night (no new timer).",
+  "rules": [
+    "No authored direction for uncertain paintings; no compass, location data or exact physical sun angle.",
+    "Cloud/rain/snow/unknown have no directional cast. Covered/indoor use stable neutral local contact at all phases.",
+    "Angel hover shadow stays at actual ground foot, wider and softer as lift increases.",
+    "Use world group shared transform and existing scale; actor facing flip must not flip a shadow.",
+    "Disable existing CSS walker:before and motuan:before only when new shadow owns the same actor; retain baked composites and vehicle art.",
+    "Render before matching actor at same ground depth, not sprite/canvas top; clip to authorized region where applicable; foreground occluders redraw above the corresponding shadow and actor."
+  ],
+  "scenes": [
+    {
+      "id": "terminal1-arrivals",
+      "cover": "indoor",
+      "authoredCast": null,
+      "note": "Overhead indoor illumination; no direct sunlight"
+    },
+    {
+      "id": "naritasan-main-hall",
+      "cover": "outdoor",
+      "authoredCast": null,
+      "note": "No reliable single cast direction in existing paint; soft local contact only"
+    },
+    {
+      "id": "keisei-narita-platform",
+      "cover": "covered",
+      "authoredCast": null,
+      "note": "Canopy shades walking surface; soft contact only"
+    },
+    {
+      "id": "narita-city-hall",
+      "cover": "outdoor",
+      "authoredCast": null,
+      "note": "No reliable single cast direction in existing paint; soft local contact only"
+    },
+    {
+      "id": "soyora-narita-newtown",
+      "cover": "outdoor",
+      "authoredCast": null,
+      "note": "No reliable single cast direction in existing paint; soft local contact only"
+    },
+    {
+      "id": "kozunomori-station-plaza",
+      "cover": "outdoor",
+      "authoredCast": [
+        -0.93,
+        0.37
+      ],
+      "note": "Sculpture planters show distinctly left/down-left projected shadow"
+    },
+    {
+      "id": "naritasan-park",
+      "cover": "outdoor",
+      "authoredCast": null,
+      "note": "No reliable single cast direction in existing paint; soft local contact only"
+    },
+    {
+      "id": "higashi-narita-entrance",
+      "cover": "covered",
+      "authoredCast": null,
+      "note": "Canopy shades walking surface; soft contact only"
+    },
+    {
+      "id": "higashi-narita-concourse",
+      "cover": "indoor",
+      "authoredCast": null,
+      "note": "Overhead indoor illumination; no direct sunlight"
+    },
+    {
+      "id": "higashi-narita-platform",
+      "cover": "indoor",
+      "authoredCast": null,
+      "note": "Overhead indoor illumination; no direct sunlight"
+    },
+    {
+      "id": "higashi-narita-link-corridor",
+      "cover": "indoor",
+      "authoredCast": null,
+      "note": "Overhead indoor illumination; no direct sunlight"
+    },
+    {
+      "id": "narita-airport-t1-observation",
+      "cover": "outdoor",
+      "authoredCast": [
+        0.84,
+        0.54
+      ],
+      "note": "Fence posts/rail shadow extends down/right on terrace"
+    },
+    {
+      "id": "residential",
+      "cover": "outdoor",
+      "authoredCast": [
+        0.84,
+        0.54
+      ],
+      "note": "Morning shadow from building/trees extends down/right across foreground"
+    },
+    {
+      "id": "airport",
+      "cover": "outdoor",
+      "authoredCast": null,
+      "note": "No reliable single cast direction in existing paint; soft local contact only"
+    },
+    {
+      "id": "station",
+      "cover": "outdoor",
+      "authoredCast": [
+        -0.84,
+        0.54
+      ],
+      "note": "Native sunset station posts and awning have clear long diagonal down/left cast; neutral variant shares perspective"
+    },
+    {
+      "id": "convenience",
+      "cover": "outdoor",
+      "authoredCast": null,
+      "note": "No reliable single cast direction in existing paint; soft local contact only"
+    },
+    {
+      "id": "omotesando",
+      "cover": "outdoor",
+      "authoredCast": null,
+      "note": "No reliable single cast direction in existing paint; soft local contact only"
+    }
+  ]
+}

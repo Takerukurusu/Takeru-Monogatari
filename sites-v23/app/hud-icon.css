@@ -1,0 +1,5 @@
+/* Add only when reviewed. Existing selectors (.handheld .top svg, palette, disabled)
+   still own the dimensions and semantic color. No global SVG rules. */
+.mouHudIcon {display:inline-block;flex:none;vertical-align:-.12em;pointer-events:none;shape-rendering:crispEdges;fill:currentColor;stroke:none}
+
+.handheld .top button:not(.titleBrand){min-width:44px;min-height:44px}
