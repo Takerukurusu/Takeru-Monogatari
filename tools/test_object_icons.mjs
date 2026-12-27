@@ -47,7 +47,9 @@ test("room actions keep the original labels and only show the paw at home",()=>{
 test("only airport and station replace the location marker, using the label's slot",()=>{
   const page=app("page")
   assert.ok(page.includes("const locationSlot=timeSlot(sceneTheme,hour)"))
-  assert.ok(page.includes("locationSlot===2?PlaneIcon:locationSlot===3?TrainIcon:MapPin"))
-  assert.match(page,/<small><LocationMark\/>\{l\("成田 住宅区 机场外周 成田站前 [^\n]+?\[locationSlot\]/)
+  const scene=app("scene-presentation")
+  assert.ok(scene.includes("legacy===2?PlaneIcon:legacy===3?TrainIcon:MapPin"))
+  assert.match(page,/<LocationLine id=\{newId\} legacy=\{locationSlot\}/)
+  assert.match(scene,/titleForChoice\(id\?\?null,legacy\)/)
   assert.ok(page.includes('<MapPin/>{l("成田地图","成田マップ")}'))
 })

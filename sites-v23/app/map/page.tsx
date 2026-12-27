@@ -11,7 +11,7 @@ export default function MapPage() {
         成田小地图 · 成田マップ
       </h1>
       <p style={{ textAlign: "center", opacity: 0.75, margin: "0 0 16px" }}>
-        猛物語 6.5 · 选择住宅区、机场外周、成田站前、便利店或表参道，前往对应主页场景。
+        猛物語 6.6 · 选择住宅区、机场外周、成田站前、便利店或表参道，前往对应主页场景。
       </p>
       <NaritaMap />
       <p style={{ textAlign: "center", marginTop: 18 }}>

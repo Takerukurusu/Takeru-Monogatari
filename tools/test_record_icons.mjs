@@ -3,13 +3,14 @@ import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
 
 const source=name=>readFileSync(new URL("../sites-v23/app/"+name+".tsx",import.meta.url),"utf8")
-const icon=source("record-icon"), page=source("page")
+const icon=source("record-icon"), page=source("page"), panel=source("quick-entry-panel")
 const order=JSON.parse(icon.match(/quickRecordIcons = (\[.*\])/)[1])
 const palette=JSON.parse(icon.match(/palette = (\{.*\})/)[1])
 test("the six shortcuts keep their labels and original create indices",()=>{
   assert.deepEqual(order,["quest","expense","fuel","mileage","memoir","photo"])
-  assert.ok(page.includes('l("任务 支出 加油 里程 回忆 照片","任務 支出 給油 距離 思い出 写真")'))
-  assert.ok(page.includes('onClick={()=>create(i)}><RecordIcon name={quickRecordIcons[i]}/>{x}</button>'))
+  assert.match(page,/<QuickEntryPanel[^\n]*create=\{create\}/)
+  assert.ok(panel.includes('l("任务 支出 加油 里程 回忆 照片","任務 支出 給油 距離 思い出 写真")'))
+  assert.ok(panel.includes('onClick={()=>create(i)}><RecordIcon name={quickRecordIcons[i]}/>{x}</button>'))
 })
 test("icons are decorative, local and reuse stamp sizing",()=>{
   assert.match(icon,/aria-hidden="true" focusable="false" className="stamp"/)

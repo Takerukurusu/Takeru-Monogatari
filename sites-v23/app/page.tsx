@@ -1,11 +1,13 @@
 "use client"
 import SiteImage from "next/image"
-import NaritaMap from "./narita-map"
-import {sceneDestination,type SceneTheme} from "./map-logic"
+import {NaritaMapScreen} from "./narita-map"
+import {legacyTheme,newSceneId,allowsOutdoorWeather,titleForChoice} from "./scene-routing"
+import {useSceneNavigation} from "./scene-navigation"
+import {WorldScene,LocationLine,SceneConnections} from "./scene-presentation"
 import {readEntry,type Entry,type EntryResult} from "./bootstrap"
 import {AchievementGallery} from "./medals"
 import {gallery} from "./medal-logic"
-import {Brief} from "./brief"
+import {QuickEntryPanel} from "./quick-entry-panel"
 import {briefing} from "./next-core"
 import {Batch} from "./batch"
 import {Health} from "./health"
@@ -22,16 +24,15 @@ import {historyBefore} from "./history-before"
 import {reconcile} from "./reconcile"
 import {dress,effect,tap,Ambience,Opening,Wardrobe,outfit,wake,RIDING_OUTFIT,AMBIENT_VOLUME_MAX,MOTOR_VOLUME_MAX} from "./World"
 import {Emblem} from "./Emblem"
-import {RecordIcon,quickRecordIcons} from "./record-icon"
 import {Gate,StartTour,PublicTour} from "./showcase"
 import {LifeIcon,lifeMenu} from "./life-icon"
 import {Pathways,Photo,Memoir,GarageExtras,Sprites,Weather,useSky} from "./collection"
 import {useEffect,useState,useRef,useMemo,useCallback} from "react"
-import {Swords,UserRound,Backpack,Trophy,BookMarked,Plus,X,Check,ChevronDown,ChevronRight,Archive,Eye,EyeOff,CalendarDays,MapPin,Save,Coins,Medal,Music,Users,History,Flag,Bike,ChevronLeft,SlidersHorizontal,Settings,Clock,Star,Compass,CloudCheck,RefreshCw,Volume2,TriangleAlert,Languages,House,Search} from 'lucide-react'
+import {Swords,UserRound,Backpack,Trophy,BookMarked,Archive,Medal,Music,Users,History,Bike,Star,Compass} from 'lucide-react'
+import {Plus,X,Check,ChevronDown,ChevronRight,Eye,EyeOff,CalendarDays,MapPin,Save,Coins,Flag,ChevronLeft,SlidersHorizontal,Settings,Clock,CloudCheck,RefreshCw,Volume2,TriangleAlert,Languages,House,Search} from "./hud-tool-icons"
 import {Task,blank,EventRow,restore,cats,groups,actions,states,bike,garageJa,garageTypes,spent} from "./data"
 import {stats,statsJ,dateJ,jp,n,cnPrefs,prefs} from "./language"
-import {PlaneIcon,TrainIcon} from "./object-icons"
-import {Explore,Radar,Scene,timeSlot,sceneClockPhase} from "./widgets"
+import {Explore,Radar,timeSlot,sceneClockPhase} from "./widgets"
 import {Vault} from "./vault"
 import {Finance,Calendar,Service,Contact,Growth,YearView,parts,partsJ,lessons,lessonsJ,acct,acctJ} from "./life"
 import {annualCompletions,funds,dailyPlan,audit,school,effective,maintenance,recurring} from "./data"
@@ -50,6 +51,8 @@ import {EveningSummaryPanel} from "./evening-summary-panel"
 import {useCompanion} from "./companion-store"
 import {companionLabel,outdoorCompanion} from "./companion-logic"
 import {CompanionAvatar} from "./companion-avatar"
+import {NaritaHub} from "./narita-hub"
+import {HeroPlayer} from "./hero-player"
 import {CompanionGallery} from "./companion-gallery"
 import {resolveMotuanState} from "./motuan-logic"
 import {FinanceOutlook} from "./finance-outlook"
@@ -101,7 +104,7 @@ function BootstrapGame(){
  const current=state.kind==="ready"?state.entry:null
  const denied=useCallback(()=>Set(old=>old.kind==="ready"&&old.entry===current?{kind:"denied"}:old),[current])
  if(state.kind==="denied")return <PublicTour retry={retry}/>
- if(state.kind!=="ready")return <main className="deck"><section role="status" aria-busy={state.kind==="loading"}><h3>猛物語 6.5</h3><p>{state.kind==="loading"?"正在读取存档… / セーブ読込中…":"暂时无法读取存档 / セーブを読み込めません"}</p>{state.kind==="loading"?<LoadingSkeleton/>:<button className="gold" onClick={retry}>重新连接 / 再試行</button>}</section></main>
+ if(state.kind!=="ready")return <main className="deck"><section role="status" aria-busy={state.kind==="loading"}><h3>猛物語 6.6</h3><p>{state.kind==="loading"?"正在读取存档… / セーブ読込中…":"暂时无法读取存档 / セーブを読み込めません"}</p>{state.kind==="loading"?<LoadingSkeleton/>:<button className="gold" onClick={retry}>重新连接 / 再試行</button>}</section></main>
  return <><Opening/><Game entry={state.entry} onDenied={denied}/></>
 }
 async function fetchLog(init:RequestInit,onDenied:()=>void):Promise<EventRow[]>{
@@ -135,7 +138,7 @@ const offline=useOffline()
 const [collision,Collision]=useState<{local:Task,fields:(keyof Task)[]}|null>(null)
 const request=useRef(0)
 
-const [mapOpen,MapOpen]=useState(false),[sceneOverride,SceneOverride]=useState<SceneTheme|null>(null)
+const [mapOpen,MapOpen]=useState(false),route=useSceneNavigation(),sceneOverride=route.choice,SceneOverride=route.restore,RestoreHash=route.restoreHash
 const [quick,Quick]=useState(false),[search,SearchOpen]=useState(false),[dir,Dir]=useState(0),[undo,Undo]=useState<{rev:number,source:number}|null>(null)
 useEffect(()=>{if(!undo)return;const t=setTimeout(()=>Undo(null),20000);return()=>clearTimeout(t)},[undo])
 async function reverseLatest(){
@@ -164,9 +167,9 @@ const indices=useMemo(()=>view===8?historyIndices(log,hist):[],[log,hist,view])
 const modal=useRef<HTMLDialogElement>(null), lock=useRef(false)
 const ja=opts.lang>0,study=opts.lang===2,l=useCallback((c:string,j:string)=>ja?j:c,[ja])
 const code=useSky(opts.sky&&!entry.publicFixture,now)
-const sceneTheme=sceneOverride??opts.theme
+const sceneTheme=legacyTheme(sceneOverride,opts.theme),newId=newSceneId(sceneOverride)
 const today=now?dateJ(new Date(now)):baseline.profilePresentation?.initialDisplayDate??baseline.date,hour=now?(new Date(now).getUTCHours()+9)%24:18
-const skyFx=sceneEffect(+today.slice(5,7),opts.weather,code)
+const locationSlot=timeSlot(sceneTheme,hour),skyFx=sceneEffect(+today.slice(5,7),opts.weather,code)
 const display=baseline.profilePresentation,vehicleName=display?.vehicleIdentity.name??"DEMO SCOOTER"
 const privateProfiles=display?.companionProfiles,companionName=privateProfiles?.find(p=>p.id===companion.selected)?.name[ja?1:0]||companionLabel(companion.selected,ja),profileRourou=privateProfiles?.find(p=>p.id==="rourou"),profileAngel=privateProfiles?.find(p=>p.id==="ruanruan"),roomLabels={tabby:profileRourou?.name[ja?1:0],angel:profileAngel?.name[ja?1:0],caption:profileAngel?.caption?.[ja?1:0]}
 const age=display?Number(today.slice(0,4))-display.ageBirthYear-Number(today.slice(5)<display.ageBirthMonthDay):null
@@ -241,7 +244,7 @@ async function load(){
  L(old=>old.length>a.length?old:a);R(true);W(false);Read(new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Tokyo"}))
  }catch{if(request.current===token&&!lock.current)W(true)}finally{clearTimeout(timer)}
 }
-useEffect(()=>{if(location.hash==="#garage")V(6);if(location.hash==="#settings")V(7);if(location.hash.startsWith("#scene-")){const destination=sceneDestination(location.hash.slice(7));if(destination)SceneOverride(destination.theme);window.history.replaceState(null,"",location.pathname+location.search)};try{Opt({...def,motion:!matchMedia("(prefers-reduced-motion: reduce)").matches,...JSON.parse(localStorage.getItem("mou5")||"{}")})}catch{};if("serviceWorker"in navigator&&process.env.NODE_ENV==="production")navigator.serviceWorker.register("/mou-sw.js",{updateViaCache:"none"}).catch(()=>{});Year(+dateJ().slice(0,4))},[])
+useEffect(()=>{if(location.hash==="#garage")V(6);if(location.hash==="#settings")V(7);RestoreHash();;try{Opt({...def,motion:!matchMedia("(prefers-reduced-motion: reduce)").matches,...JSON.parse(localStorage.getItem("mou5")||"{}")})}catch{};if("serviceWorker"in navigator&&process.env.NODE_ENV==="production")navigator.serviceWorker.register("/mou-sw.js",{updateViaCache:"none"}).catch(()=>{});Year(+dateJ().slice(0,4))},[RestoreHash])
 useEffect(()=>{document.documentElement.lang=ja?"ja":"zh-CN";document.body.classList.toggle("still",!opts.motion)},[ja,opts.motion])
 useEffect(()=>{let t=0;function refresh(){clearTimeout(t);if(document.hidden)return;D(Date.now());if(!lock.current)load();t=window.setTimeout(refresh,60000)}refresh();window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("focus",refresh)}},[])
 const modalOpen=!!edit||report
@@ -252,7 +255,7 @@ useEffect(()=>{
  const id="mou-notice-"+today
  try{if(localStorage.getItem(id))return}catch{return}
  navigator.serviceWorker.getRegistration().then(async reg=>{if(!reg?.active)return
- await reg.showNotification("猛物語 6.5",{body:l("有近期日程或保养提醒，打开存档查看。","予定または整備のお知らせがあります。"),icon:"/takeru-monogatari-180.png",tag:id})
+ await reg.showNotification("猛物語 6.6",{body:l("有近期日程或保养提醒，打开存档查看。","予定または整備のお知らせがあります。"),icon:"/takeru-monogatari-180.png",tag:id})
  localStorage.setItem(id,"1")
  }).catch(()=>{})
 },[offline,ready,reminders,today,opts.alerts,warn,l])
@@ -382,10 +385,8 @@ async function save(input:Task[],settle=true):Promise<boolean>{
 }
 const money=<button className="money" aria-label={l("切换摘要隐私","概要プライバシー切替")} aria-pressed={reveal} onClick={()=>Z(!reveal)}><Coins/>{reveal?"¥"+n(funds(all,today,baseline).asset):"¥ ••••••"}{reveal?<EyeOff/>:<Eye/>}</button>
 const button=(i:number)=>{const icon=lifeMenu[i];return <button key={i} onClick={()=>go(i)}>{icon?<LifeIcon name={icon}/>:<Emblem i={i}/>}<span>{menu[i]}{study&&<small>{["","","角色","资产","成就","档案","车库","设置","历史","音乐","人物","探索","年度","存档","回忆录"][i]}</small>}</span></button>}
-function portrait(){return <button className="heroPlayer" onClick={()=>go(2)}><span aria-hidden className="portraitFace">{suit!==7&&<i style={dress(suit)}/>}</span><div className="grow"><div className="name">{title(profile)} <b>Lv. {lv}</b><small>{free} SP</small></div><small>{txt(profile,"note").replace("｜"," · ")}</small><div className="track"><i style={{width:progress/lv+"%"}}/></div><small>EXP　{n(progress)} / {n(lv*100)}　 ·　{l("还差 ","あと ")}{lv*100-progress}</small></div></button>}
+function portrait(){return <HeroPlayer onClick={()=>go(2)} suit={suit} face={dress(suit)} title={title(profile)} lv={lv} free={free} note={txt(profile,"note")} progress={progress} ja={ja}/>}
 function home(){
- const locationSlot=timeSlot(sceneTheme,hour)
- const LocationMark=locationSlot===2?PlaneIcon:locationSlot===3?TrainIcon:MapPin
  const counts=schedule.counts
  function create(i:number){
  Quick(false)
@@ -395,13 +396,16 @@ function home(){
  const kind=i===2?2:0
  open({...blank,section:7,cat:5,kind,title:garageTypes[kind],jTitle:garageJa[kind],km:car.km,date:today})
  }
- return <div className={"home handheld"+(wide?" admire":"")+(opts.motion&&dir<0?" slideBack":"")}><Scene theme={sceneTheme} weather={skyFx} month={+today.slice(5,7)} hour={hour} motion={opts.motion}/><Ambience motion={opts.motion} rain={skyFx===2} volume={opts.amb}/>
+ const room=!entry.publicFixture&&<HomeRoomEntry ja={ja} hour={hour} today={today} weather={skyFx} motion={opts.motion} labels={roomLabels} quick={{calendar:()=>{go(1);More(true)},music:()=>window.dispatchEvent(new Event("mou:open-music")),evening:close=><EveningSummaryPanel log={log} baseline={baseline} tasks={live} all={all} today={today} capacity="low" ja={ja} title={title} open={t=>{close();open(t)}} initiallyOpen companionName={companionName}/>}}/>
+ const quickContent=quick&&<QuickEntryPanel close={()=>Quick(false)} create={create} data={schedule} today={today} l={l} title={title} open={t=>{Quick(false);open(t)}}/>
+ if(!sceneOverride&&!entry.publicFixture)return <NaritaHub profile={portrait()} room={room} quickContent={quickContent} ja={ja} today={today} hour={hour} suit={suit} cat={outside} motion={opts.motion} sprites={opts.sprites} go={go} menu={menu} select={route.select} map={()=>MapOpen(true)} quick={()=>Quick(true)} search={()=>SearchOpen(true)} receipt={receipt} count={counts[1]} notice={route.notice}/>
+ return <div className={"home handheld"+(wide?" admire":"")+(opts.motion&&dir<0?" slideBack":"")}><WorldScene id={newId} theme={sceneTheme} wide={wide} legacyWalker={!entry.publicFixture} onGarage={()=>go(6)} onSelect={route.select} weather={skyFx} month={+today.slice(5,7)} hour={hour} motion={opts.motion} arrival={route.arrival} ja={ja} actor={{suit,cat:outside,enabled:opts.sprites,sound:opts.sound,volume:opts.volume}}/><Ambience motion={opts.motion} rain={allowsOutdoorWeather(newId)&&skyFx===2} volume={opts.amb}/>
 {wide?<div className="viewer"><button onClick={()=>Wide(false)}><ChevronLeft/>{l("返回","戻る")}</button></div>:<>
-<div className="top"><div className="brand titleBrand"><SiteImage unoptimized width={1200} height={400} loading="eager" style={{height:"auto"}} src="/takeru-title.webp" alt="猛物語"/><span>6.5</span></div><button onClick={()=>go(13)}><Save/>{receipt}</button><button aria-label={l("全屏看景","風景を見る")} onClick={()=>Wide(true)}><Eye/></button><button aria-label={l("全局搜索","全体検索")} onClick={()=>SearchOpen(true)}><Search/></button><button aria-label={menu[7]} onClick={()=>go(7)}><Settings/></button></div>
+<div className="top"><button className="brand titleBrand" onClick={()=>SceneOverride(null)} aria-label={l("返回猛物语主场景","メインシーンに戻る")}><SiteImage unoptimized width={1200} height={400} loading="eager" style={{height:"auto"}} src="/takeru-title.webp" alt="猛物語"/><span>6.6</span></button><button onClick={()=>go(13)}><Save/>{receipt}</button><button aria-label={l("全屏看景","風景を見る")} onClick={()=>Wide(true)}><Eye/></button><button aria-label={l("全局搜索","全体検索")} onClick={()=>SearchOpen(true)}><Search/></button><button aria-label={menu[7]} onClick={()=>go(7)}><Settings/></button></div>
 <button className="fastEntry" aria-label={l("快速记录与近期安排","記録と予定")} onClick={()=>Quick(true)}><Plus/><CalendarDays/></button>
-{quick&&<div className="shade" onClick={()=>Quick(false)}><section role="dialog" aria-modal="true" aria-label={l("快速记录","クイック記録")} onClick={e=>e.stopPropagation()}><h3>{l("快速记录","クイック記録")}<button aria-label={l("关闭快速记录","クイック記録を閉じる")} style={{marginLeft:"auto"}} onClick={()=>Quick(false)}><X/></button></h3><div className="library">{l("任务 支出 加油 里程 回忆 照片","任務 支出 給油 距離 思い出 写真").split(" ").map((x,i)=><button key={i} onClick={()=>create(i)}><RecordIcon name={quickRecordIcons[i]}/>{x}</button>)}</div><Brief data={schedule} today={today} l={l} title={title} open={t=>{Quick(false);open(t)}}/></section></div>}
-<div className="scene"><div className="chapter">{chapter.code||"CHAPTER 06"}</div><h1>{txt(chapter,"note")}</h1><small><LocationMark/>{l("成田 住宅区 机场外周 成田站前 便利店 表参道","成田 住宅街 空港外周 成田駅前 コンビニ 表参道").split(" ")[locationSlot]}　{today.replaceAll("-",".")}</small>{!entry.publicFixture&&<HomeRoomEntry ja={ja} hour={hour} today={today} weather={skyFx} motion={opts.motion} labels={roomLabels} quick={{calendar:()=>{go(1);More(true)},music:()=>window.dispatchEvent(new Event("mou:open-music")),evening:close=><EveningSummaryPanel log={log} baseline={baseline} tasks={live} all={all} today={today} capacity="low" ja={ja} title={title} open={t=>{close();open(t)}} initiallyOpen companionName={companionName}/>}}/>}</div>
-<div className={"controls castBase"+(opts.motion?" moving":"")}>{opts.sprites&&<Sprites companionName={companionName} companion={outside} suit={suit} motor={opts.motor} ambient={opts.amb} place={timeSlot(sceneTheme,hour)} visualPhase={sceneClockPhase(hour)} paused={quick||!!edit||report} motion={opts.motion} ja={ja} profile={(ridden,side)=>{go(6,false,!!ridden);Arrival(side)}} rain={skyFx===2} win={!!rewardFx}/>}<button className="garageKey" onClick={()=>go(6)}><Emblem i={6}/>{vehicleName}{(car.remain<=200||maintenance(all,today,baseline).some(a=>a.alert))&&<TriangleAlert/>}</button><button type="button" className="mapKey" onClick={()=>{MapOpen(true);window.scrollTo(0,0)}}><MapPin/>{l("成田地图","成田マップ")}</button>
+{quickContent}
+<div className="scene"><div className="chapter">{chapter.code||"CHAPTER 06"}</div><h1>{txt(chapter,"note")}</h1><LocationLine id={newId} legacy={locationSlot} ja={ja} today={today}/>{room}</div>
+<div className={"controls castBase"+(opts.motion?" moving":"")}>{!newId&&opts.sprites&&entry.publicFixture&&<Sprites companionName={companionName} companion={outside} suit={suit} motor={opts.motor} ambient={opts.amb} place={locationSlot} visualPhase={sceneClockPhase(hour)} paused={quick||!!edit||report} motion={opts.motion} ja={ja} profile={(ridden,side)=>{go(6,false,!!ridden);Arrival(side)}} rain={skyFx===2} win={!!rewardFx}/>}<SceneConnections id={newId??(!entry.publicFixture?titleForChoice(null,locationSlot).id:undefined)} ja={ja} onSelect={route.select} notice={route.notice}/>{!newId&&<button className="garageKey" onClick={()=>go(6)}><Emblem i={6}/>{vehicleName}{(car.remain<=200||maintenance(all,today,baseline).some(a=>a.alert))&&<TriangleAlert/>}</button>}<button type="button" className="mapKey" onClick={()=>{MapOpen(true);window.scrollTo(0,0)}}><MapPin/>{l("成田地图","成田マップ")}</button>
 {portrait()}
 <div className="focus"><button className="grow" onClick={()=>mission?open(mission):go(1)}><div><small>{l("逾期","超過")} {counts[0]} · {l("今天","今日")} {counts[1]} · {focused?focused.bucket===0?l("逾期事项","超過事項"):focused.bucket===1?l("今日事项","今日の予定"):focused.bucket===2?l("优先事项","優先事項"):focused.bucket===5?l("待处理","要対応"):l("下一日程","次の予定"):l("暂无行动","予定なし")} {focused?.day&&focused.day.slice(5).replace("-",".")}</small><strong>{mission?title(mission):menu[1]}</strong>{focused?.dependency.state==="waiting"&&<small>{focused.actionTask.id!==focused.t.id?l("目标：","目標：")+title(focused.t)+l("（先处理前置）","（前提を先に対応）"):l("前置任务未完成，请核对详情","前提が未完了・詳細を確認")}</small>}{focused?.dependency.state==="review"&&<small>{l("前置关系需核对","前提を要確認")}</small>}{study&&mission&&<small>{mission.title}</small>}</div></button>{focus.length>1&&<button aria-label={l("切换事项","次の予定")} onClick={()=>J((slide+1)%focus.length)}>{slide%focus.length+1}/{focus.length}<ChevronRight/></button>}</div>
 <button className="quest" onClick={()=>go(1)}><Emblem i={1}/>{menu[1]}</button><div className="pad">{[2,3,4,5].map(button)}</div></div></>}</div>}
@@ -462,11 +466,11 @@ function form(t:Task){
  <PrerequisitePicker key={t.id||"new"} task={t} all={all} title={title} l={l} change={prerequisiteId=>change({prerequisiteId})}/><label className="check"><input type="checkbox" checked={t.priority} onChange={e=>change({priority:e.target.checked})}/>{l("优先显示在首页","ホームで優先表示")}</label><small>{paid.has(t.id)?l("已计入旧账，不重复奖励","精算済み・再付与なし"):t.xp?"+"+t.xp+" EXP":l("无预设奖励","報酬未設定")}</small></>}
  <small>{l("保留历次修改，请勿输入证件、车牌、账号或密码。","履歴が残るため、証明書番号・ナンバー・口座番号・パスワードは入力しないでください。")}</small>
  <div className="buttons">{at(t.id)&&(!t.section||garage||financial||contact||cal||t.section>=15)&&<button type="button" disabled={busy||uncertain} onClick={()=>save([{...t,arch:!t.arch,kind:!t.section&&t.arch&&t.kind===7?3:t.kind}])}><Archive/>{t.arch?l("恢复","復元"):l("归档","保管")}</button>}<button className="gold" disabled={busy||uncertain||!title(t).trim()}><Check/>{!t.section&&t.status===2&&reward(t)?l("完成并结算","クリア・精算"):l("保存","保存")}</button></div></form>}
-if(!ready)return <main className="deck"><section role="status" aria-busy={!warn&&!offline}><h3>猛物語 6.5</h3><p>{offline?l("当前离线，未读取存档。","オフライン・セーブ未読込。"):warn?l("存档暂时无法读取，未显示初始数据。","セーブを読み込めません。"):l("正在读取存档…","セーブ読込中…")}</p>{!warn&&!offline&&<LoadingSkeleton/>}{(warn||offline)&&<button className="gold" onClick={()=>{W(false);load()}}>{l("重新连接","再試行")}</button>}</section></main>
+if(!ready)return <main className="deck"><section role="status" aria-busy={!warn&&!offline}><h3>猛物語 6.6</h3><p>{offline?l("当前离线，未读取存档。","オフライン・セーブ未読込。"):warn?l("存档暂时无法读取，未显示初始数据。","セーブを読み込めません。"):l("正在读取存档…","セーブ読込中…")}</p>{!warn&&!offline&&<LoadingSkeleton/>}{(warn||offline)&&<button className="gold" onClick={()=>{W(false);load()}}>{l("重新连接","再試行")}</button>}</section></main>
 const back=view===6||view===7||view===13||view<=5?0:5
 return <div className="vShell" data-palette={opts.palette} onTouchCancel={()=>{gesture.current=null}} onTouchStart={e=>{gesture.current=null;if(mapOpen||quick||search||busy||e.touches.length!==1||(e.target as HTMLElement).closest("input,textarea,select"))return;const {clientX:x,clientY:y}=e.touches[0];const dlg=!!(edit||report);if(dlg&&(!(e.target as HTMLElement).closest("dialog h3")||modal.current?.scrollTop))return;if(dlg||x<36)gesture.current={x,y,dialog:dlg}}} onTouchEnd={e=>{const start=gesture.current;gesture.current=null;if(!start||e.touches.length||!e.changedTouches.length||busy||quick||search)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(start.dialog&&dy>80&&dy>Math.abs(dx)*1.4)close();else if(!start.dialog&&view&&dx>88&&dx>Math.abs(dy)*1.6)returnPage()}} onClickCapture={e=>{if(opts.amb||opts.motor)wake();if(opts.sound&&(e.target as Element).closest(".sceneMapZoom button")&&mapTick.current?.play(opts.volume))return;if(opts.sound&&(e.target as Element).closest("button,summary"))tap(opts.volume,(e.target as Element).closest("summary")?450:180)}}>
-<MusicPlayer ja={ja}>
-<Mobile l={l} show={!!view&&!mapOpen&&!search&&!edit&&!report&&!selected.length&&!undo&&!rewardFx}/>{mapOpen?<main className="deck mapDeck"><div className="bar"><button type="button" onClick={()=>MapOpen(false)}><ChevronLeft/>{l("返回","戻る")}</button><strong>{l("成田地图","成田マップ")}</strong><span/></div><NaritaMap onReturnHome={()=>MapOpen(false)} currentTheme={timeSlot(sceneTheme,hour)} onSelectScene={theme=>{SceneOverride(theme);MapOpen(false)}} onResetScene={()=>{SceneOverride(null);MapOpen(false)}}/></main>:!view?home():<main key={view} className={"deck deck"+view+(opts.motion?(dir>0?" slideFwd":dir<0?" slideBack":""):"")}><div className="bar"><button onClick={returnPage}><ChevronLeft/>{back?menu[5]:l("返回","戻る")}</button><strong>{view===3&&<CompanionAvatar id={companion.selected} state="idle" motion={false} ja={ja}/>}{view===8&&<CompanionAvatar id={companion.selected} state="idle" motion={false} ja={ja}/>}{menu[view]}{study&&<small>{readings[view]}</small>}</strong><button className="barSearch" aria-label={l("全局搜索","全体検索")} onClick={()=>SearchOpen(true)}><Search/></button><button aria-label={sub>=0?l("新增","追加"):menu[0]} onClick={()=>sub>=0?add():go(0)}>{sub>=0?<Plus/>:<House/>}</button></div>
+<MusicPlayer ja={ja} sceneLocation={locationSlot} sceneId={newId}>
+<Mobile l={l} show={!!view&&!mapOpen&&!search&&!edit&&!report&&!selected.length&&!undo&&!rewardFx}/>{mapOpen?<NaritaMapScreen ja={ja} currentTheme={locationSlot} currentSceneId={newId} notice={route.notice} onClose={()=>{route.cancel();MapOpen(false)}} onSelectScene={choice=>void route.select(choice,()=>MapOpen(false))} onResetScene={()=>{SceneOverride(null);MapOpen(false)}}/>:!view?home():<main key={view} className={"deck deck"+view+(opts.motion?(dir>0?" slideFwd":dir<0?" slideBack":""):"")}><div className="bar"><button onClick={returnPage}><ChevronLeft/>{back?menu[5]:l("返回","戻る")}</button><strong>{view===3&&<CompanionAvatar id={companion.selected} state="idle" motion={false} ja={ja}/>}{view===8&&<CompanionAvatar id={companion.selected} state="idle" motion={false} ja={ja}/>}{menu[view]}{study&&<small>{readings[view]}</small>}</strong><button className="barSearch" aria-label={l("全局搜索","全体検索")} onClick={()=>SearchOpen(true)}><Search/></button><button aria-label={sub>=0?l("新增","追加"):menu[0]} onClick={()=>sub>=0?add():go(0)}>{sub>=0?<Plus/>:<House/>}</button></div>
 {view===14?<><AiDiary save={save} today={today} ja={ja} l={l} blocked={busy||offline||warn||uncertain} existingIds={log.map(e=>e.task.id)} done={annualCompletions(log,today.slice(0,4),baseline).filter(t=>t.date===today).slice(-8).map(t=>title(t))}/><Chronicle {...props} save={async changes=>{await save(changes)}} exp={exp} initial={4}/><MemoirOutlook ja={ja} today={today} data={memoirOutlookData}/><Memoir {...props}/></>:view===1?quests():view===6?<><GarageOutlook ja={ja} today={today} data={garageOutlookData} reveal={reveal} onReveal={Z}/><GaragePanel companion={outside} baseline={baseline} car={car} today={today} parts={ja?partsJ:parts} arrival={arrival} suit={garageRide?RIDING_OUTFIT:suit} motor={opts.motor} all={all} l={l} ja={ja} edit={open} add={add} service={<Service {...props}/>} extras={<GarageExtras {...props}/>}/></>:view===7?settings():view===8?<><HistoryOutlook ja={ja} today={today} data={historyOutlookData}/>{history()}</>:view===11?<><ExploreOutlook ja={ja} data={exploreOutlookData}/><Explore key={at("r2-8").next} l={l} record={at("r2-8")} save={ids=>{const note=(display?.travelPrefix[0]??"日本 ")+ids.length+" / 47 · "+ids.map(i=>cnPrefs[i]).join("、"),jNote=(display?.travelPrefix[1]??"日本 ")+ids.length+" / 47 · "+ids.map(i=>prefs[i]).join("、");save([{...at("r2-8"),next:ids.join(),note,jNote},{...at("r3-4"),note,jNote}])}}/></>:view===12?annual():view===13?slot():book()}
 {!selected.length&&<nav>{[0,1,6,2,5].map(i=><button className={view===i?"on":""} key={i} onClick={()=>go(i)}><Emblem i={i}/>{l(["主界面","任务","角色","","","档案","车库"][i],["ホーム","クエスト","キャラ","","","記録","バイク"][i])}</button>)}</nav>}</main>}
 {selected.length>0&&<div className="batch"><button onClick={()=>P([])}>{l("取消","取消")}</button><button className="gold" onClick={()=>{H("");lock.current=true;Y(true)}}>{l("批量操作","一括操作")} · {selected.length}</button></div>}

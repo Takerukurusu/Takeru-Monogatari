@@ -12,7 +12,7 @@ export function MotuanAdvisor({tasks,all,today,rev,ja,privateMode,offline,title,
  companion?:CompanionId;companionName?:string;privateMode:boolean;offline:boolean;title:(t:Task)=>string;open:(t:Task)=>void
 }){
  const l=(cn:string,jp:string)=>ja?jp:cn
- const name=companionName||companionLabel(companion,ja)
+ const name=(companion==="motuan"?companionName:undefined)||baseline.profilePresentation?.companionProfiles?.find(p=>p.id==="motuan")?.name[ja?1:0]||companionLabel("motuan",ja)
  const [capacity,setCapacity]=useState<Capacity>("normal")
  const [question,setQuestion]=useState("")
  const [shareTitles,setShareTitles]=useState(false)

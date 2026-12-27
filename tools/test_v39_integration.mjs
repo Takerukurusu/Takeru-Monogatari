@@ -79,7 +79,7 @@ test('renewed rounds never repeat failed URLs, even after timeout and duplicate 
 })
 test('asset cache namespace advances without widening cache scope, all Motuan CSS URLs consistent',()=>{
  const sw=readFileSync(cwd+'/public/mou-sw.js','utf8'),css=readFileSync(cwd+'/app/globals.css','utf8'),manifest=JSON.parse(readFileSync(cwd+'/public/motuan/manifest.json','utf8'))
- assert.match(sw,/mou-art-takeru-monogatari-v65-3/)
+ assert.match(sw,/mou-art-takeru-monogatari-v66-3/)
  assert.match(sw,/url\.origin!==location\.origin\|\|e\.request\.method!=="GET"\|\|url\.search\)return/)
  assert.doesNotMatch(css,/motuan\.webp\?v=22/)
  assert.equal([...css.matchAll(/url\(\/motuan\.webp\?v=23\)/g)].length,4)
