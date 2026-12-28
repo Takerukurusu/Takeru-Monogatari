@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.72.4",
-    "@cloudflare/workers-types": "5.20261217.1",
+    "@cloudflare/workers-types": "5.20261223.1",
     "@types/howler": "2.2.13",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
@@ -48,7 +48,7 @@
     "typescript": "6.0.3",
     "vinext": "1.4.9",
     "vite": "8.4.6",
-    "wrangler": "4.176.1"
+    "wrangler": "4.177.0"
   },
   "type": "module",
   "overrides": {
