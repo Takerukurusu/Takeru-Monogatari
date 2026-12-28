@@ -132,7 +132,12 @@ async function main(){
   // Cold, empty cache: leave five usable controls instead of a broken preview.
   await page.evaluate(()=>new Promise((resolve,reject)=>{
    const req=indexedDB.deleteDatabase("narita-map-art")
-   req.onsuccess=()=>resolve();req.onerror=req.onblocked=()=>reject(Error("cache still open"))
+   // The app closes its cache connection after each preview write, so a
+   // delete requested mid-write is blocked only until that close lands.
+   // Wait for the deletion itself; failing on the blocked notice races it.
+   const timer=setTimeout(()=>reject(Error("cache still open")),10000)
+   req.onsuccess=()=>{clearTimeout(timer);resolve()}
+   req.onerror=()=>{clearTimeout(timer);reject(Error("cache delete failed"))}
   }))
   await network(false)
   await miss()
