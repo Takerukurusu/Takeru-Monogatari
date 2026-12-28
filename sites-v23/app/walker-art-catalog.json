@@ -3,12 +3,12 @@
     "0": {
       "front": {
         "idle": {
-          "src": "/walker-art/hero-outfit0-front-locked.webp",
+          "src": "/walker-art/hero-outfit0-front-passing-v2-integrated.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -19,16 +19,18 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         },
         "move": {
-          "src": "/walker-art/hero-outfit0-front-locked.webp",
+          "src": "/walker-art/hero-outfit0-front-passing-v2-integrated.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -39,7 +41,9 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         }
       },
@@ -131,12 +135,12 @@
     "1": {
       "front": {
         "idle": {
-          "src": "/walker-art/hero-outfit1-front-locked.webp",
+          "src": "/walker-art/outfit1-front-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -147,16 +151,18 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         },
         "move": {
-          "src": "/walker-art/hero-outfit1-front-locked.webp",
+          "src": "/walker-art/outfit1-front-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -167,7 +173,9 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         }
       },
@@ -259,12 +267,12 @@
     "2": {
       "front": {
         "idle": {
-          "src": "/walker-art/hero-outfit2-front-locked.webp",
+          "src": "/walker-art/outfit2-front-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -275,16 +283,18 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         },
         "move": {
-          "src": "/walker-art/hero-outfit2-front-locked.webp",
+          "src": "/walker-art/outfit2-front-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -295,7 +305,9 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         }
       },
@@ -343,12 +355,12 @@
       },
       "side": {
         "idle": {
-          "src": "/walker-art/hero-outfit2-side-locked.webp",
+          "src": "/walker-art/hero-outfit2-side-passing-v2-integrated.webp",
           "cell": [
             512,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -359,16 +371,18 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         },
         "move": {
-          "src": "/walker-art/hero-outfit2-side-locked.webp",
+          "src": "/walker-art/hero-outfit2-side-passing-v2-integrated.webp",
           "cell": [
             512,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -379,7 +393,9 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         }
       }
@@ -387,12 +403,12 @@
     "3": {
       "front": {
         "idle": {
-          "src": "/walker-art/hero-outfit3-front-locked.webp",
+          "src": "/walker-art/outfit3-front-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -403,16 +419,18 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         },
         "move": {
-          "src": "/walker-art/hero-outfit3-front-locked.webp",
+          "src": "/walker-art/outfit3-front-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -423,7 +441,9 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         }
       },
@@ -643,12 +663,12 @@
     "5": {
       "front": {
         "idle": {
-          "src": "/walker-art/hero-outfit5-front-locked.webp",
+          "src": "/walker-art/outfit5-front-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -659,16 +679,18 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         },
         "move": {
-          "src": "/walker-art/hero-outfit5-front-locked.webp",
+          "src": "/walker-art/outfit5-front-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -679,18 +701,20 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         }
       },
       "rear": {
         "idle": {
-          "src": "/walker-art/hero-outfit5-rear-locked.webp",
+          "src": "/walker-art/outfit5-rear-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -701,16 +725,18 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         },
         "move": {
-          "src": "/walker-art/hero-outfit5-rear-locked.webp",
+          "src": "/walker-art/outfit5-rear-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -721,7 +747,9 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         }
       },
@@ -771,12 +799,12 @@
     "6": {
       "front": {
         "idle": {
-          "src": "/walker-art/hero-outfit6-front-locked.webp",
+          "src": "/walker-art/outfit6-front-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -787,16 +815,18 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         },
         "move": {
-          "src": "/walker-art/hero-outfit6-front-locked.webp",
+          "src": "/walker-art/outfit6-front-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -807,7 +837,9 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         }
       },
@@ -899,12 +931,12 @@
     "7": {
       "front": {
         "idle": {
-          "src": "/walker-art/hero-outfit7-front-locked.webp",
+          "src": "/walker-art/outfit7-front-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -915,16 +947,18 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         },
         "move": {
-          "src": "/walker-art/hero-outfit7-front-locked.webp",
+          "src": "/walker-art/outfit7-front-headlocked-candidate.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -935,7 +969,9 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         }
       },
@@ -1039,12 +1075,12 @@
     "9": {
       "front": {
         "idle": {
-          "src": "/walker-art/hero-outfit9-front-v5-hosiery.webp",
+          "src": "/walker-art/hero-outfit9-front-passing-v3-integrated.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -1055,16 +1091,18 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         },
         "move": {
-          "src": "/walker-art/hero-outfit9-front-v5-hosiery.webp",
+          "src": "/walker-art/hero-outfit9-front-passing-v3-integrated.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -1075,18 +1113,20 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         }
       },
       "rear": {
         "idle": {
-          "src": "/walker-art/outfit9-rear-unified.webp",
+          "src": "/walker-art/outfit9-rear-unified-v3.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -1097,16 +1137,18 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         },
         "move": {
-          "src": "/walker-art/outfit9-rear-unified.webp",
+          "src": "/walker-art/outfit9-rear-unified-v3.webp",
           "cell": [
             320,
             512
           ],
-          "cols": 3,
+          "cols": 5,
           "anchor": [
             0.5,
             0.97265625
@@ -1117,7 +1159,9 @@
           ],
           "walk": [
             1,
-            2
+            2,
+            3,
+            4
           ]
         }
       },

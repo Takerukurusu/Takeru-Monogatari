@@ -146,3 +146,31 @@ Previous audited public tree: [V40 / 6.5.1](https://github.com/Takerukurusu/Take
 Largest public files currently: game audio 2,269,485 B, map 1,356,962 B, crouch atlas 1,158,968 B, day room 1,140,198 B, night room 1,034,036 B. These are measurements, not automatic deletion or compression targets. A previously listed 8.47 MB candidate is from an older revision and must not be reused without dynamic reference/PWA/rollback checks. No deletion was performed in this audit.
 
 Rights: see [COPYRIGHT](../../COPYRIGHT.md) and [Third-party notices](THIRD_PARTY_NOTICES.md). Original photos, personal records and credentials remain non-public. Record exact source, version, license/permission and required notices for any newly proposed external arts; do not treat approved visuals or the public repo as an open-source art license.
+
+## 6.7 正式版 · 2026-12-29
+
+十四份新增原创图集，由拾音生成及整合。制作人已体验 V44 并批准发布。后续体验修正归入6.8；旧图仍用于既有动作或兼容回退，不盲删。
+
+| Asset (relative to public) | Creator | SHA-256 |
+|---|---|---|
+| `walker-art/hero-outfit0-front-passing-v2-integrated.webp` | 拾音 | `ed03034369bbaeb32a11ac5c8f1eebec411a44827ec85ea2b1376ad8f2ce9013` |
+| `walker-art/hero-outfit2-side-passing-v2-integrated.webp` | 拾音 | `70eab459f356a5abfe4d3b197a95e325a14802100aa823103ff1e2fea65dcc3c` |
+| `walker-art/hero-outfit9-front-passing-v3-integrated.webp` | 拾音 | `39faa9cb399677aa039ee29b8354e749f8be45cda412b9ee473796cfd1313586` |
+| `walker-art/motuan-outdoor-atlas-v2.webp` | 拾音 | `8b18d4475b343c9e14d3080bc3ebb7e012c4b7d7584a7a146647887ad320ba67` |
+| `walker-art/rourou-outdoor-atlas-v2.webp` | 拾音 | `f78500f82abb669aeb2ad22ac67543cd393790b30a9dae068052efe8175c1c37` |
+| `walker-art/ruanruan-outdoor-atlas-v2.webp` | 拾音 | `b213f6fb7f90d13c827ebb0eb19ae07c5ca078ecfc9fcbee60288577e3874f21` |
+| `walker-art/outfit9-rear-unified-v3.webp` | 拾音 | `fc9bc228f12274be148e7e7e2fde24d9af64a839badea3e854b662b6f70aa69d` |
+
+第九套背影采用制作人17:06认可的V3体型，完整五格；不混旧V2或粗腿帧。原正式旧图保留至候选实机通过后再清理。
+
+### 6.7 passing frames / 正式发布
+
+| Asset | Creator | SHA-256 |
+|---|---|---|
+| `walker-art/outfit6-front-headlocked-candidate.webp` | 拾音 | `eaf296d6a9cf93d268af838abdb477a4a3e9314700f9ff9cccfdd3f981910d53` |
+| `walker-art/outfit1-front-headlocked-candidate.webp` | 拾音 | `3fe57d6448ac9af6276ca96302065f1ea120f8540021eeaa7183821bec4c8c00` |
+| `walker-art/outfit5-front-headlocked-candidate.webp` | 拾音 | `2008b555053acc10e65fd8baacdff706b3bd4edbf680ec65c93cf0842d822126` |
+| `walker-art/outfit3-front-headlocked-candidate.webp` | 拾音 | `a45387b525e88882bded1d9064cf227e595ccb9114422c0a23d06c602b59eadc` |
+| `walker-art/outfit2-front-headlocked-candidate.webp` | 拾音 | `a7e9ba702af8af4e1d45dbdf857636c63ded60d24e7e1a3a1b6377eebcde57ee` |
+| `walker-art/outfit7-front-headlocked-candidate.webp` | 拾音 | `12799f5eac46ffe9965ab2a2d502cf87b7fb5fdb77a7d017cec01041fb7b895f` |
+| `walker-art/outfit5-rear-headlocked-candidate.webp` | 拾音 | `9534766e88fe8b9099d18299359847039bd09a4dc7d1d7eaba30addc5edd1af4` |

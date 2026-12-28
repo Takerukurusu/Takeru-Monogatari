@@ -28,7 +28,7 @@ export function NaritaHub({profile,room,quickContent,ja,today,hour,suit,cat,moti
  function choose(id:string){const choice=sceneChoice(id);if(choice!==null)select(choice);Picker(null)}
  function close(){Picker(null);All(false)}
  const heroSuit=[0,1,2,3,4,5,6,7,9].includes(suit)?suit:0
- const heroSrc=heroSuit===9?"/walker-art/outfit9-rear-unified.webp":`/walker-art/hero-outfit${heroSuit}-rear-idle-v1.webp`
+ const heroSrc=heroSuit===9?"/walker-art/outfit9-rear-unified-v3.webp":`/walker-art/hero-outfit${heroSuit}-rear-idle-v1.webp`
  return <div className="home handheld hubHome" data-hub="true" data-phase={phase} data-suspend={hidden||!motion?"true":"false"}>
   <div className="hubPanorama" style={{backgroundImage:`url(${image})`}}>
    <div className="hubVeil"/>
