@@ -1,6 +1,6 @@
 import hashlib, json, subprocess, sys, tempfile, unittest, zipfile, stat
 from pathlib import Path
-from check import REPO_NAME_ALLOWLIST, SOURCE_SIZE_BUDGET, client_audit, intake, namecheck, pwa_assets, size_budget
+from check import REPO_NAME_ALLOWLIST, SOURCE_SIZE_BUDGET, asset_references, client_audit, intake, namecheck, pwa_assets, size_budget
 
 class ArchiveTests(unittest.TestCase):
     def test_intake(self):
@@ -190,6 +190,97 @@ class PwaAssetTests(unittest.TestCase):
                 (self.public/'mou-sw.js').write_text(sw)
                 with self.assertRaises(ValueError):
                     pwa_assets(self.root,self.names)
+
+class AssetReferenceTests(unittest.TestCase):
+    # Fictional app tree (#95): literal root-relative asset paths in
+    # app source must resolve to tracked public files.
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root=Path(self.temp.name)
+        (self.root/'sites-v23'/'app').mkdir(parents=True)
+        (self.root/'sites-v23'/'public').mkdir(parents=True)
+        self.names={'sites-v23/public/art.webp',
+                    'sites-v23/public/sub/icon.png',
+                    'sites-v23/public/song.mp3'}
+
+    def write(self,body,name='page.tsx'):
+        (self.root/'sites-v23'/'app'/name).write_text(body)
+        self.names.add('sites-v23/app/'+name)
+
+    def test_literal_references_resolve(self):
+        self.write('const a="/art.webp?v=2",b=\"/sub/icon.png\";'
+                   'const c=`/song.mp3`')
+        self.write('.x{background:url(/art.webp)}','globals.css')
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':2,'references':3})
+
+    def test_missing_reference_blocks(self):
+        self.write('const a="/gone.webp"')
+        with self.assertRaises(ValueError):
+            asset_references(self.root,self.names)
+        self.write('.x{background:url(/sub/gone.png)}','globals.css')
+        with self.assertRaises(ValueError):
+            asset_references(self.root,self.names)
+
+    def test_dynamic_external_and_regex_forms_ignored(self):
+        # Concatenated object-storage key, template/concatenation
+        # builders, external URL and a validation regex are not
+        # literal root paths; the one real reference still counts.
+        self.write(
+            'const key=(owner)=>owner+"/vehicle/current.jpg";'
+            # Same key with formatter spacing / a line break around +
+            # must not become a false untracked-asset block.
+            'const key2=(owner)=>owner + "/vehicle/current.jpg";'
+            'const key3=(owner)=>owner +\n  ("/vehicle/current.jpg");'
+            'const dyn=(n)=>"/"+n+".webp?v=1";'
+            'const tpl=(n)=>`/sub/${n}.png`;'
+            'const ext="https://example.invalid/gone.webp";'
+            r'const ok=/^\/home\/[a-z0-9-]+\.webp$/.test(s);'
+            'const real="/art.webp"')
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':1,'references':1})
+
+    def test_case_and_other_extensions_checked(self):
+        # Public paths are case-sensitive: a mistyped uppercase
+        # extension, .ico and .woff references must be checked,
+        # not silently skipped; a tracked +-in-name file resolves.
+        for body in ('const a="/ART.WEBP"','const a="/gone.ico"',
+                     'const a="/gone.woff"'):
+            self.write(body)
+            with self.assertRaises(ValueError):
+                asset_references(self.root,self.names)
+        self.names.add('sites-v23/public/a+b.webp')
+        self.write('const a="/a+b.webp"')
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':1,'references':1})
+
+    def test_regex_comment_and_suffix_forms_ignored(self):
+        # A bare regex literal, example paths inside comments and a
+        # longer suffix are not asset references; the one real
+        # reference still counts, in CSS block comments too.
+        self.write(
+            'const ok=/foo.png/.test(value);'
+            'const flagged=/bar.jpg/gi.test(value);'
+            '// Example string "/sample.png" is not loaded.\n'
+            '/* "/sample.webp" */'
+            'const backup="/missing.png.backup";'
+            'const real="/art.webp"')
+        self.write('/* url(/gone.png) */'
+                   '.x{background:url(/art.webp)}','globals.css')
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':2,'references':1})
+
+    def test_comment_blanking_keeps_real_references(self):
+        # "//" inside a quoted URL must not blank the rest of the
+        # line, and a trailing comment must not hide a missing
+        # reference before it.
+        for body in ('const ext="https://example.invalid/x";'
+                     'const real="/gone.webp"',
+                     'const a="/gone.webp" // was "/art.webp"'):
+            self.write(body)
+            with self.assertRaises(ValueError):
+                asset_references(self.root,self.names)
 
 class ClientAuditTests(unittest.TestCase):
     def setUp(self):

@@ -355,6 +355,97 @@ def pwa_assets(root, names):
     require(set(icon_srcs)<=set(files),'manifest icons must be precached')
     return {'icons':len(icon_srcs),'precache':len(files),'cache':cache[1]}
 
+# Literal public-asset references (#95): app source names public files
+# as plain strings ("/art.webp?v=2", CSS url(/art.webp)), so renaming a
+# public file would not fail the build and would only break on a real
+# device. Guard every literal root-relative asset path in app
+# ts/tsx/css against the tracked public tree. Dynamic selections
+# (template literals, concatenation, artUrl-style builders) are covered
+# by tools/test_retired_assets.mjs instead; a quoted suffix glued onto
+# a variable (owner + "/vehicle/current.jpg", an object-storage key,
+# with any spacing or line break around the +) is not a root path and
+# is skipped. A match must end at a complete token boundary, so a
+# regex literal (/foo.png/.test(...)) and a longer suffix
+# ("/missing.png.backup") are not truncated into asset paths, and
+# comments are blanked before scanning (string contents such as an
+# https:// URL are kept, so blanking cannot hide a real reference
+# after them). Extensions match case-insensibly so a mistyped
+# "/ART.WEBP" is checked (and rejected) instead of silently
+# passing, since public paths are case-sensitive.
+ASSET_REFERENCE=re.compile(
+    r"(?<=[\"'`(=:\s])"
+    r"(/(?![/])[A-Za-z0-9._~%+/-]+"
+    r"\.(?i:webp|png|jpe?g|svg|gif|avif|ico|mp3|woff2|woff|webmanifest))"
+    r"(?:\?[A-Za-z0-9._=&-]*)?"
+    r"(?![A-Za-z0-9._~%+\-/])")
+
+def blank_comments(source, line_comments):
+    # Replace comment text with spaces (newlines and length kept)
+    # while copying string literals verbatim, so "//" inside a
+    # quoted URL does not blank the rest of the line. CSS has no
+    # line comments, only /* */.
+    out=list(source)
+    quote=None
+    i=0
+    while i<len(source):
+        char=source[i]
+        if quote:
+            if char=='\\':
+                i+=2
+                continue
+            if char==quote:
+                quote=None
+            i+=1
+            continue
+        if char in ('"',"'",'`'):
+            quote=char
+            i+=1
+            continue
+        if source.startswith('/*',i):
+            end=source.find('*/',i+2)
+            end=len(source) if end<0 else end+2
+        elif line_comments and source.startswith('//',i):
+            end=source.find('\n',i+2)
+            end=len(source) if end<0 else end
+        else:
+            i+=1
+            continue
+        for j in range(i,end):
+            if out[j]!='\n':
+                out[j]=' '
+        i=end
+    return ''.join(out)
+
+def asset_references(root, names):
+    root=Path(root)
+    references=set()
+    scanned=0
+    for name in sorted(names):
+        if not (name.startswith('sites-v23/app/') and
+                name.endswith(('.ts','.tsx','.css'))):
+            continue
+        scanned+=1
+        source=blank_comments((root/name).read_text(encoding='utf-8'),
+                              not name.endswith('.css'))
+        for match in ASSET_REFERENCE.finditer(source):
+            # Skip a quoted suffix concatenated onto a variable,
+            # however the + is spaced: owner+"/x.jpg", owner + "/x.jpg"
+            # and a line-broken owner +\n  "/x.jpg" are the same key.
+            prefix=source[:match.start()].rstrip()
+            while prefix[-1:] in ('"',"'",'`','('):
+                prefix=prefix[:-1].rstrip()
+            if prefix[-1:]=='+':
+                continue
+            reference=match[1]
+            require('..' not in reference.split('/'),
+                    'asset reference escapes public tree: '+reference)
+            require(PWA_PUBLIC+reference in names,
+                    'app references untracked public asset: '
+                    +reference+' (in '+name+')')
+            references.add(reference)
+    require(scanned and references,'no app asset references found')
+    return {'files':scanned,'references':len(references)}
+
 def repo():
     root=Path.cwd()
     names=set(subprocess.check_output(['git','ls-files','-z']).decode().split('\0'))-{''}
@@ -378,6 +469,7 @@ def repo():
         body=Path(home).read_text()
         require(home in names and 'assets/brand/monogatari.svg' in body and all(x in body for x in homes if x!=home),'README navigation')
     print('PWA assets:',pwa_assets(root,names))
+    print('Asset references:',asset_references(root,names))
     subprocess.run([sys.executable,'-B','tools/check_dependency_inventory.py'],check=True)
     print('Checked tracked files:',len(names))
     subprocess.run(['node','--test',*[str(p.relative_to('labs')) for p in sorted(Path('labs/tests').glob('*.test.mjs'))]],cwd='labs',check=True)
