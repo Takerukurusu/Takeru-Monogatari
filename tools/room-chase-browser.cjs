@@ -45,7 +45,12 @@ async function main(){
  await page.waitForFunction(()=>window.chaseTicks>=1)
  const snapshot=()=>page.evaluate(()=>({ticks:window.chaseTicks,timers:window.chaseTimers.size,cat:document.querySelector('[data-cat="rourou"]')?.getAttribute("style")}))
  await page.emulateMedia({reducedMotion:"reduce"})
- await page.waitForTimeout(200)
+ // Wait for the timer to actually clear instead of a fixed 200ms: under CI
+ // load the media-change effect can land later, and sampling early would
+ // fail on a timer that was about to stop. Baseline mode keeps the fixed
+ // wait because there the timer is expected to keep running.
+ if(process.env.EXPECT_BASELINE==="1")await page.waitForTimeout(200)
+ else await page.waitForFunction(()=>window.chaseTimers.size===0,null,{timeout:5000})
  const before=await snapshot()
  await page.waitForTimeout(900)
  const after=await snapshot()
@@ -59,6 +64,7 @@ async function main(){
  await page.emulateMedia({reducedMotion:"no-preference"})
  await page.waitForFunction(t=>window.chaseTicks>t,after.ticks)
  await page.evaluate(()=>window.setRoomHidden(true))
+ await page.waitForFunction(()=>window.chaseTimers.size===0,null,{timeout:5000})
  const hidden=await snapshot();assert.equal(hidden.timers,0)
  await page.waitForTimeout(900);assert.deepEqual(await snapshot(),hidden)
  await page.evaluate(()=>window.setRoomHidden(false))
@@ -70,6 +76,7 @@ async function main(){
  await page.waitForFunction(t=>window.chaseTicks>t,off.ticks)
  assert.equal((await snapshot()).timers,1)
  await page.getByRole("button",{name:"休息一下"}).tap()
+ await page.waitForFunction(()=>window.chaseTimers.size===0,null,{timeout:5000})
  assert.equal((await snapshot()).timers,0)
  await page.getByRole("button",{name:"两只猫一起玩"}).tap()
  await page.waitForFunction(()=>window.chaseTimers.size===1)
@@ -82,6 +89,7 @@ async function main(){
  await page.getByRole("button",{name:"两只猫一起玩"}).tap()
  await page.waitForFunction(()=>window.chaseTimers.size===1)
  await page.getByRole("button",{name:"返回",exact:true}).tap()
+ await page.waitForFunction(()=>window.chaseTimers.size===0,null,{timeout:5000})
  assert.equal((await snapshot()).timers,0);assert.deepEqual(errors,[])
  console.log("WebKit",browser.version(),"reduced-motion, hidden, global motion, stop, deadline, unmount PASS")
  }finally{await browser.close()}
