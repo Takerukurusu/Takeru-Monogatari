@@ -1,6 +1,6 @@
 import hashlib, json, subprocess, sys, tempfile, unittest, zipfile, stat
 from pathlib import Path
-from check import REPO_NAME_ALLOWLIST, SOURCE_SIZE_BUDGET, asset_references, client_audit, intake, namecheck, pwa_assets, size_budget
+from check import PUBLIC_ASSET_BUDGET, REPO_NAME_ALLOWLIST, SOURCE_SIZE_BUDGET, asset_references, client_audit, intake, namecheck, public_asset_budget, pwa_assets, size_budget
 
 class ArchiveTests(unittest.TestCase):
     def test_intake(self):
@@ -81,6 +81,11 @@ class SizeBudgetTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 size_budget(name,b'x'*(budget+1))  # one byte over fails
         size_budget('sites-v23/app/other.tsx',b'x'*10**6)  # unbudgeted passes
+    def test_public_asset_budget(self):
+        self.assertEqual(public_asset_budget(PUBLIC_ASSET_BUDGET),
+                         PUBLIC_ASSET_BUDGET)  # exactly at budget passes
+        with self.assertRaises(ValueError):
+            public_asset_budget(PUBLIC_ASSET_BUDGET+1)  # one byte over fails
 
 class PwaAssetTests(unittest.TestCase):
     # Fictional PWA tree (#95): manifest icons and the service worker

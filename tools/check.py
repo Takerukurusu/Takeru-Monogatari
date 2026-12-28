@@ -241,6 +241,20 @@ SOURCE_SIZE_BUDGET={
     'sites-v23/app/globals.css':87840,
 }
 
+# Public asset budget (#257, 6.8): total tracked bytes under
+# sites-v23/public may only shrink. Measured on main 99e305dc
+# (v6.7.0): 224 files, 63529427 B. Adding assets must first reclaim
+# at least as many bytes (compress or retire replaced assets), or
+# consciously raise this budget in the same PR with the reason.
+PUBLIC_ASSET_BUDGET=63529427
+
+def public_asset_budget(total):
+    require(total<=PUBLIC_ASSET_BUDGET,
+            f'public asset budget exceeded: {total} B, budget '
+            f'{PUBLIC_ASSET_BUDGET} B; compress or retire replaced '
+            'assets before expanding (#257)')
+    return total
+
 def size_budget(name, data):
     budget=SOURCE_SIZE_BUDGET.get(name)
     if budget is not None:
@@ -450,6 +464,7 @@ def asset_references(root, names):
 def repo():
     root=Path.cwd()
     names=set(subprocess.check_output(['git','ls-files','-z']).decode().split('\0'))-{''}
+    public_total=0
     for name in names:
         if name not in REPO_NAME_ALLOWLIST:
             namecheck(name)
@@ -457,6 +472,7 @@ def repo():
         require(not p.is_symlink() and p.resolve().is_relative_to(root) and p.is_file(),'unexpected file')
         data=p.read_bytes()
         size_budget(name,data)
+        if name.startswith('sites-v23/public/'): public_total+=len(data)
         require(not secret.search(data),'possible credential')
         if name in REPO_NAME_ALLOWLIST:
             classify(name,data)
@@ -471,6 +487,7 @@ def repo():
         require(home in names and 'assets/brand/monogatari.svg' in body and all(x in body for x in homes if x!=home),'README navigation')
     print('PWA assets:',pwa_assets(root,names))
     print('Asset references:',asset_references(root,names))
+    print('Public asset bytes:',public_asset_budget(public_total))
     subprocess.run([sys.executable,'-B','tools/check_dependency_inventory.py'],check=True)
     print('Checked tracked files:',len(names))
     subprocess.run(['node','--test',*[str(p.relative_to('labs')) for p in sorted(Path('labs/tests').glob('*.test.mjs'))]],cwd='labs',check=True)
