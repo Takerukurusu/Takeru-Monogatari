@@ -87,7 +87,7 @@ async function main(){
     await page.evaluate(()=>{Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"))})
     assert.equal(await streak.evaluate(e=>getComputedStyle(e).animationPlayState),"paused")
     await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event("visibilitychange"))})
-    await page.getByRole("button",{name:"点击骨灰盒，呼唤天使猫"}).tap()
+    await page.getByRole("button",{name:"点击骨灰盒，查看纪念角"}).tap()
     await page.getByRole("button",{name:"点击挂历查看日程"}).tap()
     assert.deepEqual(await page.evaluate(()=>window.hits),["memorial","calendar"])
     await set(12,7,false)

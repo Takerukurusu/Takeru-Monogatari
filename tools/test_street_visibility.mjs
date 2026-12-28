@@ -197,7 +197,7 @@ test("CSS var art: legacy motuan/cats, workshop for all, scenery by phase only",
   ["/dusk.webp","/dawn.webp","/day.webp","/sunset.webp","/dusk.webp","/midnight.webp"])
  assert.equal(sceneryArtUrl(99),"/dusk.webp")
  const widgets=readFileSync(new URL("../sites-v23/app/widgets.tsx",import.meta.url),"utf8")
- assert.match(widgets,/const scenery=sceneryArtUrl\(location\)/)
+ assert.match(widgets,/const original=sceneryArtUrl\(location\),climate=legacyClimate\(location,phase,original\),neutral=useOptionalSceneArt\(climate.neutral\?climate.source:null\),scenery=neutral\?\?original/)
  assert.match(widgets,/useArtRetry\(\[scenery\]\)/)
  assert.match(widgets,/"--scenery-art":"url\("\+retryUrl\(scenery,artCommitted\[scenery\]\?\?0\)/)
 })

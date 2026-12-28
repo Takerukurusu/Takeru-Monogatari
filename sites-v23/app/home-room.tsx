@@ -17,7 +17,8 @@ export function HomeRoom({ja,hour,today,weather=0,motion=true,onClose,labels,qui
  const ref=useRef<HTMLDialogElement>(null)
  const [corner,Corner]=useState(false),[picker,Picker]=useState(false),[rest,Rest]=useState(false)
  const companion=useCompanion(),outside=outdoorCompanion(companion),tabbyHome=outside!=="rourou",angelHome=outside!=="ruanruan",visitorHome=outside!=="motuan"
- const angelVisible=corner&&angelHome,visitorVisible=visitorHome,visibleCount=roomPlayCount(tabbyHome,angelVisible,visitorVisible),canChase=visibleCount>=2
+ // The memorial detail state must not decide whether a companion is physically at home.
+ const angelVisible=angelHome,visitorVisible=visitorHome,visibleCount=roomPlayCount(tabbyHome,angelVisible,visitorVisible),canChase=visibleCount>=2
  const [playing,Playing]=useState(false),[step,Step]=useState(0),[pet,Pet]=useState<"tabby"|"angel"|"visitor"|null>(null)
  const stop=()=>{Playing(false);Step(0)}
  const toggleMemorial=()=>{stop();Pet(null);Corner(x=>!x)}
@@ -53,7 +54,7 @@ export function HomeRoom({ja,hour,today,weather=0,motion=true,onClose,labels,qui
  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close()}},[])
  return <dialog ref={ref} className="roomHud" aria-label={l("家里房间","自室")} onCancel={e=>{e.preventDefault();onClose()}} style={{width:"min(96vw,420px)",maxHeight:"88dvh",overflow:"auto",background:"#102342",color:"#f5d78a",border:"1px solid #806337",padding:12,margin:"auto"}}>
   <header style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><h2>{l("家里 · 房间","家・自室")}</h2><button type="button" className="gold" onClick={onClose}>{l("返回","戻る")}</button></header>
-  <RoomArtLayer art={art} hour={hour} today={today} weather={weather} tabbyHome={tabbyHome} angelVisible={angelVisible} visitor={visitorVisible} ja={ja} toggleMemorial={toggleMemorial} petCat={petCat} pet={pet} playing={playing&&canChase} step={step} motion={motion} onCalendar={calendar} onMusic={music} onRest={restNow}/>
+  <RoomArtLayer art={art} hour={hour} today={today} weather={weather} tabbyHome={tabbyHome} angelVisible={angelVisible} visitor={visitorVisible} ja={ja} toggleMemorial={toggleMemorial} memorialOpen={corner} petCat={petCat} pet={pet} playing={playing&&canChase} step={step} motion={motion} onCalendar={calendar} onMusic={music} onRest={restNow}/>
   <div className="buttons"><button type="button" className="line" onClick={toggleMemorial} aria-expanded={corner}>{l("触碰骨灰盒","骨壺に触れる")}</button><button type="button" className="line" disabled={!visitorHome} onClick={()=>petCat("visitor")} style={{gap:3}}>{visitorHome&&<span style={{display:"flex"}}><PawIcon/></span>}{visitorHome?l("摸摸墨团","墨団をなでる"):l("墨团正在同行","墨団は同行中")}</button></div>
   <div className="buttons"><button type="button" className="line" disabled={!tabbyHome} onClick={()=>petCat("tabby")}>{l("摸摸"+tabbyName,tabbyName+"をなでる")}</button>{angelVisible&&<button type="button" className="line" onClick={()=>petCat("angel")}>{l("摸摸"+angelName,angelName+"に触れる")}</button>}</div>
   {canChase&&<button type="button" className="gold" aria-pressed={playing} onClick={togglePlay}>{playing?l("休息一下","ひと休み"):visibleCount===3?l("三只猫一起玩","3匹で遊ぶ"):l("两只猫一起玩","2匹で遊ぶ")}</button>}

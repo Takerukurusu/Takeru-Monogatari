@@ -1,0 +1,1552 @@
+{
+  "heroes": {
+    "0": {
+      "front": {
+        "idle": {
+          "src": "/walker-art/hero-outfit0-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit0-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "rear": {
+        "idle": {
+          "src": "/walker-art/hero-outfit0-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit0-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "side": {
+        "idle": {
+          "src": "/walker-art/hero-outfit0-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit0-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "1": {
+      "front": {
+        "idle": {
+          "src": "/walker-art/hero-outfit1-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit1-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "rear": {
+        "idle": {
+          "src": "/walker-art/hero-outfit1-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit1-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "side": {
+        "idle": {
+          "src": "/walker-art/hero-outfit1-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit1-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "2": {
+      "front": {
+        "idle": {
+          "src": "/walker-art/hero-outfit2-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit2-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "rear": {
+        "idle": {
+          "src": "/walker-art/hero-outfit2-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit2-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "side": {
+        "idle": {
+          "src": "/walker-art/hero-outfit2-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit2-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "3": {
+      "front": {
+        "idle": {
+          "src": "/walker-art/hero-outfit3-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit3-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "rear": {
+        "idle": {
+          "src": "/walker-art/hero-outfit3-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit3-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "side": {
+        "idle": {
+          "src": "/walker-art/hero-outfit3-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit3-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "4": {
+      "front": {
+        "idle": {
+          "src": "/walker-art/hero-outfit4-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit4-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "rear": {
+        "idle": {
+          "src": "/walker-art/hero-outfit4-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit4-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "side": {
+        "idle": {
+          "src": "/walker-art/hero-outfit4-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit4-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "5": {
+      "front": {
+        "idle": {
+          "src": "/walker-art/hero-outfit5-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit5-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "rear": {
+        "idle": {
+          "src": "/walker-art/hero-outfit5-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit5-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "side": {
+        "idle": {
+          "src": "/walker-art/hero-outfit5-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit5-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "6": {
+      "front": {
+        "idle": {
+          "src": "/walker-art/hero-outfit6-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit6-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "rear": {
+        "idle": {
+          "src": "/walker-art/hero-outfit6-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit6-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "side": {
+        "idle": {
+          "src": "/walker-art/hero-outfit6-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit6-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "7": {
+      "front": {
+        "idle": {
+          "src": "/walker-art/hero-outfit7-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit7-front-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "rear": {
+        "idle": {
+          "src": "/walker-art/hero-outfit7-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit7-rear-locked.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "side": {
+        "idle": {
+          "src": "/walker-art/hero-outfit7-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 9,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit7-side-locked.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 9,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      }
+    },
+    "9": {
+      "front": {
+        "idle": {
+          "src": "/walker-art/hero-outfit9-front-v5-hosiery.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/hero-outfit9-front-v5-hosiery.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "rear": {
+        "idle": {
+          "src": "/walker-art/outfit9-rear-unified.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        },
+        "move": {
+          "src": "/walker-art/outfit9-rear-unified.webp",
+          "cell": [
+            320,
+            512
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            1,
+            2
+          ]
+        }
+      },
+      "side": {
+        "idle": {
+          "src": "/walker-art/original-idle-facefix.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 1,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            0
+          ]
+        },
+        "move": {
+          "src": "/walker-art/original-walk-facefix.webp",
+          "cell": [
+            512,
+            512
+          ],
+          "cols": 6,
+          "anchor": [
+            0.5,
+            0.97265625
+          ],
+          "height": 470,
+          "idle": [
+            0
+          ],
+          "walk": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      }
+    }
+  },
+  "cats": {
+    "rourou": {
+      "front": {
+        "idle": {
+          "src": "/walker-art/rourou-outdoor-atlas-v1.webp",
+          "cell": [
+            576,
+            576
+          ],
+          "cols": 4,
+          "anchor": [
+            0.5,
+            0.9652777777777778
+          ],
+          "frames": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "height": 355
+        },
+        "move": {
+          "src": "/walker-art/rourou-front-v1.webp",
+          "cell": [
+            576,
+            576
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.9652777777777778
+          ],
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "height": 355
+        }
+      },
+      "rear": {
+        "idle": {
+          "src": "/walker-art/rourou-rear-idle-v2.webp",
+          "cell": [
+            192,
+            160
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.9125
+          ],
+          "frames": [
+            0,
+            1,
+            0,
+            2,
+            0
+          ],
+          "height": 128
+        },
+        "move": {
+          "src": "/walker-art/rourou-rear-walk-v2.webp",
+          "cell": [
+            576,
+            576
+          ],
+          "cols": 2,
+          "anchor": [
+            0.5,
+            0.9652777777777778
+          ],
+          "frames": [
+            0,
+            1
+          ],
+          "height": 355
+        }
+      },
+      "side": {
+        "idle": {
+          "src": "/walker-art/rourou-outdoor-atlas-v1.webp",
+          "cell": [
+            576,
+            576
+          ],
+          "cols": 4,
+          "anchor": [
+            0.5,
+            0.9652777777777778
+          ],
+          "frames": [
+            2,
+            2,
+            2,
+            3,
+            2
+          ],
+          "height": 359
+        },
+        "move": {
+          "src": "/companion/rourou-brownblack-aligned.webp?v=2",
+          "cell": [
+            576,
+            576
+          ],
+          "cols": 4,
+          "anchor": [
+            0.5,
+            0.9652777777777778
+          ],
+          "frames": [
+            4,
+            9,
+            5,
+            9
+          ],
+          "height": 359
+        }
+      }
+    },
+    "motuan": {
+      "front": {
+        "idle": {
+          "src": "/walker-art/motuan-outdoor-atlas-v1.webp",
+          "cell": [
+            192,
+            208
+          ],
+          "cols": 4,
+          "anchor": [
+            0.5,
+            0.9519230769230769
+          ],
+          "frames": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "height": 174
+        },
+        "move": {
+          "src": "/walker-art/motuan-front-v1.webp",
+          "cell": [
+            192,
+            208
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.9519230769230769
+          ],
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "height": 174
+        }
+      },
+      "rear": {
+        "idle": {
+          "src": "/walker-art/motuan-rear-idle-v1.webp",
+          "cell": [
+            192,
+            160
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.9125
+          ],
+          "frames": [
+            0,
+            1,
+            0,
+            2,
+            0
+          ],
+          "height": 128
+        },
+        "move": {
+          "src": "/walker-art/motuan-rear-walk-v2.webp",
+          "cell": [
+            192,
+            208
+          ],
+          "cols": 2,
+          "anchor": [
+            0.5,
+            0.9519230769230769
+          ],
+          "frames": [
+            0,
+            1
+          ],
+          "height": 174
+        }
+      },
+      "side": {
+        "idle": {
+          "src": "/walker-art/motuan-outdoor-atlas-v1.webp",
+          "cell": [
+            192,
+            208
+          ],
+          "cols": 4,
+          "anchor": [
+            0.5,
+            0.9519230769230769
+          ],
+          "frames": [
+            2,
+            2,
+            2,
+            3,
+            2
+          ],
+          "height": 175
+        },
+        "move": {
+          "src": "/motuan.webp?v=23",
+          "cell": [
+            192,
+            208
+          ],
+          "cols": 8,
+          "anchor": [
+            0.5,
+            0.9519230769230769
+          ],
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "height": 175
+        }
+      }
+    },
+    "ruanruan": {
+      "front": {
+        "idle": {
+          "src": "/walker-art/ruanruan-front-v1.webp",
+          "cell": [
+            576,
+            576
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.9652777777777778
+          ],
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "height": 389
+        },
+        "move": {
+          "src": "/walker-art/ruanruan-front-v1.webp",
+          "cell": [
+            576,
+            576
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.9652777777777778
+          ],
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "height": 389
+        }
+      },
+      "rear": {
+        "idle": {
+          "src": "/walker-art/ruanruan-rear-idle-v1.webp",
+          "cell": [
+            192,
+            160
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.9125
+          ],
+          "frames": [
+            0,
+            1,
+            0,
+            2,
+            0
+          ],
+          "height": 128
+        },
+        "move": {
+          "src": "/walker-art/ruanruan-rear-idle-v1.webp",
+          "cell": [
+            192,
+            160
+          ],
+          "cols": 3,
+          "anchor": [
+            0.5,
+            0.9125
+          ],
+          "frames": [
+            0,
+            1,
+            0,
+            2,
+            0
+          ],
+          "height": 128
+        }
+      },
+      "side": {
+        "idle": {
+          "src": "/walker-art/ruanruan-outdoor-atlas-v1.webp",
+          "cell": [
+            576,
+            576
+          ],
+          "cols": 4,
+          "anchor": [
+            0.5,
+            0.9652777777777778
+          ],
+          "frames": [
+            2,
+            3,
+            2
+          ],
+          "height": 389
+        },
+        "move": {
+          "src": "/companion/ruanruan-v2-aligned.webp?v=2",
+          "cell": [
+            576,
+            576
+          ],
+          "cols": 4,
+          "anchor": [
+            0.5,
+            0.9652777777777778
+          ],
+          "frames": [
+            4,
+            5,
+            6,
+            5
+          ],
+          "height": 389
+        }
+      }
+    }
+  }
+}

@@ -1,8 +1,9 @@
 "use client"
-import {useRef,useState} from "react"
+import {useLayoutEffect,useRef,useState} from "react"
 import SiteImage from "next/image"
 import {annualMilestones,currentStory,makeStory,storyDraft,chosenShareLines,STORY_LIMIT} from "./annual-story-logic"
 import {annualStoryPages,paintStoryPage,CARD_WIDTH,CARD_HEIGHT} from "./annual-story-card"
+import {loadMilestoneCover,paintAnnualMilestone} from "./annual-milestone-card"
 import {jp,type L} from "./language"
 import type {Task,Baseline} from "./data"
 type Props={year:number,today:string,done:Task[],all:Task[],baseline:Baseline,ja:boolean,l:L,blocked:boolean,save:(changes:Task[])=>Promise<boolean>}
@@ -11,9 +12,13 @@ export function AnnualStory({year,today,done,all,baseline,ja,l,blocked,save}:Pro
  const rows=annualMilestones(done,all,year,today,t=>ja?jp(t,"title",baseline):t.title,baseline)
  const [editing,Edit]=useState(false),[note,Note]=useState(""),[jNote,JNote]=useState(""),[expected,Expected]=useState<Task|undefined>(),[submitting,Submitting]=useState(false),[message,Message]=useState("")
  const lock=useRef(false)
- const [selected,Select]=useState<Set<string>>(new Set()),[includeStory,IncludeStory]=useState(false),[preview,Preview]=useState<{signature:string,pages:string[]}|null>(null)
+ const [selected,Select]=useState<Set<string>>(new Set()),[includeStory,IncludeStory]=useState(false),[preview,Preview]=useState<{signature:string,pages:string[];kind?:"milestone"}|null>(null)
+ const [coverBusy,CoverBusy]=useState(false),coverSeq=useRef(0)
  const story=stored?(ja?stored.jNote||stored.note:stored.note):""
  const lines=chosenShareLines(rows,selected,includeStory,story),signature=JSON.stringify([year,ja,lines])
+ const latestSignature=useRef(signature)
+ useLayoutEffect(()=>{latestSignature.current=signature},[signature])
+ const selectedRows=rows.filter(r=>selected.has(r.key)),single=selectedRows.length===1&&!includeStory?selectedRows[0]:null
  const pages=preview?.signature===signature?preview.pages:[]
  const selectedCount=rows.filter(r=>selected.has(r.key)).length+(stored&&includeStory?1:0)
  const collision=!!record&&(!stored&&!record.arch||record.section!==15||record.code!=="annual-story"||!!record.next)
@@ -28,10 +33,11 @@ export function AnnualStory({year,today,done,all,baseline,ja,l,blocked,save}:Pro
   catch{Message(l("保存失败，草稿仍保留。","保存に失敗しました。下書きを保持しました。"))}
   finally{lock.current=false;Submitting(false)}
  }
- function toggle(key:string){Select(prev=>{const next=new Set(prev);if(next.has(key))next.delete(key);else next.add(key);return next});Preview(null)}
- function clearChoices(){Preview(null);Select(new Set());IncludeStory(false)}
+ function cancelCover(){coverSeq.current++;CoverBusy(false)}
+ function toggle(key:string){cancelCover();Select(prev=>{const next=new Set(prev);if(next.has(key))next.delete(key);else next.add(key);return next});Preview(null)}
+ function clearChoices(){cancelCover();Preview(null);Select(new Set());IncludeStory(false)}
  function draw(){
-  if(!lines.length)return
+  cancelCover();if(!lines.length)return
   try{
    const canvas=document.createElement("canvas");canvas.width=CARD_WIDTH;canvas.height=CARD_HEIGHT
    const c=canvas.getContext("2d");if(!c)throw Error("canvas")
@@ -41,7 +47,21 @@ export function AnnualStory({year,today,done,all,baseline,ja,l,blocked,save}:Pro
    Preview({signature,pages:images});Message("")
   }catch{Preview(null);Message(l("画报生成失败，请减少所选内容再试。","画像を作成できません。選択を減らして再試行してください。"))}
  }
- function fileName(i:number){return "Takeru-"+year+"-story-"+String(i+1).padStart(2,"0")+".png"}
+ async function drawMilestone(){
+  if(!single||coverBusy)return
+  const request=++coverSeq.current,at=signature,record={title:single.title,day:single.day};CoverBusy(true);Message("")
+  try{
+   const hero=await loadMilestoneCover()
+   if(request!==coverSeq.current||latestSignature.current!==at)return
+   const canvas=document.createElement("canvas");canvas.width=CARD_WIDTH;canvas.height=CARD_HEIGHT
+   const c=canvas.getContext("2d")
+   if(!c||!paintAnnualMilestone(c,record,hero,ja)){Message(l("标题过长，请使用原文字画报，完整内容不会截断。","見出しが長すぎます。従来の文字カードで全文を保存してください。"));return}
+   const png=canvas.toDataURL("image/png");if(!png.startsWith("data:image/png"))throw Error("png")
+   if(request===coverSeq.current&&latestSignature.current===at)Preview({signature:at,pages:[png],kind:"milestone"})
+  }catch{if(request===coverSeq.current&&latestSignature.current===at)Message(l("封面插画未就绪，请先用原文字画报，稍后再试。","表紙画像が利用できません。従来の文字カードをご利用ください。"))}
+  finally{if(request===coverSeq.current)CoverBusy(false)}
+ }
+ function fileName(i:number){return "Takeru-"+year+(preview?.signature===signature&&preview.kind==="milestone"?"-milestone-":"-story-")+String(i+1).padStart(2,"0")+".png"}
  async function share(i:number){
   // No fetch or upload: convert the already previewed PNG locally.
   const data=pages[i];if(!data)return
@@ -74,8 +94,9 @@ export function AnnualStory({year,today,done,all,baseline,ja,l,blocked,save}:Pro
    <small>{l("默认不选择任何私人内容；勾选后仅在本机生成，先核对预览再保存图片。不包含金额、照片或备注，除非你亲自选中故事或含有这些内容的标题。","初期状態は未選択。端末内で生成し、確認後に保存。選択した物語・見出しに含む場合を除き金額・写真・メモは出力しません。")}</small>
    <small className="annualStorySelectionCount" role="status" aria-live="polite">{l("已选 "+selectedCount+" 项","選択中 "+selectedCount+" 件")}</small>
    {rows.map(r=><button type="button" className="annualStoryChoice" aria-pressed={selected.has(r.key)} key={r.key} onClick={()=>toggle(r.key)}><span className="annualStoryMark" aria-hidden="true">{selected.has(r.key)?"✓":""}</span><span className="annualStoryChoiceText">{r.day.slice(5)}　{r.title}</span></button>)}
-   {stored&&<button type="button" className="annualStoryChoice" aria-pressed={includeStory} onClick={()=>{IncludeStory(v=>!v);Preview(null)}}><span className="annualStoryMark" aria-hidden="true">{includeStory?"✓":""}</span><span className="annualStoryChoiceText">{l("包含已保存的年度故事全文（可能含私人信息）","保存した物語全文を含む（個人情報に注意）")}</span></button>}
+   {stored&&<button type="button" className="annualStoryChoice" aria-pressed={includeStory} onClick={()=>{cancelCover();IncludeStory(v=>!v);Preview(null)}}><span className="annualStoryMark" aria-hidden="true">{includeStory?"✓":""}</span><span className="annualStoryChoiceText">{l("包含已保存的年度故事全文（可能含私人信息）","保存した物語全文を含む（個人情報に注意）")}</span></button>}
    <button className="add" disabled={!lines.length} onClick={draw}>{l("生成选中内容的图片预览","選択内容の画像プレビュー")}</button>
+   {single&&<button className="add" type="button" disabled={coverBusy} onClick={()=>void drawMilestone()}>{coverBusy?l("画报生成中…","作成中…"):l("生成里程碑插画画报","節目のイラストカードを作成")}</button>}
    {selectedCount>0&&!pages.length&&<button className="line" onClick={clearChoices}>{l("清除选择","選択を解除")}</button>}
    {pages.map((url,i)=><div className="annualStoryExport" key={i}><SiteImage unoptimized src={url} width={CARD_WIDTH} height={CARD_HEIGHT} alt={l("画报第 "+(i+1)+" 张","カード "+(i+1)+" 枚目")} className="vPreview" style={{height:"auto"}}/><a className="line" download={fileName(i)} href={url}>{l("保存 PNG","PNG保存")} · {i+1}/{pages.length}</a><button className="line" onClick={()=>share(i)}>{l("分享此图","この画像を共有")}</button></div>)}
    {!!pages.length&&<small>{l("若下载不生效，可尝试长按预览图片保存，或使用系统分享。","保存できない場合は画像を長押し、または共有をお試しください。")}</small>}{!!pages.length&&<button className="line" onClick={clearChoices}>{l("清除预览与选项","プレビューと選択を解除")}</button>}

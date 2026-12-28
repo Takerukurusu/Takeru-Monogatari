@@ -9,6 +9,8 @@ import {
   type MusicState,
 } from "./music-logic"
 import { PLAY_TRACK_EVENT, parsePlayTrackDetail } from "./music-wall-logic"
+import { SceneBgmController, sceneBgmTrack, sceneBgmForLegacyLocation, type SceneBgmStatus } from "./scene-bgm"
+import { makeSceneBgm } from "./scene-bgm-audio"
 
 // 6.2 music HUD: panel visibility is independent of playback. The
 // record launcher stays small; dismissing its card never stops BGM.
@@ -27,13 +29,38 @@ export function RoomMusicScreen() {
   return useContext(Monitor)
 }
 
-export function MusicPlayer({ ja = false, children }: { ja?: boolean; children?: ReactNode }) {
+export function MusicPlayer({ ja = false, children, sceneId, sceneLocation }: { ja?: boolean; children?: ReactNode; sceneId?: string | null; sceneLocation?: number }) {
   const [state, setState] = useState<MusicState>("off")
   const [open, setOpen] = useState(false)
   const launcherRef = useRef<HTMLButtonElement | null>(null)
   const [cover, setCover] = useState<string>("")
   const [track, setTrack] = useState(MUSIC_TRACKS[0])
   const controllerRef = useRef<MusicController | null>(null)
+  const sceneRef=useRef<SceneBgmController|null>(null)
+  const recordIntent=useRef<"start"|"release"|null>(null)
+  const [sceneOn, setSceneOn]=useState(false)
+  const [sceneStatus, setSceneStatus]=useState<SceneBgmStatus>("off")
+  const effectiveScene=sceneId!==undefined?sceneId:sceneBgmForLegacyLocation(sceneLocation??0)
+  const sceneTrack=sceneBgmTrack(effectiveScene)
+  function sceneController(){return sceneRef.current??(sceneRef.current=new SceneBgmController(makeSceneBgm,setSceneStatus))}
+  useEffect(()=>{
+    const scene=sceneController(),visibility=()=>scene.setVisible(!document.hidden)
+    visibility();document.addEventListener("visibilitychange",visibility)
+    return ()=>{document.removeEventListener("visibilitychange",visibility);scene.dispose();sceneRef.current=null}
+  },[])
+  useEffect(()=>{sceneController().setScene(effectiveScene)},[effectiveScene])
+  function toggleScene(){const scene=sceneController();scene.setScene(effectiveScene);scene.setVisible(!document.hidden);const on=!sceneOn;setSceneOn(on);scene.setEnabled(on)}
+  // The start/track selection transition may emit an intermediate off state;
+  // hold the scene channel through it. External interruption stays silent
+  // until the user explicitly stops/pauses/retries the record.
+  function recordAction(intent:"start"|"release"|null, run:()=>void){
+    recordIntent.current=intent
+    if(intent==="start")sceneRef.current?.setRecordBusy(true)
+    try{run()}finally{recordIntent.current=null}
+  }
+  function toggleRecord(){const c=controller();recordAction(c.state==="playing"||c.state==="loading"?"release":"start",()=>{void c.toggle()})}
+  function stopRecord(){recordAction("release",()=>controller().close())}
+  function chooseRecord(id:string){const c=controller();recordAction(c.state==="playing"||c.state==="loading"?"start":null,()=>{void c.selectTrack(id)})}
   const t = (c: string, j: string) => (ja ? j : c)
 
   function controller(): MusicController {
@@ -77,6 +104,8 @@ export function MusicPlayer({ ja = false, children }: { ja?: boolean; children?:
           } catch {}
         },
         onChange: (next, nextCover, selected) => {
+          if(next==="loading"||next==="playing")sceneRef.current?.setRecordBusy(true)
+          else if(recordIntent.current==="release"||next==="off"&&recordIntent.current!=="start")sceneRef.current?.setRecordBusy(false)
           setState(next)
           setCover(nextCover)
           setTrack(selected)
@@ -102,7 +131,7 @@ export function MusicPlayer({ ja = false, children }: { ja?: boolean; children?:
       if(!id)return
       setOpen(true)
       const c=controller()
-      void c.playTrack(id)
+      recordAction("start",()=>{void c.playTrack(id)})
     }
     window.addEventListener("mou:open-music",openFromRoom)
     window.addEventListener(PLAY_TRACK_EVENT,playTrack)
@@ -150,7 +179,7 @@ export function MusicPlayer({ ja = false, children }: { ja?: boolean; children?:
       </g>
     </svg>
     <button type="button" aria-label={track.title+" · "+status+" · "+label} aria-pressed={playing}
-      onClick={() => void controller().toggle()}
+      onClick={toggleRecord}
       style={{position:"absolute",left:"83.5%",top:"37.3%",translate:"-50% -50%",width:"14%",height:"7%",minWidth:44,minHeight:44,zIndex:2,border:0,background:"transparent",padding:0,boxShadow:"none"}}/>
   </>
 
@@ -160,6 +189,8 @@ export function MusicPlayer({ ja = false, children }: { ja?: boolean; children?:
     <aside
       className="mouMusic"
       data-playing={playing}
+      data-scene-status={sceneStatus}
+      data-scene-id={sceneTrack?.id}
       aria-label={t("背景音乐", "BGM")}
       onKeyDown={e => { if (e.key === "Escape" && open) collapse() }}
     >
@@ -179,21 +210,25 @@ export function MusicPlayer({ ja = false, children }: { ja?: boolean; children?:
               {track.subtitle && <small>{track.subtitle}</small>}
               <small>{track.artist}</small>
             </div>
-            <button className="mouMusic__play" type="button" aria-label={label} aria-pressed={playing} onClick={() => void controller().toggle()}>
+            <button className="mouMusic__play" type="button" aria-label={label} aria-pressed={playing} onClick={toggleRecord}>
               {playing || loading
                 ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
                 : <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l12-7z"/></svg>}
             </button>
-            <button className="mouMusic__stop" type="button" aria-label={t("停止背景音乐", "BGMを停止")} disabled={state === "off"} onClick={() => controller().close()}>
+            <button className="mouMusic__stop" type="button" aria-label={t("停止背景音乐", "BGMを停止")} disabled={state === "off"} onClick={stopRecord}>
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.2"/></svg>
             </button>
           </div>
           <label className="mouMusic__picker">
             <span>{t("选择歌曲", "曲を選択")}</span>
-            <select value={track.id} onChange={e => void controller().selectTrack(e.target.value)}>
+            <select value={track.id} onChange={e => chooseRecord(e.target.value)}>
               {MUSIC_TRACKS.map(item => <option key={item.id} value={item.id}>{item.title}{item.subtitle ? ` · ${item.subtitle}` : ""}</option>)}
             </select>
           </label>
+          {sceneTrack&&<div className="mouMusic__picker" style={{whiteSpace:"normal",alignItems:"center"}}>
+            <button type="button" className="mouMusic__stop" aria-pressed={sceneOn} aria-label={sceneOn?t("关闭场景音乐","場面BGMを無効にする"):t("开启场景音乐","場面BGMを有効にする")} onClick={toggleScene} style={{flex:"0 0 104px",width:104,height:44,minHeight:44,whiteSpace:"nowrap",fontSize:12,background:sceneOn?"#233957":"#07152e80",color:sceneOn?"#f5d78a":"#acbed9"}}>{sceneOn?t("场景 BGM 开","場面BGM 入"):t("场景 BGM 关","場面BGM 切")}</button>
+            <small role="status" style={{display:"block",flex:"1 1 0",minWidth:0,lineHeight:1.35,overflowWrap:"anywhere",color:"#acbed9"}}>{sceneTrack.title}{" · "}{sceneStatus==="playing"?t("播放中","再生中"):sceneStatus==="loading"?t("加载中","読込中"):sceneStatus==="paused"?t("已暂停","一時停止"):sceneStatus==="error"?t("加载失败，关后重试","読込失敗、切入で再試行"):t("待播放","再生待ち")}</small>
+          </div>}
         </section>
       )}
       <button

@@ -3,11 +3,12 @@ import {useMemo} from "react"
 import type {Task,EventRow,Baseline} from "./data"
 import type {Capacity} from "./motuan-advisor-logic"
 import {eveningSummary} from "./evening-summary"
-export function EveningSummaryPanel({log,baseline,tasks,all,today,capacity,ja,title,open,initiallyOpen=false,companionName}:{log:EventRow[];baseline:Baseline;tasks:readonly Task[];all:readonly Task[];today:string;capacity:Capacity;ja:boolean;title:(t:Task)=>string;open:(t:Task)=>void;initiallyOpen?:boolean;companionName?:string}){
+export function EveningSummaryPanel({log,baseline,tasks,all,today,capacity,ja,title,open,initiallyOpen=false}:{log:EventRow[];baseline:Baseline;tasks:readonly Task[];all:readonly Task[];today:string;capacity:Capacity;ja:boolean;title:(t:Task)=>string;open:(t:Task)=>void;initiallyOpen?:boolean;companionName?:string}){
  const l=(cn:string,jp:string)=>ja?jp:cn
+ const speaker=baseline.profilePresentation?.companionProfiles?.find(p=>p.id==="motuan")?.name[ja?1:0]||(ja?"墨団":"墨团")
  const s=useMemo(()=>eveningSummary(log,baseline,tasks,all,today,capacity),[log,baseline,tasks,all,today,capacity])
  return <details className="panel" open={initiallyOpen}>
-  <summary>{l((companionName||"墨团")+" · 晚间总结",(companionName||"墨団")+"・一日のまとめ")}</summary>
+  <summary>{l(speaker+" · 晚间总结",speaker+"・一日のまとめ")}</summary>
   <p><small>{today} · {l("只读已确认的记录，不会自动保存章节、结算或添加任务。","確認済みの記録のみ。章の保存・精算・タスクの追加はしません。")}</small></p>
   <p>{l("今日已确认完成","本日完了確認済み")} {s.completed.length} · {l("等待回音","回答待ち")} {s.waiting.length}</p>
   {!s.completed.length&&<p>{l("今天暂无已确认的完成记录。不急，休息也很重要。","本日は確認済みの完了記録がありません。休むことも大切です。")}</p>}

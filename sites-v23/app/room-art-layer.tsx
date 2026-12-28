@@ -9,7 +9,7 @@ import {CompanionAvatar} from "./companion-avatar"
 import {calendarPixelDigits,playBox,playFacing,playBeat,roomPlayAction,roomCalendar,roomMood,validRoomArtwork,type ArtBox,type RoomArtwork} from "./room-art-logic"
 const pos=(b:ArtBox):CSSProperties=>({position:"absolute",left:b.x*100+"%",top:b.y*100+"%",width:b.w*100+"%",height:b.h*100+"%"})
 /* eslint-disable @next/next/no-img-element -- static local WebP artwork, no paid image service */
-export function RoomArtLayer({art,hour,today,weather=0,tabbyHome,angelVisible,visitor,ja,toggleMemorial,petCat,pet,playing,step,motion,onCalendar,onMusic,onRest}:{onCalendar?:()=>void;onMusic?:()=>void;onRest?:()=>void;art:RoomArtwork;hour:number;today:string;weather?:number;tabbyHome:boolean;angelVisible:boolean;visitor:boolean;ja:boolean;toggleMemorial:()=>void;petCat:(cat:"tabby"|"angel"|"visitor")=>void;pet:"tabby"|"angel"|"visitor"|null;playing:boolean;step:number;motion:boolean}){
+export function RoomArtLayer({art,hour,today,weather=0,tabbyHome,angelVisible,visitor,ja,toggleMemorial,memorialOpen=false,petCat,pet,playing,step,motion,onCalendar,onMusic,onRest}:{onCalendar?:()=>void;onMusic?:()=>void;onRest?:()=>void;art:RoomArtwork;hour:number;today:string;weather?:number;tabbyHome:boolean;angelVisible:boolean;visitor:boolean;ja:boolean;toggleMemorial:()=>void;memorialOpen?:boolean;petCat:(cat:"tabby"|"angel"|"visitor")=>void;pet:"tabby"|"angel"|"visitor"|null;playing:boolean;step:number;motion:boolean}){
  const paper=useId()
  const [angelRest,AngelRest]=useState(false)
  const [catFailures,CatFailures]=useState({tabby:false,angel:false})
@@ -105,6 +105,6 @@ export function RoomArtLayer({art,hour,today,weather=0,tabbyHome,angelVisible,vi
   {(background==="/home/home-room-day.webp"||background==="/home/home-room-night.webp")&&<RoomMusicScreen/>}
   {onRest&&<button aria-label={ja?"休息コーナー":"点击休息区"} type="button" onClick={onRest} style={{...pos({x:.54,y:.72,w:.44,h:.22}),zIndex:1,minWidth:44,minHeight:44,border:0,background:"transparent"}}/>}
   {/* The room art already depicts the urn. The separate large memorial art appears in the detail panel, not on top of it. */}
-  <button aria-label={ja?"骨壺に触れる":"点击骨灰盒，呼唤天使猫"} aria-pressed={angelVisible} type="button" onClick={toggleMemorial} style={{...pos(art.memorialBox),minWidth:44,minHeight:44,zIndex:4,border:0,background:"transparent",padding:0,boxShadow:"none",cursor:"pointer"}}/>
+  <button aria-label={ja?"骨壺に触れる":"点击骨灰盒，查看纪念角"} aria-expanded={memorialOpen} type="button" onClick={toggleMemorial} style={{...pos(art.memorialBox),minWidth:44,minHeight:44,zIndex:4,border:0,background:"transparent",padding:0,boxShadow:"none",cursor:"pointer"}}/>
  </div>{(tabbyHome&&catFailures.tabby||angelVisible&&catFailures.angel)&&<small role="status">{ja?"仲間の画像の一部を読み込めません。室内の操作は可能です。":"部分伙伴素材暂未加载，房间设施仍可用。"}</small>}</>
 }

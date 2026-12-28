@@ -2,6 +2,16 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
+## 6.6.0 · Sites V43 · 2026-12-28
+
+- Implemented 18 approved packages: Narita hub, 12 new scenes (17 total), seven two-way walk links, nine four-direction outfits, companions, two riding zones, rotating wheels, environment, 17 original 8-bit tracks, companion gallery, annual image cards and daily verification deltas.
+- V42 repairs blur, bottom band and hub overlap; V43 adds safe portals and a 60 FPS walking render target (not a device measurement).
+- V41 passed 99/99 regression suites, 51/51 scene-width walks, 36/36 outfit directions and 6/6 ride-width checks. V42/V43 targeted simulated checks and builds passed. Producer confirmed physical iPhone acceptance and release authorization on 2026-12-28 01:27 JST.
+- NavMesh 2.3.1 (MIT), PixiJS 8.24.0, Howler 2.2.4; Playwright and Pixelmatch development-only. [Notices](docs/assets/THIRD_PARTY_NOTICES.md) · [Asset credits](docs/assets/ASSET_INVENTORY.md).
+- No real saves, private material, keys or production bindings in public source. V42/V41/V40 retained for rollback.
+- Final public-source rebuild: 100/100 regression suites, TypeScript and production build passed; lint 0 errors/3 existing warnings; 251 client files with zero fixture privacy matches.
+
+
 ## 6.5.1 · Sites V40 · 2026-12-26
 
 ### Features and art

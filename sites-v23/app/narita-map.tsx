@@ -1,21 +1,24 @@
 "use client"
 
 import {useEffect,useRef,useState,useSyncExternalStore} from "react"
+import {ChevronLeft} from "lucide-react"
 import Link from "next/link"
 import {MusicPlayer} from "./music-player"
 import {sceneEffect,seasonFor} from "./weather-logic"
 import {useSky} from "./sky-hook"
 import {useCompanion} from "./companion-store"
 import {companionLabel,outdoorCompanion} from "./companion-logic"
-import {SCENE_DESTINATIONS,sceneForTheme,validSceneMapArt,type SceneDestination,type SceneTheme} from "./map-logic"
+import {SCENE_DESTINATIONS,sceneForTheme,validSceneMapArt,type SceneDestination} from "./map-logic"
 import {MapCameraView} from "./map-camera-view"
 import {sceneMapArt} from "./scene-map-art"
 import {MapWeather} from "./map-weather"
 import {MapLandmarkIcon} from "./map-landmark-icon"
+import {NEW_SCENES,type SceneChoice,type NewSceneId} from "./scene-routing"
+import {SceneLoadNotice} from "./scene-navigation"
 
 /* eslint-disable @next/next/no-img-element -- static reviewed map art and scene previews */
-export default function NaritaMap({onReturnHome,onSelectScene,currentTheme,onResetScene}:{
- onReturnHome?:()=>void;onSelectScene?:(theme:SceneTheme)=>void;currentTheme?:number;onResetScene?:()=>void
+export default function NaritaMap({onReturnHome,onSelectScene,currentTheme,currentSceneId,onResetScene,notice="idle"}:{
+ onReturnHome?:()=>void;onSelectScene?:(choice:Exclude<SceneChoice,null>)=>void;currentTheme?:number;currentSceneId?:NewSceneId;onResetScene?:()=>void;notice?:"idle"|"loading"|"failed"
 }={}){
  const companion=outdoorCompanion(useCompanion())
  const [artFailed,ArtFailed]=useState(false)
@@ -69,7 +72,7 @@ export default function NaritaMap({onReturnHome,onSelectScene,currentTheme,onRes
 
  const label=(scene:SceneDestination)=>ja?scene.nameJa:scene.nameZh
  const art=validSceneMapArt(sceneMapArt)&&(!artFailed||(backup&&!broken))?sceneMapArt:null
- const current=currentTheme===undefined?null:sceneForTheme(currentTheme)
+ const current=currentSceneId||currentTheme===undefined?null:sceneForTheme(currentTheme)
  const destination=(scene:SceneDestination,overlay=false)=>{
   const pos=art?.anchors[scene.id]
   const common={className:overlay?"sceneMapPin sceneMapPin-"+scene.id:"sceneMapCard",style:overlay&&pos?{left:pos.x*100+"%",top:pos.y*100+"%"}:undefined,
@@ -91,7 +94,17 @@ export default function NaritaMap({onReturnHome,onSelectScene,currentTheme,onRes
   </MapCameraView>}
   <small>{ja?"行き先を選ぶとホームの風景が切り替わります。":"点击地点即可切换到对应主页场景。"}</small>
   {!art&&<div className="sceneMapCards">{SCENE_DESTINATIONS.map(scene=>destination(scene))}</div>}
+  <section aria-label={ja?"成田の追加地点":"成田其他地点"} style={{margin:"12px 0",padding:8}}>
+   <h3 style={{fontSize:14,margin:"0 0 4px"}}>{ja?"成田の街を歩く":"步行探索成田"}<em>12</em></h3>
+   <small>{ja?"既存5地点と合わせて17地点。京成駅はJRと別です。":"与原5地点共17处；京成与JR为不同车站。"}</small>
+   <div className="sceneMapExtraCards" style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:7,margin:"7px 0"}}>{NEW_SCENES.map(scene=>{const label=ja?scene.nameJa:scene.nameZh,common={className:"sceneMapExtraCard",style:{display:"flex",alignItems:"center",justifyContent:"flex-start",textAlign:"left" as const,padding:7,minHeight:52,gap:6,background:"#07152e",border:"1px solid #806337",borderRadius:6,color:"#f5d78a",textDecoration:"none",minWidth:0},"aria-label":(ja?"移動：":"前往：")+label,"aria-current":currentSceneId===scene.id?"location" as const:undefined},inside=<><img src={scene.icon} width={25} height={25} alt="" draggable={false} style={{flex:"0 0 25px",width:25,height:25,objectFit:"contain",margin:0,imageRendering:"pixelated"}}/><span style={{minWidth:0,overflowWrap:"anywhere"}}>{label}</span></>;return onSelectScene?<button key={scene.id} type="button" {...common} onClick={()=>onSelectScene(scene.id)}>{inside}</button>:<Link key={scene.id} href={"/#scene-"+scene.id} {...common}>{inside}</Link>})}</div>
+  </section>
+  <SceneLoadNotice notice={notice} ja={ja}/>
   {onResetScene&&<button type="button" className="mapHudHome" onClick={onResetScene}>{ja?"通常の風景設定に戻す":"恢复原场景设置"}</button>}
   {!onReturnHome&&<MusicPlayer ja={ja}/>}
  </section>
+}
+
+export function NaritaMapScreen({ja,onClose,currentTheme,currentSceneId,onSelectScene,onResetScene,notice}:{ja:boolean;onClose:()=>void;currentTheme:number;currentSceneId?:NewSceneId;onSelectScene:(choice:Exclude<SceneChoice,null>)=>void;onResetScene:()=>void;notice:"idle"|"loading"|"failed"}){
+ return <main className="deck mapDeck"><div className="bar"><button type="button" onClick={onClose}><ChevronLeft/>{ja?"戻る":"返回"}</button><strong>{ja?"成田マップ":"成田地图"}</strong><span/></div><NaritaMap onReturnHome={onClose} currentTheme={currentTheme} currentSceneId={currentSceneId} onSelectScene={onSelectScene} onResetScene={onResetScene} notice={notice}/></main>
 }

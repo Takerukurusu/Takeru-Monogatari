@@ -56,7 +56,7 @@ async function main(){
  await page.evaluate(()=>window.room(22))
  await page.waitForFunction(()=>document.querySelector('img[alt="和室场景"]')?.src.includes("home-room-day.webp"))
  await page.getByRole("button",{name:"点击挂历查看日程"}).tap()
- await page.getByRole("button",{name:"点击骨灰盒，呼唤天使猫"}).tap()
+ await page.getByRole("button",{name:"点击骨灰盒，查看纪念角"}).tap()
  assert.deepEqual(await page.evaluate(()=>window.clicks),["calendar","memorial"])
  await page.getByRole("button",{name:"重试房间素材"}).waitFor({timeout:15000})
  blocked.clear()

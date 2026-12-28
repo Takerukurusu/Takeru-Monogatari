@@ -1,9 +1,10 @@
 "use client"
 import {useMemo,useState} from "react"
+import {DailyCheckDelta} from "./daily-check-delta-panel"
 import type {Task} from "./data"
 import {bridgeKey,createBridgeSnapshot,clipboardText,parseBridgeResponse,type BridgeSnapshot,type BridgeIntent,type BridgeResponse} from "./daily-check-bridge"
-export function DailyCheckBridge({tasks,all,today,rev,ja,title,open}:{
- tasks:readonly Task[];all:readonly Task[];today:string;rev:number;ja:boolean;title:(t:Task)=>string;open:(t:Task)=>void
+export function DailyCheckBridgeV1({tasks,all,today,rev,ja,title,open,onDelta}:{
+ tasks:readonly Task[];all:readonly Task[];today:string;rev:number;ja:boolean;title:(t:Task)=>string;open:(t:Task)=>void;onDelta?:()=>void
 }){
  const l=(cn:string,jp:string)=>ja?jp:cn
  const [titles,Titles]=useState(false),[snapshot,Snapshot]=useState<BridgeSnapshot|null>(null),[raw,Raw]=useState(""),[message,Message]=useState(""),[response,Response]=useState<BridgeResponse|null>(null)
@@ -25,6 +26,7 @@ export function DailyCheckBridge({tasks,all,today,rev,ja,title,open}:{
  }
  return <details>
   <summary>{l("免费 GPT · 每日任务核对","無料GPT・日次タスク確認")}</summary>
+  {onDelta&&<button className="line" type="button" onClick={onDelta}>{l("返回差量核对","差分確認に戻る")}</button>}
   <p>{l("不连接外部服务，也不需要付费 API。预览后由你手动复制任务，粘贴 GPT 的建议；不会自动发送、修改或结算任何任务。","外部サービス・有料APIは不要です。プレビュー後に手動コピーし、GPTの提案を貼り付けます。自動送信・変更・精算はしません。")}</p>
   <label><input type="checkbox" checked={titles} onChange={e=>{Titles(e.target.checked);Snapshot(null);Response(null);Raw("");Message("")}}/>{l("包含任务标题（默认关闭，先检查是否有隐私）","タスク名を含める（初期値オフ、個人情報を確認）")}</label>
   <button className="line" onClick={prepare}>{l("生成核对清单","確認リストを生成")}</button>
@@ -42,4 +44,9 @@ export function DailyCheckBridge({tasks,all,today,rev,ja,title,open}:{
   </>}
   {message&&<small role="status">{message}</small>}
  </details>
+}
+
+export function DailyCheckBridge(props:Omit<Parameters<typeof DailyCheckBridgeV1>[0],"onDelta">){
+ const [legacy,Legacy]=useState(false)
+ return legacy?<DailyCheckBridgeV1 {...props} onDelta={()=>Legacy(false)}/>:<DailyCheckDelta {...props} onLegacy={()=>Legacy(true)}/>
 }
