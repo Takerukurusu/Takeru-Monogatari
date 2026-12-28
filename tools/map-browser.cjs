@@ -97,6 +97,10 @@ async function main(){
   await input.press("Enter")
   await page.waitForFunction(()=>window.picked==="a")
   await input.fill("Narita Airport")
+  // Exact title hides the fuzzy hint via a React state update; sampling the
+  // count immediately races that commit under CI load. Wait for the hint to
+  // actually detach (timeout still fails), then keep the count assertion.
+  await page.getByText("相近标题").waitFor({state:"detached"})
   assert.equal(await page.getByText("相近标题").count(),0)
   // A failed image load is not proof that the browser is offline.
   const network=online=>page.evaluate(value=>{
