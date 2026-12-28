@@ -4,10 +4,18 @@ const tool=require("node:module").createRequire(path.resolve(__dirname,"browser-
 const {build}=tool("esbuild"),{webkit}=tool("playwright")
 const app=path.resolve(__dirname,"../sites-v23/app"),pub=path.resolve(app,"../public")
 const fixture=`
+import {useEffect} from "react"
 import {createRoot} from "react-dom/client"
 import {Scene} from "./widgets"
 const root=createRoot(document.getElementById("root"))
-window.setScene=(hour,month,theme,weather,motion=true)=>root.render(<div className="home"><Scene hour={hour} month={month} theme={theme} weather={weather} motion={motion}/><button id="touch">tap</button></div>)
+// Unique render-confirmation marker per setScene request. It is only set
+// from an effect after that render commits, never synchronously in
+// setScene, so waiting on it proves the new scene actually rendered
+// instead of sampling the previous scene's already-matching state.
+window.__sceneSeq=0
+window.__committedSeq=0
+function CommitMark({seq}){useEffect(()=>{window.__committedSeq=seq},[seq]);return null}
+window.setScene=(hour,month,theme,weather,motion=true)=>{const seq=++window.__sceneSeq;root.render(<div className="home"><Scene hour={hour} month={month} theme={theme} weather={weather} motion={motion}/><CommitMark seq={seq}/><button id="touch">tap</button></div>);return seq}
 window.setScene(21,12,2,7,true)
 `
 async function main(){
@@ -53,7 +61,12 @@ async function main(){
    return current
   }
   async function scene(hour,month,theme,weather,motion,pred){
-   await page.evaluate(v=>window.setScene(...v),[hour,month,theme,weather,motion])
+   const seq=await page.evaluate(v=>window.setScene(...v),[hour,month,theme,weather,motion])
+   // First wait for this exact request to commit; only then settle on the
+   // asserted state, so a predicate the previous scene already satisfied
+   // (e.g. rain===0 right after the motion-disabled scene) cannot pass on
+   // a stale sample before the new scene renders.
+   await page.waitForFunction(s=>window.__committedSeq>=s,seq,{timeout:5000})
    if(pred)return settle(pred)
    await page.waitForTimeout(250)
   }
@@ -74,7 +87,7 @@ async function main(){
   assert.ok((await hidden(false,s=>s.live>0)).live>0)
   const rain=await scene(12,12,2,2,true,s=>s.star===0&&s.rain>0&&s.live>0);assert.equal(rain.star,0);assert.ok(rain.rain>0&&rain.live>0)
   await hidden(true,s=>s.pausedAttr);await page.waitForFunction(()=>document.querySelector(".art").getAnimations({subtree:true}).every(a=>a.animationName==="wet"||a.playState!=="running"),{},{timeout:2500});const rainHidden=await sample();if(!baseline)assert.equal(rainHidden.live,0,JSON.stringify(rainHidden))
-  await hidden(false,s=>s.live>0);const rainReduced=await reduced(true,s=>s.rain===0);if(!baseline)assert.equal(rainReduced.live,0,JSON.stringify(rainReduced));assert.equal(rainReduced.rain,0)
+  await hidden(false,s=>s.live>0);const rainReduced=await reduced(true,s=>s.rain===0&&(baseline||s.live===0));if(!baseline)assert.equal(rainReduced.live,0,JSON.stringify(rainReduced));assert.equal(rainReduced.rain,0)
   await reduced(false,s=>s.live>0);const disabled=await scene(12,12,2,2,false,s=>s.live===0&&s.rain===0);assert.equal(disabled.live,0,JSON.stringify(disabled));assert.equal(disabled.rain,0)
   const off=await scene(12,12,2,5,true,s=>s.rain===0);assert.equal(off.rain,0)
   const dusk=await scene(17,12,2,7,false,s=>s.phase==="3"&&s.live===0);assert.equal(dusk.land,night.land);assert.equal(dusk.phase,"3");assert.equal(dusk.live,0)
