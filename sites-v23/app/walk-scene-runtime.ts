@@ -9,6 +9,7 @@ import catalog from "./walker-art-catalog.json"
 import foreground from "./walk-foreground.json"
 import shadowCfg from "./walk-shadow-manifest.json"
 import {groundShadow} from "./walk-contact-shadow.mjs"
+import {createAssetPredecodeCache} from "./asset-predecode.mjs"
 import {sceneCover,ART_WIDTH,ART_HEIGHT} from "./scene-climate"
 import {makeWalkKernel,advanceWalk,walkFacing,companionLag,type WalkPoint,type WalkFacing} from "./walk-kernel"
 import {sceneClockPhase} from "./scene-lighting"
@@ -16,6 +17,12 @@ import type {CompanionId} from "./companion-logic"
 type Atlas={src:string;cell:number[];cols:number;anchor:number[];height:number;idle?:number[];walk?:number[];frames?:number[]}
 type ArtSet=Record<"front"|"rear"|"side",{idle:Atlas;move:Atlas}>
 const art=catalog as unknown as {heroes:Record<string,ArtSet>;cats:Record<CompanionId,ArtSet>}
+// Shared across walker recreations: switching scene/suit/companion reuses
+// decoded actor atlases instead of decoding the same files again (#257).
+// Bounded LRU; each new walker starts a generation so stale in-flight
+// loads resolve for their caller but are not retained.
+const decodeImage=async(src:string)=>{const img=new Image();img.src=src;await img.decode();return img}
+const actorArtCache=createAssetPredecodeCache(decodeImage)
 export type WalkerOptions={id:string;vertical:number;suit:number;cat:CompanionId|null;motion:boolean;hour:number;weather:number;sound:boolean;volume:number;ja:boolean}
 // This candidate draws only actors/shadows over the single existing scene art plane.
 export async function createSceneWalker(host:HTMLDivElement,getOptions:()=>WalkerOptions,signal:AbortSignal){
@@ -29,10 +36,11 @@ export async function createSceneWalker(host:HTMLDivElement,getOptions:()=>Walke
  try{
   const canDrive=driveAllowed(opt.id),vehicleAtlas="/vehicle-v66/front-rear-v6-alpha-v2.png",sideMaster="/vehicle-v66/side-v9-master.webp",wheelMaster="/vehicle-v66/wheel-master.webp"
   const sources=[...new Set([...all.flatMap(v=>[v.idle.src,v.move.src]),...(canDrive?[vehicleAtlas,sideMaster,wheelMaster]:[])])]
-  await Promise.all(sources.map(async src=>{const img=new Image();img.src=src;await img.decode();if(!dead){images.set(src,img);textures.set(src,Texture.from(img))}}))
+  actorArtCache.nextGeneration()
+  await Promise.all(sources.map(async src=>{const img=await actorArtCache.acquire(src) as HTMLImageElement;if(!dead){images.set(src,img);textures.set(src,Texture.from(img))}}))
   // Optional 6.7 art: failure preserves the already-loaded 6.6 assets.
   const optional=opt.cat?outdoorV67Spec(opt.cat):null
-  if(optional&&!dead&&!signal.aborted){try{const img=new Image();img.src=optional.src;await img.decode();if(!dead&&!signal.aborted){images.set(optional.src,img);textures.set(optional.src,Texture.from(img))}}catch{/* Keep the previous verified artwork. */}}
+  if(optional&&!dead&&!signal.aborted){try{const img=await actorArtCache.acquire(optional.src) as HTMLImageElement;if(!dead&&!signal.aborted){images.set(optional.src,img);textures.set(optional.src,Texture.from(img))}}catch{/* Keep the previous verified artwork. */}}
   if(dead||signal.aborted){release();return release}
   const pixi=new Application();await pixi.init({width:Math.max(1,host.clientWidth),height:Math.max(1,host.clientHeight),backgroundAlpha:0,antialias:false,preference:"webgl",resolution:Math.min(3,Math.max(1,window.devicePixelRatio||1)),autoDensity:true});if(dead||signal.aborted){pixi.destroy(true);return release}app=pixi;host.appendChild(pixi.canvas);pixi.canvas.style.cssText="display:block;width:100%;height:100%;pointer-events:none";pixi.ticker.maxFPS=30
   const world=new Container({sortableChildren:true});pixi.stage.addChild(world)
