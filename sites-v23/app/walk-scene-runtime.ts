@@ -19,10 +19,11 @@ type ArtSet=Record<"front"|"rear"|"side",{idle:Atlas;move:Atlas}>
 const art=catalog as unknown as {heroes:Record<string,ArtSet>;cats:Record<CompanionId,ArtSet>}
 // Shared across walker recreations: switching scene/suit/companion reuses
 // decoded actor atlases instead of decoding the same files again (#257).
-// Bounded LRU; each new walker starts a generation so stale in-flight
-// loads resolve for their caller but are not retained.
+// Bounded by entries and estimated decoded bytes; each new walker starts
+// a generation so stale-only in-flight loads are not retained, while an
+// atlas shared with the new scene stays resident.
 const decodeImage=async(src:string)=>{const img=new Image();img.src=src;await img.decode();return img}
-const actorArtCache=createAssetPredecodeCache(decodeImage)
+const actorArtCache=createAssetPredecodeCache(decodeImage,{limit:24,byteLimit:64*1024*1024})
 export type WalkerOptions={id:string;vertical:number;suit:number;cat:CompanionId|null;motion:boolean;hour:number;weather:number;sound:boolean;volume:number;ja:boolean}
 // This candidate draws only actors/shadows over the single existing scene art plane.
 export async function createSceneWalker(host:HTMLDivElement,getOptions:()=>WalkerOptions,signal:AbortSignal){

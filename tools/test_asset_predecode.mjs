@@ -46,10 +46,65 @@ test('failure propagates and is not retained, retry can succeed', async () => {
 
 test('walker runtime loads current actor art through the shared cache', () => {
   const s = readFileSync(new URL('../sites-v23/app/walk-scene-runtime.ts', import.meta.url), 'utf8')
-  assert.match(s, /createAssetPredecodeCache\(decodeImage\)/)
+  assert.match(s, /createAssetPredecodeCache\(decodeImage,\{limit:24,byteLimit:64\*1024\*1024\}\)/)
   assert.match(s, /actorArtCache\.nextGeneration\(\)/)
   assert.match(s, /actorArtCache\.acquire\(src\)/)
   assert.match(s, /actorArtCache\.acquire\(optional\.src\)/)
   // Optional art failure still preserves the already-loaded assets.
   assert.match(s, /Keep the previous verified artwork/)
+})
+
+test('pending load re-acquired by next generation is retained (HOLD repro)', async () => {
+  let release
+  const loads = []
+  const cache = createAssetPredecodeCache((url) => { loads.push(url); return new Promise((resolve) => { release = () => resolve(url) }) }, 4)
+  const first = cache.acquire('same.webp')
+  cache.nextGeneration()
+  const second = cache.acquire('same.webp')
+  assert.equal(first, second)
+  release()
+  assert.equal(await second, 'same.webp')
+  assert.equal(cache.has('same.webp'), true)
+  assert.equal(await cache.acquire('same.webp'), 'same.webp')
+  assert.deepEqual(loads, ['same.webp'])
+})
+
+test('byte budget evicts older generation, current required set is protected', async () => {
+  const sizes = {a: 60, b: 60, c: 60}
+  const cache = createAssetPredecodeCache(async (url) => ({url}), {limit: 10, byteLimit: 100, estimateBytes: (v) => sizes[v.url]})
+  await cache.acquire('a')
+  cache.nextGeneration()
+  await cache.acquire('b')
+  // a (older generation) evicted to meet the byte budget; b stays.
+  assert.equal(cache.has('a'), false)
+  assert.equal(cache.has('b'), true)
+  await cache.acquire('c')
+  // b+c are the current required set: kept even though 120 > 100.
+  assert.equal(cache.has('b'), true)
+  assert.equal(cache.has('c'), true)
+  assert.equal(cache.bytes, 120)
+  cache.nextGeneration()
+  await cache.acquire('a')
+  // Now b/c are older generation and evicted under byte pressure.
+  assert.equal(cache.has('b'), false)
+  assert.equal(cache.has('c'), false)
+  assert.equal(cache.has('a'), true)
+})
+
+test('oversize single asset resolves but is not retained', async () => {
+  const cache = createAssetPredecodeCache(async (url) => ({url, naturalWidth: 100, naturalHeight: 100}), {limit: 4, byteLimit: 1000})
+  const value = await cache.acquire('huge.webp') // 100*100*4 = 40000 estimated bytes
+  assert.equal(value.url, 'huge.webp')
+  assert.equal(cache.has('huge.webp'), false)
+  assert.equal(cache.bytes, 0)
+})
+
+test('repeated adjacent scene switches decode each atlas once', async () => {
+  const loads = []
+  const cache = createAssetPredecodeCache(async (url) => { loads.push(url); return {url, naturalWidth: 10, naturalHeight: 10} }, {limit: 24, byteLimit: 64 * 1024 * 1024})
+  for (const scene of [['hero.webp', 'cat-a.webp'], ['hero.webp', 'cat-b.webp'], ['hero.webp', 'cat-a.webp'], ['hero.webp', 'cat-b.webp']]) {
+    cache.nextGeneration()
+    await Promise.all(scene.map((url) => cache.acquire(url)))
+  }
+  assert.deepEqual([...loads].sort(), ['cat-a.webp', 'cat-b.webp', 'hero.webp'])
 })
