@@ -4,7 +4,8 @@
 
 | 产品 / Product / 製品 | 构建 / Build / 版 | 状态 / Status / 状態 |
 |---|---|---|
-| 6.5.1 | V40 | [当前正式 Release / Current release / 現行版](https://github.com/Takerukurusu/Takeru-Monogatari/releases/tag/v6.5.1) · ce246676 |
+| 6.6.0 | V43 | [当前正式 Release / Current release / 現行版](https://github.com/Takerukurusu/Takeru-Monogatari/releases/tag/v6.6.0) · 452fc640 |
+| 6.5.1 | V40 | [回退点 / Rollback / 切り戻し](https://github.com/Takerukurusu/Takeru-Monogatari/releases/tag/v6.5.1) · ce246676 |
 | 6.5.0 | V39 | [回退点 / Rollback / 切り戻し](https://github.com/Takerukurusu/Takeru-Monogatari/releases/tag/v6.5.0) |
 | 6.4.0 | V34 | [历史发布 / Previous / 過去の版](https://github.com/Takerukurusu/Takeru-Monogatari/releases/tag/v6.4.0) |
 | 6.3.0 | V32 | [历史发布 / Previous / 過去の版](https://github.com/Takerukurusu/Takeru-Monogatari/releases/tag/v6.3.0) |
