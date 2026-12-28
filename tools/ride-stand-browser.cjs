@@ -74,10 +74,16 @@ async function main(){
  let mount=await sample();assert.equal(mount.visibility,"visible");assert.notEqual(mount.display,"none")
  await page.evaluate(()=>window.hideForTest(true))
  await page.waitForFunction(()=>document.querySelector(".streetStage")?.classList.contains("frozen"))
- // Allow the compositor to settle the pause command before measuring.
- await page.waitForTimeout(150)
- const hidden=await sample();assert.equal(hidden.paused,"paused")
- await page.waitForTimeout(400);const still=await sample();assert.deepEqual(still.clocks,hidden.clocks);assert.equal(still.stage,hidden.stage)
+ // WebKit can briefly report a still-advancing clock after the pause
+ // command, then settle back to the true frozen time (observed
+ // 929 -> 880 on #243). Wait for two identical samples 100ms apart
+ // before measuring, so the 400ms check below tests the pause
+ // itself, not the settle. Never settling is a failure, not a skip.
+ let hidden=await sample(),settled=false
+ for(let i=0;i<20&&!settled;i++){await page.waitForTimeout(100);const next=await sample();settled=JSON.stringify(next.clocks)===JSON.stringify(hidden.clocks);hidden=next}
+ assert.ok(settled,"paused clocks never settled: "+JSON.stringify(hidden))
+ assert.equal(hidden.paused,"paused");assert.ok(hidden.clocks.length>0&&hidden.clocks.every(c=>c.state==="paused"),JSON.stringify(hidden))
+ await page.waitForTimeout(400);const still=await sample();assert.deepEqual(still.clocks,hidden.clocks,JSON.stringify({hidden,still}));assert.equal(still.angle,hidden.angle);assert.equal(still.stage,hidden.stage)
  await page.evaluate(()=>window.hideForTest(false))
  await page.locator(".streetStage.trip3").waitFor();assert.equal((await sample()).display,"none")
  await page.waitForFunction(()=>window.arrivals.length===1)
