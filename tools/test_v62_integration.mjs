@@ -48,15 +48,15 @@ test("outlook data only derives after ready (real records, no mock fallback)", (
   }
 })
 
-test("candidate carries 6.6 version marks", () => {
-  assert.ok(page.includes("<span>6.6</span>"))
+test("candidate carries 6.7 version marks", () => {
+  assert.ok(page.includes("<span>6.7</span>"))
   const layout = readFileSync("sites-v23/app/layout.tsx", "utf8")
-  assert.ok(layout.includes("猛物語 6.6"))
+  assert.ok(layout.includes("猛物語 6.7"))
   const manifest=JSON.parse(readFileSync("sites-v23/public/manifest.webmanifest","utf8"))
-  assert.ok(manifest.name.includes("6.6")&&manifest.short_name.includes("6.6"))
+  assert.ok(manifest.name.includes("6.7")&&manifest.short_name.includes("6.7"))
   const sw=readFileSync("sites-v23/public/mou-sw.js","utf8")
-  assert.ok(sw.includes("v66-3")&&sw.includes("猛物語 6.6"))
-  assert.ok(readFileSync("sites-v23/public/reader.html","utf8").includes("猛物語 6.6"))
+  assert.ok(sw.includes("v67-1")&&sw.includes("猛物語 6.7"))
+  assert.ok(readFileSync("sites-v23/public/reader.html","utf8").includes("猛物語 6.7"))
   // Package identity must not lag the latest released version in CHANGELOG
   // (it sat at 6.5.0 after the 6.5.1 release); a dev bump ahead is allowed.
   const pkgVersion=JSON.parse(readFileSync("sites-v23/package.json","utf8")).version

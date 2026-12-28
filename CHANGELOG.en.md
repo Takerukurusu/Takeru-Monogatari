@@ -2,6 +2,13 @@
 
 [简体中文](CHANGELOG.md) · **English** · [日本語](CHANGELOG.ja.md)
 
+## 6.7.0 · Sites V44 · 2026-12-29
+
+- Seven male outfit walking transitions preserve the original head and face dimensions; refined female front/rear and black uniform side poses; V2 companion outdoor actions, corrected hub rear art, localized night lighting.
+- 105/105 regression suites, TypeScript, production build, real WebKit at three widths, seven gait checks, daily verification, audio looping/switching passed. Producer played on iPhone and approved publication; remaining feedback is slated for 6.8.
+- Existing 17 original 8-bit scene tracks unchanged; no new runtime dependencies. Zero fixture privacy matches in 265 public candidate client files. Public source excludes actual saves, private configuration and keys. V43 retained for rollback.
+- [Asset credits](docs/assets/ASSET_INVENTORY.md) · [Notices](docs/assets/THIRD_PARTY_NOTICES.md)
+
 ## 6.6.0 · Sites V43 · 2026-12-28
 
 - Implemented 18 approved packages: Narita hub, 12 new scenes (17 total), seven two-way walk links, nine four-direction outfits, companions, two riding zones, rotating wheels, environment, 17 original 8-bit tracks, companion gallery, annual image cards and daily verification deltas.

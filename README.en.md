@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**Current release: 6.6.0 (game 6.6 · Sites V43, producer iPhone acceptance confirmed).**
+**Current release: 6.7.0 (game 6.7 · Sites V44, producer played and approved release).**
 
 <p align="center"><a href="./README.md">简体中文</a>　 · 　<strong>◆ English</strong>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>Turn the things you do today into a story you can revisit.</strong></p>
 
-<p align="center"><a href="CHANGELOG.en.md"><strong>6.6.0 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
+<p align="center"><a href="CHANGELOG.en.md"><strong>6.7.0 released</strong></a>　◆　<a href="docs/en/ORIGINS.md">Origins</a>　◆　<a href="CHANGELOG.en.md">Changelog</a></p>
 
 Takeru Monogatari began as an autobiographical album. In this personal life RPG, a finished quest, a fuel stop and a journal entry each leave a record you can find later.
 
@@ -37,6 +37,13 @@ Add “Check the tyres” before leaving. At the pump, enter the odometer readin
 - **Character growth**　Eligible quests grant experience. Your character sheet shows your level, XP to the next level and progress along each path.
 - **Cash flow and balances**　Review monthly income and spending. Linked vehicle costs enter cash flow. Record account balances separately to reconcile them with your statements.
 - **History and memories**　History tracks edits. The memoir captures what the day felt like. The web interface and GPT share an event history.
+
+## Shipped in 6.7
+
+- Seven male outfit passing-frame sets retain the original face and head size; refined female front/rear and black uniform side poses.
+- V2 companion outdoor actions, corrected hub rear artwork, localized evening lighting. Existing 17 original 8-bit tracks retain CD priority; no new runtime dependencies.
+- The producer played and approved this release. Further animation, room, wardrobe, commemorative gallery and loading improvements are scheduled for 6.8, not claimed fixed here.
+- [Assets](docs/assets/ASSET_INVENTORY.md) · [Notices](docs/assets/THIRD_PARTY_NOTICES.md)
 
 ## Shipped in 6.6
 
@@ -119,7 +126,7 @@ V40 uses free, local-use open-source functionality; no new paid API, subscriptio
 
 ## Versions and development
 
-6.6 is live on the original Sites project (V43); V42, V41 and V40 are retained for rollback. The 6.6.0 public source excludes real saves, private material and production configuration. Do not deploy the public archive over the live site.
+6.7 is live on the original Sites project (V44); V43 and earlier are retained for rollback. The 6.7.0 public source excludes real saves, private material and production configuration. Do not deploy the public archive over the live site.
 
 [Archive · 6.0 · V26](docs/en/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [Product notes](docs/product) · [Experiments](labs/README.md)
 

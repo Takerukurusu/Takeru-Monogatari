@@ -4,6 +4,7 @@ import {drawSide,advanceWheel} from "./wheel-motion.mjs"
 import {Application,Container,Sprite,Texture,Rectangle,Graphics} from "pixi.js"
 import {Howl} from "howler"
 import {outdoorAction} from "./outdoor-action-policy.mjs"
+import {outdoorV67Spec,outdoorV67Frame} from "./outdoor-v67-art.mjs"
 import catalog from "./walker-art-catalog.json"
 import foreground from "./walk-foreground.json"
 import shadowCfg from "./walk-shadow-manifest.json"
@@ -29,6 +30,9 @@ export async function createSceneWalker(host:HTMLDivElement,getOptions:()=>Walke
   const canDrive=driveAllowed(opt.id),vehicleAtlas="/vehicle-v66/front-rear-v6-alpha-v2.png",sideMaster="/vehicle-v66/side-v9-master.webp",wheelMaster="/vehicle-v66/wheel-master.webp"
   const sources=[...new Set([...all.flatMap(v=>[v.idle.src,v.move.src]),...(canDrive?[vehicleAtlas,sideMaster,wheelMaster]:[])])]
   await Promise.all(sources.map(async src=>{const img=new Image();img.src=src;await img.decode();if(!dead){images.set(src,img);textures.set(src,Texture.from(img))}}))
+  // Optional 6.7 art: failure preserves the already-loaded 6.6 assets.
+  const optional=opt.cat?outdoorV67Spec(opt.cat):null
+  if(optional&&!dead&&!signal.aborted){try{const img=new Image();img.src=optional.src;await img.decode();if(!dead&&!signal.aborted){images.set(optional.src,img);textures.set(optional.src,Texture.from(img))}}catch{/* Keep the previous verified artwork. */}}
   if(dead||signal.aborted){release();return release}
   const pixi=new Application();await pixi.init({width:Math.max(1,host.clientWidth),height:Math.max(1,host.clientHeight),backgroundAlpha:0,antialias:false,preference:"webgl",resolution:Math.min(3,Math.max(1,window.devicePixelRatio||1)),autoDensity:true});if(dead||signal.aborted){pixi.destroy(true);return release}app=pixi;host.appendChild(pixi.canvas);pixi.canvas.style.cssText="display:block;width:100%;height:100%;pointer-events:none";pixi.ticker.maxFPS=30
   const world=new Container({sortableChildren:true});pixi.stage.addChild(world)
@@ -71,7 +75,9 @@ export async function createSceneWalker(host:HTMLDivElement,getOptions:()=>Walke
     action=outdoorAction({id:opt.cat,elapsedMs:worldElapsed,idleMs,facing:f,walkFrame:i,angelWingFrame:i,isMoving:move,motion:animate(),visible:!document.hidden,codeForm:code})
     if(action){state=action.kind==="blink"&&opt.cat!=="ruanruan"?set.front.idle:set.side.idle;i=action.frame}
     else if(!move&&(f==="left"||f==="right")&&opt.cat!=="ruanruan")i=2
-    mark("catFacing",f);mark("catAction",code?"code":action?.kind??(move?"move":"idle"))
+    const overlay=outdoorV67Frame({id:opt.cat,facing:f,elapsedMs:worldElapsed,idleMs,isMoving:move,motion:animate(),visible:!document.hidden,codeForm:code,available:!!optional&&textures.has(optional.src)})
+    if(overlay){state=overlay.spec;i=overlay.frame}
+    mark("catFacing",f);mark("catAction",code?"code":overlay?.kind??action?.kind??(move?"move":"idle"));mark("catArtVersion",overlay?"v2":"v1")
    }
    sprite.texture=code?digitalTexture(state,i):frame(state,i);sprite.anchor.set(state.anchor[0],state.anchor[1]);sprite.position.set(point.x,point.y-lift);const k=target/state.height*kernel!.scale(point);sprite.scale.set(f==="left"?-k:k,k);sprite.zIndex=point.y+.01
   }

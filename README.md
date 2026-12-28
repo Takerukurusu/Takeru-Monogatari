@@ -1,12 +1,12 @@
 <h1 align="center"><img src="./assets/brand/monogatari.svg" width="100%" alt="猛物語 · Takeru Monogatari"></h1>
 
-**当前发布版 6.6.0（游戏 6.6 · Sites V43，制作人已确认 iPhone 实机）。**
+**当前发布版 6.7.0（游戏 6.7 · Sites V44，制作人已体验并批准发布）。**
 
 <p align="center"><strong>◆ 简体中文</strong>　 · 　<a href="./README.en.md">English</a>　 · 　<a href="./README.ja.md">日本語</a></p>
 
 <p align="center"><strong>把今天做过的事，写进自己的冒险。</strong></p>
 
-<p align="center"><a href="CHANGELOG.md"><strong>6.6.0 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
+<p align="center"><a href="CHANGELOG.md"><strong>6.7.0 已发布</strong></a>　◆　<a href="docs/zh-CN/ORIGINS.md">创作背景</a>　◆　<a href="CHANGELOG.md">更新日志</a></p>
 
 《猛物語》从同名自传式音乐专辑走到手机屏幕上。在这款个人生活 RPG 里，完成一项委托、给车加一次油、写下一段回忆，都会成为以后能查到的记录。
 
@@ -48,6 +48,14 @@
 | 财务 | 收支流水、账户余额、月度报表 |
 | 回忆录 | 历史轨迹、年度回顾、故事记录 |
 | 界面显示 | 中文 / 日本語 / 日中对照（两种语言，三种显示模式） |
+
+## 6.7 发布范围
+
+- 七组男装步态过渡帧，锁定原有脸部与头部尺寸；女装正面、背面以及黑制服侧面改进。
+- 三猫户外特色动作 V2；主页女装背面引用修正；商场与车站夜间局部照明优化。
+- 17 首原有 8-bit 场景 BGM 保持，CD 优先；没有新增运行时依赖。
+- 制作人已实际体验并批准发布；收集的后续动画、房间、衣柜、纪念画及加载体验改进归入 6.8，不在本版宣称已经修复。
+- [素材及署名](docs/assets/ASSET_INVENTORY.md) · [第三方许可](docs/assets/THIRD_PARTY_NOTICES.md)
 
 ## 6.6 发布范围
 
@@ -136,7 +144,7 @@ V40 选择免费开源库的本地功能，不使用付费 API、新增订阅或
 
 ## 版本与开发
 
-6.6 已在原 Sites 发布（V43）；V42、V41、V40 保留回退。GitHub 公开源码为 6.6.0，真实存档、私人资料和生产配置不入仓。禁止用公开归档覆盖正式站。
+6.7 已在原 Sites 发布（V44）；V43 及此前版本保留回退。GitHub 公开源码为 6.7.0，真实存档、私人资料和生产配置不入仓。禁止用公开归档覆盖正式站。
 
 [历史记录 · 6.0 · V26](docs/zh-CN/V26.md) · [GitHub Releases](https://github.com/Takerukurusu/Takeru-Monogatari/releases) · [产品档案](docs/product) · [实验模块](labs/README.md)
 
