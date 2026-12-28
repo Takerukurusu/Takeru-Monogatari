@@ -48,24 +48,46 @@ test("outlook data only derives after ready (real records, no mock fallback)", (
   }
 })
 
-test("candidate carries 6.7 version marks", () => {
-  assert.ok(page.includes("<span>6.7</span>"))
-  const layout = readFileSync("sites-v23/app/layout.tsx", "utf8")
-  assert.ok(layout.includes("猛物語 6.7"))
+test("version marks agree and do not lag the released version", () => {
+  const released=readFileSync("CHANGELOG.md","utf8").match(/^## (\d+)\.(\d+)\.(\d+)/m)
+  assert.ok(released,"CHANGELOG latest heading carries a x.y.z version")
+  const cmp=(a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]
+  // Every user-visible x.y mark must agree with the others and not lag the
+  // released x.y (a dev bump ahead is allowed). Hardcoding the current mark
+  // here let a forgotten surface pass silently after a release; showcase
+  // and the map page carried marks this gate never checked.
+  const mark=(label,text,pattern)=>{
+    const found=text.match(pattern)
+    assert.ok(found,`${label} carries a version mark`)
+    return found[1]
+  }
   const manifest=JSON.parse(readFileSync("sites-v23/public/manifest.webmanifest","utf8"))
-  assert.ok(manifest.name.includes("6.7")&&manifest.short_name.includes("6.7"))
   const sw=readFileSync("sites-v23/public/mou-sw.js","utf8")
-  assert.ok(sw.includes("v67-1")&&sw.includes("猛物語 6.7"))
-  assert.ok(readFileSync("sites-v23/public/reader.html","utf8").includes("猛物語 6.7"))
+  const marks={
+    page:mark("page",page,/<span>(\d+\.\d+)<\/span>/),
+    showcase:mark("showcase",readFileSync("sites-v23/app/showcase.tsx","utf8"),/<span>(\d+\.\d+)<\/span>/),
+    layout:mark("layout",readFileSync("sites-v23/app/layout.tsx","utf8"),/猛物語 (\d+\.\d+)/),
+    map:mark("map page",readFileSync("sites-v23/app/map/page.tsx","utf8"),/猛物語 (\d+\.\d+)/),
+    manifestName:mark("manifest name",manifest.name,/(\d+\.\d+)/),
+    manifestShort:mark("manifest short_name",manifest.short_name,/(\d+\.\d+)/),
+    swOffline:mark("service worker",sw,/猛物語 (\d+\.\d+)/),
+    reader:mark("offline reader",readFileSync("sites-v23/public/reader.html","utf8"),/猛物語 (\d+\.\d+)/),
+  }
+  const distinct=[...new Set(Object.values(marks))]
+  assert.equal(distinct.length,1,`version marks disagree: ${JSON.stringify(marks)}`)
+  const releasedXY=released.slice(1,3).map(Number)
+  assert.ok(cmp([...distinct[0].split(".").map(Number),0],[...releasedXY,0])>=0,
+    `version mark ${distinct[0]} lags released ${releasedXY.join(".")}`)
+  // Cache name carries the same x.y without the dot; its numeric suffix may
+  // bump for same-name asset changes without editing this gate.
+  assert.ok(sw.includes(`-v${distinct[0].replace(".","")}-`),
+    `service worker cache name does not carry version mark ${distinct[0]}`)
   // Package identity must not lag the latest released version in CHANGELOG
   // (it sat at 6.5.0 after the 6.5.1 release); a dev bump ahead is allowed.
   const pkgVersion=JSON.parse(readFileSync("sites-v23/package.json","utf8")).version
   const lock=JSON.parse(readFileSync("sites-v23/package-lock.json","utf8"))
   assert.equal(lock.version,pkgVersion,"lock root version matches package.json")
   assert.equal(lock.packages[""].version,pkgVersion,"lock packages[\"\"] version matches package.json")
-  const released=readFileSync("CHANGELOG.md","utf8").match(/^## (\d+)\.(\d+)\.(\d+)/m)
-  assert.ok(released,"CHANGELOG latest heading carries a x.y.z version")
-  const cmp=(a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]
   assert.ok(cmp(pkgVersion.split(".").map(Number),released.slice(1).map(Number))>=0,
     `package version ${pkgVersion} lags released ${released[0].slice(3)}`)
   // The team board's current-version pointers must not lag either
