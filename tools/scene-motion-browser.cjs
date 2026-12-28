@@ -42,29 +42,42 @@ async function main(){
      rain:[...e.querySelectorAll(".f2")].filter(x=>getComputedStyle(x).display!=="none").length,
      land:getComputedStyle(e).getPropertyValue("--scenery-art"),phase:e.dataset.lightPhase}
   })
-  async function scene(hour,month,theme,weather,motion){
+  // Wait until the sampled state actually settles instead of a fixed sleep:
+  // under CI load the render/media effect can land after 150-250ms and the
+  // sample then races it. On timeout return the last sample so the original
+  // assertion still fails with its JSON evidence.
+  async function settle(pred){
+   const end=Date.now()+5000
+   let current=await sample()
+   while(!pred(current)&&Date.now()<end){await page.waitForTimeout(50);current=await sample()}
+   return current
+  }
+  async function scene(hour,month,theme,weather,motion,pred){
    await page.evaluate(v=>window.setScene(...v),[hour,month,theme,weather,motion])
+   if(pred)return settle(pred)
    await page.waitForTimeout(250)
   }
-  async function hidden(value){
+  async function hidden(value,pred){
     await page.evaluate(v=>window.setHidden(v),value)
+    if(pred)return settle(pred)
     await page.waitForTimeout(150)
   }
-  async function reduced(value){
+  async function reduced(value,pred){
     await page.emulateMedia({reducedMotion:value?"reduce":"no-preference"})
+    if(pred)return settle(pred)
     await page.waitForTimeout(150)
   }
   const night=await sample();assert.ok(night.star===14&&night.aurora===1&&night.live>0,JSON.stringify(night))
-  await reduced(true);const staticNight=await sample();assert.equal(staticNight.live,0,JSON.stringify(staticNight));assert.equal(staticNight.star,14);assert.equal(staticNight.aurora,1)
-  await reduced(false);assert.ok((await sample()).live>0)
-  await hidden(true);const bg=await sample();assert.ok(bg.pausedAttr&&bg.live===0,JSON.stringify(bg))
-  await hidden(false);assert.ok((await sample()).live>0)
-  await scene(12,12,2,2,true);const rain=await sample();assert.equal(rain.star,0);assert.ok(rain.rain>0&&rain.live>0)
-  await hidden(true);await page.waitForFunction(()=>document.querySelector(".art").getAnimations({subtree:true}).every(a=>a.animationName==="wet"||a.playState!=="running"),{},{timeout:2500});const rainHidden=await sample();if(!baseline)assert.equal(rainHidden.live,0,JSON.stringify(rainHidden))
-  await hidden(false);await reduced(true);const rainReduced=await sample();if(!baseline)assert.equal(rainReduced.live,0,JSON.stringify(rainReduced));assert.equal(rainReduced.rain,0)
-  await reduced(false);await scene(12,12,2,2,false);const disabled=await sample();assert.equal(disabled.live,0,JSON.stringify(disabled));assert.equal(disabled.rain,0)
-  await scene(12,12,2,5,true);const off=await sample();assert.equal(off.rain,0)
-  await scene(17,12,2,7,false);const dusk=await sample();assert.equal(dusk.land,night.land);assert.equal(dusk.phase,"3");assert.equal(dusk.live,0)
+  const staticNight=await reduced(true,s=>s.live===0);assert.equal(staticNight.live,0,JSON.stringify(staticNight));assert.equal(staticNight.star,14);assert.equal(staticNight.aurora,1)
+  assert.ok((await reduced(false,s=>s.live>0)).live>0)
+  const bg=await hidden(true,s=>s.pausedAttr&&s.live===0);assert.ok(bg.pausedAttr&&bg.live===0,JSON.stringify(bg))
+  assert.ok((await hidden(false,s=>s.live>0)).live>0)
+  const rain=await scene(12,12,2,2,true,s=>s.star===0&&s.rain>0&&s.live>0);assert.equal(rain.star,0);assert.ok(rain.rain>0&&rain.live>0)
+  await hidden(true,s=>s.pausedAttr);await page.waitForFunction(()=>document.querySelector(".art").getAnimations({subtree:true}).every(a=>a.animationName==="wet"||a.playState!=="running"),{},{timeout:2500});const rainHidden=await sample();if(!baseline)assert.equal(rainHidden.live,0,JSON.stringify(rainHidden))
+  await hidden(false,s=>s.live>0);const rainReduced=await reduced(true,s=>s.rain===0);if(!baseline)assert.equal(rainReduced.live,0,JSON.stringify(rainReduced));assert.equal(rainReduced.rain,0)
+  await reduced(false,s=>s.live>0);const disabled=await scene(12,12,2,2,false,s=>s.live===0&&s.rain===0);assert.equal(disabled.live,0,JSON.stringify(disabled));assert.equal(disabled.rain,0)
+  const off=await scene(12,12,2,5,true,s=>s.rain===0);assert.equal(off.rain,0)
+  const dusk=await scene(17,12,2,7,false,s=>s.phase==="3"&&s.live===0);assert.equal(dusk.land,night.land);assert.equal(dusk.phase,"3");assert.equal(dusk.live,0)
   await page.locator("#touch").tap()
   assert.deepEqual(errors,[])
   if(width===390&&process.env.SCENE_SCREENSHOT){
