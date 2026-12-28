@@ -68,6 +68,15 @@ test("candidate carries 6.6 version marks", () => {
   const cmp=(a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]
   assert.ok(cmp(pkgVersion.split(".").map(Number),released.slice(1).map(Number))>=0,
     `package version ${pkgVersion} lags released ${released[0].slice(3)}`)
+  // The team board's current-version pointers must not lag either
+  // (COMMUNICATION.md still said v6.5.1 after the 6.6.0 release).
+  const releasedVersion=released.slice(1).join(".")
+  const board=readFileSync("COMMUNICATION.md","utf8")
+  const currentSection=board.split(/^## /m).find(s=>s.startsWith("当前版本"))??""
+  const boardVersions=[...currentSection.matchAll(/v(\d+\.\d+\.\d+)/g)].map(m=>m[1])
+  assert.ok(boardVersions.length>0,"COMMUNICATION current-version section names a version")
+  assert.ok(boardVersions.every(v=>v===releasedVersion),
+    `COMMUNICATION current version ${boardVersions.join(",")} lags released ${releasedVersion}`)
   const banner=readFileSync("assets/brand/monogatari.svg","utf8")
   assert.ok(!/aria-label="6\.\d+"/.test(banner)&&banner.includes('aria-label="TAKERU MONOGATARI"'))
 })
