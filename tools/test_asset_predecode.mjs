@@ -50,6 +50,11 @@ test('walker runtime loads current actor art through the shared cache', () => {
   assert.match(s, /actorArtCache\.nextGeneration\(\)/)
   assert.match(s, /actorArtCache\.acquire\(src\)/)
   assert.match(s, /actorArtCache\.acquire\(optional\.src\)/)
+  // Per-walker texture ownership: cached image must not resolve through
+  // Pixi's shared resource cache, or one walker's release() destroy(true)
+  // would destroy an overlapping walker's texture source.
+  assert.equal((s.match(/Texture\.from\(img,true\)/g) || []).length, 2)
+  assert.doesNotMatch(s, /Texture\.from\(img\)/)
   // Optional art failure still preserves the already-loaded assets.
   assert.match(s, /Keep the previous verified artwork/)
 })

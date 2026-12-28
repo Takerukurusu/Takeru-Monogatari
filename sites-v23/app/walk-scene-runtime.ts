@@ -21,7 +21,9 @@ const art=catalog as unknown as {heroes:Record<string,ArtSet>;cats:Record<Compan
 // decoded actor atlases instead of decoding the same files again (#257).
 // Bounded by entries and estimated decoded bytes; each new walker starts
 // a generation so stale-only in-flight loads are not retained, while an
-// atlas shared with the new scene stays resident.
+// atlas shared with the new scene stays resident. skipCache texture creation
+// skips Pixi's shared resource cache: each walker owns its texture/source,
+// so release() destroying them cannot kill an overlapping walker's art.
 const decodeImage=async(src:string)=>{const img=new Image();img.src=src;await img.decode();return img}
 const actorArtCache=createAssetPredecodeCache(decodeImage,{limit:24,byteLimit:64*1024*1024})
 export type WalkerOptions={id:string;vertical:number;suit:number;cat:CompanionId|null;motion:boolean;hour:number;weather:number;sound:boolean;volume:number;ja:boolean}
@@ -38,10 +40,10 @@ export async function createSceneWalker(host:HTMLDivElement,getOptions:()=>Walke
   const canDrive=driveAllowed(opt.id),vehicleAtlas="/vehicle-v66/front-rear-v6-alpha-v2.png",sideMaster="/vehicle-v66/side-v9-master.webp",wheelMaster="/vehicle-v66/wheel-master.webp"
   const sources=[...new Set([...all.flatMap(v=>[v.idle.src,v.move.src]),...(canDrive?[vehicleAtlas,sideMaster,wheelMaster]:[])])]
   actorArtCache.nextGeneration()
-  await Promise.all(sources.map(async src=>{const img=await actorArtCache.acquire(src) as HTMLImageElement;if(!dead){images.set(src,img);textures.set(src,Texture.from(img))}}))
+  await Promise.all(sources.map(async src=>{const img=await actorArtCache.acquire(src) as HTMLImageElement;if(!dead){images.set(src,img);textures.set(src,Texture.from(img,true))}}))
   // Optional 6.7 art: failure preserves the already-loaded 6.6 assets.
   const optional=opt.cat?outdoorV67Spec(opt.cat):null
-  if(optional&&!dead&&!signal.aborted){try{const img=await actorArtCache.acquire(optional.src) as HTMLImageElement;if(!dead&&!signal.aborted){images.set(optional.src,img);textures.set(optional.src,Texture.from(img))}}catch{/* Keep the previous verified artwork. */}}
+  if(optional&&!dead&&!signal.aborted){try{const img=await actorArtCache.acquire(optional.src) as HTMLImageElement;if(!dead&&!signal.aborted){images.set(optional.src,img);textures.set(optional.src,Texture.from(img,true))}}catch{/* Keep the previous verified artwork. */}}
   if(dead||signal.aborted){release();return release}
   const pixi=new Application();await pixi.init({width:Math.max(1,host.clientWidth),height:Math.max(1,host.clientHeight),backgroundAlpha:0,antialias:false,preference:"webgl",resolution:Math.min(3,Math.max(1,window.devicePixelRatio||1)),autoDensity:true});if(dead||signal.aborted){pixi.destroy(true);return release}app=pixi;host.appendChild(pixi.canvas);pixi.canvas.style.cssText="display:block;width:100%;height:100%;pointer-events:none";pixi.ticker.maxFPS=30
   const world=new Container({sortableChildren:true});pixi.stage.addChild(world)
