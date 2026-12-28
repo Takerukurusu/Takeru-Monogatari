@@ -36,9 +36,16 @@ async function main(){
  await page.goto("https://ride.invalid/")
  const garageStyle=()=>page.evaluate(()=>{const x=getComputedStyle(document.querySelector(".shopScene>span"));return {animation:x.animationName,translate:x.translate,transform:x.transform}})
  await page.getByRole("button",{name:"点火",exact:true}).tap()
+ // Wait for the ignition state to actually commit before sampling.
+ // Sampling right after the tap can read the pre-ignition style: the
+ // commit landing inside the 250ms window then flakes the stability
+ // check, and landing after it false-passes without ever testing the
+ // ignited state. Same race class as #251.
+ await page.waitForFunction(()=>document.querySelector(".shopScene")?.classList.contains("ignition"),null,{timeout:5000})
  const active=await garageStyle()
  assert.equal(active.animation,"none");await page.waitForTimeout(250);assert.deepEqual(await garageStyle(),active)
  await page.getByRole("button",{name:"车辆视角"}).tap()
+ await page.waitForFunction(()=>document.querySelector(".shopScene")?.classList.contains("port"),null,{timeout:5000})
  const left=await garageStyle();assert.equal(left.animation,"none");await page.waitForTimeout(250);assert.deepEqual(await garageStyle(),left)
  cases.push("garage parked ignition both views stable")
  const sample=()=>page.evaluate(()=>{const stand=document.querySelector(".standArm"),s=getComputedStyle(stand);return {visibility:s.visibility,display:s.display,angle:s.transform,animation:s.animationName,stage:stand.closest(".streetStage").className,paused:s.animationPlayState,clocks:stand.getAnimations().map(a=>({state:a.playState,time:a.currentTime}))}})
