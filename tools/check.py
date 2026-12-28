@@ -233,10 +233,11 @@ REPO_NAME_ALLOWLIST={
 # Ratchet budgets (#95): the two largest source files may only shrink.
 # Growing one fails CI; split code into a new module instead, and lower
 # the budget here after a split so the gain cannot silently rebound.
-# Measured on main 9f01c6ed: page.tsx 76706 B (Game spans lines 130-483),
+# Measured on main 90faa48e: page.tsx 76553 B (ratchet tightened from
+# 76706 B after the file shrank; Game spans lines 133-484),
 # globals.css 87840 B (502 top-level selectors, 39 media queries).
 SOURCE_SIZE_BUDGET={
-    'sites-v23/app/page.tsx':76706,
+    'sites-v23/app/page.tsx':76553,
     'sites-v23/app/globals.css':87840,
 }
 
