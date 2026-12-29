@@ -18,7 +18,7 @@ function asset(url){
 test("retired art not in current literal app paths or PWA precache",()=>{
  for(const p of removed)assert.equal(existsSync(new URL(p,publicRoot)),false)
  for(const entry of readdirSync(appRoot,{recursive:true})){
-  if(!/\.(ts|tsx|css)$/.test(entry))continue
+  if(!/\.(ts|tsx|mts|js|jsx|mjs|css|json)$/.test(entry))continue
   const source=readFileSync(new URL(entry,appRoot),"utf8")
   for(const p of removed)assert.equal(source.includes("/"+p),false,entry+" still uses "+p)
  }
@@ -45,4 +45,20 @@ test("Tiled lab and runtime compiler share one reviewed map source",()=>{
  assert.equal(existsSync(new URL("../tools/tech-lab/narita.tmj",import.meta.url)),false)
  const text=readFileSync(new URL("../tools/tech-lab/check.cjs",import.meta.url),"utf8")
  assert.ok(text.includes("../../sites-v23/scripts/map/narita.tmj"))
+})
+
+test("dynamic footstep audio variants resolve to retained files",()=>{
+ // walk-scene-runtime builds these names by concatenation
+ // ("/walker-art/loafer-"+key+".mp3", "/walker-art/step-"+surface+"-v1.wav"),
+ // so the literal asset-reference gate in tools/check.py cannot see them and
+ // Surface is tile indoors, stone only
+ // for the non-memory outfit at the park/main hall, asphalt otherwise; the
+ // memory outfit therefore only reaches loafer asphalt/tile a/b (#257).
+ const runtime=readFileSync(new URL("walk-scene-runtime.ts",appRoot),"utf8")
+ assert.ok(runtime.includes('"/walker-art/loafer-"+key+".mp3"'))
+ assert.ok(runtime.includes('"/walker-art/step-"+surface+"-v1.wav"'))
+ for(const surface of ["asphalt","tile"])for(const phase of ["a","b"])
+  asset("/walker-art/loafer-"+surface+"-"+phase+".mp3")
+ for(const surface of ["asphalt","stone","tile"])
+  asset("/walker-art/step-"+surface+"-v1.wav")
 })

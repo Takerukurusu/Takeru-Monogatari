@@ -1,6 +1,7 @@
 """Offline checks. No extraction, network, hooks or package installation."""
 import base64, os
-import hashlib, json, re, stat, subprocess, sys, unicodedata, zipfile
+import hashlib, json, posixpath, re, stat, subprocess, sys, unicodedata, zipfile
+from html.parser import HTMLParser
 from pathlib import Path
 
 blocked = re.compile(r'(^|/)(\.git|\.env[^/]*|\.npmrc|\.netrc|\.ssh|\.aws|upload|intake|node_modules|[^/]*(?:credential|secret|session|cookie|savegame|save[-_ ]?slot|backup|存档|私钥)[^/]*|saves?|id_rsa|id_ed25519)(/|$)|\.(?:pem|key|p12|pfx|sqlite[^/]*|db|dump|sql|log|bak|sav|zip|tar|gz|xz|bz2|7z|rar|tgz|exe|dll|bin|jar|class|csv|jsonl|map)$',re.I)
@@ -374,7 +375,7 @@ def pwa_assets(root, names):
 # as plain strings ("/art.webp?v=2", CSS url(/art.webp)), so renaming a
 # public file would not fail the build and would only break on a real
 # device. Guard every literal root-relative asset path in app
-# ts/tsx/css against the tracked public tree. Dynamic selections
+# source/data files against the tracked public tree. Dynamic selections
 # (template literals, concatenation, artUrl-style builders) are covered
 # by tools/test_retired_assets.mjs instead; a quoted suffix glued onto
 # a variable (owner + "/vehicle/current.jpg", an object-storage key,
@@ -387,12 +388,36 @@ def pwa_assets(root, names):
 # after them). Extensions match case-insensibly so a mistyped
 # "/ART.WEBP" is checked (and rejected) instead of silently
 # passing, since public paths are case-sensitive.
+# html/js/wav are public files too (reader.html, reader.js,
+# portable-inspector.html, mou-sw.js, step-*.wav on main): a
+# renamed offline reader or service worker must block, not pass
+# because only image/audio-mp3 extensions were listed (#257).
+# Video (mp4/webm) is a public asset class too: a renamed clip
+# must block the same way, not slip past an image/audio list.
+# Root-relative CSS (/style.css) is a public file too, not only
+# the relative ./globals.css imports app code uses today.
+# Shipped HTML is parsed, not text-scanned: only actual resource
+# attributes (src/href/poster/srcset, quoted or unquoted) and
+# inline <script>/<style> content name loaded files. data-*
+# attributes, other attributes and ordinary example text are
+# not loaded resources and must not block. Relative values
+# (src="reader.js", href="./style.css", srcset candidates)
+# resolve against the HTML file's own directory inside public/;
+# external/data/mailto/anchor values are not local files. HTML
+# comments and inline <script>/<style> comments are blanked
+# before parsing so examples in comments cannot block, without
+# hiding a real reference after the comment (#257).
 ASSET_REFERENCE=re.compile(
     r"(?<=[\"'`(=:\s])"
     r"(/(?![/])[A-Za-z0-9._~%+/-]+"
-    r"\.(?i:webp|png|jpe?g|svg|gif|avif|ico|mp3|woff2|woff|webmanifest))"
+    r"\.(?i:webp|png|jpe?g|svg|gif|avif|ico|mp3|wav|m4a|ogg|mp4|webm|html|js|css|woff2|woff|webmanifest))"
     r"(?:\?[A-Za-z0-9._=&-]*)?"
     r"(?![A-Za-z0-9._~%+\-/])")
+HTML_RESOURCE_ATTRIBUTES={'src','href','poster','srcset'}
+HTML_RESOURCE_EXTENSIONS={'.webp','.png','.jpg','.jpeg','.svg','.gif',
+    '.avif','.ico','.mp3','.wav','.m4a','.ogg','.mp4','.webm','.html',
+    '.js','.css','.woff2','.woff','.webmanifest'}
+HTML_TAG_CONTENT=re.compile(r'<(script|style)\b[^>]*>',re.I)
 
 def blank_comments(source, line_comments):
     # Replace comment text with spaces (newlines and length kept)
@@ -431,33 +456,149 @@ def blank_comments(source, line_comments):
         i=end
     return ''.join(out)
 
+def blank_html_comments(source):
+    # Blank HTML comments plus JS/CSS comments inside inline
+    # <script>/<style> content, whichever starts first, so a
+    # commented-out tag or an example path in a script comment
+    # is not scanned, while attribute values on the tags
+    # themselves and string literals inside scripts stay intact.
+    out=list(source)
+    i=0
+    while i<len(source):
+        comment=source.find('<!--',i)
+        tag=HTML_TAG_CONTENT.search(source,i)
+        if tag and (comment<0 or tag.start()<comment):
+            close=source.lower().find('</'+tag[1].lower(),tag.end())
+            end=len(source) if close<0 else close
+            out[tag.end():end]=blank_comments(
+                source[tag.end():end],tag[1].lower()=='script')
+            i=end
+        elif comment>=0:
+            end=source.find('-->',comment+4)
+            end=len(source) if end<0 else end+3
+            for j in range(comment,end):
+                if out[j]!='\n':
+                    out[j]=' '
+            i=end
+        else:
+            break
+    return ''.join(out)
+
+def root_references(name, source, names, references):
+    for match in ASSET_REFERENCE.finditer(source):
+        # Skip a quoted suffix concatenated onto a variable,
+        # however the + is spaced: owner+"/x.jpg", owner + "/x.jpg"
+        # and a line-broken owner +\n  "/x.jpg" are the same key.
+        prefix=source[:match.start()].rstrip()
+        while prefix[-1:] in ('"',"'",'`','('):
+            prefix=prefix[:-1].rstrip()
+        if prefix[-1:]=='+':
+            continue
+        reference=match[1]
+        require('..' not in reference.split('/'),
+                'asset reference escapes public tree: '+reference)
+        require(PWA_PUBLIC+reference in names,
+                'app references untracked public asset: '
+                +reference+' (in '+name+')')
+        references.add(reference)
+
+class _HtmlResources(HTMLParser):
+    # Collect actual resource attributes (quoted or unquoted;
+    # data-* and other attributes are distinct names and never
+    # collected) and inline <script>/<style> content. Ordinary
+    # text is not collected, so example paths in prose cannot
+    # block like a loaded resource (#257).
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.attributes=[]
+        self.inline=[]
+        self._inline_tag=None
+    def handle_starttag(self, tag, attrs):
+        for attr, value in attrs:
+            if attr in HTML_RESOURCE_ATTRIBUTES and value is not None:
+                self.attributes.append((attr, value))
+        if tag in ('script','style'):
+            self._inline_tag=tag
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag in ('script','style'):
+            self._inline_tag=None
+    def handle_endtag(self, tag):
+        if tag==self._inline_tag:
+            self._inline_tag=None
+    def handle_data(self, data):
+        if self._inline_tag:
+            self.inline.append(data)
+
+def html_references(name, source, names, references):
+    # Resource attribute values resolve like root-relative ones:
+    # /style.css against public/, relative values against the
+    # HTML file's directory; a missing or public-escaping target
+    # blocks. External, protocol-relative, data, mailto and
+    # anchor-only values are not local files and are skipped.
+    parser=_HtmlResources()
+    parser.feed(source)
+    parser.close()
+    for attr, value in parser.attributes:
+        candidates=([part.strip().split()[0] for part in value.split(',')
+                     if part.strip()]
+                    if attr=='srcset' else [value.strip()])
+        for candidate in candidates:
+            if (not candidate or candidate.startswith('#') or
+                    candidate.startswith('//') or
+                    re.match(r'[A-Za-z][A-Za-z0-9+.-]*:',candidate)):
+                continue
+            path=candidate.split('#')[0].split('?')[0]
+            if Path(path).suffix.lower() not in HTML_RESOURCE_EXTENSIONS:
+                continue
+            if path.startswith('/'):
+                require('..' not in path.split('/'),
+                        'asset reference escapes public tree: '
+                        +candidate+' (in '+name+')')
+                resolved=PWA_PUBLIC+path
+                reference=path
+            else:
+                resolved=posixpath.normpath(
+                    posixpath.join(posixpath.dirname(name),path))
+                require(resolved.startswith(PWA_PUBLIC+'/'),
+                        'asset reference escapes public tree: '
+                        +candidate+' (in '+name+')')
+                reference='/'+resolved[len(PWA_PUBLIC)+1:]
+            require(resolved in names,
+                    'app references untracked public asset: '
+                    +candidate+' (in '+name+')')
+            references.add(reference)
+    for chunk in parser.inline:
+        root_references(name, chunk, names, references)
+
 def asset_references(root, names):
     root=Path(root)
     references=set()
     scanned=0
     for name in sorted(names):
-        if not (name.startswith('sites-v23/app/') and
-                name.endswith(('.ts','.tsx','.css'))):
+        # JSON catalogs and .mjs/.mts modules name public files too
+        # (walker-art-catalog.json, outdoor-v67-art.mjs): scan every
+        # app source/data format, not only ts/tsx/css, or a renamed
+        # catalog asset would pass CI and break on device (#257).
+        # Shipped public .html/.js name public files too
+        # (reader.html loads /reader.js, mou-sw.js precaches its
+        # list): scanning only app/ would let reader.html point at
+        # a renamed script and pass until offline use (#257).
+        if not ((name.startswith('sites-v23/app/') and
+                 name.endswith(('.ts','.tsx','.mts','.js','.jsx','.mjs',
+                                '.css','.json'))) or
+                (name.startswith(PWA_PUBLIC+'/') and
+                 name.endswith(('.html','.js')))):
             continue
         scanned+=1
-        source=blank_comments((root/name).read_text(encoding='utf-8'),
-                              not name.endswith('.css'))
-        for match in ASSET_REFERENCE.finditer(source):
-            # Skip a quoted suffix concatenated onto a variable,
-            # however the + is spaced: owner+"/x.jpg", owner + "/x.jpg"
-            # and a line-broken owner +\n  "/x.jpg" are the same key.
-            prefix=source[:match.start()].rstrip()
-            while prefix[-1:] in ('"',"'",'`','('):
-                prefix=prefix[:-1].rstrip()
-            if prefix[-1:]=='+':
-                continue
-            reference=match[1]
-            require('..' not in reference.split('/'),
-                    'asset reference escapes public tree: '+reference)
-            require(PWA_PUBLIC+reference in names,
-                    'app references untracked public asset: '
-                    +reference+' (in '+name+')')
-            references.add(reference)
+        raw=(root/name).read_text(encoding='utf-8')
+        source=(blank_html_comments(raw) if name.endswith('.html') else
+                blank_comments(raw,
+                               not name.endswith(('.css','.json'))))
+        if name.endswith('.html'):
+            html_references(name,source,names,references)
+        else:
+            root_references(name,source,names,references)
     require(scanned and references,'no app asset references found')
     return {'files':scanned,'references':len(references)}
 
