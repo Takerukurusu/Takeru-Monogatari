@@ -287,6 +287,61 @@ class AssetReferenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 asset_references(self.root,self.names)
 
+    def test_json_and_module_references_checked(self):
+        # JSON catalogs and .mjs/.mts modules name public files too
+        # (walker-art-catalog.json, outdoor-v67-art.mjs on main):
+        # their literal references must resolve like ts/tsx/css, and
+        # a missing catalog entry must block instead of passing CI.
+        self.write('{"hero":"/art.webp","icon":"/sub/icon.png"}',
+                   'catalog.json')
+        self.write('export const song="/song.mp3"','art.mjs')
+        self.write('export declare const x:"/art.webp"','art.d.mts')
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':3,'references':3})
+        self.write('{"hero":"/gone.webp"}','catalog.json')
+        with self.assertRaises(ValueError):
+            asset_references(self.root,self.names)
+
+    def test_public_html_js_and_wav_references_checked(self):
+        # Offline reader / service-worker / footstep files live in
+        # public/ as .html/.js/.wav (reader.html, reader.js,
+        # portable-inspector.html, mou-sw.js, step-*.wav): literal
+        # references must resolve, a renamed one must block (#257).
+        self.names|={'sites-v23/public/reader.html',
+                     'sites-v23/public/reader.js',
+                     'sites-v23/public/step-tile-v1.wav'}
+        for public in ('reader.html','reader.js'):
+            (self.root/'sites-v23'/'public'/public).write_text('')
+        self.write('const a="/reader.html",b="/reader.js";'
+                   'const c="/step-tile-v1.wav"')
+        # reader.html/reader.js are scanned as shipped files too.
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':3,'references':3})
+        for body in ('const a="/gone.html"','const a="/gone.js"',
+                     'const a="/gone.wav"','const a="/gone.m4a"'):
+            self.write(body)
+            with self.assertRaises(ValueError):
+                asset_references(self.root,self.names)
+
+    def test_shipped_public_html_js_references_checked(self):
+        # reader.html loads /reader.js and mou-sw.js lists its
+        # precache: references inside shipped public .html/.js
+        # must resolve too, or a renamed offline script passes
+        # CI and only breaks offline (#257).
+        public=self.root/'sites-v23'/'public'
+        (public/'reader.html').write_text(
+            '<script src="/reader.js"></script>')
+        (public/'reader.js').write_text('const icon="/art.webp"')
+        self.names|={'sites-v23/public/reader.html',
+                     'sites-v23/public/reader.js'}
+        self.write('const a="/reader.html"')
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':3,'references':3})
+        (public/'reader.html').write_text(
+            '<script src="/gone.js"></script>')
+        with self.assertRaises(ValueError):
+            asset_references(self.root,self.names)
+
 class ClientAuditTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory()

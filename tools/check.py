@@ -374,7 +374,7 @@ def pwa_assets(root, names):
 # as plain strings ("/art.webp?v=2", CSS url(/art.webp)), so renaming a
 # public file would not fail the build and would only break on a real
 # device. Guard every literal root-relative asset path in app
-# ts/tsx/css against the tracked public tree. Dynamic selections
+# source/data files against the tracked public tree. Dynamic selections
 # (template literals, concatenation, artUrl-style builders) are covered
 # by tools/test_retired_assets.mjs instead; a quoted suffix glued onto
 # a variable (owner + "/vehicle/current.jpg", an object-storage key,
@@ -387,10 +387,14 @@ def pwa_assets(root, names):
 # after them). Extensions match case-insensibly so a mistyped
 # "/ART.WEBP" is checked (and rejected) instead of silently
 # passing, since public paths are case-sensitive.
+# html/js/wav are public files too (reader.html, reader.js,
+# portable-inspector.html, mou-sw.js, step-*.wav on main): a
+# renamed offline reader or service worker must block, not pass
+# because only image/audio-mp3 extensions were listed (#257).
 ASSET_REFERENCE=re.compile(
     r"(?<=[\"'`(=:\s])"
     r"(/(?![/])[A-Za-z0-9._~%+/-]+"
-    r"\.(?i:webp|png|jpe?g|svg|gif|avif|ico|mp3|woff2|woff|webmanifest))"
+    r"\.(?i:webp|png|jpe?g|svg|gif|avif|ico|mp3|wav|m4a|ogg|html|js|woff2|woff|webmanifest))"
     r"(?:\?[A-Za-z0-9._=&-]*)?"
     r"(?![A-Za-z0-9._~%+\-/])")
 
@@ -436,12 +440,23 @@ def asset_references(root, names):
     references=set()
     scanned=0
     for name in sorted(names):
-        if not (name.startswith('sites-v23/app/') and
-                name.endswith(('.ts','.tsx','.css'))):
+        # JSON catalogs and .mjs/.mts modules name public files too
+        # (walker-art-catalog.json, outdoor-v67-art.mjs): scan every
+        # app source/data format, not only ts/tsx/css, or a renamed
+        # catalog asset would pass CI and break on device (#257).
+        # Shipped public .html/.js name public files too
+        # (reader.html loads /reader.js, mou-sw.js precaches its
+        # list): scanning only app/ would let reader.html point at
+        # a renamed script and pass until offline use (#257).
+        if not ((name.startswith('sites-v23/app/') and
+                 name.endswith(('.ts','.tsx','.mts','.js','.jsx','.mjs',
+                                '.css','.json'))) or
+                (name.startswith(PWA_PUBLIC+'/') and
+                 name.endswith(('.html','.js')))):
             continue
         scanned+=1
         source=blank_comments((root/name).read_text(encoding='utf-8'),
-                              not name.endswith('.css'))
+                              not name.endswith(('.css','.json','.html')))
         for match in ASSET_REFERENCE.finditer(source):
             # Skip a quoted suffix concatenated onto a variable,
             # however the + is spaced: owner+"/x.jpg", owner + "/x.jpg"
