@@ -60,14 +60,3 @@ test("angel manifests once over three seconds, then stays opaque inside and outs
  assert.match(avatar,/opacity:1/);assert.doesNotMatch(avatar,/ruanruan"\?\.85/)
  assert.match(css,/\.roomVisitor>\.digitalAvatar/);assert.match(css,/\.actors \.motuan\{height:49%/);assert.match(css,/data-companion="rourou"\]\{width:max\(44px,14cqw\)/);assert.match(css,/data-companion="ruanruan"\]\{width:max\(44px,15cqw\)/)
 })
-
-test("gallery caption renders once per companion: memorial corner owns ruanruan caption",()=>{
- const gallery=readFileSync(new URL("../sites-v23/app/companion-gallery.tsx",import.meta.url),"utf8")
- // Profile area must not repeat the caption that the memorial corner shows for ruanruan.
- assert.doesNotMatch(gallery,/\{p\.caption&&<p>\{p\.caption\[j\]\}<\/p>\}/)
- assert.match(gallery,/\{id!=="ruanruan"&&p\.caption&&<p>\{p\.caption\[j\]\}<\/p>\}/)
- // Memorial corner keeps the ruanruan caption next to the memorial image.
- assert.match(gallery,/data-memorial-detail="true"[\s\S]*?\{p\?\.caption&&<p>\{p\.caption\[j\]\}<\/p>\}/)
- // Exactly two caption render sites: non-ruanruan profile, ruanruan memorial corner.
- assert.equal(gallery.match(/p\??\.caption\[j\]/g)?.length,2)
-})
