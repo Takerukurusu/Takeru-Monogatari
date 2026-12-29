@@ -13,3 +13,25 @@ export function parseCompanionProfiles(value:unknown):CompanionProfile[]|null{
  }
  return result
 }
+// Display-only: remove the final timeline row only for the explicitly identified
+// Chinese memorial ending. Match both rows by a valid normalized date and use
+// the same row selection for both languages; never infer a Japanese translation.
+const eventDay=(text:string)=>{
+ const m=text.match(/^\s*(\d{4})(?:[.\/-](\d{1,2})[.\/-](\d{1,2})(?!\d)|年(\d{1,2})月(\d{1,2})日|[.\/-](\d{2})(\d{2})(?!\d))/)
+ if(!m)return null
+ const year=Number(m[1]),month=Number(m[2]??m[4]??m[6]),day=Number(m[3]??m[5]??m[7])
+ const leap=year%4===0&&(year%100!==0||year%400===0)
+ const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31]
+ if(month<1||month>12||day<1||day>days[month-1])return null
+ return m[1]+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0")
+}
+export function displayCompanionMilestones(p:CompanionProfile):Pair[]{
+ const last=p.milestones.at(-1),caption=p.caption
+ if(p.id!=="ruanruan"||!last||!caption)return p.milestones
+ const day=eventDay(last[0])
+ return day&&day===eventDay(caption[0])&&/身份归家[。！!\s]*$/.test(last[0])&&/再次归家[。！!\s]*$/.test(caption[0])?p.milestones.slice(0,-1):p.milestones
+}
+export function displayCompanionProfile(p:CompanionProfile,ja:boolean){
+ const j=ja?1:0
+ return {milestones:displayCompanionMilestones(p).map(m=>m[j]),caption:p.caption?.[j]}
+}
