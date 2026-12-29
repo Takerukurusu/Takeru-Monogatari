@@ -1,6 +1,6 @@
 """Offline checks. No extraction, network, hooks or package installation."""
 import base64, os
-import hashlib, json, re, stat, subprocess, sys, unicodedata, zipfile
+import hashlib, json, posixpath, re, stat, subprocess, sys, unicodedata, zipfile
 from pathlib import Path
 
 blocked = re.compile(r'(^|/)(\.git|\.env[^/]*|\.npmrc|\.netrc|\.ssh|\.aws|upload|intake|node_modules|[^/]*(?:credential|secret|session|cookie|savegame|save[-_ ]?slot|backup|存档|私钥)[^/]*|saves?|id_rsa|id_ed25519)(/|$)|\.(?:pem|key|p12|pfx|sqlite[^/]*|db|dump|sql|log|bak|sav|zip|tar|gz|xz|bz2|7z|rar|tgz|exe|dll|bin|jar|class|csv|jsonl|map)$',re.I)
@@ -391,12 +391,27 @@ def pwa_assets(root, names):
 # portable-inspector.html, mou-sw.js, step-*.wav on main): a
 # renamed offline reader or service worker must block, not pass
 # because only image/audio-mp3 extensions were listed (#257).
+# Video (mp4/webm) is a public asset class too: a renamed clip
+# must block the same way, not slip past an image/audio list.
+# Shipped HTML also names resources relatively (src="reader.js",
+# href="./style.css", srcset candidates): those resolve against
+# the HTML file's own directory inside public/ and are checked
+# below, while external/data/mailto/anchor values are not local
+# files. HTML comments and inline <script>/<style> comments are
+# blanked before scanning so examples in comments cannot block,
+# without hiding a real reference after the comment (#257).
 ASSET_REFERENCE=re.compile(
     r"(?<=[\"'`(=:\s])"
     r"(/(?![/])[A-Za-z0-9._~%+/-]+"
-    r"\.(?i:webp|png|jpe?g|svg|gif|avif|ico|mp3|wav|m4a|ogg|html|js|woff2|woff|webmanifest))"
+    r"\.(?i:webp|png|jpe?g|svg|gif|avif|ico|mp3|wav|m4a|ogg|mp4|webm|html|js|woff2|woff|webmanifest))"
     r"(?:\?[A-Za-z0-9._=&-]*)?"
     r"(?![A-Za-z0-9._~%+\-/])")
+HTML_RESOURCE_ATTRIBUTE=re.compile(
+    r"""\b(src|href|poster|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)')""",re.I)
+HTML_RESOURCE_EXTENSIONS={'.webp','.png','.jpg','.jpeg','.svg','.gif',
+    '.avif','.ico','.mp3','.wav','.m4a','.ogg','.mp4','.webm','.html',
+    '.js','.css','.woff2','.woff','.webmanifest'}
+HTML_TAG_CONTENT=re.compile(r'<(script|style)\b[^>]*>',re.I)
 
 def blank_comments(source, line_comments):
     # Replace comment text with spaces (newlines and length kept)
@@ -435,6 +450,63 @@ def blank_comments(source, line_comments):
         i=end
     return ''.join(out)
 
+def blank_html_comments(source):
+    # Blank HTML comments plus JS/CSS comments inside inline
+    # <script>/<style> content, whichever starts first, so a
+    # commented-out tag or an example path in a script comment
+    # is not scanned, while attribute values on the tags
+    # themselves and string literals inside scripts stay intact.
+    out=list(source)
+    i=0
+    while i<len(source):
+        comment=source.find('<!--',i)
+        tag=HTML_TAG_CONTENT.search(source,i)
+        if tag and (comment<0 or tag.start()<comment):
+            close=source.lower().find('</'+tag[1].lower(),tag.end())
+            end=len(source) if close<0 else close
+            out[tag.end():end]=blank_comments(
+                source[tag.end():end],tag[1].lower()=='script')
+            i=end
+        elif comment>=0:
+            end=source.find('-->',comment+4)
+            end=len(source) if end<0 else end+3
+            for j in range(comment,end):
+                if out[j]!='\n':
+                    out[j]=' '
+            i=end
+        else:
+            break
+    return ''.join(out)
+
+def html_relative_references(name, source, names, references):
+    # Relative src/href/poster/srcset values in shipped HTML
+    # resolve against the HTML file's directory; a missing or
+    # public-escaping target blocks like a root-relative one.
+    # Absolute, protocol-relative, external-scheme, data and
+    # anchor-only values are not local files and are skipped
+    # here (root-relative values are checked by ASSET_REFERENCE).
+    for match in HTML_RESOURCE_ATTRIBUTE.finditer(source):
+        value=match[2] if match[2] is not None else match[3]
+        candidates=([part.strip().split()[0] for part in value.split(',')
+                     if part.strip()]
+                    if match[1].lower()=='srcset' else [value.strip()])
+        for candidate in candidates:
+            if (not candidate or candidate.startswith(('/','#')) or
+                    re.match(r'[A-Za-z][A-Za-z0-9+.-]*:',candidate)):
+                continue
+            path=candidate.split('#')[0].split('?')[0]
+            if Path(path).suffix.lower() not in HTML_RESOURCE_EXTENSIONS:
+                continue
+            resolved=posixpath.normpath(
+                posixpath.join(posixpath.dirname(name),path))
+            require(resolved.startswith(PWA_PUBLIC+'/'),
+                    'asset reference escapes public tree: '
+                    +candidate+' (in '+name+')')
+            require(resolved in names,
+                    'app references untracked public asset: '
+                    +candidate+' (in '+name+')')
+            references.add('/'+resolved[len(PWA_PUBLIC)+1:])
+
 def asset_references(root, names):
     root=Path(root)
     references=set()
@@ -455,8 +527,12 @@ def asset_references(root, names):
                  name.endswith(('.html','.js')))):
             continue
         scanned+=1
-        source=blank_comments((root/name).read_text(encoding='utf-8'),
-                              not name.endswith(('.css','.json','.html')))
+        raw=(root/name).read_text(encoding='utf-8')
+        source=(blank_html_comments(raw) if name.endswith('.html') else
+                blank_comments(raw,
+                               not name.endswith(('.css','.json'))))
+        if name.endswith('.html'):
+            html_relative_references(name,source,names,references)
         for match in ASSET_REFERENCE.finditer(source):
             # Skip a quoted suffix concatenated onto a variable,
             # however the + is spaced: owner+"/x.jpg", owner + "/x.jpg"

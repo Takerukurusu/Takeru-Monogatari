@@ -342,6 +342,85 @@ class AssetReferenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             asset_references(self.root,self.names)
 
+    def test_video_references_checked(self):
+        # mp4/webm are public asset classes too: tracked clips
+        # resolve, a renamed or case-mistyped one must block
+        # instead of slipping past an image/audio list (#257).
+        self.names|={'sites-v23/public/clip.mp4',
+                     'sites-v23/public/clip.webm'}
+        self.write('const a="/clip.mp4",b="/clip.webm",c="/art.webp"')
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':1,'references':3})
+        for body in ('const a="/gone.mp4"','const a="/gone.webm"',
+                     'const a="/clip.MP4"'):
+            self.write(body)
+            with self.assertRaises(ValueError):
+                asset_references(self.root,self.names)
+
+    def test_relative_html_references_checked(self):
+        # Shipped HTML names resources relatively too: src/href/
+        # poster/srcset values resolve against the HTML file's
+        # directory, a missing or public-escaping target blocks,
+        # and external/data/mailto/anchor values are not local
+        # files (#257).
+        public=self.root/'sites-v23'/'public'
+        (public/'sub').mkdir()
+        (public/'reader.js').write_text('')
+        self.names|={'sites-v23/public/reader.html',
+                     'sites-v23/public/reader.js',
+                     'sites-v23/public/style.css',
+                     'sites-v23/public/clip.mp4',
+                     'sites-v23/public/sub/page.html'}
+        (public/'reader.html').write_text(
+            '<script src="reader.js"></script>'
+            '<img src="./art.webp" srcset="art.webp 1x, ./art.webp 2x">'
+            '<link href="style.css?v=1">'
+            '<video poster="clip.mp4"></video>'
+            '<a href="https://example.invalid/gone.html">x</a>'
+            '<a href="//cdn.invalid/gone.js">y</a>'
+            '<a href="#top">z</a>'
+            '<a href="mailto:a@example.invalid">m</a>'
+            '<img src="data:image/png;base64,AAAA">')
+        (public/'sub'/'page.html').write_text(
+            '<script src="../reader.js"></script>')
+        self.write('const a="/art.webp"')
+        # art.webp, reader.js, style.css, clip.mp4 (srcset and
+        # sub/page.html duplicates dedupe to the same references).
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':4,'references':4})
+        for html in ('<script src="gone.js"></script>',
+                     '<img src="./gone.png">',
+                     '<img srcset="art.webp 1x, gone.webp 2x">',
+                     '<script src="../gone.js"></script>'):
+            (public/'reader.html').write_text(html)
+            with self.assertRaises(ValueError):
+                asset_references(self.root,self.names)
+
+    def test_html_and_inline_script_comments_ignored(self):
+        # Commented-out tags and example paths in inline script/
+        # style comments are not loaded resources and must not
+        # block; a real missing reference after a comment, or
+        # after a quoted URL inside a script, still blocks (#257).
+        public=self.root/'sites-v23'/'public'
+        (public/'reader.js').write_text('')
+        self.names|={'sites-v23/public/reader.html',
+                     'sites-v23/public/reader.js'}
+        (public/'reader.html').write_text(
+            '<!-- <script src="/gone.js"></script>'
+            '<img src="gone.png"> -->'
+            '<style>/* url(/gone.png) */</style>'
+            '<script>// "/gone.js"\n/* "/gone.webp" */\n'
+            'const a="/reader.js"</script>')
+        self.write('const a="/art.webp"')
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':3,'references':2})
+        for html in ('<!-- x --><script src="/gone.js"></script>',
+                     '<script>const e="https://example.invalid/x";'
+                     'const a="/gone.js"</script>'):
+            (public/'reader.html').write_text(html)
+            with self.assertRaises(ValueError):
+                asset_references(self.root,self.names)
+
 class ClientAuditTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory()
