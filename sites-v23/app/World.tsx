@@ -2,6 +2,7 @@ import SiteImage from "next/image"
 import {useEffect,useState} from "react"
 import type {L} from "./language"
 import {MEMORY_OUTFIT,memoryStyle} from "./outfit-nine"
+import {SEASONAL_OUTFIT,normalizeWardrobeChoice} from "./wardrobe-logic"
 export {MEMORY_OUTFIT,MEMORY_ART} from "./outfit-nine"
 let ctx:AudioContext|undefined
 let resumePromise:Promise<boolean>|undefined
@@ -91,9 +92,10 @@ export function dress(i:number,file="closet"){
  return {...base,backgroundImage:artBackground(file),backgroundSize:"400% 200%",backgroundPosition:i%4*100/3+"% "+Math.floor(i/4)*100+"%"}
 }
 export function Wardrobe({l,choice,set}:{l:L,choice:number,set:(i:number)=>void}){
- return <details className="panel"><summary>{l("衣柜","衣装")} <em>{l("人民服 绿色Gucci 昭和学生服 正装 骑行装 冬季装 休闲装 花衬衫 自动 死去的回忆","人民服 緑のGucci 学ラン スーツ ライダー 冬服 パーカー アロハ 自動 失われた記憶").split(" ")[choice]}</em></summary>
- <div className="ward">{l("人民服 Gucci绿 昭和 正装 骑行 冬季 休闲 花衬衫","人民服 Gucci緑 学ラン スーツ バイク 冬服 パーカー アロハ").split(" ").map((s,i)=><button key={i} aria-pressed={choice===i} onClick={()=>set(i)}><span style={dress(i)}/>{s}</button>)}<button type="button" aria-pressed={choice===MEMORY_OUTFIT} onClick={()=>set(MEMORY_OUTFIT)}><span style={dress(MEMORY_OUTFIT)}/>{l("死去的回忆","失われた記憶")}</button></div>
- <button className="line" onClick={()=>set(8)}>{l("随季节自动换装","季節に合わせる")}<em>{choice===8?"ON":"OFF"}</em></button></details>
+ const selected=normalizeWardrobeChoice(choice)
+ return <details className="panel"><summary>{l("衣柜","衣装")} <em>{l("人民服 绿色Gucci 昭和学生服 正装 骑行装 冬季装 休闲装 花衬衫 自动 死去的回忆","人民服 緑のGucci 学ラン スーツ ライダー 冬服 パーカー アロハ 自動 失われた記憶").split(" ")[selected]}</em></summary>
+ <div className="ward">{l("人民服 Gucci绿 昭和 正装 骑行 冬季 休闲 花衬衫","人民服 Gucci緑 学ラン スーツ バイク 冬服 パーカー アロハ").split(" ").map((s,i)=><button type="button" key={i} aria-pressed={selected===i} onClick={()=>set(i)}><span style={dress(i)}/>{s}</button>)}<button type="button" aria-pressed={selected===MEMORY_OUTFIT} onClick={()=>set(MEMORY_OUTFIT)}><span style={dress(MEMORY_OUTFIT)}/>{l("死去的回忆","失われた記憶")}</button></div>
+ <button type="button" className="line" aria-pressed={selected===SEASONAL_OUTFIT} onClick={()=>set(SEASONAL_OUTFIT)}>{l("随季节自动换装","季節に合わせる")}<em>{selected===SEASONAL_OUTFIT?"ON":"OFF"}</em></button></details>
 }
 export function Kitty({index}:{index:number}){return <span aria-hidden className="kitten" style={{backgroundPosition:index%3*50+"% "+Math.floor(index/3)*100+"%"}}/>}
 export function Opening(){
