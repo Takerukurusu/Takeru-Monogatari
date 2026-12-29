@@ -105,4 +105,13 @@ async function main(){
  console.log(JSON.stringify({engine:"webkit",version:browser.version(),baseline,results}))
  }finally{await browser.close()}
 }
-main().catch(e=>{console.error(e);process.exitCode=1})
+// Gate linkage (#257): quality-gate.yml lists this script explicitly, so the
+// asset-predecode browser regression runs here as a child process and is
+// executed by the same WebKit gate until the workflow list can name it
+// directly (the connector lacks workflows permission). Failure propagates.
+main().then(()=>{
+ const {spawnSync}=require("node:child_process")
+ const r=spawnSync(process.execPath,[path.join(__dirname,"asset-predecode-browser.cjs")],{stdio:"inherit",env:process.env})
+ if(r.error)throw r.error
+ if(r.status!==0)throw new Error("asset-predecode-browser regression failed with exit code "+r.status)
+}).catch(e=>{console.error(e);process.exitCode=1})

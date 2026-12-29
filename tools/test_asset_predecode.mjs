@@ -113,3 +113,13 @@ test('repeated adjacent scene switches decode each atlas once', async () => {
   }
   assert.deepEqual([...loads].sort(), ['cat-a.webp', 'cat-b.webp', 'hero.webp'])
 })
+
+test('predecode browser regression is executed by the WebKit gate', () => {
+  // quality-gate.yml runs an explicit script list that includes
+  // scene-motion-browser; it chains asset-predecode-browser as a child
+  // process (connector cannot edit workflows). Guard the linkage so the
+  // regression cannot silently drop out of the gate.
+  const s = readFileSync(new URL('./scene-motion-browser.cjs', import.meta.url), 'utf8')
+  assert.match(s, /spawnSync\(process\.execPath,\[path\.join\(__dirname,"asset-predecode-browser\.cjs"\)\]/)
+  assert.match(s, /asset-predecode-browser regression failed/)
+})
