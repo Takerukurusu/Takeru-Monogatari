@@ -421,6 +421,42 @@ class AssetReferenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 asset_references(self.root,self.names)
 
+    def test_html_resource_attribute_boundaries(self):
+        # Parsed resource attributes only (#257): root-relative
+        # CSS and unquoted attribute values are loaded files and
+        # must resolve, while data-* attributes, other attributes
+        # and ordinary example text are not loaded resources and
+        # must not block. Inline script/style references still
+        # block when missing.
+        public=self.root/'sites-v23'/'public'
+        (public/'reader.js').write_text('')
+        self.names|={'sites-v23/public/reader.html',
+                     'sites-v23/public/reader.js',
+                     'sites-v23/public/style.css'}
+        (public/'reader.html').write_text(
+            '<link href="/style.css">'
+            '<img src=art.webp>'
+            '<div data-src="/gone.png" data-href="gone.html"'
+            ' title="/gone.webp"></div>'
+            '<p>Example: "/gone.png" and src="gone.js"</p>'
+            '<script>const a="/reader.js"</script>')
+        self.write('const a="/art.webp",b="/style.css"')
+        # art.webp, style.css, reader.js (duplicates dedupe).
+        self.assertEqual(asset_references(self.root,self.names),
+                         {'files':3,'references':3})
+        for html in ('<link href="/gone.css">',
+                     '<img src=gone.png>',
+                     '<img src=/gone.png>',
+                     '<script src=gone.js></script>',
+                     '<style>.x{background:url(/gone.png)}</style>'):
+            (public/'reader.html').write_text(html)
+            with self.assertRaises(ValueError):
+                asset_references(self.root,self.names)
+        (public/'reader.html').write_text('<img src=art.webp>')
+        self.write('const a="/gone.css"')
+        with self.assertRaises(ValueError):
+            asset_references(self.root,self.names)
+
 class ClientAuditTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory()
