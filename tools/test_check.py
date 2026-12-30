@@ -75,7 +75,8 @@ class ArchiveTests(unittest.TestCase):
 class SizeBudgetTests(unittest.TestCase):
     def test_ratchet_budget(self):
         self.assertEqual(set(SOURCE_SIZE_BUDGET),
-                         {'sites-v23/app/page.tsx','sites-v23/app/globals.css'})
+                         {'sites-v23/app/page.tsx','sites-v23/app/globals.css',
+                          'sites-v23/app/map-wall.css'})
         for name,budget in SOURCE_SIZE_BUDGET.items():
             size_budget(name,b'x'*budget)  # exactly at budget passes
             with self.assertRaises(ValueError):

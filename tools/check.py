@@ -236,10 +236,13 @@ REPO_NAME_ALLOWLIST={
 # the budget here after a split so the gain cannot silently rebound.
 # Measured on main 90faa48e: page.tsx 76553 B (ratchet tightened from
 # 76706 B after the file shrank; Game spans lines 133-484),
-# globals.css 87840 B (502 top-level selectors, 39 media queries).
+# globals.css 74414 B + map-wall.css 13426 B after the #95 tail split
+# (vinyl wall / map / emote / weather sections, cascade order kept by
+# layout.tsx importing map-wall.css right after globals.css).
 SOURCE_SIZE_BUDGET={
     'sites-v23/app/page.tsx':76553,
-    'sites-v23/app/globals.css':87840,
+    'sites-v23/app/globals.css':74414,
+    'sites-v23/app/map-wall.css':13426,
 }
 
 # Public asset budget (#257, 6.8): total tracked bytes under

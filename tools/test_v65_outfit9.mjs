@@ -30,7 +30,7 @@ test("street keeps riding uniform and uses separate crouch with independent comp
  assert.match(s,/const compositePet=legacy&&pose===5&&!ride&&!loading&&!roam&&\(suit!==MEMORY_OUTFIT\|\|memoryPetReady\)/);assert.match(s,/Object.values\(MEMORY_PET_PAIR\).every\(src=>ready\[src\]\)/)
 })
 test("ninth outfit grounds visible feet and uses the original return-leg mirror",()=>{
- const street=src("Street.tsx"),css=src("globals.css")
+ const street=src("Street.tsx"),css=src("globals.css")+src("map-wall.css")
  assert.match(street,/" memoryPose memory-"\+memoryPose/)
  assert.match(css,/translate:0 var\(--memory-gap,2.3%\);animation:none/)
  assert.match(css,/\.memory-stride\{--memory-gap:3.4%\}/)
@@ -43,7 +43,7 @@ test("six actual walking frames wrap and keep static wardrobe and riding separat
  assert.deepEqual(Array.from({length:7},(_,i)=>memoryWalkFrame(i).backgroundPosition),["0% 0%","20% 0%","40% 0%","60% 0%","80% 0%","100% 0%","0% 0%"])
  assert.equal(memoryWalkFrame(0).backgroundSize,"600% 100%")
  assert.match(src("Street.tsx"),/MEMORY_WALK\]/)
- assert.match(src("globals.css"),/\.memory-walk\{--memory-gap:3.3%\}/)
+ assert.match(src("globals.css")+src("map-wall.css"),/\.memory-walk\{--memory-gap:3.3%\}/)
 })
 
 test("all eight legacy outfits use real stride/stand/crouch poses and measured shoe baseline",()=>{
@@ -57,7 +57,7 @@ test("all eight legacy outfits use real stride/stand/crouch poses and measured s
  assert.equal(regularOutfitPose(false,false,0),"closet")
  assert.match(src("Street.tsx"),/wear!==7\|\|regularPose==="crouch"/)
  assert.match(src("Street.tsx"),/regularFootGap\(wear,regularPose,helmetPairReady\)/)
- assert.match(src("globals.css"),/\.streetStage \.groundedOutfit\{translate:0 var\(--ground-gap,0%\)\}/)
+ assert.match(src("globals.css")+src("map-wall.css"),/\.streetStage \.groundedOutfit\{translate:0 var\(--ground-gap,0%\)\}/)
 })
 
 

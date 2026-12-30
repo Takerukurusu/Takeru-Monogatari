@@ -50,7 +50,7 @@ async function main(){
   await page.route("**/*",r=>{
    const u=new URL(r.request().url())
    if(u.origin==="https://room.invalid"){
-    if(u.pathname==="/")return r.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+fs.readFileSync(path.join(app,"globals.css"),"utf8")+'</style><div class="vShell" id="root"></div><script src="/app.js"></script>'})
+    if(u.pathname==="/")return r.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+fs.readFileSync(path.join(app,"globals.css"),"utf8")+fs.readFileSync(path.join(app,"map-wall.css"),"utf8")+'</style><div class="vShell" id="root"></div><script src="/app.js"></script>'})
     if(u.pathname==="/app.js")return r.fulfill({contentType:"application/javascript",body:bundle})
     const f=path.resolve(pub,"."+u.pathname)
     if(f.startsWith(pub+path.sep)&&fs.existsSync(f)&&/\.(webp|png|svg)$/.test(f))return r.fulfill({path:f})

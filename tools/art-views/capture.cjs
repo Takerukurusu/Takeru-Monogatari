@@ -18,7 +18,7 @@ async function capture(){
     'export default function Image({unoptimized,...p}){return <img {...p}/> }':
     'export default function Link(){return null}; export const useCompanion=()=>null,outdoorCompanion=()=>null,companionLabel=()=>"",MusicPlayer=()=>null,useSky=()=>null,seasonFor=()=>3,sceneEffect=()=>0'}))
   }}]})
- const html='<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+read("globals.css")+read("gallery-art.css")+'</style><div class="vShell" id="root"></div><script src="/app.js"></script>'
+ const html='<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+read("globals.css")+read("map-wall.css")+read("gallery-art.css")+'</style><div class="vShell" id="root"></div><script src="/app.js"></script>'
  const monitor=quality.observer()
  const browser=await engine.launch(engine===chromium&&process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})
  const report={engine:engine.name(),version:browser.version(),compared:0,changes:[],metrics:[]}

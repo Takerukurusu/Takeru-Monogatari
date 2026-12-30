@@ -1,0 +1,145 @@
+/* 6.5 vinyl collection wall */
+.musicWall{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:10px 0}
+.musicWall__disc{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:10px 6px;border:1px solid #806337;border-radius:10px;background:#07152e80;color:#f5d78a;font:inherit;text-align:center}
+.musicWall__disc strong{font-size:13px;line-height:1.3}
+.musicWall__disc small{font-size:11px;color:#acbed9}
+.musicWall__cover{width:64px;height:64px;border-radius:50%;background:#0b1e3d center/cover no-repeat;box-shadow:inset 0 0 0 6px #00000055,0 2px 8px #0008}
+.musicWall__disc--locked{opacity:.45;border-style:dashed}
+.musicWall__landmarks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.musicWall__landmarks button{min-height:44px;padding:8px 12px;border:1px solid #806337;border-radius:999px;background:#07152e80;color:#f5d78a;font:inherit;cursor:pointer}
+
+
+.mapKey{display:inline-flex;align-items:center;gap:6px;text-decoration:none;position:absolute;left:5%;top:37%;background:#08162ee6;color:#ffdd91;box-shadow:0 3px 12px #030e2266,inset 0 0 0 3px #152541;border:1px solid #cca667;border-radius:7px;padding:0 13px;min-height:43px;max-width:46vw;font:bold italic 1rem var(--num);letter-spacing:.04em;z-index:1}
+.mapKey svg{width:23px;height:23px}
+.handheld .mapKey{left:0;right:auto;top:auto;bottom:calc(100% + 14px);min-height:44px;font-size:.88rem;border-radius:0;clip-path:var(--steps)}
+.castBase .streetStage~.mapKey{bottom:calc(100% + min(41vw * .794,15.1dvh) + 9px);min-height:38px}
+@media(max-height:680px){.castBase .streetStage~.mapKey{bottom:calc(100% + 16dvh);min-height:33px}}
+@media(max-height:650px){.handheld .castBase .streetStage~.mapKey{bottom:calc(100% + 13dvh);min-height:32px}}
+@media(max-height:715px){.mapKey{top:33%}}
+@media(max-height:590px){.mapKey{top:26%}}
+
+/* In-game map chrome uses the same navy/gold HUD as the other screens.
+   Keep tile geometry and terrain art unchanged until the later map redesign. */
+.mapDeck{min-height:100dvh;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.mapHudLinks{display:flex;flex-wrap:wrap;gap:8px}
+.mapHudLinks button,.mapHudAction,.mapHudHome{
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;
+ color:var(--l);background:linear-gradient(135deg,var(--p),var(--bg));border:1px solid var(--br);
+ clip-path:var(--steps);text-decoration:none;font-weight:600;
+}
+.mapHudPanel{margin-top:14px;padding:14px;border:1px solid var(--br);background:var(--p);color:var(--l);box-shadow:inset 0 0 0 3px var(--bg)}
+.mapHudPanel :is(.mapHudAction,.mapHudHome){margin:4px 6px 0 0}
+
+/* Reserve a real control slot for the record instead of floating over buttons.
+   Playback/controller remains mounted through view changes. */
+.vShell>.mouMusic{right:max(10px,calc((100vw - 540px)/2 + 10px),env(safe-area-inset-right));bottom:calc(9px + env(safe-area-inset-bottom))}
+.vShell:has(.home:not(.admire)) .pad{padding-right:58px}
+.vShell:has(.home:not(.admire))>.mouMusic{bottom:max(14px,calc(env(safe-area-inset-bottom) + 4px))}
+.vShell:has(nav) nav{padding-right:72px}
+.vShell:has(.batch)>.mouMusic{visibility:hidden;pointer-events:none}
+.vShell:has(.mapDeck) .mapDeck{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.mouMusic__launcher,.roomEntry{border-radius:0;clip-path:var(--steps);background:linear-gradient(135deg,#203855,var(--bg));border:1px solid var(--br);color:var(--l);box-shadow:inset 0 0 0 3px #0b1b36}
+.roomEntry{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:6px;padding:4px 12px;font-weight:700;text-shadow:0 1px #030819}
+.roomEntry svg{width:19px;height:19px}
+.roomHud .buttons .line{border:1px solid var(--br);padding:4px 8px;clip-path:var(--steps);background:linear-gradient(130deg,var(--p),var(--bg));color:var(--l)}
+.roomHud .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:8px}
+.roomHud .buttons .line{justify-content:center;text-align:center;margin:0;min-width:0;background:var(--weave),linear-gradient(130deg,var(--p),var(--bg))}
+.roomHud .chips button,.musicWall__landmarks button{border-radius:0;clip-path:var(--steps)}
+.roomHud{border-radius:0}
+.roomHud>section{margin-top:10px;padding:12px;border:1px solid var(--br);background:var(--weave),linear-gradient(145deg,var(--p),var(--bg));box-shadow:inset 0 0 0 3px var(--bg)}
+.roomHud .chips button{min-height:44px;border:1px solid var(--br);background:linear-gradient(135deg,var(--p),var(--bg));color:var(--l)}
+
+/* v13 444x443 frames: opaque foot bounds closet 433, stride 428,
+   crouch 415. Left/right mirror belongs to the existing stage/walker. */
+.moving .streetStage .actors .heroSprite.memoryPose,.streetStage .heroSprite.memoryPose{translate:0 var(--memory-gap,2.3%);animation:none}
+.streetStage .heroSprite.memory-stride{--memory-gap:3.4%}
+.streetStage .heroSprite.memory-crouch{--memory-gap:6.4%}
+
+.roomCalendarInk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;shape-rendering:geometricPrecision}
+
+/* The reviewed map artwork is a visual layer; scene routing uses explicit accessible controls. */
+.sceneMapHud{padding:12px;max-width:100%;min-width:0}
+.sceneMapStatus{margin:0 0 12px;color:var(--l);font-weight:700}
+.sceneMapCanvas{position:relative;width:100%;overflow:hidden;border:1px solid var(--br);background:var(--bg)}
+.sceneMapImage{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.sceneMapPin{position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;display:grid;place-items:center;z-index:1;border:1px solid var(--g);background:#07152ee6;color:var(--l);padding:4px 6px;text-decoration:none;text-align:center;white-space:nowrap;font-size:.78rem}
+.sceneMapPin[aria-current="location"],.sceneMapCard[aria-current="location"]{border-color:var(--l);box-shadow:inset 0 0 0 2px var(--g)}
+.sceneMapCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.sceneMapCard{min-height:44px;min-width:0;display:grid;grid-template-rows:auto auto;gap:4px;background:var(--bg);border:1px solid var(--br);padding:4px;color:var(--l);text-decoration:none;text-align:center}
+.sceneMapCard img{width:100%;aspect-ratio:16/9;object-fit:cover;pointer-events:none}
+.sceneMapCard span{padding:2px;font-weight:650}
+
+/* Reviewed map is a single camera layer; markers keep a constant hit size. */
+.sceneMapCanvas{touch-action:none;user-select:none;isolation:isolate;cursor:grab}
+.sceneMapCanvas:active{cursor:grabbing}
+.sceneMapTransform{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.sceneMapImage{pointer-events:none}
+/* Center origin is essential: the unscaled -50% cancels the original half-size;
+   inverse scale keeps the remaining offsets in screen pixels. Do not reorder. */
+.sceneMapPin{width:44px;height:44px;min-width:44px;min-height:44px;padding:1px;white-space:normal;font-size:clamp(.65rem,2.8vw,.78rem);line-height:1.15;transform:translate(-50%,-50%) scale(var(--map-inv,1)) translate(var(--pin-x,0px),var(--pin-y,0px));transform-origin:center;touch-action:none}
+.sceneMapPin-omotesando{--pin-x:-28px;--pin-y:-9px}
+.sceneMapPin-station{--pin-x:18px;--pin-y:5px}
+.sceneMapPin-convenience{--pin-x:12px}
+.sceneMapZoom{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.sceneMapZoom button{min-width:44px;min-height:44px;background:var(--p);border:1px solid var(--br);color:var(--l);padding:4px 8px}
+.sceneMapZoom output{color:var(--l);min-width:2.5em;text-align:center}
+.sceneMapZoom button:disabled{opacity:.45}
+.streetStage .heroSprite.memory-walk{--memory-gap:3.3%}
+
+/* Presentation-only grounding for the measured legacy atlas cells. */
+.streetStage .groundedOutfit{translate:0 var(--ground-gap,0%)}
+
+.annualStoryText{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.annualStory .annualStoryChoice{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:48px;text-align:left;padding:9px 10px;margin:6px 0;border:1px solid #435977;background:#071832;color:#e4d8b6;border-radius:4px;touch-action:manipulation;white-space:normal}
+.annualStory .annualStoryChoiceText{min-width:0;flex:1;overflow-wrap:anywhere}
+.annualStory .annualStoryMark{display:grid;place-items:center;flex:none;width:26px;height:26px;border:1px solid #806337;border-radius:3px;background:#07152e;color:#07152e;font-weight:900;line-height:1}
+.annualStory .annualStoryChoice[aria-pressed="true"]{border-color:#e6bd62;background:#203855;color:#f5d78a}
+.annualStory .annualStoryChoice[aria-pressed="true"] .annualStoryMark{background:#e6bd62;border-color:#f5d78a}
+.annualStory .annualStoryChoice:focus-visible{outline:2px solid #f5d78a;outline-offset:2px}
+.annualStorySelectionCount{display:block;color:#f5d78a;margin:8px 0;font-weight:700}
+.annualStoryExport{margin:12px 0;padding:8px;border:1px solid #806337;background:#07152e}
+.annualStoryExport img{display:block;width:min(100%,410px);height:auto;margin:auto}
+.annualStoryExport a{display:block;text-align:center;min-height:44px;padding:12px;color:#f5d78a}
+.annualStoryExport button{min-height:44px}
+
+/* Exact approved emote frames override legacy automatic background-position animation. */
+.moving .streetStage .actors .heroSprite.outfitEmote,.streetStage .heroSprite.outfitEmote{animation:none!important}
+.motuanSleep{display:block;width:100%;height:100%;aspect-ratio:1}
+
+.artRetry{position:absolute;left:50%;bottom:6%;translate:-50% 0;z-index:5;min-height:44px;padding:6px 12px;border-radius:999px;background:#102342;color:#F5D78A;font-size:12px;border:1px solid #806337}
+
+/* Landmark nameplates: different silhouettes and restrained accents; same navy/gold HUD, same 44px hit targets, anchors and camera transforms. */
+.sceneMapPin{--landmark-accent:var(--g);--landmark-edge:#806337;grid-template-rows:14px 1fr;gap:1px;align-content:center;background:#07152ef2;border-color:var(--landmark-edge);box-shadow:0 0 0 1px #07152e,0 2px 2px #061226a0;box-sizing:border-box;padding:3px 2px 2px;}
+.sceneMapLandmarkIcon{width:14px;height:14px;color:var(--landmark-accent);pointer-events:none;image-rendering:pixelated}
+.sceneMapLandmarkLabel{color:var(--l);font-size:clamp(.60rem,2.6vw,.72rem);font-weight:750;line-height:1.05;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+.sceneMapPin-residential{--landmark-accent:#e6bd62;--landmark-edge:#a8874f;border-radius:7px 7px 2px 2px;border-top-width:2px}
+.sceneMapPin-airport{--landmark-accent:#9ed4e6;--landmark-edge:#6292a9;border-radius:3px 10px 3px 10px;border-right-width:2px}
+.sceneMapPin-station{--landmark-accent:#e6bd62;--landmark-edge:#a8874f;border-radius:2px; border-top:3px double var(--landmark-accent)}
+.sceneMapPin-convenience{--landmark-accent:#95c7a8;--landmark-edge:#648f76;border-radius:2px 2px 5px 5px;border-top:3px dashed var(--landmark-accent)}
+.sceneMapPin-omotesando{--landmark-accent:#f1ac84;--landmark-edge:#b68064;border-radius:12px 12px 9px 9px;border-bottom-width:2px}
+.sceneMapPin[aria-current="location"]{border-color:#f5d78a;box-shadow:0 0 0 2px #e6bd62,0 2px 3px #07152e;z-index:2}
+.sceneMapPin:focus-visible{outline:2px solid #f5d78a;outline-offset:2px;z-index:3}
+
+/* Scene identity remains fixed. Layered visual light does not change palette control or HUD. */
+.sceneLandTone,.sceneAtmosphere{position:absolute;inset:0;pointer-events:none}
+.sceneAtmosphere[data-tone="1"]{background:radial-gradient(ellipse at 72% 12%,#f1ba7240,transparent 55%)}
+.sceneAtmosphere[data-tone="3"]{background:radial-gradient(ellipse at 78% 22%,#ffab633b,transparent 56%)}
+.sceneAtmosphere[data-tone="4"]{background:linear-gradient(#17244c27 0%,transparent 68%)}
+.sceneAtmosphere[data-tone="5"]{background:linear-gradient(#0a1c4540,transparent 75%)}
+.sceneAtmosphere[data-tone="2"]{background:radial-gradient(ellipse at 72% 16%,#b7d7f023,transparent 59%)}
+
+.sceneWeatherDetail{position:absolute;inset:0;pointer-events:none}
+.sceneWeatherDetail[data-season="0"]{background:linear-gradient(110deg,#b46a2311,transparent 42%,#a16a2820 100%)}
+.sceneWeatherDetail[data-season="1"]{background:radial-gradient(ellipse at 0% 48%,#accb851d,transparent 42%)}
+.sceneWeatherDetail[data-season="2"]{background:radial-gradient(ellipse at 97% 36%,#64ad6222,transparent 45%)}
+.sceneWeatherDetail[data-season="3"]{background:linear-gradient(145deg,#ccdcea12,transparent 60%)}
+/* Glints only while the already selected weather is rain; no fabricated snow. */
+.sceneWeatherDetail[data-rain="true"]::after{content:"";position:absolute;inset:54% 0 0;background:linear-gradient(169deg,transparent 32%,#8fcaec10 46%,transparent 67%),linear-gradient(13deg,transparent 28%,#b1d8f40b 40%,transparent 52%);pointer-events:none}
+
+/* Independent pet crouches share the same scale/foot plane as the old composite.
+   Do not change the 44px target or the companion's own visual size. */
+.streetStage .actors.pose5.independentPet{width:auto;aspect-ratio:1;height:100%;transition:none}
+.streetStage .actors.independentPet .walker{position:absolute;bottom:0;left:0;height:94%;width:auto;aspect-ratio:1}
+.streetStage .actors.independentPet .heroSprite{width:100%;margin-left:0;animation:none}
+.streetStage .actors.independentPet .companionStreet{position:absolute;left:var(--pet-hand-x,64%);bottom:0;margin:0;translate:-50% 0;z-index:1}
+.streetStage .actors.independentPet .companionStreet[data-companion="ruanruan"]{bottom:8%}
