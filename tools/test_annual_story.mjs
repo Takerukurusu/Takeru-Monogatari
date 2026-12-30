@@ -52,7 +52,7 @@ test("UI wires confirmation, privacy and explicit save false; no network export"
 })
 test("V37 device correction: explicit full-row button, checked feedback and live count",()=>{
  const ui=readFileSync(new URL("../sites-v23/app/annual-story.tsx",import.meta.url),"utf8")
- const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")
+ const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")+readFileSync(new URL("../sites-v23/app/map-wall.css",import.meta.url),"utf8")
  assert(!ui.includes('type="checkbox"'),"native appearance:none conflict must not recur")
  assert.match(ui,/type="button" className="annualStoryChoice" aria-pressed=\{selected\.has\(r\.key\)\}/)
  assert.match(ui,/aria-pressed=\{includeStory\}/)
