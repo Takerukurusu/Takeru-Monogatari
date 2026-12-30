@@ -1,6 +1,6 @@
 import hashlib, json, subprocess, sys, tempfile, unittest, zipfile, stat
 from pathlib import Path
-from check import PUBLIC_ASSET_BUDGET, REPO_NAME_ALLOWLIST, SOURCE_SIZE_BUDGET, asset_references, client_audit, intake, namecheck, public_asset_budget, pwa_assets, size_budget
+from check import PUBLIC_ASSET_BUDGET, REPO_NAME_ALLOWLIST, SOURCE_SIZE_BUDGET, asset_references, client_audit, intake, namecheck, public_asset_budget, pwa_assets, size_budget, version_pointers
 
 class ArchiveTests(unittest.TestCase):
     def test_intake(self):
@@ -86,6 +86,32 @@ class SizeBudgetTests(unittest.TestCase):
                          PUBLIC_ASSET_BUDGET)  # exactly at budget passes
         with self.assertRaises(ValueError):
             public_asset_budget(PUBLIC_ASSET_BUDGET+1)  # one byte over fails
+
+class VersionPointerTests(unittest.TestCase):
+    # Fictional versions (#95): the baselines index must name the same
+    # current release as the newest CHANGELOG entry, exactly once, so
+    # a release cannot leave the index pointing at the previous build.
+    CHANGELOG='# 更新日志\n\n## 9.8.7 · Sites V99 · 2099-01-01\n\n- fixture\n\n## 9.8.6 · Sites V98 · 2098-12-31\n'
+    def baselines(self,*rows):
+        return '# 版本\n\n| 产品 | 构建 | 状态 |\n|---|---|---|\n'+'\n'.join(rows)+'\n'
+    def test_current_release_matches_changelog(self):
+        body=self.baselines(
+            '| 9.8.7 | V99 | [当前正式 Release / Current release / 現行版](https://example.invalid/v9.8.7) |',
+            '| 9.8.6 | V98 | [回退点 / Rollback / 切り戻し](https://example.invalid/v9.8.6) |')
+        self.assertEqual(version_pointers(self.CHANGELOG,body),
+                         {'version':'9.8.7','build':'V99'})
+    def test_stale_or_duplicate_current_release_blocks(self):
+        stale=self.baselines(
+            '| 9.8.6 | V98 | [当前正式 Release / Current release / 現行版](https://example.invalid/v9.8.6) |')
+        with self.assertRaises(ValueError):
+            version_pointers(self.CHANGELOG,stale)
+        duplicate=self.baselines(
+            '| 9.8.7 | V99 | [当前正式 Release / Current release / 現行版](https://example.invalid/v9.8.7) |',
+            '| 9.8.6 | V98 | [当前正式 Release / Current release / 現行版](https://example.invalid/v9.8.6) |')
+        with self.assertRaises(ValueError):
+            version_pointers(self.CHANGELOG,duplicate)
+        with self.assertRaises(ValueError):
+            version_pointers('# 更新日志\n',stale)
 
 class PwaAssetTests(unittest.TestCase):
     # Fictional PWA tree (#95): manifest icons and the service worker

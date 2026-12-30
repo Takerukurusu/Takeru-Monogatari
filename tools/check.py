@@ -263,6 +263,20 @@ def size_budget(name, data):
                 f'source size budget exceeded: {name} is {len(data)} B, '
                 f'budget {budget} B; split instead of growing (#95)')
 
+# Version pointers (#95): CHANGELOG's newest entry is the single
+# source for the current release; the baselines index must name that
+# same version/build as its only current-release row, so publishing
+# cannot leave the index pointing at the previous build.
+def version_pointers(changelog, baselines):
+    match=re.search(r'^## (\d+\.\d+\.\d+) · Sites (V\d+) ·',changelog,re.M)
+    require(match,'changelog current version')
+    current=[line for line in baselines.splitlines()
+             if line.startswith('| ') and '当前正式 Release' in line]
+    require(len(current)==1,'baselines exactly one current release')
+    require(current[0].startswith(f'| {match.group(1)} | {match.group(2)} |'),
+            'baselines current release matches changelog')
+    return {'version':match.group(1),'build':match.group(2)}
+
 # PWA asset integrity (#95): the web app manifest and the service worker
 # precache list are hand-maintained, so a renamed icon or a stale precache
 # entry would only fail on a real device at install/offline time. Guard
@@ -626,6 +640,9 @@ def repo():
     for home in homes:
         body=Path(home).read_text()
         require(home in names and 'assets/brand/monogatari.svg' in body and all(x in body for x in homes if x!=home),'README navigation')
+    print('Version pointers:',version_pointers(
+        Path('CHANGELOG.md').read_text(),
+        Path('docs/management/BASELINES.md').read_text()))
     print('PWA assets:',pwa_assets(root,names))
     print('Asset references:',asset_references(root,names))
     print('Public asset bytes:',public_asset_budget(public_total))
