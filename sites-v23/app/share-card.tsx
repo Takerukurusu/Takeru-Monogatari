@@ -1,7 +1,7 @@
 "use client"
 import {runway} from "./narita-art"
 import SiteImage from "next/image"
-import {useState} from "react"
+import {useEffect,useRef,useState} from "react"
 import type {L} from "./language"
 import {progressCard,cardFileName,type ProgressCard} from "./share-card-logic"
 
@@ -38,6 +38,13 @@ export function ShareCard({lv,exp,progress,need,title,chapter,date,done,ja,l}:
  // come from the card as generated, even if level/date/title
  // change afterwards. Regenerate to refresh.
  const [frozen,setFrozen]=useState<{url:string,card:ProgressCard}|null>(null)
+ // Preview replaces the generate button (and vice versa), so move focus
+ // explicitly or keyboard/screen-reader users lose their place to <body>.
+ const saveRef=useRef<HTMLAnchorElement|null>(null)
+ const generateRef=useRef<HTMLButtonElement|null>(null)
+ const restoreFocus=useRef(false)
+ useEffect(()=>{if(frozen)saveRef.current?.focus()
+  else if(restoreFocus.current){restoreFocus.current=false;generateRef.current?.focus()}},[frozen])
  const card=progressCard({lv,exp,progress,need,title,chapter,date,done,includeTitle})
  function draw(){
   try{
@@ -61,12 +68,12 @@ export function ShareCard({lv,exp,progress,need,title,chapter,date,done,ja,l}:
   <h3>{l("进度分享卡","進捗シェアカード")} · Lv. {card.lv}</h3>
   <small>{l("默认仅含等级、经验与完成数，不含财务字段；勾选称号后，称号可能含私人信息，请在预览中确认。本机生成。","既定ではレベル・経験値・クリア数のみで、財務項目は含まれません。称号を表示する場合、称号に個人情報が含まれることがあります。プレビューで確認してください。端末内で作成。")}</small>
   <label><input type="checkbox" checked={includeTitle} onChange={e=>setIncludeTitle(e.target.checked)}/>{l("在卡上显示我的称号（默认不显示）","カードに称号を表示（既定は非表示）")}</label>
-  {frozen?<><SiteImage unoptimized width={1080} height={1350} loading="eager" style={{height:"auto"}} className="vPreview" src={frozen.url} alt={l("分享卡预览","シェアカードのプレビュー")}/>
-   <a href={frozen.url} download={cardFileName(frozen.card)}>{l("保存图片","画像を保存")} · PNG</a>
-   <button className="line" onClick={share}>{l("分享","シェア")}</button>
+  {frozen?<><SiteImage unoptimized width={1080} height={1350} loading="eager" style={{height:"auto"}} className="vPreview" src={frozen.url} alt={l("分享卡预览","シェアカードのプレビュー")+" · Lv. "+frozen.card.lv+" · "+frozen.card.exp.toLocaleString("en-US")+" EXP · "+l("完成 ","クリア ")+frozen.card.done}/>
+   <a ref={saveRef} href={frozen.url} download={cardFileName(frozen.card)}>{l("保存图片","画像を保存")} · PNG</a>
+   <button type="button" className="line" onClick={share}>{l("分享","シェア")}</button>
    <button type="button" className="line" onClick={draw}>{l("重新生成","再作成")}</button>
-   <button className="line" onClick={()=>setFrozen(null)}>{l("关闭预览","プレビューを閉じる")}</button></>:
-   <button type="button" className="add" onClick={draw}>{l("生成分享卡","カードを作成")}</button>}
+   <button type="button" className="line" onClick={()=>{restoreFocus.current=true;setFrozen(null)}}>{l("关闭预览","プレビューを閉じる")}</button></>:
+   <button ref={generateRef} type="button" className="add" onClick={draw}>{l("生成分享卡","カードを作成")}</button>}
   {failed&&<p role="alert">{l("无法生成图片，请稍后重试","画像の作成に失敗しました。再試行してください")}</p>}
  </section>
 }
