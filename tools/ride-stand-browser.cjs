@@ -25,7 +25,7 @@ async function main(){
  await page.route("**/*",r=>{
   const u=new URL(r.request().url())
   if(u.origin==="https://ride.invalid"){
-   if(u.pathname==="/")return r.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+fs.readFileSync(path.join(app,"globals.css"),"utf8")+'</style><div id="root"></div><script src="/app.js"></script>'})
+   if(u.pathname==="/")return r.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+fs.readFileSync(path.join(app,"globals.css"),"utf8")+fs.readFileSync(path.join(app,"map-wall.css"),"utf8")+'</style><div id="root"></div><script src="/app.js"></script>'})
    if(u.pathname==="/app.js")return r.fulfill({contentType:"application/javascript",body:bundle})
    if(failRig&&/\/companion\/rider-ride-.*-nocat\.webp$/.test(u.pathname))return r.abort()
    const f=path.resolve(pub,"."+u.pathname)

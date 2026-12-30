@@ -182,7 +182,7 @@ test("local map has no save access and shares existing companion, weather and pl
  assert.doesNotMatch(route,/MusicPlayer/)
 })
 test("mobile map preserves five actionable cards or artwork markers and adds twelve reviewed destinations",()=>{
- const map=read("sites-v23/app/narita-map.tsx"),css=read("sites-v23/app/globals.css"),page=read("sites-v23/app/page.tsx")
+ const map=read("sites-v23/app/narita-map.tsx"),css=read("sites-v23/app/globals.css")+read("sites-v23/app/map-wall.css"),page=read("sites-v23/app/page.tsx")
  assert.match(map,/SCENE_DESTINATIONS.map\(scene=>destination\(scene,true\)\)/);assert.match(map,/NEW_SCENES.map\(scene=>/);assert.match(map,/onClick=\{\(\)=>onSelectScene\(scene.id\)\}/)
  assert.match(map,/!art&&<div className="sceneMapCards">\{SCENE_DESTINATIONS.map\(scene=>destination\(scene\)\)/)
  assert.match(map,/onError=\{\(\)=>\{if\(artFailed\)setBroken\(true\);else ArtFailed\(true\)\}\}/)
@@ -214,15 +214,20 @@ test("zoom retains gesture midpoint, clamps scale and pan, resets to full map",(
  assert.deepEqual(midpoint({x:0,y:0},{x:4,y:8}),{x:2,y:4})
 })
 test("map gesture view captures movement and provides a non-gesture zoom path",()=>{
- const view=read("sites-v23/app/map-camera-view.tsx"),css=read("sites-v23/app/globals.css")
+ const view=read("sites-v23/app/map-camera-view.tsx"),css=read("sites-v23/app/globals.css")+read("sites-v23/app/map-wall.css")
  assert.match(view,/setPointerCapture/);assert.match(view,/onPointerCancel/);assert.match(view,/distance\(start.current,p\)>8/)
  assert.match(view,/onClickCapture=\{clickGuard\}/);assert.match(view,/wheel.*passive:false/)
  assert.match(view,/恢复全图/);assert.match(css,/\.sceneMapCanvas\{touch-action:none/)
  assert.match(css,/--map-inv/)
 })
 
+test("layout keeps the #95 CSS split in cascade order",()=>{
+ const layout=read("sites-v23/app/layout.tsx")
+ assert.ok(layout.indexOf('import "./globals.css"')>=0)
+ assert.ok(layout.indexOf('import "./globals.css"')<layout.indexOf('import "./map-wall.css"'))
+})
 test("pin center remains at the map anchor plus the fixed screen-space offset",()=>{
- const css=read("sites-v23/app/globals.css")
+ const css=read("sites-v23/app/globals.css")+read("sites-v23/app/map-wall.css")
  assert.match(css,/transform:translate\(-50%,-50%\) scale\(var\(--map-inv,1\)\) translate\(var\(--pin-x,0px\),var\(--pin-y,0px\)\);transform-origin:center/)
  // CSS origin is the center (22px); unscaled translation cancels it before the parent scale.
  for(const scale of [1,1.8,2,3.5])for(const offset of [-28,0,18]){

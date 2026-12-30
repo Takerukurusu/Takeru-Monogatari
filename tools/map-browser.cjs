@@ -58,6 +58,7 @@ async function main(){
   })
   await page.goto("https://test.invalid/")
   await page.addStyleTag({path:path.join(root,"app/globals.css")})
+  await page.addStyleTag({path:path.join(root,"app/map-wall.css")})
   await page.evaluate(()=>{window.framesDrawn=0;const proto=WebGL2RenderingContext.prototype;for(const k of ["drawElements","drawArrays","drawElementsInstanced"]){const draw=proto[k];proto[k]=function(...args){window.framesDrawn++;return draw.apply(this,args)}}})
   await page.addScriptTag({content:build.outputFiles[0].text})
   await page.waitForFunction(()=>document.querySelector(".sceneMapImage")?.naturalWidth===1600)

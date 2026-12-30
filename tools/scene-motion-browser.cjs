@@ -21,7 +21,7 @@ window.setScene(21,12,2,7,true)
 async function main(){
  const bundle=(await build({stdin:{contents:fixture,resolveDir:app,loader:"jsx"},bundle:true,write:false,jsx:"automatic",loader:{".css":"empty"}})).outputFiles[0].text
  const baseline=process.env.SCENE_BASELINE==="1"
- const css=["globals.css","street-particles.css"].map(f=>baseline&&f==="street-particles.css"?require("node:child_process").execFileSync("git",["show","HEAD:sites-v23/app/"+f],{cwd:path.resolve(app,"../.."),encoding:"utf8"}):fs.readFileSync(path.join(app,f),"utf8")).join("\n")
+ const css=["globals.css","map-wall.css","street-particles.css"].map(f=>baseline&&f==="street-particles.css"?require("node:child_process").execFileSync("git",["show","HEAD:sites-v23/app/"+f],{cwd:path.resolve(app,"../.."),encoding:"utf8"}):fs.readFileSync(path.join(app,f),"utf8")).join("\n")
  const browser=await webkit.launch()
  const results=[]
  try{

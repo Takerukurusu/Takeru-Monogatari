@@ -82,7 +82,7 @@ test("player wiring: loop, localStorage, cover card, no autoplay", () => {
 
 test("record launcher uses album art and rotates only while actually playing", () => {
   const player = readFileSync("sites-v23/app/music-player.tsx", "utf8")
-  const css = readFileSync("sites-v23/app/globals.css", "utf8")
+  const css = readFileSync("sites-v23/app/globals.css", "utf8") + readFileSync("sites-v23/app/map-wall.css", "utf8")
   assert.match(player, /const coverImage = .*cover \|\| track.coverSrc/)
   assert.match(player, /mouMusic__disc" aria-hidden="true"><i className="mouMusic__recordCover" style=\{\{ backgroundImage: coverImage \}\}/)
   assert.match(player, /const playing = state === "playing"/)
@@ -383,7 +383,7 @@ test("switch during pending play: resolving old play must never stop new handle"
 })
 
 test("collapsed music launcher has a reserved HUD slot beside home and nav controls",()=>{
- const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")
+ const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")+readFileSync(new URL("../sites-v23/app/map-wall.css",import.meta.url),"utf8")
  assert.match(css,/\.vShell:has\(\.home:not\(\.admire\)\) \.pad\{padding-right:58px\}/)
  assert.match(css,/\.vShell:has\(nav\) nav\{padding-right:72px\}/)
  assert.match(css,/\.vShell>\.mouMusic\{right:max\(10px,calc\(\(100vw - 540px\)\/2/)
