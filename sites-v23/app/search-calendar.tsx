@@ -61,11 +61,18 @@ export function GlobalSearch({
         aria-modal="true"
         aria-label={l("全局搜索", "全体検索")}
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.preventDefault()
+            close()
+          }
+        }}
       >
         <h3>
           <Search />
           {l("全局搜索", "全体検索")}
           <button
+            type="button"
             aria-label={l("关闭搜索", "検索を閉じる")}
             style={{ marginLeft: "auto" }}
             onClick={close}
@@ -89,10 +96,7 @@ export function GlobalSearch({
           aria-activedescendant={hits.length ? "search-hit-" + active : undefined}
           onChange={(e) => { setQ(e.target.value); setActive(0) }}
           onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              e.preventDefault()
-              close()
-            } else if (e.key === "ArrowDown") {
+            if (e.key === "ArrowDown") {
               e.preventDefault()
               setActive(Math.max(0, Math.min(hits.length - 1, active + 1)))
             } else if (e.key === "ArrowUp") {
@@ -119,6 +123,7 @@ export function GlobalSearch({
         <div id="global-search-results" role="listbox" aria-label={l("搜索结果", "検索結果")}>
           {hits.map(({ task: t }, i) => (
             <button
+              type="button"
               key={t.id}
               id={"search-hit-" + i}
               role="option"
@@ -187,7 +192,7 @@ export function MonthCalendar({
   return (
     <section className="monthCal" aria-label={l("月历日程", "月間カレンダー")}>
       <div className="between">
-        <button aria-label={l("上个月", "前月")} onClick={() => setMonth(shiftMonth(month, -1))}>
+        <button type="button" aria-label={l("上个月", "前月")} onClick={() => setMonth(shiftMonth(month, -1))}>
           <ChevronLeft />
         </button>
         <strong>
@@ -195,6 +200,7 @@ export function MonthCalendar({
           {l(" 月", "月")}
         </strong>
         <button
+          type="button"
           className="add"
           onClick={() => {
             setMonth(today.slice(0, 7))
@@ -203,7 +209,7 @@ export function MonthCalendar({
         >
           {l("今天", "今日")}
         </button>
-        <button aria-label={l("下个月", "翌月")} onClick={() => setMonth(shiftMonth(month, 1))}>
+        <button type="button" aria-label={l("下个月", "翌月")} onClick={() => setMonth(shiftMonth(month, 1))}>
           <ChevronRight />
         </button>
       </div>
@@ -216,6 +222,7 @@ export function MonthCalendar({
         <div className="calGrid" key={week[0].date}>
           {week.map((c) => (
             <button
+              type="button"
               key={c.date}
               className={
                 "calDay" +
@@ -254,7 +261,7 @@ export function MonthCalendar({
         </em>
       </h3>
       {dayItems.map((e) => (
-        <button className="line" key={e.t.id + e.d + (e.due ? "d" : "")} onClick={() => open(e.t)}>
+        <button type="button" className="line" key={e.t.id + e.d + (e.due ? "d" : "")} onClick={() => open(e.t)}>
           <span className="grow">
             {title(e.t)}
             <small>
