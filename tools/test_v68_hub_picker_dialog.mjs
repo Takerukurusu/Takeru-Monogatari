@@ -17,3 +17,10 @@ test("hub buttons are plain buttons, never implicit submits", () => {
   assert.ok(buttons.length >= 13, `expected at least 13 buttons, got ${buttons.length}`);
   for (const b of buttons) assert.match(b, /type="button"/, b);
 });
+
+test("hub picker triggers announce dialog to screen readers, focus enters", () => {
+  assert.match(src, /aria-haspopup=\{h\.ids\.length>1\?"dialog":undefined\}/);
+  assert.match(src, /aria-expanded=\{h\.ids\.length>1\?picker!==null:undefined\}/);
+  assert.match(src, /aria-haspopup="dialog" aria-expanded=\{all\}/);
+  assert.match(src, /<button type="button" className="gold" autoFocus onClick=\{close\}/);
+});
