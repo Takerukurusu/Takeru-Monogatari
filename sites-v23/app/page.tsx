@@ -155,6 +155,7 @@ async function reverseLatest(){
 
 const [wide,Wide]=useState(false)
 const [garageRide,GarageRide]=useState(false)
+const [roomOpen,RoomOpen]=useState(false)
 const [arrival,Arrival]=useState<"left"|"right"|undefined>(undefined)
 
 const [log,L]=useState<EventRow[]>(entry.log),[now,D]=useState(()=>Date.now()),[view,V]=useState(0),[f,F]=useState(0),[st,S]=useState(0),[cat,C]=useState(0),[q,Q]=useState(""),[edit,E]=useState<Task|null>(null),[busy,A]=useState(false),[err,H]=useState(""),[warn,W]=useState(false),[ready,R]=useState(true),[reveal,Z]=useState(false),[pick,P]=useState<string[]>([]),[report,Y]=useState(false),[toast,T]=useState(""),[drawer,G]=useState(false),[slide,J]=useState(0),[opts,Opt]=useState(def),[rewardFx,FX]=useState(""),[year,Year]=useState(2026),[more,More]=useState(false),[lastRead,Read]=useState("")
@@ -396,7 +397,8 @@ function home(){
  const kind=i===2?2:0
  open({...blank,section:7,cat:5,kind,title:garageTypes[kind],jTitle:garageJa[kind],km:car.km,date:today})
  }
- const room=!entry.publicFixture&&<HomeRoomEntry ja={ja} hour={hour} today={today} weather={skyFx} motion={opts.motion} labels={roomLabels} quick={{calendar:()=>{go(1);More(true)},music:()=>window.dispatchEvent(new Event("mou:open-music")),evening:close=><EveningSummaryPanel log={log} baseline={baseline} tasks={live} all={all} today={today} capacity="low" ja={ja} title={title} open={t=>{close();open(t)}} initiallyOpen companionName={companionName}/>}}/>
+ const room=!entry.publicFixture&&<HomeRoomEntry ja={ja} hour={hour} today={today} weather={skyFx} motion={opts.motion} labels={roomLabels} shown={roomOpen} onShownChange={RoomOpen} quick={{calendar:()=>{go(1);More(true)},music:()=>window.dispatchEvent(new Event("mou:open-music")),evening:close=><EveningSummaryPanel log={log} baseline={baseline} tasks={live} all={all} today={today} capacity="low" ja={ja} title={title} open={t=>{close();open(t)}} initiallyOpen companionName={companionName}/>}}/>
+ if(roomOpen&&room)return <div className="home handheld roomScene">{room}</div>
  const quickContent=quick&&<QuickEntryPanel close={()=>Quick(false)} create={create} data={schedule} today={today} l={l} title={title} open={t=>{Quick(false);open(t)}}/>
  if(!sceneOverride&&!entry.publicFixture)return <NaritaHub profile={portrait()} room={room} quickContent={quickContent} ja={ja} today={today} hour={hour} suit={suit} cat={outside} motion={opts.motion} sprites={opts.sprites} go={go} menu={menu} select={route.select} map={()=>MapOpen(true)} quick={()=>Quick(true)} search={()=>SearchOpen(true)} receipt={receipt} count={counts[1]} notice={route.notice}/>
  return <div className={"home handheld"+(wide?" admire":"")+(opts.motion&&dir<0?" slideBack":"")}><WorldScene id={newId} theme={sceneTheme} wide={wide} legacyWalker={!entry.publicFixture} onGarage={()=>go(6)} onSelect={route.select} weather={skyFx} month={+today.slice(5,7)} hour={hour} motion={opts.motion} arrival={route.arrival} ja={ja} actor={{suit,cat:outside,enabled:opts.sprites,sound:opts.sound,volume:opts.volume}}/><Ambience motion={opts.motion} rain={allowsOutdoorWeather(newId)&&skyFx===2} volume={opts.amb}/>

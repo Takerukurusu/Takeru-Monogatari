@@ -67,8 +67,9 @@ export function HomeRoom({ja,hour,today,weather=0,motion=true,onClose,labels,qui
  </dialog>
 }
 
-export function HomeRoomEntry({ja,hour,today,weather=0,motion,labels,quick}:{ja:boolean;hour:number;today:string;weather?:number;motion:boolean;labels?:RoomLabels;quick?:RoomQuickLinks}){
- const [shown,Show]=useState(false)
+export function HomeRoomEntry({ja,hour,today,weather=0,motion,labels,quick,shown:shownProp,onShownChange}:{ja:boolean;hour:number;today:string;weather?:number;motion:boolean;labels?:RoomLabels;quick?:RoomQuickLinks;shown?:boolean;onShownChange?:(shown:boolean)=>void}){
+ const [ownShown,OwnShow]=useState(false),shown=shownProp??ownShown
+ const Show=(next:boolean)=>{OwnShow(next);onShownChange?.(next)}
  if(!validRoomArtwork(reviewedRoomArtwork))return null
- return <><button type="button" className="roomEntry" onClick={()=>Show(true)}><HouseIcon/>{ja?"自室":"回到房间"}</button>{shown&&<HomeRoom ja={ja} hour={hour} today={today} weather={weather} motion={motion} labels={labels} quick={quick} onClose={()=>Show(false)}/>}</>
+ return <>{!shown&&<button type="button" className="roomEntry" onClick={()=>Show(true)}><HouseIcon/>{ja?"自室":"回到房间"}</button>}{shown&&<HomeRoom ja={ja} hour={hour} today={today} weather={weather} motion={motion} labels={labels} quick={quick} onClose={()=>Show(false)}/>}</>
 }
