@@ -32,7 +32,7 @@ export function NaritaHub({profile,room,quickContent,ja,today,hour,suit,cat,moti
  return <div className="home handheld hubHome" data-hub="true" data-phase={phase} data-suspend={hidden||!motion?"true":"false"}>
   <div className="hubPanorama" style={{backgroundImage:`url(${image})`}}>
    <div className="hubVeil"/>
-   {hotspots.map(h=><button key={h.id} data-hub-hotspot={h.id} className={"hubHot "+h.id} style={{left:h.x+"%",top:h.y+"%"}} onClick={()=>h.ids.length===1?choose(h.ids[0]):Picker([...h.ids])}><span>{l(h.cn,h.jp)}</span><i/></button>)}
+   {hotspots.map(h=><button type="button" key={h.id} aria-haspopup={h.ids.length>1?"dialog":undefined} aria-expanded={h.ids.length>1?picker!==null:undefined} data-hub-hotspot={h.id} className={"hubHot "+h.id} style={{left:h.x+"%",top:h.y+"%"}} onClick={()=>h.ids.length===1?choose(h.ids[0]):Picker([...h.ids])}><span>{l(h.cn,h.jp)}</span><i/></button>)}
    {sprites&&<div data-hub-hero={heroSuit} className={"hubRearHero"+(heroSuit===9?" hubFemaleRear":"")} style={{backgroundImage:`url(${heroSrc})`}}/>}
    {sprites&&cat&&<div className="hubRearCat" data-hub-cat={cat} style={{backgroundImage:`url(/walker-art/${cat}-rear-idle-${cat==="rourou"?"v2":"v1"}.webp)`}}/>}
   </div>
@@ -41,8 +41,8 @@ export function NaritaHub({profile,room,quickContent,ja,today,hour,suit,cat,moti
   <div className="hubSide"><button aria-label={l("存档中心","セーブ")} onClick={()=>go(13)}><Save/>{receipt}</button><button aria-label={l("全局搜索","全体検索")} onClick={search}><Search/></button><button aria-label={l("快速记录与近期安排","記録と予定")} onClick={quick}><CalendarPlus/></button></div></div></div>
   {notice!=="idle"&&<p role="status" className="hubNotice">{notice==="loading"?l("正在载入地点…","場所を読み込み中…"):l("地点载入失败，保留原场景，可重试。","読み込みに失敗しました。もう一度お試しください。")}</p>}
   <button className="hubMap" aria-label={l("成田地图","成田マップ")} onClick={map}><MapPin/>{l("成田地图","成田マップ")}</button>
-  <footer className="hubDock"><button className="quest" onClick={()=>go(1)}><Emblem i={1}/>{menu[1]}</button>{room}<button onClick={()=>go(5)}><Emblem i={5}/>{menu[5]}</button><button onClick={()=>go(6)}><Emblem i={6}/>{menu[6]}</button><button onClick={()=>All(true)}><Grid3X3/>{l("全部","すべて")}</button></footer>
+  <footer className="hubDock"><button className="quest" onClick={()=>go(1)}><Emblem i={1}/>{menu[1]}</button>{room}<button onClick={()=>go(5)}><Emblem i={5}/>{menu[5]}</button><button onClick={()=>go(6)}><Emblem i={6}/>{menu[6]}</button><button type="button" aria-haspopup="dialog" aria-expanded={all} onClick={()=>All(true)}><Grid3X3/>{l("全部","すべて")}</button></footer>
   {quickContent}
-  {(picker||all)&&<dialog className="hubPicker" ref={dialog} aria-label={all?l("全部模块","すべての機能"):l("选择目的地","目的地を選択")} onCancel={e=>{e.preventDefault();close()}}><h3>{all?l("全部模块","すべての機能"):l("选择目的地","目的地を選択")}</h3><div className="hubPickerGrid">{all?menu.slice(1).map((label,i)=><button key={i} onClick={()=>{close();go(i+1)}}>{label}</button>):picker?.map(id=>{const choice=sceneChoice(id);if(choice===null)return null;const t=titleForChoice(choice,typeof choice==="number"?choice:0);return <button key={id} onClick={()=>choose(id)}>{ja?t.nameJa:t.nameZh}</button>})}</div><button className="gold" onClick={close}>{l("返回","戻る")}</button></dialog>}
+  {(picker||all)&&<dialog className="hubPicker" ref={dialog} aria-label={all?l("全部模块","すべての機能"):l("选择目的地","目的地を選択")} onCancel={e=>{e.preventDefault();close()}}><h3>{all?l("全部模块","すべての機能"):l("选择目的地","目的地を選択")}</h3><div className="hubPickerGrid">{all?menu.slice(1).map((label,i)=><button type="button" key={i} onClick={()=>{close();go(i+1)}}>{label}</button>):picker?.map(id=>{const choice=sceneChoice(id);if(choice===null)return null;const t=titleForChoice(choice,typeof choice==="number"?choice:0);return <button type="button" key={id} onClick={()=>choose(id)}>{ja?t.nameJa:t.nameZh}</button>})}</div><button type="button" className="gold" autoFocus onClick={close}>{l("返回","戻る")}</button></dialog>}
  </div>
 }
