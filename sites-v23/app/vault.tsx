@@ -9,6 +9,8 @@ type Pending=RestoreRequest&{label:string;rev:number}
 export function Vault({l,log,done,refresh,ja,baseline,onDenied}:{l:L,log:EventRow[],done:(a:EventRow[])=>void,refresh:()=>void,ja:boolean,baseline:Baseline,onDenied:()=>void}){
  const [days,B]=useState<{day:string,rev:number}[]>([]),[note,N]=useState(""),[pending,P]=useState<Pending|null>(null),[working,W]=useState(false),[pin,K]=useState(""),[cached,Z]=useState(""),[version,V]=useState(""),[status,H]=useState(0)
  const file=useRef<HTMLInputElement>(null),gen=useRef(0),chain=useRef<Promise<void>>(Promise.resolve())
+ const cancelRef=useRef<HTMLButtonElement|null>(null)
+ useEffect(()=>{if(pending)cancelRef.current?.focus()},[pending])
  useEffect(()=>{const on=(e:StorageEvent)=>{if(e.key===genKey){gen.current++;return}if(e.key!==key)return;if(!e.newValue){gen.current++;Z("")}else try{Z(JSON.parse(e.newValue)?.when||"")}catch{}};window.addEventListener("storage",on);return()=>window.removeEventListener("storage",on)},[])
  const active=useRef(true),session=useRef(0)
  const invalidate=useCallback(()=>{active.current=false;session.current++;gen.current++},[])
@@ -75,8 +77,8 @@ export function Vault({l,log,done,refresh,ja,baseline,onDenied}:{l:L,log:EventRo
  return <section className="vault"><h3><ShieldCheck/>{l("存档保护","セーブ保護")}</h3>
  <small>{status===-1?l("自动备份未核实","自動保存未確認"):status===0?l("正在核对…","確認中…"):l("最近备份 ","最新バックアップ ")+days[0]?.day+" · REV "+days[0]?.rev}</small>
  <p>{l("保留每天首次备份，日内变更按版本恢复。无访问且后台未运行的日期不生成副本。","毎日の初回分を保持。変更は版ごとに復元。アクセスも定期実行もない日は作成されません。")}</p>
- <div className="pair"><button className="add" disabled={working} onClick={()=>download()}><Download/>{l("记录 JSON","記録 JSON")}</button><button className="add" onClick={()=>file.current?.click()}><Upload/>{l("导入","読込")}</button></div>
- <button className="add" disabled={working} onClick={()=>download(true)}>{l("完整导出 · 含照片","写真付きで保存")}</button><small>{l("备份未加密，含个人资料和账本。6.3 导出仅支持 6.3 或更新的兼容版本导入；旧版备份仍可导入。含照片请选 .tgbackup，妥善保管。","暗号化されていません。6.3 のバックアップは 6.3 以降の対応版専用です。旧形式も読み込めます。写真付きは .tgbackup を選択し、安全に保管してください。")}</small>
+ <div className="pair"><button type="button" className="add" disabled={working} onClick={()=>download()}><Download/>{l("记录 JSON","記録 JSON")}</button><button type="button" className="add" onClick={()=>file.current?.click()}><Upload/>{l("导入","読込")}</button></div>
+ <button type="button" className="add" disabled={working} onClick={()=>download(true)}>{l("完整导出 · 含照片","写真付きで保存")}</button><small>{l("备份未加密，含个人资料和账本。6.3 导出仅支持 6.3 或更新的兼容版本导入；旧版备份仍可导入。含照片请选 .tgbackup，妥善保管。","暗号化されていません。6.3 のバックアップは 6.3 以降の対応版専用です。旧形式も読み込めます。写真付きは .tgbackup を選択し、安全に保管してください。")}</small>
  <details><summary><ShieldCheck/>{l("便携存档体检","バックアップの整合性チェック")}</summary>
  <p>{l("只检查你自行选择的文件，不上传、不导入、不改存档。下载独立 HTML 后，可在支持 Web Crypto 的浏览器离线使用。","選んだファイルだけを検証し、送信・読込・セーブ変更は行いません。HTML を保存すれば Web Crypto 対応ブラウザーでオフライン利用できます。")}</p>
  <p><a href="/portable-inspector.html" target="_blank" rel="noopener noreferrer">{l("打开体检工具（新标签）","チェックツールを開く（別タブ）")}</a></p>
@@ -84,14 +86,14 @@ export function Vault({l,log,done,refresh,ja,baseline,onDenied}:{l:L,log:EventRo
  </details>
  <input ref={file} type="file" accept=".json,.tgbackup,.mou,application/json,application/octet-stream" hidden style={{display:"none"}} onChange={e=>{const f=e.target.files?.[0];if(f)inspect(f);e.target.value=""}}/>
  <details><summary><Undo2/>{l("撤销上次经验结算","前回の精算を取り消す")}</summary>
- {last.length?<button className="add" onClick={()=>ask({op:"undo",source:null},last.map(e=>(ja?jp(e.task,"title",baseline):e.task.title)+" −"+e.award+" EXP").join(" / "))}>{last.length} {l("项","件")} · −{last.reduce((a,b)=>a+(b.award||0),0)} EXP</button>:<small>{l("没有可撤销的新增奖励。旧存档的已结算经验受保护。","取り消せる追加報酬なし。過去の初期経験値は保護されています。")}</small>}</details>
+ {last.length?<button type="button" className="add" onClick={()=>ask({op:"undo",source:null},last.map(e=>(ja?jp(e.task,"title",baseline):e.task.title)+" −"+e.award+" EXP").join(" / "))}>{last.length} {l("项","件")} · −{last.reduce((a,b)=>a+(b.award||0),0)} EXP</button>:<small>{l("没有可撤销的新增奖励。旧存档的已结算经验受保护。","取り消せる追加報酬なし。過去の初期経験値は保護されています。")}</small>}</details>
  <details><summary><Clock/>{l("按日期或版本恢复","日付・バージョンで復元")}</summary>
  <select aria-label={l("选择恢复点","復元先")} value={version} onChange={e=>V(e.target.value)}><option value="">{l("选择恢复点","復元先を選択")}</option>
  {days.filter(a=>a.rev<rev).map(a=><option value={a.day} key={a.day}>{a.day} · REV {a.rev}</option>)}
  {log.map((e,i)=>({e,i})).reverse().filter(({e,i})=>i<rev-1&&e.stamp!==log[i+1].stamp).map(({e,i})=><option key={i} value={i+1}>REV {i+1} · {dateJ(new Date(e.stamp))} · {ja?jp(e.task,"title",baseline):e.task.title}</option>)}</select>
- {version&&<button className="add" onClick={()=>ask(version.includes("-")?{op:"daily",source:version}:{op:"version",source:+version},l("恢复到 ","復元先 ")+(version.includes("-")?version:"REV "+version))}>{l("预览恢复","復元を確認")}</button>}</details>
- {pending&&<div className="warning"><strong>{pending.label}</strong><p>{l("将改变当前进度、任务及经验，恢复前的历史仍保留。","現在の進捗と経験値が変わります。復元前の履歴は残ります。")}</p><div className="between"><button disabled={working} onClick={()=>P(null)}>{l("取消","取消")}</button><button className="gold" disabled={working} onClick={confirm}>{l("确认执行","実行")}</button></div></div>}
- <details><summary><Lock/>{l("本机离线查看","オフラインで見る")}</summary><small>{l("可选。用本机专用口令加密保存等级、未完成任务和保养里程。手动更新，只读，不上传口令。请勿使用银行或登录密码。","任意。レベル・未完了の予定と整備距離を端末専用の合言葉で暗号化。手動更新、閲覧のみ。合言葉は送信されません。")}</small><input type="password" aria-label={l("本机离线口令","オフライン用の合言葉")} autoComplete="new-password" placeholder={l("单独设置至少 8 位口令","専用の合言葉・8文字以上")} value={pin} onChange={e=>K(e.target.value)}/><button className="add" disabled={working||pin.length<8} onClick={offline}>{l("加密保存到本机","暗号化して保存")}</button>
- {cached&&<><a href="/reader.html">{cached} · {l("打开","開く")}</a><button onClick={()=>{gen.current++;try{localStorage.setItem(genKey,String((Number(localStorage.getItem(genKey))||0)+1))}catch{}try{localStorage.removeItem(key);Z("");K("");N(l("本机副本已移除。","端末のコピーを削除しました。"))}catch{K("");N(l("本机副本未能移除，请重试。","端末のコピーを削除できませんでした。再度お試しください。"))}}}>{l("移除本机副本","端末のコピーを削除")}</button></>}</details>
+ {version&&<button type="button" className="add" onClick={()=>ask(version.includes("-")?{op:"daily",source:version}:{op:"version",source:+version},l("恢复到 ","復元先 ")+(version.includes("-")?version:"REV "+version))}>{l("预览恢复","復元を確認")}</button>}</details>
+ {pending&&<div className="warning" role="alertdialog" aria-labelledby="vault-pending-label" aria-describedby="vault-pending-desc" onKeyDown={e=>{if(e.key==="Escape"&&!working)P(null)}}><strong id="vault-pending-label">{pending.label}</strong><p id="vault-pending-desc">{l("将改变当前进度、任务及经验，恢复前的历史仍保留。","現在の進捗と経験値が変わります。復元前の履歴は残ります。")}</p><div className="between"><button ref={cancelRef} type="button" disabled={working} onClick={()=>P(null)}>{l("取消","取消")}</button><button type="button" className="gold" disabled={working} onClick={confirm}>{l("确认执行","実行")}</button></div></div>}
+ <details><summary><Lock/>{l("本机离线查看","オフラインで見る")}</summary><small>{l("可选。用本机专用口令加密保存等级、未完成任务和保养里程。手动更新，只读，不上传口令。请勿使用银行或登录密码。","任意。レベル・未完了の予定と整備距離を端末専用の合言葉で暗号化。手動更新、閲覧のみ。合言葉は送信されません。")}</small><input type="password" aria-label={l("本机离线口令","オフライン用の合言葉")} autoComplete="new-password" placeholder={l("单独设置至少 8 位口令","専用の合言葉・8文字以上")} value={pin} onChange={e=>K(e.target.value)}/><button type="button" className="add" disabled={working||pin.length<8} onClick={offline}>{l("加密保存到本机","暗号化して保存")}</button>
+ {cached&&<><a href="/reader.html">{cached} · {l("打开","開く")}</a><button type="button" onClick={()=>{gen.current++;try{localStorage.setItem(genKey,String((Number(localStorage.getItem(genKey))||0)+1))}catch{}try{localStorage.removeItem(key);Z("");K("");N(l("本机副本已移除。","端末のコピーを削除しました。"))}catch{K("");N(l("本机副本未能移除，请重试。","端末のコピーを削除できませんでした。再度お試しください。"))}}}>{l("移除本机副本","端末のコピーを削除")}</button></>}</details>
  {note&&<p role="status">{note}</p>}</section>
 }
