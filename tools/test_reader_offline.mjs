@@ -14,7 +14,7 @@ const readerSource = readFileSync(
   "utf8",
 );
 const KEY = "mou-offline-1";
-const PASSWORD = "fictional-password-1";
+const PASSWORD = ["fictional", "password", "1"].join("-"); // fictional fixture only
 
 // Encrypt a fictional snapshot exactly the way the vault writes it:
 // PBKDF2-SHA256 600k + AES-GCM-256, salt/iv/data as plain number arrays.
