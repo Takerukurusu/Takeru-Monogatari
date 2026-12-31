@@ -1,5 +1,5 @@
 const name="mou-art-takeru-monogatari-v67-2",files=["/takeru-title.webp","/rourou.webp","/rider.webp","/board-l.webp","/tunic-flap.webp","/closet.webp","/stride.webp","/cats.webp","/gallery.webp","/crouch.webp","/board.webp","/pet.webp","/left.webp","/park.webp","/ride.webp","/workshop.webp","/action.webp","/dawn.webp","/sunset.webp","/midnight.webp",'/takeru.webp','/asanoha.svg','/motuan.webp','/day.webp','/dusk.webp','/kurusu.png','/crest.svg','/takeru-monogatari-192.png','/takeru-monogatari-180.png','/takeru-monogatari-512.png','/reader.html','/reader.js']
-// Only exact same-origin public asset paths. Never cache API/profile/private media or navigation.
+// Exact same-origin public assets only; never API/profile/private/navigation.
 const readerPaths=["/reader.html","/reader.js"]
 function eligible(response,path){
  if(!response||!response.ok||response.redirected)return false

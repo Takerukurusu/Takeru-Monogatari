@@ -2,7 +2,7 @@ const form=document.querySelector("form"),out=document.querySelector("main"),p=d
 let gen=0,gone=false
 function cleared(){gen++;gone=true;p.value="";out.textContent="本机没有离线快照。联网后可在存档中心启用。 / オフラインの記録はありません。";form.hidden=true}
 if(!localStorage.getItem(key))cleared()
-// A new typing action invalidates any pending unlock, independently of submit.
+// Typing invalidates any pending unlock.
 p.oninput=()=>{gen++}
 window.addEventListener("storage",e=>{if(e.key!==key)return;if(!e.newValue)cleared();else if(gone){gone=false;out.textContent="";form.hidden=false}})
 form.onsubmit=async e=>{

@@ -109,11 +109,15 @@ test("labelled plain divs expose group role so label is announced", () => {
 });
 
 test("handheld pad and library buttons keep a visible keyboard focus ring", () => {
-  const css = read("sites-v23/app/globals.css");
+  const css = read("sites-v23/app/a11y.css");
   // .handheld .pad button / .deck .library button set outline:none (higher
   // specificity than the global button:focus-visible rule) and are clip-path
   // shaped, so the focus ring must be an inset shadow on :focus-visible.
   assert.match(css, /\.handheld \.pad button:focus-visible,\.deck \.library button:focus-visible\{box-shadow:inset 0 0 0 2px var\(--g\)\}/);
+  // globals.css is size-budgeted (#95), so these overrides live in a11y.css,
+  // imported last in layout.tsx to keep the same cascade win.
+  const layout = read("sites-v23/app/layout.tsx");
+  assert.match(layout, /import "\.\/globals\.css"\nimport "\.\/map-wall\.css"\nimport "\.\/a11y\.css"/);
 });
 
 test("module panel section label follows app language like other outlooks", () => {
@@ -133,7 +137,7 @@ test("garage record cards are keyboard operable buttons with visible focus", () 
   // same affordance: focusable, button role named by the record title, and
   // Enter/Space activation (Space must not scroll the page).
   assert.match(src, /<section key=\{t\.id\} tabIndex=\{0\} role="button" aria-label=\{l\("打开记录：","記録を開く："\)\+\(ja\?jp\(t,"title",baseline\):t\.title\)\} onClick=\{\(\)=>open\(t\)\} onKeyDown=\{e=>\{if\(e\.key==="Enter"\|\|e\.key===" "\)\{e\.preventDefault\(\);open\(t\)\}\}\}>/);
-  const css = read("sites-v23/app/globals.css");
+  const css = read("sites-v23/app/a11y.css");
   // Global :focus-visible outline only lists native controls; a role=button
   // card needs the same gold ring or keyboard focus is invisible.
   assert.match(css, /\[role="button"\]:focus-visible\{outline:2px solid var\(--g\);outline-offset:1px\}/);
@@ -233,7 +237,7 @@ test("vehicle view toggle exposes pressed state like ignition", () => {
 });
 
 test("home ambient and entrance motion respect reduced-motion", () => {
-  const src = read("sites-v23/app/globals.css");
+  const src = read("sites-v23/app/a11y.css");
   // Scenery sky/mist, the passing plane and falling petals/rain run on the
   // in-app motion flag alone; unlike the music disc, companion and angel
   // rules they have no system reduced-motion override, and the page/dialog
