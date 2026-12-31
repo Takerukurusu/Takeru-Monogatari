@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { useExpandableFocus } from "./expandable-focus-hook"
 import { historyOutlook, type HistoryInput } from "./history-outlook-logic"
 // 6.2 history outlook for the history page: read-only, derived only
 // from the raw event log via module-adapter historyData, with the
@@ -25,6 +26,7 @@ export function HistoryOutlook({
   ja?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const {summaryRef,sectionRef,markRestore}=useExpandableFocus(open)
   if (!data) return null
   const v = historyOutlook(data, today)
   if (!v) return null
@@ -36,6 +38,8 @@ export function HistoryOutlook({
   if (!open)
     return (
       <button
+        type="button"
+        ref={summaryRef}
         className="add"
         aria-expanded={false}
         onClick={() => setOpen(true)}
@@ -44,7 +48,7 @@ export function HistoryOutlook({
       </button>
     )
   return (
-    <section aria-label={t("历史展望", "履歴見通し")}>
+    <section ref={sectionRef} tabIndex={-1} aria-label={t("历史展望", "履歴見通し")}>
       <h3>
         {t("历史展望", "履歴見通し")}
         <em>
@@ -105,7 +109,7 @@ export function HistoryOutlook({
           )}
         {t("。", "。")}
       </p>
-      <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
+      <button type="button" className="add" aria-expanded={true} onClick={() => {markRestore();setOpen(false)}}>
         {t("关闭", "閉じる")}
       </button>
     </section>

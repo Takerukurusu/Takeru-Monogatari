@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { useExpandableFocus } from "./expandable-focus-hook"
 import {
   achievementOutlook,
   type AchievementInput,
@@ -28,6 +29,7 @@ export function AchievementOutlook({
   ja?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const {summaryRef,sectionRef,markRestore}=useExpandableFocus(open)
   if (!data) return null
   const v = achievementOutlook(data, today)
   if (!v) return null
@@ -39,6 +41,8 @@ export function AchievementOutlook({
   if (!open)
     return (
       <button
+        type="button"
+        ref={summaryRef}
         className="add"
         aria-expanded={false}
         onClick={() => setOpen(true)}
@@ -47,7 +51,7 @@ export function AchievementOutlook({
       </button>
     )
   return (
-    <section aria-label={t("成就展望", "実績見通し")}>
+    <section ref={sectionRef} tabIndex={-1} aria-label={t("成就展望", "実績見通し")}>
       <h3>
         {t("成就展望", "実績見通し")}
         <em>
@@ -121,7 +125,7 @@ export function AchievementOutlook({
           )}
         </p>
       )}
-      <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
+      <button type="button" className="add" aria-expanded={true} onClick={() => {markRestore();setOpen(false)}}>
         {t("关闭", "閉じる")}
       </button>
     </section>

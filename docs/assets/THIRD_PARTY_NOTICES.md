@@ -1,6 +1,6 @@
 # 第三方开源技术与许可 · Third-party technologies and notices · 第三者技術・ライセンス
 
-**当前核对基线：6.6.0 / Sites V43，2026-12-28。**
+**当前核对基线：6.7.0 / Sites V44，2026-12-31 核对。**
 
 ## 6.6 新增与现有技术 / New integrations / 新規技術
 
@@ -24,7 +24,7 @@ EN: Open-source local-use libraries and tools; no paid API, external synchroniza
 
 JA: オープンソースのローカル利用ライブラリと開発ツールです。有料 API・外部同期・外部分析送信は導入していません。Tiled は外部エディターで、地図データと本作の変換ツールのみを収録。NavMesh・PixiJS・Howler は歩行経路・描画・音響に活用し、Fuse.js・Dexie はローカル検索・地図用です。全面移行ではありません。
 
-XState 已有批准的隔离状态机试验计划，**尚未作为 V43 的生产或仓库 npm 依赖**；Unity、Godot、Phaser 等同样不是当前运行依赖。是否采纳新库由实际独立实验决定。
+XState 已有批准的隔离状态机试验计划，**尚未作为当前正式版的生产或仓库 npm 依赖**；Unity、Godot、Phaser 等同样不是当前运行依赖。是否采纳新库由实际独立实验决定。
 
 ## 核心栈 / Existing stack / 既存技術
 

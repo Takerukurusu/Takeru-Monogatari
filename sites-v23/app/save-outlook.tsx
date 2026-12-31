@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { useExpandableFocus } from "./expandable-focus-hook"
 import { saveOutlook, type SaveInput } from "./save-logic"
 // 6.2 save outlook for the save centre: read-only, derived only from
 // the real event log, the real backup list and audit() via
@@ -18,6 +19,7 @@ export function SaveOutlook({
   ja?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const {summaryRef,sectionRef,markRestore}=useExpandableFocus(open)
   if (!data) return null
   const v = saveOutlook(data, today)
   if (!v) return null
@@ -38,6 +40,8 @@ export function SaveOutlook({
   if (!open)
     return (
       <button
+        type="button"
+        ref={summaryRef}
         className="add"
         aria-expanded={false}
         onClick={() => setOpen(true)}
@@ -59,7 +63,7 @@ export function SaveOutlook({
           )
         : t("尚未收到核对记录。", "照合記録はまだありません。")
   return (
-    <section aria-label={t("存档展望", "セーブ見通し")}>
+    <section ref={sectionRef} tabIndex={-1} aria-label={t("存档展望", "セーブ見通し")}>
       <h3>
         {t("存档展望", "セーブ見通し")}
         <em>REV {v.rev}</em>
@@ -92,7 +96,7 @@ export function SaveOutlook({
             `最新の書き込みは ${v.lastEventDay}${v.daysSinceLastEvent ? `（${v.daysSinceLastEvent} 日前）` : "（本日）"}です。`,
           )}
       </p>
-      <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
+      <button type="button" className="add" aria-expanded={true} onClick={() => {markRestore();setOpen(false)}}>
         {t("关闭", "閉じる")}
       </button>
     </section>

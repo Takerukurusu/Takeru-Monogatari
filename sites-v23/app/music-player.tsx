@@ -16,11 +16,19 @@ import { makeSceneBgm } from "./scene-bgm-audio"
 // record launcher stays small; dismissing its card never stops BGM.
 // Only explicit play/pause/stop controls touch the existing controller.
 async function loadBlobUrl(src: string, type: string): Promise<string> {
-  const res = await fetch(src)
-  if (!res.ok) throw new Error(`music asset ${res.status}`)
-  const blob = await res.blob()
-  if (!blob.size) throw new Error("music asset empty")
-  return URL.createObjectURL(new Blob([blob], { type }))
+  // Bounded load: a stalled network must not leave the HUD in
+  // "loading" forever; aborting lands audio in error/retry and the
+  // cover load in its existing silent catch. 30s matches the photo
+  // upload bound for a similar-sized shipped asset.
+  const req = new AbortController()
+  const timer = setTimeout(() => req.abort(), 30000)
+  try {
+    const res = await fetch(src, { signal: req.signal })
+    if (!res.ok) throw new Error(`music asset ${res.status}`)
+    const blob = await res.blob()
+    if (!blob.size) throw new Error("music asset empty")
+    return URL.createObjectURL(new Blob([blob], { type }))
+  } finally { clearTimeout(timer) }
 }
 
 const Monitor = createContext<ReactNode>(null)

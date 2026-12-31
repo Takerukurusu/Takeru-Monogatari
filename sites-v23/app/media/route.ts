@@ -53,9 +53,15 @@ export async function GET(r:Request){
    return new Response(photo,{headers:imageHeaders})
   }catch{return new Response(null,{status:503,headers})}
  }
- if(!who||!/^[a-f0-9-]{36}$/.test(file))return new Response(null,{status:403,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
- const data=await env.BUCKET?.get(who+"/"+file)
- return data?new Response(data.body,{headers:{"Content-Type":"image/jpeg","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}}):new Response(null,{status:404,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
+ if(!who||!/^[a-f0-9-]{36}$/.test(file))return new Response(null,{status:403,headers})
+ try{
+  const data=await env.BUCKET?.get(who+"/"+file)
+  if(!data)return new Response(null,{status:404,headers})
+  if(data.size>PHOTO_LIMIT)throw Error("media")
+  const b=new Uint8Array(await data.arrayBuffer())
+  if(!jpeg(b))throw Error("media")
+  return new Response(b,{headers:imageHeaders})
+ }catch{return new Response(null,{status:503,headers})}
 }
 export async function POST(r:Request){
  const {who,privateMode}=await access(),query=new URL(r.url).searchParams
@@ -69,11 +75,14 @@ export async function POST(r:Request){
    return Response.json({ok:true},{headers})
   }catch{return new Response(null,{status:503,headers})}
  }
- if(!who||!env.BUCKET||r.headers.get("content-type")!=="image/jpeg"||r.headers.get("x-mou")!=="photo")return new Response(null,{status:403,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
- const b=new Uint8Array(await r.arrayBuffer())
- if(b.length>3000000||b[0]!==255||b[1]!==216||b[2]!==255)return new Response(null,{status:400,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
- const id=newSafeMediaId()
- if(!id)return new Response(null,{status:503,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
- await env.BUCKET.put(who+"/"+id,b)
- return Response.json({id},{headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})
+ if(!who||!env.BUCKET||r.headers.get("content-type")!=="image/jpeg"||r.headers.get("x-mou")!=="photo")return new Response(null,{status:403,headers})
+ try{
+  const b=await boundedPhoto(r)
+  if(!b)return new Response(null,{status:400,headers})
+  const id=newSafeMediaId()
+  if(!id)return new Response(null,{status:503,headers})
+  const result=await env.BUCKET.put(who+"/"+id,b,{httpMetadata:{contentType:"image/jpeg"}})
+  if(!result)return new Response(null,{status:503,headers})
+  return Response.json({id},{headers})
+ }catch{return new Response(null,{status:503,headers})}
 }

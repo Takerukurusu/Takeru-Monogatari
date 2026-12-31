@@ -644,3 +644,12 @@ body.still .mouMusic__disc,body.still .mouMusic__panel{animation:none!important}
 .streetStage.trip3 .alternateRideRig{animation:motor .15s steps(2) infinite}
 @media(prefers-reduced-motion:reduce){.rigPassenger,.alternateRideRig{animation:none!important}}
 
+
+/* Keyboard focus on clip-path pad/library buttons: outline:none above outranks the global :focus-visible outline and clip-path would crop it, so ring inside with inset shadow. */
+.handheld .pad button:focus-visible,.deck .library button:focus-visible{box-shadow:inset 0 0 0 2px var(--g)}
+/* Clickable record cards use role=button; global :focus-visible only lists native controls, so give them the same gold ring. */
+[role="button"]:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+/* Home scenery ambience and page/dialog entrances follow the in-app motion
+   flag only; honour system reduced-motion like the disc/companion rules.
+   Falling petals/rain and the plane hide outright, as .vSnow/.vBurst do. */
+@media(prefers-reduced-motion:reduce){.move .sky,.move .sky:after,main,dialog[open]{animation:none!important}.flight,.fx{display:none}}

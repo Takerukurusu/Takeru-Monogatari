@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { useExpandableFocus } from "./expandable-focus-hook"
 import { garageOutlook, type GarageInput } from "./garage-logic"
 // 6.2 garage outlook for the garage page: read-only, derived only
 // from real recorded entries via module-adapter garageData (bike()
@@ -23,6 +24,7 @@ export function GarageOutlook({
   onReveal?: (value:boolean)=>void
 }) {
   const [open, setOpen] = useState(false)
+  const {summaryRef,sectionRef,markRestore}=useExpandableFocus(open,reveal)
   if (!data) return null
   const v = garageOutlook(data, today)
   if (!v) return null
@@ -46,6 +48,8 @@ export function GarageOutlook({
   if (!open)
     return (
       <button
+        type="button"
+        ref={summaryRef}
         className="add"
         aria-expanded={false}
         onClick={() => setOpen(true)}
@@ -53,9 +57,9 @@ export function GarageOutlook({
         {reveal ? summary : t("车库展望 · "+(v.maintAlerts>0?"有保养提醒":"暂无保养提醒")+" · 摘要已隐藏","ガレージ見通し · "+(v.maintAlerts>0?"整備通知あり":"整備通知なし")+" · 概要非表示")}
       </button>
     )
-  if(!reveal)return <section aria-label={t("车库展望","ガレージ見通し")}><p>{v.maintAlerts>0?t("有保养提醒","整備通知あり"):t("暂无保养提醒","整備通知なし")}</p>{onReveal&&<button type="button" className="add" onClick={()=>onReveal(true)}>{t("显示摘要（统一隐私开关）","概要を表示（共通プライバシー切替）")}</button>}<button type="button" className="add" onClick={()=>setOpen(false)}>{t("关闭","閉じる")}</button></section>
+  if(!reveal)return <section ref={sectionRef} tabIndex={-1} aria-label={t("车库展望","ガレージ見通し")}><p>{v.maintAlerts>0?t("有保养提醒","整備通知あり"):t("暂无保养提醒","整備通知なし")}</p>{onReveal&&<button type="button" className="add" onClick={()=>onReveal(true)}>{t("显示摘要（统一隐私开关）","概要を表示（共通プライバシー切替）")}</button>}<button type="button" className="add" onClick={()=>{markRestore();setOpen(false)}}>{t("关闭","閉じる")}</button></section>
   return (
-    <section aria-label={t("车库展望", "ガレージ見通し")}>
+    <section ref={sectionRef} tabIndex={-1} aria-label={t("车库展望", "ガレージ見通し")}>
       <h3>
         {t("车库展望", "ガレージ見通し")}
         <em>
@@ -113,7 +117,7 @@ export function GarageOutlook({
             )
           : t("暂无保养提醒。", "整備リマインダーはありません。")}
       </p>
-      <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
+      <button type="button" className="add" aria-expanded={true} onClick={() => {markRestore();setOpen(false)}}>
         {t("关闭", "閉じる")}
       </button>
     </section>

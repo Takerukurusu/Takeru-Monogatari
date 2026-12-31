@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { useExpandableFocus } from "./expandable-focus-hook"
 import { annualOutlook, type AnnualInput } from "./annual-logic"
 // 6.2 annual outlook for the annual review page: read-only, derived
 // only from real completion records via module-adapter annualData
@@ -21,6 +22,7 @@ export function AnnualOutlook({
   ja?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const {summaryRef,sectionRef,markRestore}=useExpandableFocus(open)
   if (!data) return null
   const v = annualOutlook(data, year, today)
   if (!v) return null
@@ -32,6 +34,8 @@ export function AnnualOutlook({
   if (!open)
     return (
       <button
+        type="button"
+        ref={summaryRef}
         className="add"
         aria-expanded={false}
         onClick={() => setOpen(true)}
@@ -41,7 +45,7 @@ export function AnnualOutlook({
     )
   const max = Math.max(1, ...v.monthly)
   return (
-    <section aria-label={t("年度展望", "年間見通し")}>
+    <section ref={sectionRef} tabIndex={-1} aria-label={t("年度展望", "年間見通し")}>
       <h3>
         {t("年度展望", "年間見通し")}
         <em>
@@ -73,7 +77,7 @@ export function AnnualOutlook({
               <small>
                 {i + 1} {t("月", "月")} · {count} {t("项", "件")}
               </small>
-              <span className="track">
+              <span className="track" aria-hidden="true">
                 <i style={{ width: (count / max) * 100 + "%" }} />
               </span>
             </p>
@@ -108,7 +112,7 @@ export function AnnualOutlook({
           ) : null}
         </>
       )}
-      <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
+      <button type="button" className="add" aria-expanded={true} onClick={() => {markRestore();setOpen(false)}}>
         {t("关闭", "閉じる")}
       </button>
     </section>

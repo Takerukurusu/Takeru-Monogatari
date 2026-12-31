@@ -18,9 +18,9 @@ export function GarageTrip({l,logs,remaining}:Props){
     const invalid=!!value && tripNumber(value,key)===null
     return <label>{label}
       <input inputMode={key==="budget"?"numeric":"decimal"} autoComplete="off"
-        placeholder={placeholder} value={value} aria-invalid={invalid}
+        placeholder={placeholder} value={value} aria-invalid={invalid} aria-describedby={invalid ? "trip-" + key + "-warn" : undefined}
         onChange={event=>setEdits({...edits,[key]:event.target.value})}/>
-      {invalid && <span className={css.warn}>{key==="budget"?l("正整数","正の整数"):l("正数，最多两位小数","正の数・小数2桁まで")} ≤ {limits[key]}</span>}
+      {invalid && <span id={"trip-" + key + "-warn"} className={css.warn}>{key==="budget"?l("正整数","正の整数"):l("正数，最多两位小数","正の数・小数2桁まで")} ≤ {limits[key]}</span>}
     </label>
   }
   const warning=plan.after!==null && plan.after<=0

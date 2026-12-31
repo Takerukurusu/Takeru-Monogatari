@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { useExpandableFocus } from "./expandable-focus-hook"
 import { panelView, type ModuleData } from "./modules-logic"
 // V28 modules: read-only, default off, no sample data. Renders only with
 // a real data prop; all figures come from modules-logic (Asia/Tokyo
@@ -19,6 +20,7 @@ export function ModulePanel({
   onReveal?: (value: boolean) => void
 }) {
   const [open, setOpen] = useState(false)
+  const {summaryRef,sectionRef,markRestore}=useExpandableFocus(open)
   const [localReveal, LocalReveal] = useState(false)
   const privacy = !(onReveal ? reveal : localReveal)
   const setPrivacy = (value:boolean) => { if(onReveal)onReveal(!value);else LocalReveal(!value) }
@@ -28,6 +30,8 @@ export function ModulePanel({
   if (!open)
     return (
       <button
+        type="button"
+        ref={summaryRef}
         className="add"
         aria-expanded={false}
         aria-label={
@@ -98,8 +102,9 @@ export function ModulePanel({
           ? t("（今天）", "（今日）")
           : t(`（还有 ${r.daysLeft} 天）`, `（あと ${r.daysLeft} 日）`)
   return (
-    <section aria-label="modules">
+    <section ref={sectionRef} tabIndex={-1} aria-label={t("模块", "モジュール")}>
       <button
+        type="button"
         className="add"
         aria-pressed={privacy}
         onClick={() => setPrivacy(!privacy)}
@@ -141,7 +146,7 @@ export function ModulePanel({
           )}
         </div>
       )}
-      <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
+      <button type="button" className="add" aria-expanded={true} onClick={() => {markRestore();setOpen(false)}}>
         {t("关闭", "閉じる")}
       </button>
     </section>
