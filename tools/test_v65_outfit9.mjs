@@ -9,7 +9,7 @@ test("existing automatic and riding choices are stable; ninth is distinct",()=>{
  assert.match(src("World.tsx"),/return v===8\?m<3\|\|m===12\?5:m<6\?6:m<10\?7:1:v/)
  assert.match(src("World.tsx"),/RIDING_OUTFIT=4/)
  assert.match(src("World.tsx"),/onClick=\{\(\)=>set\(MEMORY_OUTFIT\)\}/)
- assert.match(src("World.tsx"),/onClick=\{\(\)=>set\(8\)\}/)
+ assert.match(src("World.tsx"),/onClick=\{\(\)=>set\(SEASONAL_OUTFIT\)\}/)
 })
 test("v13 three separate right-facing frames, no alternating opposite facing cells",()=>{
  for(const pose of ["closet","stride","crouch"]){
