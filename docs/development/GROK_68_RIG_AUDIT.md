@@ -132,23 +132,6 @@ These prototype timings are CPU buffer fills, not iPhone Pixi frame times.
 
 WebKit Playwright screenshot of `labs/grok-68-rig/preview.html` (placeholder only): `/opt/cursor/artifacts/grok-68-rig-webkit.png`. Command: serve `python3 -m http.server 8768` in `labs/grok-68-rig`, then Playwright WebKit 390×844. `document.documentElement.dataset.ready === "true"`.
 
-## 9. Gate results on this branch
-
-Commands from CONTRIBUTING.md, run on `grok/68-rig-prototype` after staging the new files:
-
-| Command | Exit | Result |
-|---|---|---|
-| `python3 -B tools/check.py` | 0 | tracked files 782; public 63,529,427 B; labs tests 19/19 including the rig gate |
-| `python3 -B tools/test_check.py` | 0 | 43 tests OK |
-| `npm run install:ci` in `sites-v23` | 0 | 557 packages |
-| `npm run lint` | 0 | 0 errors, 3 existing warnings |
-| `npm run typecheck` | 0 | pass |
-| `npm test` | 0 | gate: 109/109 passed, 0 failed |
-| `npm run build` | 0 | build + postbuild audit completed |
-| `node --test tools/test_grok_68_rig.mjs` | 0 | 16/16 |
-
-No test was skipped or weakened. Asset budget stayed green.
-
 ## 7. What still needs 拾音 or the producer
 
 - Layered masters for any real outfit, including independent arms, waist, shoes, hosiery, hats.
@@ -166,3 +149,20 @@ No test was skipped or weakened. Asset budget stayed green.
 - No private art copied into this public repo.
 - No live Sites, SAVE SLOT 001, or production DB.
 - Claim comment on #257: GitHub API returned 403 `Resource not accessible by integration` for this run; claim text is repeated in the draft PR body.
+
+## 9. Gate results on this branch
+
+Commands from CONTRIBUTING.md, run on `grok/68-rig-prototype` after staging the new files:
+
+| Command | Exit | Result |
+|---|---|---|
+| `python3 -B tools/check.py` | 0 | tracked files 782; public 63,529,427 B; labs tests 19/19 including the rig gate |
+| `python3 -B tools/test_check.py` | 0 | 43 tests OK |
+| `npm run install:ci` in `sites-v23` | 0 | 557 packages |
+| `npm run lint` | 0 | 0 errors, 3 existing warnings |
+| `npm run typecheck` | 0 | pass |
+| `npm test` | 0 | gate: 109/109 passed, 0 failed |
+| `npm run build` | 0 | build + postbuild audit completed |
+| `node --test tools/test_grok_68_rig.mjs` | 0 | 16/16 |
+
+No test was skipped or weakened. Asset budget stayed green.
