@@ -1,6 +1,7 @@
 import {walkPortals,strideFrame,WALK_CYCLE_MS} from "./walk-portals"
 import {driveAllowed,driveValid,driveRoute,parkPoint} from "./drive-zone"
 import {drawSide,advanceWheel} from "./wheel-motion.mjs"
+import {nextVehicleBlend,vehicleFrontScale} from "./vehicle-scale.mjs"
 import {Application,Container,Sprite,Texture,Rectangle,Graphics} from "pixi.js"
 import {Howl} from "howler"
 import {outdoorAction} from "./outdoor-action-policy.mjs"
@@ -58,7 +59,7 @@ export async function createSceneWalker(host:HTMLDivElement,getOptions:()=>Walke
   if(vehicle){vehicleGroup.addChild(vehicle);world.addChild(vehicleGroup)}
   const wheelCanvas=document.createElement("canvas");wheelCanvas.width=550;wheelCanvas.height=550
   const wheelCtx=wheelCanvas.getContext("2d")!,wheelTexture=canDrive?Texture.from(wheelCanvas):null
-  let wheelAngle=0,lastWheelKey="",parking=parkPoint(opt.id),mode:"walk"|"approach"|"ready"|"mount"|"ride"|"dismount"="walk"
+  let wheelAngle=0,vehicleBlend=0,lastWheelKey="",parking=parkPoint(opt.id),mode:"walk"|"approach"|"ready"|"mount"|"ride"|"dismount"="walk"
   const vehicleFrames=new Map<number,Texture>()
   function vehicleFrame(index:number){let tex=vehicleFrames.get(index);if(!tex){tex=new Texture({source:textures.get(vehicleAtlas)!.source,frame:new Rectangle(index%2*627,Math.floor(index/2)*627,627,627)});vehicleFrames.set(index,tex)}return tex}
   const radial=document.createElement("canvas");radial.width=64;radial.height=64;const ctx=radial.getContext("2d")!;const grd=ctx.createRadialGradient(32,32,0,32,32,32);for(const [i,a] of [[0,1],[.46,.7],[.79,.22],[1,0]])grd.addColorStop(i,"rgba(255,255,255,"+a+")");ctx.fillStyle=grd;ctx.fillRect(0,0,64,64);const shadowTex=Texture.from(radial),shadows=[0,1,2,3].map((_)=>{const spr=new Sprite(shadowTex);spr.anchor.set(.5);groups[Math.floor(_/2)].addChild(spr);return spr})
@@ -99,7 +100,7 @@ export async function createSceneWalker(host:HTMLDivElement,getOptions:()=>Walke
   function render(){const step=path.length>0&&animate();hero.visible=mode!=="ride";pose(hero,heroArt,heroFacing,heroPos,174,step);shadow(0,"hero",heroPos,0);occlude(0,heroPos);if(mode==="ride"){shadows[0].visible=false;shadows[1].visible=false}
    if(vehicle&&parking){const riding=mode==="ride",pos=riding?heroPos:parking,scale=kernel!.scale(pos),f=riding?heroFacing:"rear";vehicleGroup.zIndex=pos.y;vehicle.position.set(pos.x,pos.y);vehicle.zIndex=pos.y+.02
     if(riding&&(f==="left"||f==="right")){const k=f+":"+wheelAngle.toFixed(2);if(lastWheelKey!==k){drawSide(wheelCtx,images.get(sideMaster)!,images.get(wheelMaster)!,f,wheelAngle);wheelTexture!.source.update();lastWheelKey=k}vehicle.texture=wheelTexture!;vehicle.anchor.set(.5,494/550);vehicle.scale.set(185/430*scale)}
-    else {const n=riding?(f==="front"?1:3):2;vehicle.texture=vehicleFrame(n);vehicle.anchor.set([355,272,346,255][n]/627,[620,620,622,622][n]/627);vehicle.scale.set((riding?200:154)/593*scale)}
+    else {const n=riding?(f==="front"?1:3):2;vehicle.texture=vehicleFrame(n);vehicle.anchor.set([355,272,346,255][n]/627,[620,620,622,622][n]/627);vehicle.scale.set(vehicleFrontScale(vehicleBlend)*scale)}
     mark("vehicleMode",mode);mark("vehicleX",String(pos.x));mark("vehicleY",String(pos.y));mark("wheelAngle",String(wheelAngle))
    }if(cat&&catArt&&opt.cat){const lift=opt.cat==="ruanruan"?28*kernel!.scale(catPos):0;pose(cat,catArt,catFacing,catPos,54,step,lift,true);shadow(1,opt.cat,catPos,lift);occlude(1,catPos)}else{shadows[2].visible=false;shadows[3].visible=false}mark("heroX",String(heroPos.x));mark("heroY",String(heroPos.y));mark("facing",heroFacing);mark("walking",path.length?"true":"false");mark("valid",String(kernel!.valid(heroPos)&&(!cat||kernel!.valid(catPos))));mark("cat",opt.cat??"")}
   function resize(){cover=sceneCover(host.clientWidth,host.clientHeight,getOptions().vertical);if(!cover)return;pixi.renderer.resize(host.clientWidth,host.clientHeight);world.scale.set(cover.scale);world.position.set(cover.left,cover.top);render();if(!animate())pixi.render()}
@@ -113,7 +114,7 @@ export async function createSceneWalker(host:HTMLDivElement,getOptions:()=>Walke
    if(!clip){clip=female?new Howl({src:["/walker-art/loafer-"+key+".mp3"],volume:0}):new Howl({src:["/walker-art/step-"+surface+"-v1.wav"],sprite:{variant1:[0,170],variant2:[250,170],variant3:[500,170],variant4:[750,170]},volume:0});sounds.set(key,clip)}
    clip.volume(Math.min(.17,volume*.0017));if(female)clip.play();else clip.play("variant"+(phase%4+1))
   }
-  pixi.ticker.add(t=>{if(dead||document.hidden||!running||document.querySelector('[aria-modal="true"],dialog[open]'))return;if(animate()){const dt=Math.min(t.deltaMS,80);elapsed+=dt;worldElapsed+=dt;idleMs=path.length?0:idleMs+dt;}else idleMs=0;if(path.length){const before=heroPos;const next=advanceWalk(heroPos,path,heroFacing,t.deltaMS*(mode==="ride"?2.1:1),p=>kernel!.valid(p)&&(mode!=="ride"||driveValid(opt.id,p)));heroPos=next.point;if(mode==="ride"&&(next.facing==="left"||next.facing==="right"))wheelAngle=advanceWheel(wheelAngle,Math.hypot(next.point.x-before.x,next.point.y-before.y)*(next.facing==="left"?-1:1),15,true);heroFacing=next.facing;path=next.remaining;trail.push({...heroPos});while(trail.length>200)trail.shift();follow();if(path.length&&mode!=="ride")foot();if(!path.length){if(next.rejected)pendingPortal=null;finishVehicleTransition();finishPortal()}}setPace(path.length>0);render()})
+  pixi.ticker.add(t=>{if(dead||document.hidden||!running||document.querySelector('[aria-modal="true"],dialog[open]'))return;if(animate()){const dt=Math.min(t.deltaMS,80);elapsed+=dt;worldElapsed+=dt;idleMs=path.length?0:idleMs+dt;}else idleMs=0;if(path.length){const before=heroPos;const next=advanceWalk(heroPos,path,heroFacing,t.deltaMS*(mode==="ride"?2.1:1),p=>kernel!.valid(p)&&(mode!=="ride"||driveValid(opt.id,p)));heroPos=next.point;if(mode==="ride"&&(next.facing==="left"||next.facing==="right"))wheelAngle=advanceWheel(wheelAngle,Math.hypot(next.point.x-before.x,next.point.y-before.y)*(next.facing==="left"?-1:1),15,true);heroFacing=next.facing;path=next.remaining;trail.push({...heroPos});while(trail.length>200)trail.shift();follow();if(path.length&&mode!=="ride")foot();if(!path.length){if(next.rejected)pendingPortal=null;finishVehicleTransition();finishPortal()}}vehicleBlend=animate()?nextVehicleBlend(vehicleBlend,mode==="ride"?1:0,t.deltaMS):(mode==="ride"?1:0);setPace(path.length>0);render()})
   const outer=host.closest('.home') as HTMLElement|null
   function readyVehicle(){mode="ready";host.dispatchEvent(new Event("walker-vehicle-ready"));render();pixi.render()}
   function finishVehicleTransition(){if(mode==="approach")readyVehicle();else if(mode==="mount"){mode="ride";heroPos={...parking!};trail=[{...catPos},{...heroPos}];host.dispatchEvent(new CustomEvent("walker-vehicle-mode",{detail:"ride"}))}else if(mode==="dismount"){mode="walk";host.dispatchEvent(new CustomEvent("walker-vehicle-mode",{detail:"walk"}))}}
