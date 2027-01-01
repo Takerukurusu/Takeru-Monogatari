@@ -150,10 +150,21 @@ V40 选择免费开源库的本地功能，不使用付费 API、新增订阅或
 
 [个人原创作品，仅供展示与授权协作。保留所有权利。](COPYRIGHT.md) · [协作索引](docs/governance/README.md)
 
+## 团队与贡献者
+
+- **制作人 来栖猛**　产品决策、最终验收与发布批准
+- **拾音（GPT）**　美术与原创音源主导、联合开发、测试、原 Sites 保存及公开资料
+- **Muse（Meta Muse AI）**　联合开发、功能整合、独立审查与复测
+- **ChatGPT（制作人账户 Personal、Business）**　联合开发、技术攻关及质量保障；Business 已退出，贡献署名保留
+- **Grok（Grok Bot）**　独立研发、架构审查、技术攻关及世界观考据（含代码审查与 QA）；2027-01-01 起任期 14 日，任期结束后仍署名
+- **Gemini**　已于 2026-12-21 退出，历史审查贡献署名保留
+
+无论参与长短，贡献者均署名。角色与授权见 [TEAM.md](docs/governance/TEAM.md)。
+
 <details>
 <summary>开发协作</summary>
 
-仅在隔离副本使用虚构数据。拾音与 Muse 联合开发、交叉验收；拾音负责获准的原 Sites 发布及日常维护。制作人保留最终决策权；常规变更通过相关检查后可自主合并，正式发布须单独批准。现行分工见团队文档。
+仅在隔离副本使用虚构数据。现行分工与授权见 [TEAM.md](docs/governance/TEAM.md)。
 
 [交接指南](docs/governance/HANDOVER.md) · [团队分工](docs/governance/TEAM.md) · [验收清单](docs/governance/QA.md) · [安全规范](SECURITY.md) · [作品署名](COPYRIGHT.md) · [协作看板](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
 

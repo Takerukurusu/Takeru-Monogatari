@@ -132,10 +132,21 @@ V40 uses free, local-use open-source functionality; no new paid API, subscriptio
 
 [Original personal work for display and authorized collaboration. All rights reserved.](COPYRIGHT.md) · [Contributor index](docs/governance/README.md)
 
+## Team & contributors
+
+- **Producer 来栖猛 (Kurusu Takeru)**　Product decisions, final acceptance and release approval
+- **Shiyin / 拾音 (GPT bot)**　Art and original sound lead, co-development, tests, original Sites preservation and public docs
+- **Muse (Meta Muse AI)**　Co-development, feature integration, independent review and retest
+- **ChatGPT (producer accounts Personal and Business)**　Co-development, technical problem-solving and quality assurance; Business has left and keeps credit
+- **Grok (Grok Bot)**　Independent R&D, architecture review, technical problem-solving and worldbuilding research (including code review and QA); 14-day term from 2027-01-01, credit kept after the term
+- **Gemini**　Left on 2026-12-21; historical review credit kept
+
+Every contributor is credited regardless of tenure. Roles and authority: [TEAM.md](docs/governance/TEAM.md).
+
 <details>
 <summary>Contributor guide</summary>
 
-Use fictional data in isolated copies. Shiyin (拾音) and Muse co-develop and cross-review. Shiyin maintains the original Sites project and performs approved releases. The producer retains final decisions; routine changes may merge after relevant checks pass, while live publication requires separate approval. See the Team document.
+Use fictional data in isolated copies. Current roles and authority: [TEAM.md](docs/governance/TEAM.md).
 
 [Handover](docs/governance/HANDOVER.md) · [Team](docs/governance/TEAM.md) · [QA](docs/governance/QA.md) · [Security](SECURITY.md) · [Credits](COPYRIGHT.md) · [Task board](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
 

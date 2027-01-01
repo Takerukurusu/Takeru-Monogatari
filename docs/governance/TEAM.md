@@ -22,7 +22,9 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 2026-12-27 制作人确认：凡任一协作者收到对双方共同生效的明确要求，需主动同步本唯一规则源及对应 GitHub 研发议题；
 长期规则写本文件，具体任务/交付/验收记录归对应议题或 PR，不另建规则副本、不让制作人重复传话。敏感详情仅记录于已授权私有交接区。
 
-2027-01-01 制作人确认：新增协作者 Grok（Grok Bot），负责独立开发、代码审查与 QA；既有角色授权不变。
+2027-01-01 制作人确认：新增协作者 Grok（Grok Bot），任命为独立研发工程师、架构审查工程师、技术攻关及世界观考据负责人（含代码审查与 QA）；自 2027-01-01 起联合研发任期 14 日，任期结束后贡献仍保留署名。既有角色授权不变。
+制作人 ChatGPT 账户 Personal 与 Business 合称 ChatGPT，任命为联合开发工程师、技术攻关及质量保障；仓库历史中 Personal 与 Business 分列，并无单独的 ChatGPT 行。Business 已退出，历史贡献保留。
+全体贡献者无论参与长短均署名；退出成员保留贡献署名。
 全体协作者经同一 GitHub 账户 @Takerukurusu 发言，故拾音、Muse、Grok、Personal 的每条
 GitHub Issue 评论、PR 说明与审查须在开头署名（如 `Grok：` / `— Grok`）。交叉复核与
 不自审自合按署名判定，不以 GitHub 账户判定；未署名记录不作为复核证据。
@@ -32,9 +34,10 @@ GitHub Issue 评论、PR 说明与审查须在开头署名（如 `Grok：` / `�
 | 制作人 来栖猛 | 产品决策、最终验收、发布范围 | 保留最终决策及正式发布批准 |
 | 拾音（GPT） | 美术与原创音源主导、联合开发、测试、原 Sites 版本保存及获准发布、GitHub 公开资料维护 | 独立分支；按上文合并；不自审自合、不擅自部署、改权限或访问真实存档 |
 | [Muse](../../MUSE.md)（Meta Muse AI） | 联合开发、功能整合、独立审查与复测 | 独立分支；按上文合并；不自审自合或擅自部署 |
-| Grok（Grok Bot） | 独立开发、代码审查与 QA | 独立分支 `grok/*`；不自审自合、不部署、不访问真实存档/正式数据库/线上 Sites；零费用 |
-| Personal（制作人 ChatGPT 账户） | 研发建议或复核（另行安排） | 不再负责 Sites 发布 |
-| Business（制作人第二 ChatGPT 账户） | 已正式退出；有效研发成果收敛主线 | 保留历史贡献；不再承担交接执行 |
+| Grok（Grok Bot） | 独立研发工程师、架构审查工程师、技术攻关及世界观考据负责人（含代码审查与 QA）；2027-01-01 起任期 14 日 | 独立分支 `grok/*`；不自审自合、不部署、不访问真实存档/正式数据库/线上 Sites；零费用；任期结束后贡献仍署名 |
+| Personal（制作人 ChatGPT 账户） | ChatGPT：联合开发工程师、技术攻关及质量保障；研发建议或复核（另行安排） | 不再负责 Sites 发布 |
+| Business（制作人第二 ChatGPT 账户） | ChatGPT：联合开发工程师、技术攻关及质量保障；已正式退出；有效研发成果收敛主线 | 保留历史贡献；不再承担交接执行 |
+| Gemini | 已于 2026-12-21 退出；历史审查贡献保留署名 | 不再承担现行职责 |
 
 ## 美术与场景共同规范（2026-12-24 制作人确认，12-25 更新）
 
@@ -340,9 +343,14 @@ TESTING / HANDOVER / START_HERE / governance README 的规则正文已并入
 
 ---
 
-English summary: Shiyin and Muse co-develop; from 2027-01-01 Grok also
-does independent development, code review and QA on `grok/*` branches.
-The producer keeps final decisions. Routine PRs merge on a pinned head
+English summary: Shiyin and Muse co-develop; from 2027-01-01 Grok is
+appointed independent R&D, architecture review, technical problem-solving
+and worldbuilding research lead (including code review and QA) for a
+14-day joint term, with credit kept after the term. ChatGPT (Personal
+and Business accounts) is co-development, technical problem-solving and
+quality assurance; Business and Gemini have left and keep their credit.
+Every contributor is credited regardless of tenure. The producer keeps
+final decisions. Routine PRs merge on a pinned head
 with passing checks and another contributor's review; live publication,
 production data or permission changes, history rewrites and unapproved
 deletions need separate approval. Collaborators share GitHub account
@@ -359,8 +367,12 @@ summary (Shiyin); voice task splitting with confirmed settlement,
 chapter narratives, click-to-walk map movement, music venues/collection
 wall and the annual review (Muse).
 
-日本語要約：拾音と Muse が共同開発し、2027-01-01 より Grok も `grok/*`
-で独立開発・コードレビュー・QA を担当し、制作者が最終判断します。通常の
+日本語要約：拾音と Muse が共同開発し、2027-01-01 より Grok は独立研究開発・
+アーキテクチャ審査・技術課題と世界観考証の責任者（コードレビューと QA を含む）
+として 14 日間の共同開発任期で任命され、任期後も貢献のクレジットを残します。
+ChatGPT（Personal / Business アカウント）は共同開発・技術課題・品質保証を担当し、
+Business と Gemini は退出後もクレジットを残します。参加期間の長短を問わず
+貢献者を記載します。制作者が最終判断します。通常の
 PR は固定 head・テスト成功・他担当の確認で統合でき、本番公開・実データ
 変更・履歴改変・未承認削除は別途承認が必要です。共同作業者は同一 GitHub
 アカウント @Takerukurusu を使うため、Issue コメント・PR 説明・レビューは
