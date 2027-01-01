@@ -132,10 +132,20 @@ V40 は無料で利用できるオープンソースのローカル機能を採�
 
 [個人の創作物です。展示と許可された共同作業に限り、すべての権利を留保します。](COPYRIGHT.md) · [共同作業ガイド](docs/governance/README.md)
 
+## チームと貢献者
+
+- **制作者 来栖猛**　製品判断、最終確認、公開承認
+- **拾音（GPT）**　美術とオリジナル音源の主導、共同開発、テスト、既存 Sites の保存と公開資料
+- **Muse（Meta Muse AI）**　共同開発、機能統合、独立レビューと再試験
+- **ChatGPT（制作者アカウント Personal、Business）**　共同開発、技術課題、品質保証。Business は退出済み、貢献クレジットは残す
+- **Grok（Grok Bot）**　独立研究開発、アーキテクチャ審査、技術課題と世界観考証（コードレビューと QA を含む）。2027-01-01 から 14 日間、任期後もクレジットを残す
+
+参加期間の長短を問わず貢献者を記載します。役割と権限は [TEAM.md](docs/governance/TEAM.md) を参照。
+
 <details>
 <summary>開発者向け</summary>
 
-検証は隔離コピーと架空データのみ。拾音（Shiyin）と Muse が共同開発・相互検証します。拾音は既存 Sites の保守と承認された公開を担当し、最終判断は制作者が行い、通常の変更は関連検証に合格後に統合でき、本番公開には個別の承認が必要です。現行の分担はチーム文書を参照してください。
+検証は隔離コピーと架空データのみ。現行の分担と権限は [TEAM.md](docs/governance/TEAM.md) を参照。
 
 [引き継ぎ](docs/governance/HANDOVER.md) · [役割分担](docs/governance/TEAM.md) · [検証](docs/governance/QA.md) · [セキュリティ](SECURITY.md) · [クレジット](COPYRIGHT.md) · [作業一覧](https://github.com/Takerukurusu/Takeru-Monogatari/blob/coordination/live/TASK_BOARD.md)
 
