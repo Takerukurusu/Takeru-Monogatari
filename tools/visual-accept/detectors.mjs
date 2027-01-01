@@ -654,22 +654,50 @@ function sameList(a = [], b = []) {
   return left.every((value, i) => value === right[i]);
 }
 
+const PHASE_RENDERER = {
+  walk: "native-walk",
+  ride: "native-ride",
+  trial: "trial-preview",
+  "after-trial": "native-walk",
+  "after-ride": "native-walk",
+};
+
+function slotKeys(slots) {
+  return Object.keys(slots ?? {}).sort();
+}
+
 export function detectConfirmedLook({ confirmed, actual, phase = "walk" } = {}) {
   const findings = [];
-  if (!confirmed?.slots || typeof confirmed.slots !== "object") {
+  if (!confirmed?.slots || typeof confirmed.slots !== "object" || slotKeys(confirmed.slots).length === 0) {
     findings.push({ kind: "missing-slot", slot: "*", detail: "confirmed look has no slots" });
     return { ok: false, findings };
   }
-  if (!actual?.slots || typeof actual.slots !== "object") {
-    for (const slot of Object.keys(confirmed.slots)) {
+  if (!actual?.slots || typeof actual.slots !== "object" || slotKeys(actual.slots).length === 0) {
+    for (const slot of slotKeys(confirmed.slots)) {
       findings.push({ kind: "missing-slot", slot, phase });
     }
     return { ok: false, findings };
   }
-  for (const [slot, expected] of Object.entries(confirmed.slots)) {
-    const got = actual.slots[slot];
-    if (!got) {
+  const expectedKeys = slotKeys(confirmed.slots);
+  const actualKeys = slotKeys(actual.slots);
+  for (const slot of expectedKeys) {
+    if (!Object.prototype.hasOwnProperty.call(actual.slots, slot)) {
       findings.push({ kind: "missing-slot", slot, phase });
+    }
+  }
+  for (const slot of actualKeys) {
+    if (!Object.prototype.hasOwnProperty.call(confirmed.slots, slot)) {
+      findings.push({ kind: "extra-slot", slot, phase });
+    }
+  }
+  for (const slot of expectedKeys) {
+    if (!Object.prototype.hasOwnProperty.call(actual.slots, slot)) continue;
+    const expected = confirmed.slots[slot];
+    const got = actual.slots[slot];
+    if (expected == null || got == null) {
+      if (expected != null || got != null) {
+        findings.push({ kind: "slot-mismatch", slot, phase, expectedId: expected?.id ?? null, actualId: got?.id ?? null });
+      }
       continue;
     }
     if (got.id !== expected.id || String(got.version) !== String(expected.version)) {
@@ -684,30 +712,72 @@ export function detectConfirmedLook({ confirmed, actual, phase = "walk" } = {}) 
       });
     }
   }
-  const requireDisplayMatch = phase !== "ride" && phase !== "trial";
-  if (requireDisplayMatch && !sameList(confirmed.visibleLayers ?? [], actual.visibleLayers ?? [])) {
+  const expectedLayers = confirmed.visibleLayers ?? expectedKeys.filter((slot) => confirmed.slots[slot] != null);
+  if (!sameList(expectedLayers, actual.visibleLayers ?? [])) {
     findings.push({
       kind: "layer-mismatch",
       phase,
-      expected: confirmed.visibleLayers ?? [],
+      expected: expectedLayers,
       actual: actual.visibleLayers ?? [],
     });
   }
-  if (requireDisplayMatch && (confirmed.rendererBinding ?? null) !== (actual.rendererBinding ?? null)) {
+  const expectedRenderer = PHASE_RENDERER[phase] ?? confirmed.rendererBinding ?? null;
+  const walkLike = phase === "walk" || phase === "after-trial" || phase === "after-ride";
+  const renderer = walkLike ? (confirmed.rendererBinding ?? expectedRenderer) : expectedRenderer;
+  if ((actual.rendererBinding ?? null) !== renderer) {
     findings.push({
       kind: "renderer-mismatch",
       phase,
-      expected: confirmed.rendererBinding ?? null,
+      expected: renderer,
       actual: actual.rendererBinding ?? null,
     });
   }
-  if (phase === "after-trial" && (actual.rendererBinding === "trial-preview" || Object.values(actual.slots).some((slot) => String(slot.version) === "trial"))) {
+  if (phase === "after-trial" && (actual.rendererBinding === "trial-preview" || Object.values(actual.slots).some((slot) => slot && String(slot.version) === "trial"))) {
     findings.push({ kind: "stale-trial", phase });
   }
-  if (phase === "after-ride" && (actual.rendererBinding === "ride-layers" || (actual.visibleLayers ?? []).includes("ride-body"))) {
+  if (phase === "after-ride" && (actual.rendererBinding === "ride-layers" || actual.rendererBinding === "native-ride" || (actual.visibleLayers ?? []).includes("ride-body"))) {
     findings.push({ kind: "stale-ride", phase });
   }
   return { ok: findings.length === 0, findings };
+}
+
+export function confirmedSlotIds(look) {
+  return Object.values(look?.slots ?? {})
+    .filter((slot) => slot && slot.id)
+    .map((slot) => slot.id);
+}
+
+export const APPROVED_CODE_FORM = {
+  companion: "motuan",
+  periodMs: 14000,
+  startMs: 10800,
+  endMs: 12600,
+};
+
+export function isApprovedCodeForm(input = {}) {
+  if (input.companion !== APPROVED_CODE_FORM.companion || input.codeForm !== true) return false;
+  if (input.worldElapsedMs == null) return true;
+  const t = Number(input.worldElapsedMs) % APPROVED_CODE_FORM.periodMs;
+  return t >= APPROVED_CODE_FORM.startMs && t < APPROVED_CODE_FORM.endMs;
+}
+
+export function detectMissingTexture(image, input = {}) {
+  if (isApprovedCodeForm(input)) return { ok: true, findings: [], whitelisted: true };
+  let blue = 0;
+  let opaqueCount = 0;
+  for (let i = 0; i < image.data.length; i += 4) {
+    if (image.data[i + 3] < 16) continue;
+    opaqueCount += 1;
+    const r = image.data[i];
+    const g = image.data[i + 1];
+    const b = image.data[i + 2];
+    if (b > r + 20 && b > g && b >= 60) blue += 1;
+  }
+  const findings = [];
+  if (opaqueCount > 0 && blue / opaqueCount >= 0.6) {
+    findings.push({ kind: "missing-texture", bluePixels: blue, opaquePixels: opaqueCount });
+  }
+  return { ok: findings.length === 0, findings, whitelisted: false };
 }
 
 export function detectRiding(input, cfg) {
@@ -718,16 +788,19 @@ export function detectRiding(input, cfg) {
   if (input.mode === "adapter") {
     const identity = input.rider?.identity;
     const pieces = input.rider?.pieces ?? [];
-    if (!input.rider?.visible || identity !== input.outfit || pieces.some((piece) => piece !== input.outfit)) {
+    const confirmed = input.confirmedLook ?? input.rider?.look ?? null;
+    const slotIds = confirmedSlotIds(confirmed);
+    const piecesMatchSlots = slotIds.length > 0 && pieces.length > 0 && pieces.every((piece) => slotIds.includes(piece));
+    if (!input.rider?.visible || (!piecesMatchSlots && (identity !== input.outfit || pieces.some((piece) => piece !== input.outfit)))) {
       findings.push({
         kind: "rider-outfit-mismatch",
         outfit: input.outfit,
         rider: input.rider ?? null,
       });
     }
-    if (input.confirmedLook && (input.actualLook || input.rider?.look)) {
+    if (confirmed && (input.actualLook || input.rider?.look)) {
       const look = detectConfirmedLook({
-        confirmed: input.confirmedLook,
+        confirmed,
         actual: input.actualLook ?? input.rider.look,
         phase: input.phase ?? "ride",
       });

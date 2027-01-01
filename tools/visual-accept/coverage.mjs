@@ -1,11 +1,11 @@
-// Adapter coverage. Counts unique look IDs and required frames; array length
-// or a self-reported total is not enough. No private asset names live here.
+// Adapter coverage comes from the fixed 190 contract, not from adapter self-report.
+import { loadLookContract, REQUIRED_LOOK_COUNT } from "./contract.mjs";
 
-export const REQUIRED_LOOK_COUNT = 109;
+export { REQUIRED_LOOK_COUNT };
 export const REQUIRED_DIRECTIONS = ["down", "up", "left", "right"];
 
 export function canonicalCaptureKey(combo) {
-  const look = combo.lookId ?? combo.outfit ?? combo.cat ?? "";
+  const look = combo.lookKey ?? combo.lookId ?? combo.outfit ?? combo.cat ?? "";
   return [combo.kind, look, combo.direction, combo.pose, String(combo.frame)].join("|");
 }
 
@@ -15,26 +15,35 @@ function captureMap(captures) {
   return new Map(Object.entries(captures));
 }
 
-export function validateAdapterCoverage({
-  enumerated,
-  captures,
-  requiredLookCount = REQUIRED_LOOK_COUNT,
-} = {}) {
+function lookKeyOf(combo) {
+  return combo.lookKey ?? combo.lookId ?? combo.outfit ?? "";
+}
+
+export function validateAdapterCoverage({ enumerated, captures } = {}) {
+  const contract = loadLookContract();
   const findings = [];
   const heroes = enumerated?.heroes ?? [];
   const riding = enumerated?.riding ?? [];
   const companions = enumerated?.companions ?? [];
   const combos = [...heroes, ...riding, ...companions];
-  const lookIds = [...new Set(heroes.map((combo) => combo.lookId ?? combo.outfit).filter((id) => id != null && id !== ""))];
-  if (lookIds.length !== requiredLookCount) {
-    findings.push({ kind: "look-count", expected: requiredLookCount, actual: lookIds.length });
+  const expectedKeys = contract.looks.map((look) => look.key).sort((a, b) => a.localeCompare(b));
+  const reported = enumerated?.lookKeys
+    ? [...enumerated.lookKeys]
+    : [...new Set([...heroes, ...riding].map(lookKeyOf).filter(Boolean))];
+  const actualKeys = [...new Set(reported)].sort((a, b) => a.localeCompare(b));
+  if (actualKeys.length !== expectedKeys.length || actualKeys.some((key, i) => key !== expectedKeys[i])) {
+    findings.push({
+      kind: "look-set",
+      expected: expectedKeys.length,
+      actual: actualKeys.length,
+    });
+  }
+  if (actualKeys.length !== REQUIRED_LOOK_COUNT) {
+    findings.push({ kind: "look-count", expected: REQUIRED_LOOK_COUNT, actual: actualKeys.length });
   }
 
-  const requiredActions = enumerated?.requiredActions;
-  if (!Array.isArray(requiredActions) || requiredActions.length === 0) {
-    findings.push({ kind: "missing-required-actions" });
-  }
-
+  const requiredActions = contract.requiredActions;
+  const frameCount = requiredActions.reduce((n, action) => n + action.frames.length, 0);
   const seen = new Set();
   for (const combo of combos) {
     const key = canonicalCaptureKey(combo);
@@ -42,11 +51,10 @@ export function validateAdapterCoverage({
     seen.add(key);
   }
 
-  const frameCount = (requiredActions ?? []).reduce((n, action) => n + (action.frames?.length ?? 0), 0);
-  for (const look of lookIds) {
-    for (const direction of REQUIRED_DIRECTIONS) {
-      for (const action of requiredActions ?? []) {
-        for (const frame of action.frames ?? []) {
+  for (const look of expectedKeys) {
+    for (const direction of contract.directions) {
+      for (const action of requiredActions) {
+        for (const frame of action.frames) {
           const key = [action.kind, look, direction, action.pose, String(frame)].join("|");
           if (!seen.has(key)) findings.push({ kind: "missing-frame", key });
         }
@@ -55,22 +63,27 @@ export function validateAdapterCoverage({
   }
 
   const caps = captureMap(captures);
-  const captureSeen = new Set();
-  for (const key of caps.keys()) {
-    if (captureSeen.has(key)) findings.push({ kind: "duplicate-key", key, source: "capture" });
-    captureSeen.add(key);
-  }
   for (const combo of combos) {
     const key = canonicalCaptureKey(combo);
-    const cap = caps.get(key);
-    if (!cap?.image) findings.push({ kind: "missing-capture", key });
+    if (!caps.get(key)?.image) findings.push({ kind: "missing-capture", key });
+  }
+  for (const look of expectedKeys) {
+    for (const direction of contract.directions) {
+      for (const action of requiredActions) {
+        for (const frame of action.frames) {
+          const key = [action.kind, look, direction, action.pose, String(frame)].join("|");
+          if (!caps.get(key)?.image) findings.push({ kind: "missing-capture", key });
+        }
+      }
+    }
   }
 
   return {
     ok: findings.length === 0,
     findings,
-    lookCount: lookIds.length,
-    expectedCaptures: requiredLookCount * REQUIRED_DIRECTIONS.length * frameCount,
+    lookCount: actualKeys.length,
+    expectedCaptures: REQUIRED_LOOK_COUNT * contract.directions.length * frameCount,
     uniqueKeys: seen.size,
+    canonicalSetHash: contract.canonicalSetHash,
   };
 }

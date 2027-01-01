@@ -437,27 +437,46 @@ test("consistency checks include the left direction", async () => {
 
 const REQUIRED_LOOKS = 109;
 const REQUIRED_DIRECTIONS = ["down", "up", "left", "right"];
-const REQUIRED_ACTIONS = [
-  { kind: "hero", pose: "idle", frames: [0] },
-  { kind: "hero", pose: "walk", frames: [0, 1] },
-  { kind: "ride", pose: "ride", frames: [0] },
-];
+let CONTRACT_LOOKS = [];
+let REQUIRED_ACTIONS = [];
+
+async function ensureContract() {
+  if (CONTRACT_LOOKS.length) return;
+  const { loadLookContract } = await load("contract.mjs");
+  const contract = loadLookContract();
+  CONTRACT_LOOKS = contract.looks;
+  REQUIRED_ACTIONS = contract.requiredActions;
+}
 
 function lookId(n) {
-  return `look-${String(n).padStart(3, "0")}`;
+  return CONTRACT_LOOKS[n]?.key ?? `look-${String(n).padStart(3, "0")}`;
 }
 
 function syntheticConfirmedLook(id) {
+  const found = CONTRACT_LOOKS.find((look) => look.key === id);
+  if (found) {
+    return {
+      lookId: id,
+      key: id,
+      revision: found.revision,
+      slots: structuredClone(found.slots),
+      visibleLayers: Object.entries(found.slots).filter(([, slot]) => slot != null).map(([name]) => name),
+      rendererBinding: "native-walk",
+    };
+  }
   return {
     lookId: id,
     slots: {
-      top: { id: `${id}-top`, version: "1" },
-      bottom: { id: `${id}-bottom`, version: "1" },
-      shoes: { id: `${id}-shoes`, version: "1" },
-      socks: { id: `${id}-socks`, version: "1" },
+      accessory: null,
+      hair: { id: "original-hair", version: "1" },
+      hosiery: null,
+      lower: { id: `${id}-lower`, version: "1" },
+      outer: null,
+      shoe: { id: `${id}-shoe`, version: "1" },
+      upper: { id: `${id}-upper`, version: "1" },
     },
-    visibleLayers: ["top", "bottom", "shoes", "socks"],
-    rendererBinding: "walk-layers",
+    visibleLayers: ["hair", "lower", "shoe", "upper"],
+    rendererBinding: "native-walk",
   };
 }
 
@@ -471,6 +490,7 @@ function buildSyntheticEnumeration({ looks = REQUIRED_LOOKS, drop = null, duplic
         for (const frame of action.frames) {
           const combo = {
             kind: action.kind,
+            lookKey: id,
             lookId: id,
             outfit: id,
             direction,
@@ -491,6 +511,7 @@ function buildSyntheticEnumeration({ looks = REQUIRED_LOOKS, drop = null, duplic
     riding,
     companions: [],
     sources: ["declared/layer-a.bin"],
+    lookKeys: Array.from({ length: looks }, (_, i) => lookId(i)),
     requiredActions: REQUIRED_ACTIONS,
     confirmedLooks: Array.from({ length: looks }, (_, i) => syntheticConfirmedLook(lookId(i))),
   };
@@ -499,7 +520,7 @@ function buildSyntheticEnumeration({ looks = REQUIRED_LOOKS, drop = null, duplic
 function syntheticCaptures(enumerated, { omitKey = null } = {}) {
   const captures = new Map();
   for (const combo of [...enumerated.heroes, ...enumerated.riding, ...enumerated.companions]) {
-    const key = [combo.kind, combo.lookId ?? combo.outfit, combo.direction, combo.pose, combo.frame].join("|");
+    const key = [combo.kind, combo.lookKey ?? combo.lookId ?? combo.outfit, combo.direction, combo.pose, combo.frame].join("|");
     if (omitKey && key === omitKey) {
       captures.set(key, { image: null });
       continue;
@@ -522,14 +543,16 @@ function syntheticCaptures(enumerated, { omitKey = null } = {}) {
 }
 
 test("adapter coverage requires 109 looks x 4 directions x every required action/frame with unique canonical keys", async () => {
+  await ensureContract();
   const { validateAdapterCoverage, canonicalCaptureKey } = await load("coverage.mjs");
   const enumerated = buildSyntheticEnumeration();
   const captures = syntheticCaptures(enumerated);
   const ok = validateAdapterCoverage({ enumerated, captures, requiredLookCount: REQUIRED_LOOKS });
   assert.equal(ok.ok, true);
   assert.equal(ok.lookCount, REQUIRED_LOOKS);
-  assert.equal(ok.expectedCaptures, REQUIRED_LOOKS * REQUIRED_DIRECTIONS.length * 4);
-  assert.equal(canonicalCaptureKey(enumerated.heroes[0]), "hero|look-000|down|idle|0");
+  const frameCount = REQUIRED_ACTIONS.reduce((n, action) => n + action.frames.length, 0);
+  assert.equal(ok.expectedCaptures, REQUIRED_LOOKS * REQUIRED_DIRECTIONS.length * frameCount);
+  assert.equal(canonicalCaptureKey(enumerated.heroes[0]), `hero|${CONTRACT_LOOKS[0].key}|down|idle|0`);
 
   const short = buildSyntheticEnumeration({ looks: REQUIRED_LOOKS - 1 });
   const shortResult = validateAdapterCoverage({
@@ -541,7 +564,7 @@ test("adapter coverage requires 109 looks x 4 directions x every required action
   assert.ok(shortResult.findings.some((f) => f.kind === "look-count"));
 
   const missingFrame = buildSyntheticEnumeration({
-    drop: (combo) => combo.lookId === "look-000" && combo.direction === "left" && combo.pose === "walk" && combo.frame === 1,
+    drop: (combo) => combo.lookKey === CONTRACT_LOOKS[0].key && combo.direction === "left" && combo.pose === "walk" && combo.frame === 1,
   });
   const missingResult = validateAdapterCoverage({
     enumerated: missingFrame,
@@ -562,7 +585,7 @@ test("adapter coverage requires 109 looks x 4 directions x every required action
 
   const omitted = validateAdapterCoverage({
     enumerated,
-    captures: syntheticCaptures(enumerated, { omitKey: "hero|look-000|down|idle|0" }),
+    captures: syntheticCaptures(enumerated, { omitKey: `hero|${CONTRACT_LOOKS[0].key}|down|idle|0` }),
     requiredLookCount: REQUIRED_LOOKS,
   });
   assert.equal(omitted.ok, false);
@@ -614,37 +637,37 @@ test("negative fixture: wrong shoe swapped fails confirmed slot look", async () 
   const { detectConfirmedLook } = await load("detectors.mjs");
   const confirmed = confirmedLookFixture();
   const actual = structuredClone(confirmed);
-  actual.slots.shoes = { id: "look-001-shoes", version: "1" };
+  actual.slots.shoe = { id: "look-001-shoe", version: "1" };
   const result = detectConfirmedLook({ confirmed, actual, phase: "walk" });
   assert.equal(result.ok, false);
-  assert.ok(result.findings.some((f) => f.kind === "slot-mismatch" && f.slot === "shoes"));
+  assert.ok(result.findings.some((f) => f.kind === "slot-mismatch" && f.slot === "shoe"));
 });
 
 test("negative fixture: wrong garment swapped fails confirmed slot look", async () => {
   const { detectConfirmedLook } = await load("detectors.mjs");
   const confirmed = confirmedLookFixture();
   const actual = structuredClone(confirmed);
-  actual.slots.top = { id: "look-001-top", version: "1" };
+  actual.slots.upper = { id: "look-001-upper", version: "1" };
   const result = detectConfirmedLook({ confirmed, actual, phase: "walk" });
   assert.equal(result.ok, false);
-  assert.ok(result.findings.some((f) => f.kind === "slot-mismatch" && f.slot === "top"));
+  assert.ok(result.findings.some((f) => f.kind === "slot-mismatch" && f.slot === "upper"));
 });
 
 test("negative fixture: missing slot fails confirmed slot look", async () => {
   const { detectConfirmedLook } = await load("detectors.mjs");
   const confirmed = confirmedLookFixture();
   const actual = structuredClone(confirmed);
-  delete actual.slots.socks;
+  delete actual.slots.hosiery;
   const result = detectConfirmedLook({ confirmed, actual, phase: "walk" });
   assert.equal(result.ok, false);
-  assert.ok(result.findings.some((f) => f.kind === "missing-slot" && f.slot === "socks"));
+  assert.ok(result.findings.some((f) => f.kind === "missing-slot" && f.slot === "hosiery"));
 });
 
 test("negative fixture: state after exiting trial must restore the confirmed look", async () => {
   const { detectConfirmedLook } = await load("detectors.mjs");
   const confirmed = confirmedLookFixture();
   const actual = structuredClone(confirmed);
-  actual.slots.top = { id: "trial-top", version: "trial" };
+  actual.slots.upper = { id: "trial-upper", version: "trial" };
   actual.rendererBinding = "trial-preview";
   const result = detectConfirmedLook({ confirmed, actual, phase: "after-trial" });
   assert.equal(result.ok, false);
@@ -687,6 +710,205 @@ test("private source hashes use a separate path to SHA-256 map and reject conten
   assert.ok(extra.unapproved.includes("declared/extra.bin"));
 });
 
+test("fixed 190 contract hash is reproducible and fake 109 looks with empty frames fail", async () => {
+  const { loadLookContract, canonicalSetHash, REQUIRED_LOOK_COUNT } = await load("contract.mjs");
+  const { validateAdapterCoverage } = await load("coverage.mjs");
+  const contract = loadLookContract();
+  assert.equal(contract.looks.length, REQUIRED_LOOK_COUNT);
+  assert.equal(contract.looks.filter((look) => look.rig === "female").length, 92);
+  assert.equal(contract.looks.filter((look) => look.rig === "male").length, 17);
+  assert.equal(canonicalSetHash(contract.looks.map((look) => look.key)), "b158611ad4878900a65828f2a30a922649b295049e155dc3ee8d66ac2661a28a");
+  assert.equal(contract.canonicalSetHash, "b158611ad4878900a65828f2a30a922649b295049e155dc3ee8d66ac2661a28a");
+  assert.ok(contract.requiredActions.every((action) => Array.isArray(action.frames) && action.frames.length > 0));
+  assert.ok(contract.privateSources && Object.keys(contract.privateSources).length > 0);
+
+  const fakeLooks = Array.from({ length: 109 }, (_, i) => `fake-${i}`);
+  const heroes = fakeLooks.map((id) => ({
+    kind: "hero",
+    lookId: id,
+    outfit: id,
+    direction: "down",
+    pose: "idle",
+    frame: 0,
+  }));
+  const captures = new Map(heroes.map((combo) => [`hero|${combo.lookId}|down|idle|0`, { image: solidBody() }]));
+  const fake = validateAdapterCoverage({
+    enumerated: {
+      heroes,
+      riding: [],
+      companions: [],
+      requiredActions: [{ kind: "hero", pose: "idle", frames: [] }],
+    },
+    captures,
+  });
+  assert.equal(fake.ok, false);
+  assert.notEqual(fake.expectedCaptures, 0);
+  assert.ok(fake.findings.some((f) => f.kind === "look-set" || f.kind === "look-count" || f.kind === "missing-frame"));
+
+  const short = validateAdapterCoverage({
+    enumerated: { heroes: [], riding: [], companions: [], lookKeys: contract.looks.slice(1).map((look) => look.key) },
+    captures: new Map(),
+  });
+  assert.equal(short.ok, false);
+
+  const extra = validateAdapterCoverage({
+    enumerated: {
+      heroes: [],
+      riding: [],
+      companions: [],
+      lookKeys: [...contract.looks.map((look) => look.key), "extra-look"],
+    },
+    captures: new Map(),
+  });
+  assert.equal(extra.ok, false);
+});
+
+test("detectConfirmedLook rejects empty slots, extra ride slots, wrong layers, and generic renderer", async () => {
+  const { detectConfirmedLook } = await load("detectors.mjs");
+  const empty = detectConfirmedLook({ confirmed: { slots: {} }, actual: { slots: {} }, phase: "walk" });
+  assert.equal(empty.ok, false);
+
+  const confirmed = {
+    lookId: "look",
+    revision: "rev-1",
+    slots: {
+      accessory: null,
+      hair: { id: "original-hair", version: "1" },
+      hosiery: null,
+      lower: { id: "lower-a", version: "1" },
+      outer: null,
+      shoe: { id: "shoe-a", version: "1" },
+      upper: { id: "upper-a", version: "1" },
+    },
+    visibleLayers: ["hair", "lower", "shoe", "upper"],
+    rendererBinding: "native-walk",
+  };
+  const rideActual = structuredClone(confirmed);
+  rideActual.slots.boots = { id: "wrong-extra", version: "1" };
+  rideActual.visibleLayers = ["wrong"];
+  rideActual.rendererBinding = "generic";
+  const ride = detectConfirmedLook({ confirmed, actual: rideActual, phase: "ride" });
+  assert.equal(ride.ok, false);
+  assert.ok(ride.findings.some((f) => f.kind === "slot-mismatch" || f.kind === "extra-slot" || f.kind === "layer-mismatch" || f.kind === "renderer-mismatch"));
+
+  const trialActual = structuredClone(confirmed);
+  trialActual.rendererBinding = "generic";
+  trialActual.visibleLayers = ["wrong"];
+  const trial = detectConfirmedLook({ confirmed, actual: trialActual, phase: "trial" });
+  assert.equal(trial.ok, false);
+});
+
+test("detectRiding accepts independent top bottom and shoe slot identities", async () => {
+  const { detectRiding } = await load("detectors.mjs");
+  const { loadThresholds } = await load("thresholds.mjs");
+  const confirmed = {
+    lookId: "mix-look",
+    revision: "rev-1",
+    slots: {
+      accessory: null,
+      hair: { id: "original-hair", version: "1" },
+      hosiery: null,
+      lower: { id: "lower-a", version: "1" },
+      outer: null,
+      shoe: { id: "shoe-a", version: "1" },
+      upper: { id: "upper-a", version: "1" },
+    },
+    visibleLayers: ["hair", "lower", "shoe", "upper"],
+    rendererBinding: "native-ride",
+  };
+  const walk = solidBody();
+  const ride = solidBody();
+  const result = detectRiding(
+    {
+      mode: "adapter",
+      outfit: "mix-look",
+      walkFrame: walk,
+      rideFrame: ride,
+      rider: {
+        identity: "mix-look",
+        visible: true,
+        pieces: ["upper-a", "lower-a", "shoe-a"],
+        look: confirmed,
+      },
+      confirmedLook: confirmed,
+      actualLook: confirmed,
+      phase: "ride",
+      heroHiddenWhileRiding: false,
+    },
+    loadThresholds(),
+  );
+  assert.equal(result.findings.some((f) => f.kind === "rider-outfit-mismatch"), false);
+});
+
+test("gateExitCode fails severe physical defects even when review or knownFailure is set", async () => {
+  const { gateExitCode } = await load("gate.mjs");
+  for (const kind of ["empty-frame", "interior-hole", "interior-seam", "extra-limb", "white-fringe", "hand-bar-distance", "generic-rider"]) {
+    assert.equal(
+      gateExitCode({
+        mode: "adapter",
+        findings: [{ kind, review: true, knownFailure: true }],
+        unresolvedRequired: [],
+        hashOk: true,
+        coverageOk: true,
+      }),
+      1,
+      kind,
+    );
+  }
+  assert.equal(
+    gateExitCode({
+      mode: "adapter",
+      findings: [{ kind: "heel-height", status: "unresolved", review: true }],
+      unresolvedRequired: [],
+      hashOk: true,
+      coverageOk: true,
+    }),
+    1,
+  );
+  assert.equal(
+    gateExitCode({
+      mode: "legacy",
+      findings: [{ kind: "generic-rider", knownFailure: true }],
+      unresolvedRequired: [],
+      hashOk: true,
+      coverageOk: true,
+    }),
+    1,
+  );
+});
+
+test("adapter private verification cannot be skipped by an empty self-reported source list", async () => {
+  const { verifyPrivateSources } = await load("hashes.mjs");
+  const { loadLookContract } = await load("contract.mjs");
+  const contract = loadLookContract();
+  const dir = mkdtempSync(join(tmpdir(), "va-private-skip-"));
+  const result = verifyPrivateSources(dir, { declaredSources: [], expectedMap: null, contract });
+  assert.equal(result.ok, false);
+  assert.ok(result.missing.length > 0);
+});
+
+test("Motuan timed blue code form is whitelisted and not treated as missing texture", async () => {
+  const { isApprovedCodeForm, detectMissingTexture } = await load("detectors.mjs");
+  const approved = {
+    companion: "motuan",
+    codeForm: true,
+    worldElapsedMs: 11000,
+  };
+  assert.equal(isApprovedCodeForm(approved), true);
+  const image = solidBody({ fill: [0x12, 0x3b, 0x62, 255] });
+  for (let i = 0; i < image.data.length; i += 4) {
+    if (image.data[i + 3] < 16) continue;
+    image.data[i] = 0x12;
+    image.data[i + 1] = 0x3b;
+    image.data[i + 2] = 0x62;
+  }
+  const allowed = detectMissingTexture(image, approved);
+  assert.equal(allowed.ok, true);
+  const missing = detectMissingTexture(image, { companion: "rourou", codeForm: false, worldElapsedMs: 11000 });
+  assert.equal(missing.ok, false);
+  assert.ok(missing.findings.some((f) => f.kind === "missing-texture"));
+});
+
 test("severe adapter defects and unresolved required layers do not exit zero", async () => {
   const { gateExitCode } = await load("gate.mjs");
   assert.equal(
@@ -727,6 +949,6 @@ test("severe adapter defects and unresolved required layers do not exit zero", a
       hashOk: true,
       coverageOk: true,
     }),
-    0,
+    1,
   );
 });

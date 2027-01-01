@@ -46,3 +46,21 @@ export function comparePrivateHashes(root, expectedMap = {}, { declaredSources =
     current,
   };
 }
+
+export function verifyPrivateSources(root, { declaredSources = [], expectedMap = null, contract = null } = {}) {
+  const fixed = contract?.privateSources ?? {};
+  if (!fixed || Object.keys(fixed).length === 0) {
+    return { ok: false, changed: [], missing: ["<fixed-private-sources>"], unapproved: [], current: {} };
+  }
+  const map = { ...fixed };
+  if (expectedMap) {
+    for (const [file, hash] of Object.entries(expectedMap)) {
+      if (map[file] && map[file] !== hash) {
+        return { ok: false, changed: [file], missing: [], unapproved: [], current: {} };
+      }
+      map[file] = hash;
+    }
+  }
+  const declared = [...new Set([...(declaredSources ?? []), ...Object.keys(fixed)])];
+  return comparePrivateHashes(root, map, { declaredSources: declared });
+}

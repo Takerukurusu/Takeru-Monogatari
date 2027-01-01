@@ -44,7 +44,8 @@ npm run visual:accept -- --source /path/to/68-private-snapshot --out /tmp/visual
 - `contractVersion`: `1`
 - `enumerateCombos(sourceRoot)`：返回 heroes / companions / riding / sources；left 与 right 各自独立，不得强制镜像
 - `captureCombo(sourceRoot, combo)`：返回 `image`、分层 ownership `masks`、`rider.{identity,visible,pieces,look}`、`displayedLayers`、确认过的 `look`（各 slot 的 ID 与 version、可见图层、renderer 绑定）以及 `phase`（`walk` / `ride` / `trial` / `after-trial` / `after-ride`）
-- adapter 枚举必须给出 `requiredActions` 与 `confirmedLooks`。覆盖校验按唯一 look ID 核对 **109** 组合 × 四方向 × 每个规定动作/帧，每张截图有唯一 canonical key；缺帧、缺图、重复 key 都记缺失并非零退出。禁止在缺图时回退到 legacy 重绘。
+- 覆盖合同固定在 `tools/visual-accept/contract-190.json`，adapter 不能改 `requiredActions`、look 集合或空帧。合同是 190 基线的精确 canonical set：92 女 + 17 男 = 109。canonical set hash 为 `b158611ad4878900a65828f2a30a922649b295049e155dc3ee8d66ac2661a28a`。算法：把 109 条 canonical look key 按 `localeCompare` 排序，再对 `JSON.stringify(sortedKeys)`（无空格）做 SHA-256。缺、短、多、假 look，或空动作帧，都失败。
+- 规定动作来自 190：idle 帧 `[0]`，walk 帧 `[1,2,3,4]`，ride 帧 `[0]`，以及 after-trial / after-ride 的 idle 帧 `[0]`。每张截图用 canonical look key，不把 outfit 和 lookId 混用。
 
 ```bash
 node tools/visual-accept/run.mjs --source /path/to/68-private-snapshot --adapter /path/to/private-adapter.mjs --out /tmp/visual-accept-68
@@ -52,9 +53,11 @@ node tools/visual-accept/run.mjs --source /path/to/68-private-snapshot --adapter
 
 哈希检查列表是已提交基线、可选 `--approved-manifest`、以及本次声明源文件的并集。缺文件或哈希变化会列出受影响组合并以非零退出。本轮禁止用 `--write-baseline` 重写基线来掩盖失败。
 
-私有源使用另一份 `path → SHA-256` 映射：`--private-hashes` 或 approved manifest 的 `hashes` 字段。校验实际文件内容；未批准新增、缺失或内容变化都非零退出。不得改写旧的公开哈希基线来掩盖私有源变更。
+私有源使用合同里固定的非空 `path → SHA-256` 清单，并校验实际文件内容。adapter 自报空 `sources`、或不传 `--private-hashes`，都不能跳过这份清单。未批准新增、缺失或内容变化都非零退出。不得改写旧的公开哈希基线来掩盖私有源变更。
 
-adapter 的严重缺陷（槽位/图层/renderer 与确认 look 不符、缺捕获）或未 resolve 的必需层不能以 0 退出。报告诊断与发布门禁分开，始终保留 HOLD。
+严重物理缺陷（empty-frame、interior-hole、interior-seam、extra-limb、white-fringe、hand-bar-distance、generic-rider）以及 unresolved 跟高 / 必需层，即使标了 `review:true` 或 `knownFailure`，也不能以 0 退出。报告诊断与发布门禁分开，始终保留 HOLD。
+
+墨团的定时蓝色代码形态是已批准表现，不是缺纹理：`walk-scene-runtime.ts` 在 `worldElapsed % 14000` 落在 `[10800, 12600)` 时，用当前已批准图集帧生成蓝色代码形态。验收白名单见合同 `approvedCodeForm`；其它蓝色棋盘格仍报 `missing-texture`。
 
 阈值在 `tools/visual-accept/thresholds.json`，每项都有说明文字。禁止把阈值调成“永远通过”。
 
@@ -67,7 +70,7 @@ adapter 的严重缺陷（槽位/图层/renderer 与确认 look 不符、缺捕�
 | c | 原稿哈希 | 源图集或切帧 SHA-256 与基线不一致，报告具体文件或帧键 |
 | d | 跨方向一致性 | 含 left。头大小/位置、面部与露腿肤色（hex + deltaE）、裤袜色、触地 bottom position；有 heel mask 时量每只脚的真实跟高，否则记 unresolved |
 | e | 镜像 | 仅 legacy：左向帧相对右向水平翻转的差异。adapter 模式左右独立，不做强制镜像 |
-| f | 骑行 | legacy 保持通用骑手已知失败。adapter 按确认 look 核对每个 slot 的 ID、version、可见图层和 renderer 绑定；错鞋、错衣、缺 slot、试用退出或骑行退出后状态未恢复都失败 |
+| f | 骑行 | legacy 的通用骑手是严重缺陷，门禁非零。adapter 按各 slot 的 canonical identity 核对，允许上装/下装/鞋 ID 彼此不同；ride 与 trial 使用各自的 renderer / 显示层合同，空 slot 集合、多余 slot、错误图层或 generic renderer 都失败 |
 | g | 伙伴遮挡 | 按运行时 z 序计算猫与主角重叠像素，并标出谁在前 |
 
 负例在 `tools/test_visual_accept.mjs` 里现场生成（1–3 px 接缝、重复手臂、改哈希、肤色偏移、错翻徽章），不提交为 public 素材。

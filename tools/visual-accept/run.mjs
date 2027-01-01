@@ -13,6 +13,7 @@ import {
   detectRiding,
   detectCompanionOverlap,
   detectConfirmedLook,
+  detectMissingTexture,
   sha256File,
   measureHeels,
 } from "./detectors.mjs";
@@ -21,9 +22,10 @@ import { decodeImageFile, cropFrame, flipX } from "./decode.mjs";
 import { renderHeroCombo, renderRideCombo, contactSheet } from "./render.mjs";
 import { LEGACY_LABEL, resolveRunMode, shouldCheckForcedMirror } from "./mode.mjs";
 import { loadAdapter } from "./adapter-contract.mjs";
-import { buildHashCheckList, compareHashes, comparePrivateHashes } from "./hashes.mjs";
+import { buildHashCheckList, compareHashes, verifyPrivateSources } from "./hashes.mjs";
 import { canonicalCaptureKey, validateAdapterCoverage } from "./coverage.mjs";
 import { gateExitCode } from "./gate.mjs";
+import { loadLookContract } from "./contract.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -52,8 +54,12 @@ function parseArgs(argv) {
   return args;
 }
 
+function lookRef(c) {
+  return c.lookKey ?? c.lookId ?? c.outfit ?? c.cat ?? "";
+}
+
 function comboKey(c) {
-  return [c.kind, c.outfit ?? c.cat, c.direction, c.pose, c.frame].join("_");
+  return [c.kind, lookRef(c), c.direction, c.pose, c.frame].join("_");
 }
 
 function declaredHashFiles(enumerated) {
@@ -165,6 +171,7 @@ export async function runAccept(argv = process.argv.slice(2)) {
   const mode = resolveRunMode({ source: args.source, adapter: args.adapter });
   const cfg = loadThresholds();
   const adapter = mode.id === "adapter" ? await loadAdapter(pathToFileURL(args.adapter).href) : null;
+  const contract = adapter ? loadLookContract() : null;
   const enumerated = adapter ? await adapter.enumerateCombos(args.source) : enumerateCombos(args.source);
   enumerated.root = enumerated.root ?? args.source;
   mkdirSync(args.out, { recursive: true });
@@ -183,7 +190,7 @@ export async function runAccept(argv = process.argv.slice(2)) {
     for (const key of adapterCapture.duplicates) findings.push({ combo: key, detector: "coverage", kind: "duplicate-key" });
   }
 
-  const confirmedByLook = new Map((enumerated.confirmedLooks ?? []).map((look) => [look.lookId, look]));
+  const confirmedByLook = new Map((contract?.looks ?? enumerated.confirmedLooks ?? []).map((look) => [look.key ?? look.lookId, look]));
 
   for (const combo of enumerated.heroes) {
     const cap = captures?.get(canonicalCaptureKey(combo));
@@ -198,7 +205,7 @@ export async function runAccept(argv = process.argv.slice(2)) {
         unresolvedRequired.push(`${canonicalCaptureKey(combo)}:body`);
         findings.push({ combo: canonicalCaptureKey(combo), detector: "layers", kind: "unresolved-required-layer", layer: "body" });
       }
-      const confirmed = confirmedByLook.get(combo.lookId ?? combo.outfit);
+      const confirmed = confirmedByLook.get(lookRef(combo));
       const look = detectConfirmedLook({
         confirmed,
         actual: cap.look,
@@ -219,36 +226,37 @@ export async function runAccept(argv = process.argv.slice(2)) {
     }
     if (cap?.masks) image.masks = cap.masks;
     heroImages.set(comboKey(combo), image);
-    const rel = join("heroes", `outfit${combo.outfit}`, `${combo.direction}_${combo.pose}_${combo.frame}.png`);
+    const rel = join("heroes", `look_${lookRef(combo)}`, `${combo.direction}_${combo.pose}_${combo.frame}.png`);
     writePng(join(args.out, rel), image);
     if (combo.pose === "idle" && combo.frame === (combo.spec?.idle?.[0] ?? combo.frame ?? 0)) {
-      idleRef.set(`${combo.outfit}:${combo.direction}`, image);
+      idleRef.set(`${lookRef(combo)}:${combo.direction}`, image);
     }
     const seams = detectSeams(image, cfg);
     for (const f of seams.findings) findings.push({ combo: comboKey(combo), detector: "seams", ...f });
-    const ref = idleRef.get(`${combo.outfit}:${combo.direction}`) ?? image;
+    const ref = idleRef.get(`${lookRef(combo)}:${combo.direction}`) ?? image;
     const limbs = detectLimbs(image, ref, cfg, combo.pose);
     for (const f of limbs.findings) findings.push({ combo: comboKey(combo), detector: "limbs", ...f });
     const heels = measureHeels(image, cap?.masks ?? image.masks ?? null, cfg);
     if (heels.status === "unresolved") {
       findings.push({ combo: comboKey(combo), detector: "consistency", kind: "heel-height", status: "unresolved", review: true });
+      unresolvedRequired.push(`${comboKey(combo)}:heel`);
     }
   }
 
-  const outfits = [...new Set(enumerated.heroes.map((h) => h.outfit))];
-  for (const outfit of outfits) {
+  const looks = [...new Set(enumerated.heroes.map((h) => lookRef(h)))];
+  for (const look of looks) {
     const frames = {};
     for (const direction of ["down", "up", "left", "right"]) {
-      const idle = enumerated.heroes.find((h) => h.outfit === outfit && h.direction === direction && h.pose === "idle");
+      const idle = enumerated.heroes.find((h) => lookRef(h) === look && h.direction === direction && h.pose === "idle");
       if (idle) frames[direction] = heroImages.get(comboKey(idle));
     }
     const cons = detectConsistency(frames, cfg);
-    for (const f of cons.findings) findings.push({ combo: `hero_${outfit}_idle_cross`, detector: "consistency", ...f });
+    for (const f of cons.findings) findings.push({ combo: `hero_${look}_idle_cross`, detector: "consistency", ...f });
     if (shouldCheckForcedMirror(mode.id) && frames.left && frames.right) {
       const mir = detectMirror(frames.left, frames.right, cfg);
-      for (const f of mir.findings) findings.push({ combo: `hero_${outfit}_left_vs_right`, detector: "mirror", ...f, matchScore: mir.matchScore, asymmetryScore: mir.asymmetryScore });
+      for (const f of mir.findings) findings.push({ combo: `hero_${look}_left_vs_right`, detector: "mirror", ...f, matchScore: mir.matchScore, asymmetryScore: mir.asymmetryScore });
       findings.push({
-        combo: `hero_${outfit}_left_vs_right`,
+        combo: `hero_${look}_left_vs_right`,
         detector: "mirror",
         kind: "asymmetry-score",
         review: true,
@@ -256,27 +264,28 @@ export async function runAccept(argv = process.argv.slice(2)) {
         asymmetryScore: mir.asymmetryScore,
       });
     }
-    const sheetFrames = enumerated.heroes.filter((h) => h.outfit === outfit).map((h) => heroImages.get(comboKey(h))).filter(Boolean);
-    if (sheetFrames.length) writePng(join(args.out, "sheets", `outfit${outfit}.png`), contactSheet(sheetFrames));
+    const sheetFrames = enumerated.heroes.filter((h) => lookRef(h) === look).map((h) => heroImages.get(comboKey(h))).filter(Boolean);
+    if (sheetFrames.length) writePng(join(args.out, "sheets", `look_${look}.png`), contactSheet(sheetFrames));
   }
 
-  const rideByOutfit = new Map();
+  const rideByKey = new Map();
   if (adapter) {
     for (const combo of enumerated.riding ?? []) {
-      const cap = captures.get(canonicalCaptureKey(combo));
+      const key = canonicalCaptureKey(combo);
+      const cap = captures.get(key);
       if (!cap?.image) {
-        findings.push({ combo: canonicalCaptureKey(combo), detector: "coverage", kind: "missing-capture" });
+        findings.push({ combo: key, detector: "coverage", kind: "missing-capture" });
         continue;
       }
-      rideByOutfit.set(`${combo.outfit}:${combo.direction}`, cap);
-      writePng(join(args.out, "ride", `outfit${combo.outfit}_${combo.direction}.png`), cap.image);
-      const confirmed = confirmedByLook.get(combo.lookId ?? combo.outfit);
+      rideByKey.set(key, cap);
+      writePng(join(args.out, "ride", `${key.replaceAll("|", "_")}.png`), cap.image);
+      const confirmed = confirmedByLook.get(lookRef(combo));
       const look = detectConfirmedLook({
         confirmed,
         actual: cap.look ?? cap.rider?.look,
         phase: cap.phase ?? "ride",
       });
-      for (const f of look.findings) findings.push({ combo: canonicalCaptureKey(combo), detector: "slots", ...f });
+      for (const f of look.findings) findings.push({ combo: key, detector: "slots", ...f });
     }
   } else {
     const rideImages = loadRideImages(enumerated.root);
@@ -286,47 +295,50 @@ export async function runAccept(argv = process.argv.slice(2)) {
         findings.push({ combo: comboKey(combo), detector: "coverage", kind: "missing-capture" });
         continue;
       }
-      rideByOutfit.set(`${combo.outfit}:${combo.direction}`, { image, rider: null });
-      writePng(join(args.out, "ride", `outfit${combo.outfit}_${combo.direction}.png`), image);
+      rideByKey.set(comboKey(combo), { image, rider: null });
+      writePng(join(args.out, "ride", `outfit${combo.outfit}_${combo.direction}_${combo.frame ?? 0}.png`), image);
     }
   }
-  const outfitIds = [...new Set((enumerated.riding ?? []).map((r) => r.outfit))];
-  for (const outfit of outfitIds) {
-    for (const direction of ["down", "up", "left", "right"]) {
-      const rideCap = rideByOutfit.get(`${outfit}:${direction}`);
-      const walk = enumerated.heroes.find((h) => h.outfit === outfit && h.direction === direction && h.pose === "idle");
-      if (!rideCap?.image || !walk) {
-        findings.push({
-          combo: `ride_${outfit}_${direction}`,
-          detector: "coverage",
-          kind: !rideCap?.image ? "missing-capture" : "missing-frame",
-        });
-        continue;
-      }
-      const other = outfitIds.find((id) => id !== outfit);
-      const riding = detectRiding(
-        {
-          mode: mode.id,
-          outfit,
-          walkFrame: heroImages.get(comboKey(walk)),
-          rideFrame: rideCap.image,
-          rideFrameOtherOutfit: other ? rideByOutfit.get(`${other}:${direction}`)?.image : null,
-          heroHiddenWhileRiding: mode.id === "legacy",
-          rider: rideCap.rider ?? null,
-          confirmedLook: confirmedByLook.get(outfit) ?? null,
-          actualLook: rideCap.look ?? rideCap.rider?.look ?? null,
-          phase: rideCap.phase ?? "ride",
-        },
-        cfg,
-      );
-      for (const f of riding.findings) {
-        findings.push({
-          combo: `ride_${outfit}_${direction}`,
-          detector: "riding",
-          ...f,
-          handBarDistancePx: riding.handBarDistancePx,
-        });
-      }
+  const rideLooks = [...new Set((enumerated.riding ?? []).map((r) => lookRef(r)))];
+  for (const combo of enumerated.riding ?? []) {
+    const key = adapter ? canonicalCaptureKey(combo) : comboKey(combo);
+    const rideCap = rideByKey.get(key);
+    const walk = enumerated.heroes.find((h) => lookRef(h) === lookRef(combo) && h.direction === combo.direction && h.pose === "idle");
+    if (!rideCap?.image || !walk) {
+      findings.push({
+        combo: key,
+        detector: "coverage",
+        kind: !rideCap?.image ? "missing-capture" : "missing-frame",
+      });
+      continue;
+    }
+    const other = rideLooks.find((id) => id !== lookRef(combo));
+    const otherCombo = other
+      ? (enumerated.riding ?? []).find((r) => lookRef(r) === other && r.direction === combo.direction && r.frame === combo.frame)
+      : null;
+    const otherKey = otherCombo ? (adapter ? canonicalCaptureKey(otherCombo) : comboKey(otherCombo)) : null;
+    const riding = detectRiding(
+      {
+        mode: mode.id,
+        outfit: lookRef(combo),
+        walkFrame: heroImages.get(comboKey(walk)),
+        rideFrame: rideCap.image,
+        rideFrameOtherOutfit: otherKey ? rideByKey.get(otherKey)?.image : null,
+        heroHiddenWhileRiding: mode.id === "legacy",
+        rider: rideCap.rider ?? null,
+        confirmedLook: confirmedByLook.get(lookRef(combo)) ?? null,
+        actualLook: rideCap.look ?? rideCap.rider?.look ?? null,
+        phase: rideCap.phase ?? "ride",
+      },
+      cfg,
+    );
+    for (const f of riding.findings) {
+      findings.push({
+        combo: key,
+        detector: "riding",
+        ...f,
+        handBarDistancePx: riding.handBarDistancePx,
+      });
     }
   }
 
@@ -345,6 +357,12 @@ export async function runAccept(argv = process.argv.slice(2)) {
       let cat = cropFrame(decodeImageFile(publicFile(enumerated.root, catCombo.spec.src)), catCombo.spec, catCombo.frame);
       if (catCombo.mirror) cat = flipX(cat);
       writePng(join(args.out, "companion", `${args.companion}_${direction}.png`), cat);
+      const texture = detectMissingTexture(cat, {
+        companion: args.companion,
+        codeForm: catCombo.codeForm === true,
+        worldElapsedMs: catCombo.worldElapsedMs,
+      });
+      for (const f of texture.findings) findings.push({ combo: `companion_${args.companion}_${direction}`, detector: "companion", ...f });
       const lag = cfg.companion.followLagPx;
       const heroPos = { x: 80, y: 120 };
       const catPos =
@@ -390,16 +408,14 @@ export async function runAccept(argv = process.argv.slice(2)) {
     : approvedManifest?.hashes ?? null;
   let privateHashes = { ok: true, changed: [], missing: [], unapproved: [] };
   if (adapter) {
-    const declared = enumerated.sources ?? [];
-    if (declared.length && !privateMap) {
-      privateHashes = { ok: false, changed: [], missing: [], unapproved: [...declared] };
-      findings.push({ combo: "private-hashes", detector: "hashes", kind: "unapproved-source", detail: "adapter mode requires a path to expected SHA-256 map" });
-    } else if (privateMap) {
-      privateHashes = comparePrivateHashes(enumerated.root, privateMap, { declaredSources: declared });
-      for (const file of privateHashes.changed) findings.push({ combo: file, detector: "hashes", kind: "private-hash-change", file });
-      for (const file of privateHashes.missing) findings.push({ combo: file, detector: "hashes", kind: "private-hash-missing", file });
-      for (const file of privateHashes.unapproved) findings.push({ combo: file, detector: "hashes", kind: "unapproved-source", file });
-    }
+    privateHashes = verifyPrivateSources(enumerated.root, {
+      declaredSources: enumerated.sources ?? [],
+      expectedMap: privateMap,
+      contract,
+    });
+    for (const file of privateHashes.changed) findings.push({ combo: file, detector: "hashes", kind: "private-hash-change", file });
+    for (const file of privateHashes.missing) findings.push({ combo: file, detector: "hashes", kind: "private-hash-missing", file });
+    for (const file of privateHashes.unapproved) findings.push({ combo: file, detector: "hashes", kind: "unapproved-source", file });
   }
   if (!adapter) {
     let currentFrames = {};
@@ -461,10 +477,10 @@ export async function runAccept(argv = process.argv.slice(2)) {
     && privateHashes.ok;
   const exitCode = gateExitCode({
     mode: mode.id,
-    findings: report.findings,
+    findings,
     unresolvedRequired,
     hashOk,
-    coverageOk: coverage.ok,
+    coverageOk: adapter ? coverage.ok : true,
   });
   report.exitCode = exitCode;
   writeFileSync(join(args.out, "report.json"), JSON.stringify(report, null, 2) + "\n");
