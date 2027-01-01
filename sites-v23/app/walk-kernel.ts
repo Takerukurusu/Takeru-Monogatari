@@ -45,3 +45,16 @@ export function companionLag(trail:readonly WalkPoint[],current:WalkPoint,valid:
  for(let i=trail.length-1;i>0;i--){const a=trail[i],b=trail[i-1],len=distance(a,b);if(lag<=len&&len>0){const t=lag/len,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};return valid(p)?p:current}lag-=len}
  return valid(trail[0])?trail[0]:current
 }
+export function advanceCompanion(from:WalkPoint,target:WalkPoint,facing:WalkFacing,dt:number,valid:(p:WalkPoint)=>boolean,speed=.44){
+ const dx=target.x-from.x,dy=target.y-from.y,len=Math.hypot(dx,dy)
+ if(!Number.isFinite(len)||len<.1||!valid(target))return{point:{...from},facing,moving:false,arrived:len<.1}
+ const budget=Math.min(Math.max(0,dt),80)*Math.max(0,speed)
+ if(budget<=0)return{point:{...from},facing,moving:false,arrived:false}
+ if(len<=budget)return{point:{...target},facing:walkFacing(facing,dx,dy),moving:false,arrived:true}
+ const q=budget/len,next={x:from.x+dx*q,y:from.y+dy*q}
+ if(valid(next))return{point:next,facing:walkFacing(facing,dx,dy),moving:true,arrived:false}
+ // Straight step would leave walkable ground (corner cut): slide along one
+ // axis if that stays valid, otherwise hold position instead of crossing.
+ for(const cand of[{x:next.x,y:from.y},{x:from.x,y:next.y}])if(valid(cand)&&(cand.x!==from.x||cand.y!==from.y))return{point:cand,facing:walkFacing(facing,cand.x-from.x,cand.y-from.y),moving:true,arrived:false}
+ return{point:{...from},facing,moving:false,arrived:false}
+}
