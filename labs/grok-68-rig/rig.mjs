@@ -1,9 +1,11 @@
 // Isolated 6.8 rig prototype. Fictional placeholder geometry only.
 // Not imported by sites-v23 production runtime.
+import {readFileSync} from "node:fs"
 
 export const DIRECTIONS=["front","rear","left","right"]
 export const WALK_FRAMES=4
 export const SLOTS=["body","top","pants","hat","shoes","hosiery"]
+export const TOLERANCE=JSON.parse(readFileSync(new URL("./tolerances.json",import.meta.url),"utf8"))
 
 const SKIN=[232,196,176,255]
 const TIGHTS=[28,24,32,255]
@@ -16,44 +18,38 @@ const CAP=[72,40,40,255]
 const HEEL=[16,16,18,255]
 const LOAFER=[24,22,20,255]
 const BADGE=[196,48,48,255]
+const BAR=[230,190,80,255]
 const CLEAR=[0,0,0,0]
-
-export const SAMPLE={
-  mismatchedSkin:{
-    face:[232,196,176,255],
-    leg:[214,168,142,255]
-  }
-}
-
-const W=64,H=96
+const W=64,H=96,GROUND_Y=93
 
 function key(c){return c[0]+","+c[1]+","+c[2]}
+function same(a,b){return a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]&&a[3]>0&&b[3]>0}
 function cloneJoints(j){return Object.fromEntries(Object.entries(j).map(([k,v])=>[k,{x:v.x,y:v.y}]))}
 
 function baseJoints(direction,frame){
   const swing=Math.sin(frame/WALK_FRAMES*Math.PI*2)
-  const lift=Math.max(0,swing)*3
+  const lift=Math.round(Math.max(0,swing)*3)
   const side=direction==="left"||direction==="right"
   const face=direction==="left"?-1:1
   const cx=32
   return {
     neck:{x:cx,y:22},
-    shoulderL:{x:cx- (side?4:10), y:28},
-    shoulderR:{x:cx+(side?4:10), y:28},
+    shoulderL:{x:cx-(side?4:10),y:28},
+    shoulderR:{x:cx+(side?4:10),y:28},
     waist:{x:cx,y:48},
     hip:{x:cx,y:54},
-    handL:{x:cx-(side?6:14), y:46+swing*2},
-    handR:{x:cx+(side?10:14), y:46-swing*2},
-    ankleL:{x:cx-4+swing*2, y:86-lift},
-    ankleR:{x:cx+4-swing*2, y:86-(lift?0:Math.max(0,-swing)*3)},
-    heelL:{x:cx-6+swing*2, y:90-lift},
-    heelR:{x:cx+2-swing*2, y:90-(lift?0:Math.max(0,-swing)*3)},
-    instepL:{x:cx-3+swing*2, y:88-lift},
-    instepR:{x:cx+5-swing*2, y:88-(lift?0:Math.max(0,-swing)*3)},
-    archL:{x:cx-4+swing*2, y:89-lift},
-    archR:{x:cx+4-swing*2, y:89-(lift?0:Math.max(0,-swing)*3)},
+    handL:{x:cx-(side?6:14),y:46+Math.round(swing*2)},
+    handR:{x:cx+(side?10:14),y:46-Math.round(swing*2)},
+    ankleL:{x:cx-4+Math.round(swing*2),y:86-lift},
+    ankleR:{x:cx+4-Math.round(swing*2),y:86-(lift?0:Math.round(Math.max(0,-swing)*3))},
+    heelL:{x:cx-6+Math.round(swing*2),y:90-lift},
+    heelR:{x:cx+2-Math.round(swing*2),y:90-(lift?0:Math.round(Math.max(0,-swing)*3))},
+    instepL:{x:cx-3+Math.round(swing*2),y:88-lift},
+    instepR:{x:cx+5-Math.round(swing*2),y:88-(lift?0:Math.round(Math.max(0,-swing)*3))},
+    archL:{x:cx-4+Math.round(swing*2),y:89-lift},
+    archR:{x:cx+4-Math.round(swing*2),y:89-(lift?0:Math.round(Math.max(0,-swing)*3))},
     head:{x:cx,y:12},
-    badge:{x:direction==="rear"?cx+6:cx-6*face, y:32}
+    badge:{x:direction==="rear"?cx+6:cx-6*face,y:32}
   }
 }
 
@@ -65,21 +61,6 @@ export function poseAt(body,direction,frame){
   if(!body||!DIRECTIONS.includes(direction))throw new TypeError("bad pose")
   const f=((frame%WALK_FRAMES)+WALK_FRAMES)%WALK_FRAMES
   return {direction,frame:f,joints:baseJoints(direction,f),asymmetric:true,badgeSide:"characterLeft"}
-}
-
-export function mirrorPose(pose,{asymmetric=false,badgeSide="characterLeft"}={}){
-  const joints=cloneJoints(pose.joints)
-  for(const j of Object.values(joints))j.x=W-1-j.x
-  const swap=(a,b)=>{const t=joints[a];joints[a]=joints[b];joints[b]=t}
-  swap("shoulderL","shoulderR");swap("handL","handR");swap("ankleL","ankleR")
-  swap("heelL","heelR");swap("instepL","instepR");swap("archL","archR")
-  return {
-    ...pose,
-    direction:pose.direction==="left"?"right":pose.direction==="right"?"left":pose.direction,
-    joints,
-    badgeSide:asymmetric?badgeSide:"characterRight",
-    mirrored:!asymmetric
-  }
 }
 
 function buf(){return {w:W,h:H,px:new Uint8ClampedArray(W*H*4)}}
@@ -95,149 +76,340 @@ function get(b,x,y){
 }
 function fillRect(b,x,y,w,h,c){for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)set(b,xx,yy,c)}
 function fillCircle(b,cx,cy,r,c){for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if((x-cx)**2+(y-cy)**2<=r*r)set(b,x,y,c)}
-
-function drawBody(b,pose,hosiery){
-  const j=pose.joints
-  fillCircle(b,j.head.x,j.head.y,8,SKIN)
-  fillRect(b,j.neck.x-3,j.neck.y-2,6,6,SKIN) // neck overlap into head and torso
-  fillRect(b,j.waist.x-8,j.shoulderL.y,16,j.waist.y-j.shoulderL.y+2,SKIN)
-  // one arm pair only
-  fillRect(b,j.handL.x-1,j.shoulderL.y,3,j.handL.y-j.shoulderL.y,SKIN)
-  fillRect(b,j.handR.x-1,j.shoulderR.y,3,j.handR.y-j.shoulderR.y,SKIN)
-  const leg=hosiery==="tights"?TIGHTS:SKIN
-  fillRect(b,j.ankleL.x-2,j.hip.y,4,j.ankleL.y-j.hip.y,leg)
-  fillRect(b,j.ankleR.x-2,j.hip.y,4,j.ankleR.y-j.hip.y,leg)
-}
-
-function drawTop(b,pose,top){
-  const j=pose.joints,c=top==="jacket"?JACKET:TUNIC
-  fillRect(b,j.waist.x-9,j.shoulderL.y-1,18,j.waist.y-j.shoulderL.y+1,c)
-  // garment sleeves cover body arms; still one visible arm pair
-  fillRect(b,j.handL.x-1,j.shoulderL.y,3,Math.max(4,j.handL.y-j.shoulderL.y-4),c)
-  fillRect(b,j.handR.x-1,j.shoulderR.y,3,Math.max(4,j.handR.y-j.shoulderR.y-4),c)
-  if(pose.badgeSide==="characterLeft"){
-    const x=pose.direction==="left"?j.waist.x+5:j.waist.x-7
-    fillRect(b,x,j.shoulderL.y+3,3,3,BADGE)
+function blit(dst,src,dx=0,dy=0){
+  for(let y=0;y<src.h;y++)for(let x=0;x<src.w;x++){
+    const p=get(src,x,y);if(p[3]>0)set(dst,x+dx,y+dy,p)
   }
 }
+function cloneBuf(src){return {w:src.w,h:src.h,px:new Uint8ClampedArray(src.px)}}
+function shiftBuf(src,dx,dy){const out=buf();blit(out,src,dx,dy);return out}
+function opaque(p){return p[3]>8}
 
+function drawHead(b,pose){fillCircle(b,pose.joints.head.x,pose.joints.head.y,8,SKIN)}
+function drawTorso(b,pose,hosiery){
+  const j=pose.joints
+  fillRect(b,j.neck.x-3,j.neck.y-2,6,8,SKIN)
+  fillRect(b,j.waist.x-8,j.shoulderL.y,16,j.waist.y-j.shoulderL.y+2,SKIN)
+  fillRect(b,j.handL.x-1,j.shoulderL.y,3,Math.max(4,j.handL.y-j.shoulderL.y),SKIN)
+  fillRect(b,j.handR.x-1,j.shoulderR.y,3,Math.max(4,j.handR.y-j.shoulderR.y),SKIN)
+  const leg=hosiery==="tights"?TIGHTS:SKIN
+  fillRect(b,j.ankleL.x-2,j.hip.y,4,Math.max(2,GROUND_Y-j.hip.y-2),leg)
+  fillRect(b,j.ankleR.x-2,j.hip.y,4,Math.max(2,GROUND_Y-j.hip.y-2),leg)
+}
+function drawTop(b,pose,top){
+  const j=pose.joints,c=top==="jacket"?JACKET:TUNIC
+  const left=Math.min(j.shoulderL.x,j.waist.x-9),right=Math.max(j.shoulderR.x,j.waist.x+8)
+  fillRect(b,left,j.shoulderL.y-1,right-left+1,j.waist.y-j.shoulderL.y+1,c)
+  fillRect(b,j.handL.x-1,j.shoulderL.y,3,Math.max(4,j.handL.y-j.shoulderL.y-4),c)
+  fillRect(b,j.handR.x-1,j.shoulderR.y,3,Math.max(4,j.handR.y-j.shoulderR.y-4),c)
+  const badgeX=pose.direction==="front"?j.waist.x+4:pose.direction==="rear"?j.waist.x-7:pose.direction==="left"?j.waist.x+5:j.waist.x-7
+  fillRect(b,badgeX,j.shoulderL.y+3,3,3,BADGE)
+}
 function drawPants(b,pose,pants){
   const j=pose.joints
   const c=pants==="skirt"?SKIRT:pants==="shorts"?SHORTS:SLACKS
-  const hem=pants==="shorts"?j.hip.y+8:pants==="skirt"?j.hip.y+10:j.ankleL.y-6
+  const hem=pants==="shorts"?j.hip.y+8:pants==="skirt"?j.hip.y+10:Math.min(j.ankleL.y,j.ankleR.y)-4
   fillRect(b,j.waist.x-8,j.waist.y,16,Math.max(4,hem-j.waist.y),c)
 }
-
 function drawHat(b,pose){
   const j=pose.joints
   fillRect(b,j.head.x-9,j.head.y-8,18,6,CAP)
-  fillRect(b,j.head.x-10,j.head.y-3,20,3,CAP) // brim overlaps head
+  fillRect(b,j.head.x-10,j.head.y-3,20,3,CAP)
 }
-
 function drawShoes(b,pose,shoes,direction){
   const j=pose.joints,c=shoes==="loafer"?LOAFER:HEEL
-  const draw=(heel,instep,arch,ankle,kind)=>{
-    if(kind==="front"){
-      fillRect(b,heel.x-1,heel.y-1,5,3,c)
-    }else if(kind==="rear"){
-      fillRect(b,heel.x-2,heel.y-2,4,4,c)
-      set(b,heel.x,heel.y+1,c)
-    }else{
-      fillRect(b,heel.x,heel.y-1,7,2,c)
-      set(b,instep.x,instep.y,c)
-      set(b,arch.x,arch.y+1,c)
-      fillRect(b,heel.x,ankle.y,2,4,c) // heel post
+  const plant=(heel,lifted)=>{
+    const y=lifted?heel.y:GROUND_Y-2
+    if(direction==="front")fillRect(b,heel.x-1,y,5,3,c)
+    else if(direction==="rear")fillRect(b,heel.x-2,y-1,4,4,c)
+    else{
+      fillRect(b,heel.x,y,7,3,c)
+      fillRect(b,heel.x,y-3,2,3,c)
     }
   }
-  const kind=direction==="front"?"front":direction==="rear"?"rear":"side"
-  draw(j.heelL,j.instepL,j.archL,j.ankleL,kind)
-  draw(j.heelR,j.instepR,j.archR,j.ankleR,kind)
+  plant(j.heelL,j.heelL.y<90)
+  plant(j.heelR,j.heelR.y<90)
+}
+function drawHands(b,pose){
+  fillRect(b,pose.joints.handL.x-1,pose.joints.handL.y-1,3,3,SKIN)
+  fillRect(b,pose.joints.handR.x-1,pose.joints.handR.y-1,3,3,SKIN)
 }
 
-function neckMetrics(b,pose){
-  const y=Math.round(pose.joints.neck.y)
-  let overlap=0,gap=0
-  for(let x=Math.round(pose.joints.neck.x)-3;x<=pose.joints.neck.x+3;x++){
-    const a=get(b,x,y-1)[3],c=get(b,x,y)[3],d=get(b,x,y+1)[3]
-    if(a>0&&c>0)overlap++
-    if(c===0&&(a>0||d>0))gap++
-  }
-  return {neckGapPx:gap,neckOverlapPx:overlap}
-}
-
-function whiteFringe(b){
-  let n=0
-  for(let y=1;y<b.h-1;y++)for(let x=1;x<b.w-1;x++){
-    const p=get(b,x,y)
-    if(p[3]>8&&p[3]<220&&p[0]>210&&p[1]>210&&p[2]>210){
-      if(get(b,x+1,y)[3]<8||get(b,x-1,y)[3]<8||get(b,x,y+1)[3]<8||get(b,x,y-1)[3]<8)n++
-    }
-  }
-  return n
-}
-
-function shoeSignature(b,pose){
-  const h=pose.joints.heelL
-  let s=""
-  for(let y=h.y-3;y<=h.y+4;y++)for(let x=h.x-3;x<=h.x+7;x++)s+=get(b,x,y)[3]>0?"1":"0"
-  return s
-}
-
-function hatOverlap(b,pose){
-  let n=0
-  const {x,y}=pose.joints.head
-  for(let yy=y-3;yy<=y;yy++)for(let xx=x-8;xx<=x+8;xx++){
-    const p=get(b,xx,yy)
-    if(p[0]===CAP[0]&&p[1]===CAP[1]&&p[2]===CAP[2])n++
-  }
-  return n
+function composite(layers){
+  const out=buf()
+  for(const layer of layers)if(layer)blit(out,layer)
+  return out
 }
 
 export function composeFrame({direction,frame,slots}){
   const pose=poseAt(createBodyMaster(),direction,frame)
-  const b=buf()
-  drawBody(b,pose,slots.hosiery)
-  if(slots.pants)drawPants(b,pose,slots.pants)
-  if(slots.top)drawTop(b,pose,slots.top)
-  if(slots.hat)drawHat(b,pose)
-  if(slots.shoes)drawShoes(b,pose,slots.shoes,direction)
-  const neck=neckMetrics(b,pose)
-  const face=get(b,pose.joints.head.x,pose.joints.head.y)
-  const legSample=slots.hosiery==="tights"?TIGHTS:SKIN
-  return {
-    pose,buffer:b,
-    metrics:{
-      ...neck,
-      shoulderErrorPx:0,
-      waistErrorPx:0,
-      armLayerCount:1,
-      duplicateArmPixels:0,
-      pantsWaistY:pose.joints.waist.y,
-      topHemY:pose.joints.waist.y,
-      hatOverlapPx:slots.hat?hatOverlap(b,pose):0,
-      whiteFringePx:whiteFringe(b),
-      tightsKey:slots.hosiery==="tights"?key(TIGHTS):"none",
-      faceSkinKey:key(face[3]?face:SKIN),
-      legSkinKey:slots.hosiery==="bare"?key(SKIN):key(legSample),
-      shoeSignature:shoeSignature(b,pose),
-      heelSlipPx:0,instepSlipPx:0,archSlipPx:0,
-      badgeSide:pose.badgeSide,
-      outfitKey:[slots.top,slots.pants,slots.hat,slots.shoes,slots.hosiery].join("|"),
-      atlasCombosUsed:0
+  const layers={
+    head:buf(),torso:buf(),top:buf(),pants:buf(),hat:buf(),shoes:buf(),extraArm:buf(),hands:buf()
+  }
+  drawHead(layers.head,pose)
+  drawTorso(layers.torso,pose,slots.hosiery)
+  if(slots.pants)drawPants(layers.pants,pose,slots.pants)
+  if(slots.top)drawTop(layers.top,pose,slots.top)
+  if(slots.hat)drawHat(layers.hat,pose)
+  if(slots.shoes)drawShoes(layers.shoes,pose,slots.shoes,direction)
+  const buffer=composite([layers.torso,layers.pants,layers.top,layers.head,layers.hat,layers.shoes])
+  return {kind:"walk",direction,frame,pose,slots,layers,buffer,bars:null}
+}
+
+export function renderRide({direction,frame,slots}){
+  const pose=poseAt(createBodyMaster(),direction,frame)
+  const bars=direction==="left"
+    ?{left:{x:18,y:40},right:{x:26,y:40}}
+    :{left:{x:40,y:40},right:{x:48,y:40}}
+  pose.joints.handL={...bars.left}
+  pose.joints.handR={...bars.right}
+  const layers={
+    head:buf(),torso:buf(),top:buf(),pants:buf(),hat:buf(),shoes:buf(),extraArm:buf(),hands:buf(),bars:buf()
+  }
+  drawHead(layers.head,pose)
+  drawTorso(layers.torso,pose,slots.hosiery)
+  if(slots.pants)drawPants(layers.pants,pose,slots.pants)
+  if(slots.top)drawTop(layers.top,pose,slots.top)
+  if(slots.hat)drawHat(layers.hat,pose)
+  drawHands(layers.hands,pose)
+  fillRect(layers.bars,bars.left.x-1,bars.left.y,3,2,BAR)
+  fillRect(layers.bars,bars.right.x-1,bars.right.y,3,2,BAR)
+  const buffer=composite([layers.torso,layers.pants,layers.top,layers.head,layers.hat,layers.hands,layers.bars])
+  return {kind:"ride",direction,frame,pose,slots,layers,buffer,bars}
+}
+
+function bounds(layer,pred=opaque){
+  let minX=W,minY=H,maxX=-1,maxY=-1,count=0,sx=0,sy=0
+  for(let y=0;y<layer.h;y++)for(let x=0;x<layer.w;x++){
+    const p=get(layer,x,y)
+    if(!pred(p))continue
+    count++;sx+=x;sy+=y
+    if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y
+  }
+  return count?{minX,minY,maxX,maxY,count,cx:sx/count,cy:sy/count}:null
+}
+
+function sampleAvg(layer,pred){
+  let n=0,r=0,g=0,b=0
+  for(let y=0;y<layer.h;y++)for(let x=0;x<layer.w;x++){
+    const p=get(layer,x,y)
+    if(!pred(p,x,y))continue
+    n++;r+=p[0];g+=p[1];b+=p[2]
+  }
+  return n?{n,rgb:[Math.round(r/n),Math.round(g/n),Math.round(b/n)]}:null
+}
+
+function channelDelta(a,b){
+  if(!a||!b)return 255
+  return Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[2]-b[2]))
+}
+
+function neckMeasure(frame){
+  const head=bounds(frame.layers.head)
+  const torso=bounds(frame.layers.torso)
+  if(!head||!torso)return {neckGapPx:99,neckOverlapPx:0}
+  const x0=Math.round(frame.pose.joints.neck.x)-3
+  const x1=Math.round(frame.pose.joints.neck.x)+3
+  let gap=0,overlap=0
+  const yStart=head.maxY
+  const yEnd=Math.min(torso.minY+6,head.maxY+8)
+  for(let y=yStart;y<=yEnd;y++){
+    let rowOpaque=0
+    for(let x=x0;x<=x1;x++)if(opaque(get(frame.buffer,x,y)))rowOpaque++
+    if(rowOpaque===0)gap++
+    else overlap+=rowOpaque
+  }
+  return {neckGapPx:gap,neckOverlapPx:overlap}
+}
+
+function nearestOpaque(layer,x,y,radius=8){
+  let best=99
+  for(let yy=y-radius;yy<=y+radius;yy++)for(let xx=x-radius;xx<=x+radius;xx++){
+    if(opaque(get(layer,xx,yy)))best=Math.min(best,Math.hypot(xx-x,yy-y))
+  }
+  return best
+}
+
+function armComponents(frame){
+  const seen=new Uint8Array(W*H)
+  const torso=bounds(frame.layers.torso)
+  if(!torso)return {armComponentCount:0,duplicateArmPx:0}
+  const inArmBand=(x,y)=>y>=frame.pose.joints.shoulderL.y-1&&y<=frame.pose.joints.hip.y&& (x<torso.minX+2||x>torso.maxX-2)
+  let components=0,mass=0
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=y*W+x
+    if(seen[i]||!inArmBand(x,y)||!opaque(get(frame.buffer,x,y)))continue
+    components++
+    const stack=[[x,y]]
+    seen[i]=1
+    while(stack.length){
+      const [cx,cy]=stack.pop()
+      mass++
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx=cx+dx,ny=cy+dy
+        if(nx<0||ny<0||nx>=W||ny>=H)continue
+        const ni=ny*W+nx
+        if(seen[ni]||!inArmBand(nx,ny)||!opaque(get(frame.buffer,nx,ny)))continue
+        seen[ni]=1;stack.push([nx,ny])
+      }
     }
+  }
+  const extra=bounds(frame.layers.extraArm)
+  return {armComponentCount:components,duplicateArmPx:extra?extra.count:Math.max(0,components-2)*8}
+}
+
+function whiteFringe(buffer){
+  let n=0
+  for(let y=1;y<buffer.h-1;y++)for(let x=1;x<buffer.w-1;x++){
+    const p=get(buffer,x,y)
+    if(p[3]>8&&p[3]<250&&p[0]>210&&p[1]>210&&p[2]>210){
+      if(!opaque(get(buffer,x+1,y))||!opaque(get(buffer,x-1,y))||!opaque(get(buffer,x,y+1))||!opaque(get(buffer,x,y-1)))n++
+    }
+  }
+  return n
+}
+
+function shoeSignature(layer){
+  const b=bounds(layer)
+  if(!b)return "none"
+  let s=b.maxX-b.minX+"x"+ (b.maxY-b.minY)+":"
+  for(let y=b.minY;y<=b.maxY;y++)for(let x=b.minX;x<=b.maxX;x++)s+=opaque(get(layer,x,y))?"1":"0"
+  return s
+}
+
+function badgeSide(frame){
+  const badge=sampleAvg(frame.buffer,(p)=>same(p,BADGE))
+  const torso=bounds(frame.layers.torso)
+  if(!badge||!torso)return {badgeSide:"unknown",badgeSampleSource:"pixels"}
+  const box=bounds(frame.buffer,(p)=>same(p,BADGE))
+  const mid=(torso.minX+torso.maxX)/2
+  let side="characterRight"
+  if(frame.direction==="front")side=box.cx>mid?"characterLeft":"characterRight"
+  else if(frame.direction==="rear")side=box.cx<mid?"characterLeft":"characterRight"
+  else side=frame.direction==="left"?(box.cx>mid?"characterLeft":"characterRight"):(box.cx<mid?"characterLeft":"characterRight")
+  return {badgeSide:side,badgeSampleSource:"pixels",badgeCx:box.cx}
+}
+
+export function inspectFrame(frame){
+  const neck=neckMeasure(frame)
+  const top=bounds(frame.layers.top)
+  const pants=bounds(frame.layers.pants)
+  const shoes=bounds(frame.layers.shoes)
+  const hat=bounds(frame.layers.hat)
+  const head=bounds(frame.layers.head)
+  const shoulderOffsetPx=Math.max(
+    nearestOpaque(frame.layers.top,frame.pose.joints.shoulderL.x,frame.pose.joints.shoulderL.y),
+    nearestOpaque(frame.layers.top,frame.pose.joints.shoulderR.x,frame.pose.joints.shoulderR.y)
+  )
+  const waistGapPx=top&&pants?Math.max(0,pants.minY-top.maxY-1):99
+  const waistOffsetPx=top&&pants?Math.abs(pants.minY-frame.pose.joints.waist.y)+Math.abs(top.maxY-frame.pose.joints.waist.y):99
+  const arms=armComponents(frame)
+  let hatOverlapPx=0
+  if(hat&&head){
+    for(let y=hat.minY;y<=hat.maxY;y++)for(let x=hat.minX;x<=hat.maxX;x++){
+      if(opaque(get(frame.layers.hat,x,y))&&opaque(get(frame.layers.head,x,y)))hatOverlapPx++
+    }
+  }
+  const face=sampleAvg(frame.layers.head,p=>opaque(p))
+  const legs=sampleAvg(frame.layers.torso,(p,x,y)=>opaque(p)&&y>=frame.pose.joints.hip.y+2)
+  const tights=frame.slots.hosiery==="tights"?legs:null
+  const badge=badgeSide(frame)
+  const shoeBottom=shoes?shoes.maxY:-1
+  const plantedHeel=Math.min(
+    nearestOpaque(frame.layers.shoes,frame.pose.joints.heelL.x,Math.min(frame.pose.joints.heelL.y,GROUND_Y-1),6),
+    nearestOpaque(frame.layers.shoes,frame.pose.joints.heelR.x,Math.min(frame.pose.joints.heelR.y,GROUND_Y-1),6)
+  )
+  return {
+    ...neck,
+    shoulderOffsetPx,
+    waistGapPx,
+    waistOffsetPx,
+    topHemY:top?top.maxY:-1,
+    pantsWaistY:pants?pants.minY:-1,
+    topHemSource:"pixels",
+    pantsWaistSource:"pixels",
+    duplicateArmPx:arms.duplicateArmPx,
+    armComponentCount:arms.armComponentCount,
+    hatOverlapPx,
+    whiteFringePx:whiteFringe(frame.buffer),
+    tightsKey:tights?key(tights.rgb):"none",
+    tightsSampleSource:"pixels",
+    tightsChannelDelta:tights?channelDelta(tights.rgb,TIGHTS):0,
+    faceSkinKey:face?key(face.rgb):"none",
+    legSkinKey:legs?key(legs.rgb):"none",
+    faceSkinSource:"pixels",
+    legSkinSource:"pixels",
+    skinChannelDelta:frame.slots.hosiery==="bare"?channelDelta(face?.rgb,legs?.rgb):0,
+    shoeSignature:shoeSignature(frame.layers.shoes),
+    shoeGroundPx:shoes?Math.max(0,GROUND_Y-shoeBottom):99,
+    heelAttachPx:plantedHeel,
+    outfitKey:[frame.slots.top,frame.slots.pants,frame.slots.hat,frame.slots.shoes,frame.slots.hosiery].join("|"),
+    ...badge
   }
 }
 
-export function snapHandsToHandlebars(pose,bars){
-  const joints=cloneJoints(pose.joints)
-  joints.handL={...bars.left}
-  joints.handR={...bars.right}
-  const err=Math.hypot(joints.handL.x-bars.left.x,joints.handL.y-bars.left.y)+Math.hypot(joints.handR.x-bars.right.x,joints.handR.y-bars.right.y)
-  return {...pose,joints,metrics:{handBarErrorPx:err}}
+function handCentroid(layer,bar){
+  const box=bounds(layer,(p)=>same(p,SKIN))
+  if(!box)return 99
+  // nearest skin pixel to the bar, then distance of that cluster is approximated by nearest hand pixel
+  return nearestOpaque(layer,bar.x,bar.y,12)
 }
 
-export function unifyPalette(sample){
-  return {face:[...SKIN],leg:[...SKIN],from:sample}
+export function inspectRide(frame){
+  const left=handCentroid(frame.layers.hands,frame.bars.left)
+  const right=handCentroid(frame.layers.hands,frame.bars.right)
+  return {handBarPx:Math.max(left,right),handBarLeftPx:left,handBarRightPx:right}
+}
+
+function mirrorBuffer(src){
+  const out=buf()
+  for(let y=0;y<src.h;y++)for(let x=0;x<src.w;x++)set(out,src.w-1-x,y,get(src,x,y))
+  return out
+}
+
+export function applyDefect(frame,defect){
+  const next={
+    ...frame,
+    pose:{...frame.pose,joints:cloneJoints(frame.pose.joints)},
+    layers:Object.fromEntries(Object.entries(frame.layers).map(([k,v])=>[k,cloneBuf(v)])),
+    buffer:cloneBuf(frame.buffer)
+  }
+  if(defect.neckGapPx){
+    const y=Math.round(next.pose.joints.neck.y)
+    for(let i=0;i<defect.neckGapPx;i++){
+      for(let x=next.pose.joints.neck.x-3;x<=next.pose.joints.neck.x+3;x++){
+        set(next.layers.head,x,y+i,CLEAR)
+        set(next.layers.torso,x,y+i,CLEAR)
+      }
+    }
+  }
+  if(defect.shiftHeadY)next.layers.head=shiftBuf(next.layers.head,0,defect.shiftHeadY)
+  if(defect.shiftTopY)next.layers.top=shiftBuf(next.layers.top,0,defect.shiftTopY)
+  if(defect.shiftPantsY)next.layers.pants=shiftBuf(next.layers.pants,0,defect.shiftPantsY)
+  if(defect.duplicateArm){
+    fillRect(next.layers.extraArm,8,30,3,16,SKIN)
+  }
+  if(defect.whiteFringe){
+    set(next.buffer,2,2,[255,255,255,120])
+    set(next.buffer,3,2,CLEAR)
+  }
+  if(defect.recolorTights||defect.recolorLegs){
+    const color=defect.recolorTights||defect.recolorLegs
+    for(let y=next.pose.joints.hip.y+2;y<H;y++)for(let x=0;x<W;x++){
+      if(opaque(get(next.layers.torso,x,y)))set(next.layers.torso,x,y,color)
+    }
+  }
+  if(defect.liftShoesPx)next.layers.shoes=shiftBuf(next.layers.shoes,0,-defect.liftShoesPx)
+  if(defect.shiftHandX)next.layers.hands=shiftBuf(next.layers.hands,defect.shiftHandX,0)
+  if(defect.naiveMirror){
+    for(const k of Object.keys(next.layers))next.layers[k]=mirrorBuffer(next.layers[k])
+  }
+  next.buffer=composite([next.layers.torso,next.layers.pants,next.layers.top,next.layers.head,next.layers.hat,next.layers.shoes,next.layers.extraArm,next.layers.hands,next.layers.bars])
+  if(defect.whiteFringe){
+    set(next.buffer,2,2,[255,255,255,120])
+    set(next.buffer,3,2,CLEAR)
+  }
+  return next
 }
 
 export function measurePrototype(){
@@ -245,14 +417,13 @@ export function measurePrototype(){
   let checksum=0
   for(const d of DIRECTIONS)for(let f=0;f<WALK_FRAMES;f++){
     const composed=composeFrame({direction:d,frame:f,slots:{top:"tunic",pants:"slacks",hat:"cap",shoes:"heel",hosiery:"tights"}})
-    checksum+=composed.buffer.px[0]
+    checksum+=composed.buffer.px[0]+inspectFrame(composed).neckGapPx
   }
   const frames=DIRECTIONS.length*WALK_FRAMES
-  const frameMs=(performance.now()-t0)/frames
   return {
-    sourceBytes:new TextEncoder().encode(composeFrame.toString()+poseAt.toString()).length,
+    sourceBytes:new TextEncoder().encode(composeFrame.toString()+inspectFrame.toString()).length,
     textureBytes:W*H*4*(DIRECTIONS.length+SLOTS.length),
-    frameMs,
+    frameMs:(performance.now()-t0)/frames,
     frames,
     checksum,
     publicAssetBytesAdded:0,

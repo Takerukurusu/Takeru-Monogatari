@@ -114,7 +114,9 @@ Implemented: body master + anchors; slots body/top/pants/hat/shoes/hosiery; 4-fr
 
 Tests: `tools/test_grok_68_rig.mjs` (also invoked from `labs/tests/grok-68-rig.test.mjs`).
 
-TDD: first run failed with `ERR_MODULE_NOT_FOUND` for `rig.mjs`. After implementation, 16/16 passed.
+The first prototype suite reported 16/16, but several of those checks were invalid: `shoulderErrorPx`, `waistErrorPx`, `duplicateArmPixels`, `heelSlipPx`, `instepSlipPx` and `archSlipPx` were hardcoded to 0; `pantsWaistY` and `topHemY` were both copied from the same joint; `snapHandsToHandlebars` wrote the hand joints onto the bars and then measured a guaranteed 0; `unifyPalette` ignored its input and returned the same skin twice; badge side was a pose flag, not a pixel sample.
+
+The replacement suite renders layered RGBA buffers and measures seams, offsets, duplicate-arm mass, hand-to-bar distance and shoe-to-ground contact. Tolerances live in `labs/grok-68-rig/tolerances.json`. Negative fixtures (1 px neck gap, 3 px part shifts, duplicate arm, hand off grip, lifted shoe, white fringe, recoloured skin/tights, naive mirror) must fail the same detectors. Placeholder geometry only; real approved art is still required before any production claim.
 
 Measured on this VM, Node 24.24.0, placeholder 64×96 compositor, 16 direction-frames:
 
@@ -163,6 +165,6 @@ Commands from CONTRIBUTING.md, run on `grok/68-rig-prototype` after staging the 
 | `npm run typecheck` | 0 | pass |
 | `npm test` | 0 | gate: 109/109 passed, 0 failed |
 | `npm run build` | 0 | build + postbuild audit completed |
-| `node --test tools/test_grok_68_rig.mjs` | 0 | 16/16 |
+| `node --test tools/test_grok_68_rig.mjs` | 0 | 28/28, including 11 negative fixtures that must fail their detectors |
 
 No test was skipped or weakened. Asset budget stayed green.

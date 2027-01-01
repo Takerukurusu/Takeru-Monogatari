@@ -1,0 +1,16 @@
+{
+  "comment": "Pixel tolerances for the isolated placeholder rig. A pass means the measured value is within these limits. Zero is allowed only when the detector can also see a 1 px defect.",
+  "neckGapMaxPx": 0,
+  "neckOverlapMinPx": 2,
+  "shoulderOffsetMaxPx": 1,
+  "waistGapMaxPx": 0,
+  "waistOffsetMaxPx": 1,
+  "duplicateArmMaxPx": 0,
+  "hatOverlapMinPx": 3,
+  "whiteFringeMaxPx": 0,
+  "handBarMaxPx": 1,
+  "shoeGroundMaxPx": 1,
+  "badgeCenterMaxOffsetPx": 1,
+  "skinChannelMaxDelta": 0,
+  "tightsChannelMaxDelta": 0
+}
