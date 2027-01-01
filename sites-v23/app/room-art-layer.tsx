@@ -35,7 +35,7 @@ export function RoomArtLayer({art,hour,today,weather=0,tabbyHome,angelVisible,vi
  // Keep visual box size constant throughout each chase, including paw beats.
  const tabbyBox=playing?playBox(step,0,{w:.20,h:.11}):awake||mood==="day"?art.tabbyBox:art.napBox,angelBox=playing?playBox(step,1,art.angelBox):art.angelBox,visitorBox=playing?playBox(step,2,art.visitorBox):art.visitorBox
  const hit=(box:ArtBox,cat:"tabby"|"angel"|"visitor",label:string)=> <button aria-label={label} type="button" className={moving?"roomCatMove":""} onClick={()=>petCat(cat)} style={{...pos(box),minWidth:44,minHeight:44,zIndex:3,border:0,background:"transparent",padding:0,boxShadow:"none",cursor:"pointer"}}/>
- return <>{status}<div style={{position:"relative",width:`min(100%, ${art.aspect*58}dvh)`,margin:"0 auto",aspectRatio:art.aspect,background:"#07152e",overflow:"hidden",isolation:"isolate",border:"1px solid #806337"}} aria-label={ja?"自室":"我的房间"}>
+ return <>{status}<div style={{position:"relative",width:`min(100%, ${art.aspect*58}dvh)`,margin:"0 auto",aspectRatio:art.aspect,background:"#07152e",overflow:"hidden",isolation:"isolate",border:"1px solid #806337"}} role="group" aria-label={ja?"自室":"我的房间"}>
   <style>{`.roomCatMove{transition:left .62s ease,top .62s ease,width .28s ease,height .28s ease}
 .vShell:has(.mouMusic[data-playing="true"]) .roomAmbience::after{content:"";position:absolute;left:74.2%;top:38.9%;width:.8%;aspect-ratio:1;background:#ffe594;box-shadow:0 0 4px #ffa631}
 .roomAmbience .roomSteam{height:auto;stroke-width:2.3;position:absolute;left:53.7%;bottom:43%;width:4%;opacity:0}
@@ -72,7 +72,7 @@ export function RoomArtLayer({art,hour,today,weather=0,tabbyHome,angelVisible,vi
      </g>
     </g>
    </svg>}
-  {date&&<svg role="img" aria-label={today} viewBox="0 0 1152 2048" preserveAspectRatio="none" className="roomCalendarInk">
+  {date&&<svg role="img" aria-label={(ja?"カレンダー ":"挂历 ")+today} viewBox="0 0 1152 2048" preserveAspectRatio="none" className="roomCalendarInk">
    {/* The blank paper is part of the existing room art. Transform the ink
        to the same right-wall plane; never place an opaque rectangle on it. */}
    <g transform="matrix(1 -.55 0 1 820 504)" fill={night?"#4a322c":"#674732"} fontFamily="monospace" textAnchor="middle" fontWeight="700">

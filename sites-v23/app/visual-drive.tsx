@@ -7,7 +7,7 @@ export function Instrument({car,l}:{car:{km:number,oil:number,due:number,date:st
  const status=v.level==="ok"?l("周期内","周期内"):v.level==="soon"?l("即将到期","交換間近"):l("已到期","交換時期")
  return <section className="vDial" data-state={v.level}>
    <h3>V161S <em>{car.date} · {status}</em></h3>
-   <svg viewBox="0 0 320 165" role="img" aria-label={l("机油周期剩余","オイル交換まで")+" "+Math.round(v.ratio*100)+"%"}>
+   <svg viewBox="0 0 320 165" role="img" aria-label={l("机油周期剩余","オイル交換まで")+" "+Math.round(v.ratio*100)+"%, "+l("里程表","走行距離")+" "+car.km+" km"}>
     <path d="M44 144a116 116 0 0 1 232 0" stroke="#415372" strokeWidth="12" fill="none"/>
     <path d="M44 144a116 116 0 0 1 232 0" pathLength="100" stroke="currentColor" strokeWidth="12" fill="none" strokeDasharray={v.ratio*100+" 100"}/>
     {Array.from({length:41},(_,i)=><path key={i} transform={"rotate("+i*4.5+" 160 144)"} stroke="currentColor" opacity={i%4 ? .55 : 1} d={i%4?"M58 144h5":"M58 144h11"}/>)}

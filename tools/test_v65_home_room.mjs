@@ -28,7 +28,7 @@ test("private entry, explicit user interactions, no task/save or reward mutation
  assert.match(layer,/angelVisible&&<AngelVisual/)
  assert.match(layer,/angelVisible&&<AngelVisual[^>]+motion=\{motion\}[^>]+angelManifestation[^>]+opacity:1/)
  assert.match(layer,/minWidth:44,minHeight:44/)
- assert.match(layer,/date&&<svg role="img" aria-label=\{today\}/)
+ assert.match(layer,/date&&<svg role="img" aria-label=\{\(ja\?"カレンダー ":"挂历 "\)\+today\}/)
  assert.match(room,/corner&&<section>/)
  for(const source of [room,layer])assert.doesNotMatch(source,/fetch\(|localStorage|sessionStorage|\.put\(|\bsave\(/)
 })
@@ -43,7 +43,7 @@ test("play uses only visible companions and foreground chase boxes are bounded",
 
 test("wall calendar prints dynamic date on the existing paper in room-art perspective",()=>{
  const layer=readFileSync(new URL("../sites-v23/app/room-art-layer.tsx",import.meta.url),"utf8")
- assert.match(layer,/svg role="img" aria-label=\{today\} viewBox="0 0 1152 2048"/)
+ assert.match(layer,/svg role="img" aria-label=\{\(ja\?"カレンダー ":"挂历 "\)\+today\} viewBox="0 0 1152 2048"/)
  assert.match(layer,/matrix\(1 -.55 0 1 820 504\)/)
  assert.match(layer,/calendarPixelDigits\(date.month,26,3,4\)/)
  assert.match(layer,/calendarPixelDigits\(date.day,34,33,8\)/)

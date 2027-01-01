@@ -43,17 +43,30 @@ export function GarageVehicleUpload({l,onVerified}:{l:L,onVerified:()=>void}){
   if(!file||active.current)return
   const operation=new AbortController();active.current=operation;setBusy(true);setStatus(l("正在处理照片…","写真を処理中…"))
   const current=()=>active.current===operation&&!operation.signal.aborted
+  // Bound each request on a slow network so busy cannot hang forever.
+  // A timeout aborts only that request: a timed-out POST may still have
+  // landed, so it falls through to the readback verify below with its
+  // own fresh bound. Only unmount aborts the whole operation.
+  const bounded=async(init:RequestInit)=>{
+   const req=new AbortController();let expired=false
+   const timer=setTimeout(()=>{expired=true;req.abort()},30000)
+   const relay=()=>req.abort()
+   operation.signal.addEventListener("abort",relay,{once:true})
+   try{return await fetch(URL_VEHICLE,{...init,signal:req.signal})}
+   catch(error){if(expired)throw Error("timeout");throw error}
+   finally{clearTimeout(timer);operation.signal.removeEventListener("abort",relay)}
+  }
   try{
    const photo=await jpegFile(file)
    if(!current())return
    let definiteFailure=false
    try{
-    const result=await fetch(URL_VEHICLE,{method:"POST",headers:{"Content-Type":"image/jpeg","x-mou":"vehicle-photo"},body:photo,signal:operation.signal})
+    const result=await bounded({method:"POST",headers:{"Content-Type":"image/jpeg","x-mou":"vehicle-photo"},body:photo})
     definiteFailure=result.status===400||result.status===401||result.status===403
    }catch{/* The request may have reached storage; verify instead of retrying. */}
    if(!current())return
    if(definiteFailure){setStatus(l("照片未接受，请确认身份或重选文件。","写真を受け付けられません。再選択してください。"));return}
-   const r=await fetch(URL_VEHICLE,{cache:"no-store",signal:operation.signal})
+   const r=await bounded({cache:"no-store"})
    if(r.ok&&await identical(photo,await r.blob())&&current()){
     onVerified();setFile(null);if(input.current)input.current.value=""
     setStatus(l("实车照片已更新，服务器核对一致。","実車写真を更新・確認しました。"))

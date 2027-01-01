@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { useExpandableFocus } from "./expandable-focus-hook"
 import { financeOutlook, type FinanceInput } from "./finance-logic"
 import { budgetView, privateAmount } from "./practical-logic"
 // 6.2 monthly finance outlook for the assets page: read-only, derived
@@ -29,6 +30,7 @@ export function FinanceOutlook({
   blocked?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const {summaryRef,sectionRef,markRestore}=useExpandableFocus(open)
   if (!data) return null
   const v = financeOutlook(data, today)
   if (!v) return null
@@ -43,6 +45,8 @@ export function FinanceOutlook({
   if (!open)
     return (
       <button
+        type="button"
+        ref={summaryRef}
         className="add"
         aria-expanded={false}
         onClick={() => setOpen(true)}
@@ -63,7 +67,7 @@ export function FinanceOutlook({
             `先月同期より ${yen(-v.expenseDelta)} 少ない`,
           )
   return (
-    <section aria-label={t("本月财务展望", "今月の家計見通し")}>
+    <section ref={sectionRef} tabIndex={-1} aria-label={t("本月财务展望", "今月の家計見通し")}>
       <h3>
         {t("本月财务展望", "今月の家計見通し")}
         <em>
@@ -103,7 +107,7 @@ export function FinanceOutlook({
         </p>
       )}
       </> : <p>{t("金额已隐藏，使用资产页的眼睛按钮切换摘要隐私。","金額は非表示。資産画面の目のボタンで切替できます。")}</p>}
-      <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
+      <button type="button" className="add" aria-expanded={true} onClick={() => {markRestore();setOpen(false)}}>
         {t("关闭", "閉じる")}
       </button>
     </section>

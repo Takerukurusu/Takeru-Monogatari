@@ -89,9 +89,9 @@ export function MapCameraView({width,height,children,ja}:{width:number;height:nu
     {children}
    </div>
   </div>
-  <div className="sceneMapZoom" aria-label={ja?"地図の拡大縮小":"地图缩放"}>
+  <div className="sceneMapZoom" role="group" aria-label={ja?"地図の拡大縮小":"地图缩放"}>
    <button type="button" aria-label={ja?"縮小":"缩小"} disabled={view.scale<=1} onClick={()=>zoom(view.scale/1.35)}>−</button>
-   <output>{view.scale.toFixed(1)}×</output>
+   <output aria-label={(ja?"現在の拡大率 ":"当前缩放 ")+view.scale.toFixed(1)+(ja?"倍":"×")}>{view.scale.toFixed(1)}×</output>
    <button type="button" aria-label={ja?"拡大":"放大"} disabled={view.scale>=3.5} onClick={()=>zoom(view.scale*1.35)}>＋</button>
    <button type="button" onClick={()=>apply(MAP_CAMERA_HOME)}>{ja?"全体に戻す":"恢复全图"}</button>
   </div>

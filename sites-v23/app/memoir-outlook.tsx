@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { useExpandableFocus } from "./expandable-focus-hook"
 import { memoirOutlook, type MemoirInput } from "./memoir-logic"
 // 6.2 memoir outlook for the memoir page: read-only, derived only
 // from the real timeline events via module-adapter memoirData, so
@@ -23,6 +24,7 @@ export function MemoirOutlook({
   ja?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const {summaryRef,sectionRef,markRestore}=useExpandableFocus(open)
   if (!data) return null
   const v = memoirOutlook(data, today)
   if (!v) return null
@@ -34,6 +36,8 @@ export function MemoirOutlook({
   if (!open)
     return (
       <button
+        type="button"
+        ref={summaryRef}
         className="add"
         aria-expanded={false}
         onClick={() => setOpen(true)}
@@ -42,7 +46,7 @@ export function MemoirOutlook({
       </button>
     )
   return (
-    <section aria-label={t("回忆展望", "思い出見通し")}>
+    <section ref={sectionRef} tabIndex={-1} aria-label={t("回忆展望", "思い出見通し")}>
       <h3>
         {t("回忆展望", "思い出見通し")}
         <em>
@@ -96,7 +100,7 @@ export function MemoirOutlook({
           )}
         {t("。", "。")}
       </p>
-      <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
+      <button type="button" className="add" aria-expanded={true} onClick={() => {markRestore();setOpen(false)}}>
         {t("关闭", "閉じる")}
       </button>
     </section>

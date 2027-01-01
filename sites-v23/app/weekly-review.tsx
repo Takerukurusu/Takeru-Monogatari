@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { useExpandableFocus } from "./expandable-focus-hook"
 import { weeklyReview, type WeeklyInput } from "./weekly-logic"
 // 6.2 weekly review: read-only, derived only from real records via
 // module-adapter weeklyData. Renders nothing until real data is loaded
@@ -18,6 +19,7 @@ export function WeeklyReview({
   reveal?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const {summaryRef,sectionRef,markRestore}=useExpandableFocus(open)
   if (!data) return null
   const v = weeklyReview(data, today)
   if (!v) return null
@@ -29,6 +31,8 @@ export function WeeklyReview({
   if (!open)
     return (
       <button
+        type="button"
+        ref={summaryRef}
         className="add"
         aria-expanded={false}
         onClick={() => setOpen(true)}
@@ -52,11 +56,11 @@ export function WeeklyReview({
             `先週同期より ¥${-v.expenseDelta} 少ない`,
           )
   return (
-    <section aria-label={t("本周回顾", "今週の振り返り")}>
+    <section ref={sectionRef} tabIndex={-1} aria-label={t("本周回顾", "今週の振り返り")}>
       <div>
         {v.start} – {v.end}
       </div>
-      <div aria-label={t("每日完成数", "日別クリア数")}>
+      <div role="group" aria-label={t("每日完成数", "日別クリア数")}>
         {v.days.map((d, i) => (
           <span key={d.day}>
             {weekday[i]}
@@ -74,7 +78,7 @@ export function WeeklyReview({
           `本周支出 ¥${v.expense}（${delta}）`,
           `今週の支出 ¥${v.expense}（${delta}）`,
         ) : t("本周支出 •••（摘要隐私）","今週の支出 •••（概要非表示）")}</div>
-      <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
+      <button type="button" className="add" aria-expanded={true} onClick={() => {markRestore();setOpen(false)}}>
         {t("关闭", "閉じる")}
       </button>
     </section>

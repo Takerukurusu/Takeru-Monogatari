@@ -16,11 +16,14 @@ globalThis.__source=null
 globalThis.__photo=null
 globalThis.__vehicleObjects=new Map()
 globalThis.__failVehiclePut=false
+globalThis.__objects=new Map()
+globalThis.__failPut=false
+globalThis.__putReturnsNull=false
 const stub = (code) => ({ url: "data:text/javascript," + encodeURIComponent(code), shortCircuit: true })
 registerHooks({
   resolve(spec, ctx, next) {
     if (spec === "cloudflare:workers")
-      return stub(`export const env={BUCKET:{put:async(k,b)=>{if(k.endsWith("/vehicle/current.jpg")&&globalThis.__failVehiclePut)throw Error("fake");globalThis.__puts.push([k,b.length]);if(k.endsWith("/vehicle/current.jpg"))globalThis.__vehicleObjects.set(k,new Uint8Array(b));return {key:k}},get:async(k)=>{globalThis.__gets++;const b=globalThis.__vehicleObjects.get(k);return b?{size:b.length,arrayBuffer:async()=>Uint8Array.from(b).buffer}:null}}}`)
+      return stub(`export const env={BUCKET:{put:async(k,b)=>{if(globalThis.__failPut||(k.endsWith("/vehicle/current.jpg")&&globalThis.__failVehiclePut))throw Error("fake");globalThis.__puts.push([k,b.length]);if(globalThis.__putReturnsNull)return null;globalThis.__objects.set(k,new Uint8Array(b));if(k.endsWith("/vehicle/current.jpg"))globalThis.__vehicleObjects.set(k,new Uint8Array(b));return {key:k}},get:async(k)=>{globalThis.__gets++;const b=globalThis.__objects.get(k)??globalThis.__vehicleObjects.get(k);return b?{size:b.length,arrayBuffer:async()=>Uint8Array.from(b).buffer}:null}}}`)
     if (spec.endsWith("/chatgpt-auth"))
       return stub(`export const getChatGPTUser=async()=>globalThis.__who?{userId:globalThis.__who}:null`)
     if(spec==="../baseline/source")return stub(`export const configuredBaseline=()=>globalThis.__source`)
@@ -37,7 +40,7 @@ const { restorePhotos } = await import("../sites-v23/app/portable.ts")
 const UNSAFE = "12345678-9012-4abc-8def-abcdef123456" // rejected by safeText
 const SAFE = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 const SAFE2 = "bbbbbbbb-bbbb-4bbb-9bbb-bbbbbbbbbbbb"
-const jpeg = new Uint8Array([255, 216, 255, 0, 1, 2, 3])
+const jpeg = new Uint8Array([255, 216, 255, 0, 1, 2, 3, 255, 217])
 
 const post = (headers = {}, body = jpeg) =>
   new Request("http://synthetic.local/media", {
@@ -248,4 +251,25 @@ test("vehicle CSS no longer requests a private static file and service worker sk
  const css=readFileSync(new URL("../sites-v23/app/globals.css",import.meta.url),"utf8")
  const sw=readFileSync(new URL("../sites-v23/public/mou-sw.js",import.meta.url),"utf8")
  assert.doesNotMatch(css,/v161s\.jpg/);assert.match(css,/url\(\/media\?asset=vehicle\).*var\(--workshop-art,url\(\/workshop\.webp\?v=21\)\)/);assert.match(sw,/url\.search\)return/)
+})
+
+test("album photo branch matches vehicle bounds and integrity",async()=>{
+ const reset=()=>{globalThis.__puts=[];globalThis.__objects.clear();globalThis.__failPut=false;globalThis.__putReturnsNull=false}
+ try{
+  reset()
+  assert.equal((await media.POST(post({},new Uint8Array([255,216,255,0,1,2,3])))).status,400)
+  assert.equal((await media.POST(post({"content-length":"3000001"}))).status,400)
+  assert.deepEqual(globalThis.__puts,[])
+  globalThis.__failPut=true
+  assert.equal((await media.POST(post())).status,503)
+  reset();globalThis.__putReturnsNull=true
+  assert.equal((await media.POST(post())).status,503)
+  reset()
+  globalThis.__objects.set("synthetic-owner/"+SAFE,jpeg)
+  const ok=await media.GET(new Request("http://synthetic.local/media?id="+SAFE))
+  assert.equal(ok.status,200);assert.deepEqual(new Uint8Array(await ok.arrayBuffer()),jpeg)
+  assert.equal((await media.GET(new Request("http://synthetic.local/media?id="+SAFE2))).status,404)
+  globalThis.__objects.set("synthetic-owner/"+SAFE,new Uint8Array([255,216,255,0,1]))
+  assert.equal((await media.GET(new Request("http://synthetic.local/media?id="+SAFE))).status,503)
+ }finally{reset()}
 })

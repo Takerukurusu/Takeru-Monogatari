@@ -81,12 +81,12 @@ export function AnnualStory({year,today,done,all,baseline,ja,l,blocked,save}:Pro
   <details className="panel"><summary>{l("我的年度故事","私の年間物語")}</summary>
    {stored&&<p className="annualStoryText">{story}</p>}
    {!stored&&!editing&&<p>{l("尚未保存故事。","まだ物語を保存していません。")}</p>}
-   {!editing?<><button className="add" disabled={collision} onClick={()=>start(false)}>{l("编辑 / 粘贴 AI 核对后的故事","編集・確認済みのAI文章を貼付")}</button>{!stored&&<button className="add" disabled={collision||!rows.length} onClick={()=>start(true)}>{l("从记录生成事实草稿","記録から事実の下書き")}</button>}</>:<>
+   {!editing?<><button type="button" className="add" disabled={collision} onClick={()=>start(false)}>{l("编辑 / 粘贴 AI 核对后的故事","編集・確認済みのAI文章を貼付")}</button>{!stored&&<button type="button" className="add" disabled={collision||!rows.length} onClick={()=>start(true)}>{l("从记录生成事实草稿","記録から事実の下書き")}</button>}</>:<>
     <label>{l("正文（中文或原文）","本文（原文）")}<textarea maxLength={STORY_LIMIT} rows={9} value={note} onChange={e=>Note(e.target.value)}/></label><small>{note.length}/{STORY_LIMIT} · {l("存档单篇正文上限；超长文章可先精简。","本文の保存上限。長い文章は短く編集してください。")}</small>
     <label>{l("日文版本（可选）","日本語版（任意）")}<textarea maxLength={STORY_LIMIT} rows={5} value={jNote} onChange={e=>JNote(e.target.value)}/></label>
     {changed&&<p role="alert">{l("记录已在其他地方改变，请保留草稿并关闭后重新读取。","別の場所で更新されました。下書きを控えて再読み込みしてください。")}</p>}
-    <button className="gold" onClick={confirm} disabled={blocked||collision||changed||!pending||submitting}>{submitting?l("保存中…","保存中…"):l("确认保存（不发经验）","確認して保存（EXPなし）")}</button>
-    <button className="line" disabled={submitting} onClick={()=>{if((note.trim()!==(stored?.note?.trim()||"")||jNote.trim()!==(stored?.jNote?.trim()||""))&&!window.confirm(l("放弃未保存草稿？","未保存の下書きを破棄しますか？")))return;Edit(false)}}>{l("取消","取消")}</button>
+    <button type="button" className="gold" onClick={confirm} disabled={blocked||collision||changed||!pending||submitting}>{submitting?l("保存中…","保存中…"):l("确认保存（不发经验）","確認して保存（EXPなし）")}</button>
+    <button type="button" className="line" disabled={submitting} onClick={()=>{if((note.trim()!==(stored?.note?.trim()||"")||jNote.trim()!==(stored?.jNote?.trim()||""))&&!window.confirm(l("放弃未保存草稿？","未保存の下書きを破棄しますか？")))return;Edit(false)}}>{l("取消","取消")}</button>
    </>}
    {collision&&<p role="alert">{l("年度故事编号冲突，未覆盖原记录。","記録IDが競合しています。上書きしません。")}</p>}
   </details>
@@ -95,11 +95,11 @@ export function AnnualStory({year,today,done,all,baseline,ja,l,blocked,save}:Pro
    <small className="annualStorySelectionCount" role="status" aria-live="polite">{l("已选 "+selectedCount+" 项","選択中 "+selectedCount+" 件")}</small>
    {rows.map(r=><button type="button" className="annualStoryChoice" aria-pressed={selected.has(r.key)} key={r.key} onClick={()=>toggle(r.key)}><span className="annualStoryMark" aria-hidden="true">{selected.has(r.key)?"✓":""}</span><span className="annualStoryChoiceText">{r.day.slice(5)}　{r.title}</span></button>)}
    {stored&&<button type="button" className="annualStoryChoice" aria-pressed={includeStory} onClick={()=>{cancelCover();IncludeStory(v=>!v);Preview(null)}}><span className="annualStoryMark" aria-hidden="true">{includeStory?"✓":""}</span><span className="annualStoryChoiceText">{l("包含已保存的年度故事全文（可能含私人信息）","保存した物語全文を含む（個人情報に注意）")}</span></button>}
-   <button className="add" disabled={!lines.length} onClick={draw}>{l("生成选中内容的图片预览","選択内容の画像プレビュー")}</button>
+   <button type="button" className="add" disabled={!lines.length} onClick={draw}>{l("生成选中内容的图片预览","選択内容の画像プレビュー")}</button>
    {single&&<button className="add" type="button" disabled={coverBusy} onClick={()=>void drawMilestone()}>{coverBusy?l("画报生成中…","作成中…"):l("生成里程碑插画画报","節目のイラストカードを作成")}</button>}
-   {selectedCount>0&&!pages.length&&<button className="line" onClick={clearChoices}>{l("清除选择","選択を解除")}</button>}
-   {pages.map((url,i)=><div className="annualStoryExport" key={i}><SiteImage unoptimized src={url} width={CARD_WIDTH} height={CARD_HEIGHT} alt={l("画报第 "+(i+1)+" 张","カード "+(i+1)+" 枚目")} className="vPreview" style={{height:"auto"}}/><a className="line" download={fileName(i)} href={url}>{l("保存 PNG","PNG保存")} · {i+1}/{pages.length}</a><button className="line" onClick={()=>share(i)}>{l("分享此图","この画像を共有")}</button></div>)}
-   {!!pages.length&&<small>{l("若下载不生效，可尝试长按预览图片保存，或使用系统分享。","保存できない場合は画像を長押し、または共有をお試しください。")}</small>}{!!pages.length&&<button className="line" onClick={clearChoices}>{l("清除预览与选项","プレビューと選択を解除")}</button>}
+   {selectedCount>0&&!pages.length&&<button type="button" className="line" onClick={clearChoices}>{l("清除选择","選択を解除")}</button>}
+   {pages.map((url,i)=><div className="annualStoryExport" key={i}><SiteImage unoptimized src={url} width={CARD_WIDTH} height={CARD_HEIGHT} alt={l("画报第 "+(i+1)+" 张","カード "+(i+1)+" 枚目")} className="vPreview" style={{height:"auto"}}/><a className="line" download={fileName(i)} href={url}>{l("保存 PNG","PNG保存")} · {i+1}/{pages.length}</a><button type="button" className="line" onClick={()=>share(i)}>{l("分享此图","この画像を共有")}</button></div>)}
+   {!!pages.length&&<small>{l("若下载不生效，可尝试长按预览图片保存，或使用系统分享。","保存できない場合は画像を長押し、または共有をお試しください。")}</small>}{!!pages.length&&<button type="button" className="line" onClick={clearChoices}>{l("清除预览与选项","プレビューと選択を解除")}</button>}
   </details>
   {message&&<p role="status">{message}</p>}
  </section>

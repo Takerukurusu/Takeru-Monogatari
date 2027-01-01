@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { useExpandableFocus } from "./expandable-focus-hook"
 import {
   exploreOutlook,
   exploreSummary,
@@ -29,6 +30,7 @@ export function ExploreOutlook({
   ja?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const {summaryRef,sectionRef,markRestore}=useExpandableFocus(open)
   if (!data) return null
   const v = exploreOutlook(data)
   if (!v) return null
@@ -39,6 +41,8 @@ export function ExploreOutlook({
   if (!open)
     return (
       <button
+        type="button"
+        ref={summaryRef}
         className="add"
         aria-expanded={false}
         onClick={() => setOpen(true)}
@@ -48,7 +52,7 @@ export function ExploreOutlook({
     )
   const closest = v.closestRegion
   return (
-    <section aria-label={t("探索展望", "探索見通し")}>
+    <section ref={sectionRef} tabIndex={-1} aria-label={t("探索展望", "探索見通し")}>
       <h3>
         {t("探索展望", "探索見通し")}
         <em>
@@ -90,7 +94,7 @@ export function ExploreOutlook({
           )
           .join(" · ")}
       </p>
-      <button className="add" aria-expanded={true} onClick={() => setOpen(false)}>
+      <button type="button" className="add" aria-expanded={true} onClick={() => {markRestore();setOpen(false)}}>
         {t("关闭", "閉じる")}
       </button>
     </section>

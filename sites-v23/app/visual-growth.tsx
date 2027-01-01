@@ -15,7 +15,7 @@ export function GrowthTrace({journal,today,l,ja,previous,current}:{
  return <section className="vGrowth">
    <h3>{l("成长轨迹","成長の軌跡")} · 8 {l("周","週")}</h3>
    <p>{l("最近四周","直近4週")} +{recent} EXP · {l("较前四周","前4週比")} {recent>past?"+":""}{recent-past}</p>
-   <svg viewBox="0 0 318 138" role="img" aria-label={l("每七日新增经验","7日ごとの獲得経験値")}>
+   <svg viewBox="0 0 318 138" role="img" aria-label={l("每七日新增经验","7日ごとの獲得経験値")+": "+weeks.map(w=>w.end.slice(5)+" +"+w.xp+" EXP").join(", ")}>
     {[28,56,84,112].map(y=><path key={y} d={"M8 "+y+"h302"} stroke="currentColor" opacity=".18"/>)}
     <polygon points={"19,112 "+line+" 299,112"} fill="currentColor" opacity=".1"/>
     <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2"/>

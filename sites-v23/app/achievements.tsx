@@ -123,7 +123,7 @@ export function AchievementHall({
         </h3>
         {recent.length ? (
           recent.map(({ task: t, stamp, award, rank }) => (
-            <button className="line" key={t.id} onClick={() => open(t)}>
+            <button type="button" className="line" key={t.id} onClick={() => open(t)}>
               <span className="grow">
                 {rank ? `${rank} · ` : ""}
                 {title(t)}
@@ -150,7 +150,7 @@ export function AchievementHall({
             {l("系列进度", "シリーズ進捗")}
           </h3>
           {stats.series.map(({ task: t, progress: p }) => (
-            <button className="line achSeries" key={t.id} onClick={() => open(t)}>
+            <button type="button" className="line achSeries" key={t.id} onClick={() => open(t)}>
               <span className="grow">
                 {title(t)}
                 <span className="track" aria-hidden="true">
@@ -170,11 +170,13 @@ export function AchievementHall({
       )}
 
       <div className="chips" role="group" aria-label={l("成就分类", "実績の分類")}>
-        <button className={filter < 0 ? "chosen" : ""} onClick={() => setFilter(-1)}>
+        <button type="button" aria-pressed={filter < 0} className={filter < 0 ? "chosen" : ""} onClick={() => setFilter(-1)}>
           {l("全部", "すべて")} {stats.total}
         </button>
         {KIND_LABELS.map(([c, j], i) => (
           <button
+            type="button"
+            aria-pressed={filter === i}
             key={i}
             className={filter === i ? "chosen" : ""}
             onClick={() => setFilter(i)}
@@ -190,7 +192,7 @@ export function AchievementHall({
         const worn = isEquipped(t, equipped)
         return (
           <section key={t.id} className="record achCard">
-            <button className="line" onClick={() => open(t)}>
+            <button type="button" className="line" onClick={() => open(t)}>
               <Trophy />
               <strong className="grow">
                 {title(t)}
@@ -238,7 +240,7 @@ export function AchievementHall({
           </em>
         </h3>
         {badges.map((b) => (
-          <button
+          <button type="button"
             className="line"
             key={b.id}
             disabled={!b.quest}

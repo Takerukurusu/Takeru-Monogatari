@@ -57,7 +57,7 @@ export function AiQuest({save,today,ja,l,blocked,existingIds}:Props){
   :<button type="button" onClick={listen}>{l("语音输入","音声入力")}</button>}
  <button type="button" onClick={()=>{speechRef.current?.cancel();setDrafts(splitGoal(text,today).map(d=>({...d,id:crypto.randomUUID()})))}} disabled={!text.trim()}>{l("拆成草案","下書きを作る")}</button></div>
  {msg&&<p role="status">{msg}</p>}
- {drafts.map((d,i)=><div className="row" key={i}><input aria-label={l("草案任务","下書き")} maxLength={80} value={d.title} onChange={e=>setDrafts(drafts.map((x,j)=>j===i?{...x,title:e.target.value}:x))}/><input aria-label={l("日期","日付")} type="date" min={today} value={d.due} onChange={e=>setDrafts(drafts.map((x,j)=>j===i?{...x,due:e.target.value}:x))}/><em>+{d.xp} EXP</em></div>)}
+ {drafts.map((d,i)=><div className="row" key={i}><input aria-label={l("草案任务 " + (i + 1), "下書き " + (i + 1))} maxLength={80} value={d.title} onChange={e=>setDrafts(drafts.map((x,j)=>j===i?{...x,title:e.target.value}:x))}/><input aria-label={l("草案日期 " + (i + 1), "下書き日付 " + (i + 1))} type="date" min={today} value={d.due} onChange={e=>setDrafts(drafts.map((x,j)=>j===i?{...x,due:e.target.value}:x))}/><em>+{d.xp} EXP</em></div>)}
  {invalid&&<p role="status">{l("草案有误：标题不能为空，日期须为今天或以后的真实日期。","下書きに誤りがあります：タイトル必須、日付は本日以降の実在日。")}</p>}
  {drafts.length>0&&<div className="buttons"><button type="button" disabled={submitting} onClick={()=>setDrafts([])}>{l("放弃草案","破棄")}</button>
  <button type="button" className="gold" disabled={blocked||submitting||invalid} onClick={confirm}>{submitting?l("保存中…","保存中…"):l("确认加入任务大厅","確認してクエストへ")}</button></div>}
