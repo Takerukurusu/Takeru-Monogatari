@@ -434,3 +434,299 @@ test("consistency checks include the left direction", async () => {
   assert.equal(result.ok, false);
   assert.ok(result.findings.some((f) => f.a === "left" || f.b === "left" || String(f.a).startsWith("left") || String(f.b).startsWith("left")));
 });
+
+const REQUIRED_LOOKS = 109;
+const REQUIRED_DIRECTIONS = ["down", "up", "left", "right"];
+const REQUIRED_ACTIONS = [
+  { kind: "hero", pose: "idle", frames: [0] },
+  { kind: "hero", pose: "walk", frames: [0, 1] },
+  { kind: "ride", pose: "ride", frames: [0] },
+];
+
+function lookId(n) {
+  return `look-${String(n).padStart(3, "0")}`;
+}
+
+function syntheticConfirmedLook(id) {
+  return {
+    lookId: id,
+    slots: {
+      top: { id: `${id}-top`, version: "1" },
+      bottom: { id: `${id}-bottom`, version: "1" },
+      shoes: { id: `${id}-shoes`, version: "1" },
+      socks: { id: `${id}-socks`, version: "1" },
+    },
+    visibleLayers: ["top", "bottom", "shoes", "socks"],
+    rendererBinding: "walk-layers",
+  };
+}
+
+function buildSyntheticEnumeration({ looks = REQUIRED_LOOKS, drop = null, duplicate = false } = {}) {
+  const heroes = [];
+  const riding = [];
+  for (let i = 0; i < looks; i += 1) {
+    const id = lookId(i);
+    for (const direction of REQUIRED_DIRECTIONS) {
+      for (const action of REQUIRED_ACTIONS) {
+        for (const frame of action.frames) {
+          const combo = {
+            kind: action.kind,
+            lookId: id,
+            outfit: id,
+            direction,
+            pose: action.pose,
+            frame,
+            mirror: false,
+          };
+          if (drop && drop(combo)) continue;
+          if (action.kind === "ride") riding.push(combo);
+          else heroes.push(combo);
+        }
+      }
+    }
+  }
+  if (duplicate && heroes[0]) heroes.push({ ...heroes[0] });
+  return {
+    heroes,
+    riding,
+    companions: [],
+    sources: ["declared/layer-a.bin"],
+    requiredActions: REQUIRED_ACTIONS,
+    confirmedLooks: Array.from({ length: looks }, (_, i) => syntheticConfirmedLook(lookId(i))),
+  };
+}
+
+function syntheticCaptures(enumerated, { omitKey = null } = {}) {
+  const captures = new Map();
+  for (const combo of [...enumerated.heroes, ...enumerated.riding, ...enumerated.companions]) {
+    const key = [combo.kind, combo.lookId ?? combo.outfit, combo.direction, combo.pose, combo.frame].join("|");
+    if (omitKey && key === omitKey) {
+      captures.set(key, { image: null });
+      continue;
+    }
+    captures.set(key, {
+      image: solidBody(),
+      masks: { body: solidBody(), heelLeft: solidBody(), heelRight: solidBody() },
+      rider: {
+        identity: combo.outfit,
+        visible: true,
+        pieces: [combo.outfit],
+        look: syntheticConfirmedLook(combo.lookId ?? combo.outfit),
+      },
+      displayedLayers: ["top", "bottom", "shoes", "socks"],
+      look: syntheticConfirmedLook(combo.lookId ?? combo.outfit),
+      phase: combo.kind === "ride" ? "ride" : "walk",
+    });
+  }
+  return captures;
+}
+
+test("adapter coverage requires 109 looks x 4 directions x every required action/frame with unique canonical keys", async () => {
+  const { validateAdapterCoverage, canonicalCaptureKey } = await load("coverage.mjs");
+  const enumerated = buildSyntheticEnumeration();
+  const captures = syntheticCaptures(enumerated);
+  const ok = validateAdapterCoverage({ enumerated, captures, requiredLookCount: REQUIRED_LOOKS });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.lookCount, REQUIRED_LOOKS);
+  assert.equal(ok.expectedCaptures, REQUIRED_LOOKS * REQUIRED_DIRECTIONS.length * 4);
+  assert.equal(canonicalCaptureKey(enumerated.heroes[0]), "hero|look-000|down|idle|0");
+
+  const short = buildSyntheticEnumeration({ looks: REQUIRED_LOOKS - 1 });
+  const shortResult = validateAdapterCoverage({
+    enumerated: short,
+    captures: syntheticCaptures(short),
+    requiredLookCount: REQUIRED_LOOKS,
+  });
+  assert.equal(shortResult.ok, false);
+  assert.ok(shortResult.findings.some((f) => f.kind === "look-count"));
+
+  const missingFrame = buildSyntheticEnumeration({
+    drop: (combo) => combo.lookId === "look-000" && combo.direction === "left" && combo.pose === "walk" && combo.frame === 1,
+  });
+  const missingResult = validateAdapterCoverage({
+    enumerated: missingFrame,
+    captures: syntheticCaptures(missingFrame),
+    requiredLookCount: REQUIRED_LOOKS,
+  });
+  assert.equal(missingResult.ok, false);
+  assert.ok(missingResult.findings.some((f) => f.kind === "missing-frame"));
+
+  const dup = buildSyntheticEnumeration({ duplicate: true });
+  const dupResult = validateAdapterCoverage({
+    enumerated: dup,
+    captures: syntheticCaptures(dup),
+    requiredLookCount: REQUIRED_LOOKS,
+  });
+  assert.equal(dupResult.ok, false);
+  assert.ok(dupResult.findings.some((f) => f.kind === "duplicate-key"));
+
+  const omitted = validateAdapterCoverage({
+    enumerated,
+    captures: syntheticCaptures(enumerated, { omitKey: "hero|look-000|down|idle|0" }),
+    requiredLookCount: REQUIRED_LOOKS,
+  });
+  assert.equal(omitted.ok, false);
+  assert.ok(omitted.findings.some((f) => f.kind === "missing-capture"));
+});
+
+test("adapter runner records a missing capture and does not fall back to legacy render", async () => {
+  const { runAccept } = await import(join(root, "run.mjs"));
+  const dir = mkdtempSync(join(tmpdir(), "va-adapter-miss-"));
+  const adapterPath = join(dir, "adapter.mjs");
+  const out = join(dir, "out");
+  writeFileSync(
+    adapterPath,
+    `
+    const image = { width: 2, height: 2, data: new Uint8ClampedArray(16) };
+    export default {
+      contractVersion: 1,
+      enumerateCombos() {
+        return {
+          heroes: [{ kind: "hero", lookId: "look-000", outfit: "look-000", direction: "down", pose: "idle", frame: 0, mirror: false }],
+          riding: [],
+          companions: [],
+          sources: [],
+          requiredActions: [{ kind: "hero", pose: "idle", frames: [0] }],
+          confirmedLooks: [{ lookId: "look-000", slots: { top: { id: "t", version: "1" } }, visibleLayers: ["top"], rendererBinding: "walk-layers" }],
+        };
+      },
+      captureCombo() {
+        return { image: null, masks: null, displayedLayers: [], look: null };
+      },
+    };
+    void image;
+    `,
+  );
+  await assert.rejects(
+    () => runAccept(["--source", join(here, ".."), "--adapter", adapterPath, "--out", out]),
+    /missing-capture|coverage|109/i,
+  );
+  const report = JSON.parse(readFileSync(join(out, "report.json"), "utf8"));
+  assert.ok(report.findings.some((f) => f.kind === "missing-capture" || f.kind === "look-count" || f.kind === "missing-frame"));
+  assert.equal(existsSync(join(out, "heroes", "outfitlook-000", "down_idle_0.png")), false);
+});
+
+function confirmedLookFixture() {
+  return syntheticConfirmedLook("look-000");
+}
+
+test("negative fixture: wrong shoe swapped fails confirmed slot look", async () => {
+  const { detectConfirmedLook } = await load("detectors.mjs");
+  const confirmed = confirmedLookFixture();
+  const actual = structuredClone(confirmed);
+  actual.slots.shoes = { id: "look-001-shoes", version: "1" };
+  const result = detectConfirmedLook({ confirmed, actual, phase: "walk" });
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.kind === "slot-mismatch" && f.slot === "shoes"));
+});
+
+test("negative fixture: wrong garment swapped fails confirmed slot look", async () => {
+  const { detectConfirmedLook } = await load("detectors.mjs");
+  const confirmed = confirmedLookFixture();
+  const actual = structuredClone(confirmed);
+  actual.slots.top = { id: "look-001-top", version: "1" };
+  const result = detectConfirmedLook({ confirmed, actual, phase: "walk" });
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.kind === "slot-mismatch" && f.slot === "top"));
+});
+
+test("negative fixture: missing slot fails confirmed slot look", async () => {
+  const { detectConfirmedLook } = await load("detectors.mjs");
+  const confirmed = confirmedLookFixture();
+  const actual = structuredClone(confirmed);
+  delete actual.slots.socks;
+  const result = detectConfirmedLook({ confirmed, actual, phase: "walk" });
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.kind === "missing-slot" && f.slot === "socks"));
+});
+
+test("negative fixture: state after exiting trial must restore the confirmed look", async () => {
+  const { detectConfirmedLook } = await load("detectors.mjs");
+  const confirmed = confirmedLookFixture();
+  const actual = structuredClone(confirmed);
+  actual.slots.top = { id: "trial-top", version: "trial" };
+  actual.rendererBinding = "trial-preview";
+  const result = detectConfirmedLook({ confirmed, actual, phase: "after-trial" });
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.kind === "slot-mismatch" || f.kind === "renderer-mismatch" || f.kind === "stale-trial"));
+});
+
+test("negative fixture: state after exiting ride must restore the confirmed look", async () => {
+  const { detectConfirmedLook } = await load("detectors.mjs");
+  const confirmed = confirmedLookFixture();
+  const actual = structuredClone(confirmed);
+  actual.visibleLayers = ["ride-body"];
+  actual.rendererBinding = "ride-layers";
+  const result = detectConfirmedLook({ confirmed, actual, phase: "after-ride" });
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.kind === "layer-mismatch" || f.kind === "renderer-mismatch" || f.kind === "stale-ride"));
+});
+
+test("private source hashes use a separate path to SHA-256 map and reject content drift", async () => {
+  const { comparePrivateHashes } = await load("hashes.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "va-private-hash-"));
+  const rel = "declared/layer-a.bin";
+  mkdirSync(join(dir, "declared"), { recursive: true });
+  writeFileSync(join(dir, rel), Buffer.from("private-bytes"));
+  const expected = { [rel]: createHash("sha256").update("private-bytes").digest("hex") };
+  const ok = comparePrivateHashes(dir, expected, { declaredSources: [rel] });
+  assert.equal(ok.ok, true);
+
+  writeFileSync(join(dir, rel), Buffer.from("changed-bytes"));
+  const changed = comparePrivateHashes(dir, expected, { declaredSources: [rel] });
+  assert.equal(changed.ok, false);
+  assert.deepEqual(changed.changed, [rel]);
+
+  const missing = comparePrivateHashes(dir, { "declared/missing.bin": expected[rel] }, { declaredSources: ["declared/missing.bin"] });
+  assert.equal(missing.ok, false);
+  assert.deepEqual(missing.missing, ["declared/missing.bin"]);
+
+  writeFileSync(join(dir, "declared/extra.bin"), Buffer.from("new"));
+  const extra = comparePrivateHashes(dir, expected, { declaredSources: [rel, "declared/extra.bin"] });
+  assert.equal(extra.ok, false);
+  assert.ok(extra.unapproved.includes("declared/extra.bin"));
+});
+
+test("severe adapter defects and unresolved required layers do not exit zero", async () => {
+  const { gateExitCode } = await load("gate.mjs");
+  assert.equal(
+    gateExitCode({
+      mode: "adapter",
+      findings: [{ kind: "slot-mismatch", slot: "shoes" }],
+      unresolvedRequired: [],
+      hashOk: true,
+      coverageOk: true,
+    }),
+    1,
+  );
+  assert.equal(
+    gateExitCode({
+      mode: "adapter",
+      findings: [],
+      unresolvedRequired: ["body"],
+      hashOk: true,
+      coverageOk: true,
+    }),
+    1,
+  );
+  assert.equal(
+    gateExitCode({
+      mode: "adapter",
+      findings: [],
+      unresolvedRequired: [],
+      hashOk: false,
+      coverageOk: true,
+    }),
+    1,
+  );
+  assert.equal(
+    gateExitCode({
+      mode: "legacy",
+      findings: [{ kind: "generic-rider", knownFailure: true }],
+      unresolvedRequired: [],
+      hashOk: true,
+      coverageOk: true,
+    }),
+    0,
+  );
+});

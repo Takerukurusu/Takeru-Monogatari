@@ -1,4 +1,6 @@
-import { compareHashes as compareHashesBase } from "./detectors.mjs";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { compareHashes as compareHashesBase, sha256File } from "./detectors.mjs";
 
 export function buildHashCheckList({ baseline = {}, declaredSources = [], approvedManifest = null } = {}) {
   const files = new Set();
@@ -13,4 +15,34 @@ export function compareHashes(root, baseline, files, { combosByFile = {} } = {})
   const missingCombos = {};
   for (const file of result.missing) missingCombos[file] = combosByFile[file] ?? [];
   return { ...result, missingCombos };
+}
+
+export function comparePrivateHashes(root, expectedMap = {}, { declaredSources = [] } = {}) {
+  const changed = [];
+  const missing = [];
+  const unapproved = [];
+  const current = {};
+  for (const [file, expected] of Object.entries(expectedMap ?? {})) {
+    const path = join(root, file);
+    if (!existsSync(path)) {
+      missing.push(file);
+      continue;
+    }
+    const hash = sha256File(path);
+    current[file] = hash;
+    if (hash !== expected) changed.push(file);
+  }
+  for (const file of declaredSources) {
+    if (!Object.prototype.hasOwnProperty.call(expectedMap ?? {}, file)) unapproved.push(file);
+  }
+  missing.sort();
+  changed.sort();
+  unapproved.sort();
+  return {
+    ok: changed.length === 0 && missing.length === 0 && unapproved.length === 0,
+    changed,
+    missing,
+    unapproved,
+    current,
+  };
 }

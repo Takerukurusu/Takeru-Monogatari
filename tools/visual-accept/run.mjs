@@ -12,6 +12,7 @@ import {
   detectMirror,
   detectRiding,
   detectCompanionOverlap,
+  detectConfirmedLook,
   sha256File,
   measureHeels,
 } from "./detectors.mjs";
@@ -20,7 +21,9 @@ import { decodeImageFile, cropFrame, flipX } from "./decode.mjs";
 import { renderHeroCombo, renderRideCombo, contactSheet } from "./render.mjs";
 import { LEGACY_LABEL, resolveRunMode, shouldCheckForcedMirror } from "./mode.mjs";
 import { loadAdapter } from "./adapter-contract.mjs";
-import { buildHashCheckList, compareHashes } from "./hashes.mjs";
+import { buildHashCheckList, compareHashes, comparePrivateHashes } from "./hashes.mjs";
+import { canonicalCaptureKey, validateAdapterCoverage } from "./coverage.mjs";
+import { gateExitCode } from "./gate.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -32,6 +35,7 @@ function parseArgs(argv) {
     companion: "rourou",
     adapter: "",
     approvedManifest: "",
+    privateHashes: "",
   };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
@@ -41,6 +45,7 @@ function parseArgs(argv) {
     else if (a === "--companion") args.companion = argv[++i];
     else if (a === "--adapter") args.adapter = resolve(argv[++i]);
     else if (a === "--approved-manifest") args.approvedManifest = resolve(argv[++i]);
+    else if (a === "--private-hashes") args.privateHashes = resolve(argv[++i]);
     else throw new Error(`unknown argument: ${a}`);
   }
   if (!args.out) args.out = join(args.source, "tools/visual-accept/out");
@@ -144,12 +149,15 @@ function markdownSummary(report) {
 
 async function captureAdapterCombos(adapter, root, enumerated, outDir) {
   const captured = new Map();
-  for (const combo of [...enumerated.heroes, ...enumerated.riding, ...enumerated.companions]) {
+  const duplicates = [];
+  for (const combo of [...(enumerated.heroes ?? []), ...(enumerated.riding ?? []), ...(enumerated.companions ?? [])]) {
+    const key = canonicalCaptureKey(combo);
+    if (captured.has(key)) duplicates.push(key);
     const cap = await adapter.captureCombo(root, combo);
-    captured.set(comboKey(combo), cap);
-    if (cap?.image) writePng(join(outDir, "adapter", `${comboKey(combo)}.png`), cap.image);
+    captured.set(key, cap);
+    if (cap?.image) writePng(join(outDir, "adapter", `${key.replaceAll("|", "_")}.png`), cap.image);
   }
-  return captured;
+  return { captured, duplicates };
 }
 
 export async function runAccept(argv = process.argv.slice(2)) {
@@ -162,13 +170,53 @@ export async function runAccept(argv = process.argv.slice(2)) {
   mkdirSync(args.out, { recursive: true });
   console.log(mode.label);
   const findings = [];
+  const unresolvedRequired = [];
   const heroImages = new Map();
   const idleRef = new Map();
-  const captures = adapter ? await captureAdapterCombos(adapter, enumerated.root, enumerated, args.out) : null;
+  const adapterCapture = adapter ? await captureAdapterCombos(adapter, enumerated.root, enumerated, args.out) : null;
+  const captures = adapterCapture?.captured ?? null;
+  const coverage = adapter
+    ? validateAdapterCoverage({ enumerated, captures })
+    : { ok: true, findings: [], lookCount: 0, expectedCaptures: 0 };
+  if (adapter) {
+    for (const f of coverage.findings) findings.push({ combo: f.key ?? "coverage", detector: "coverage", ...f });
+    for (const key of adapterCapture.duplicates) findings.push({ combo: key, detector: "coverage", kind: "duplicate-key" });
+  }
+
+  const confirmedByLook = new Map((enumerated.confirmedLooks ?? []).map((look) => [look.lookId, look]));
 
   for (const combo of enumerated.heroes) {
-    const cap = captures?.get(comboKey(combo));
-    const image = cap?.image ?? renderHeroCombo(enumerated.root, combo);
+    const cap = captures?.get(canonicalCaptureKey(combo));
+    let image = null;
+    if (adapter) {
+      if (!cap?.image) {
+        findings.push({ combo: canonicalCaptureKey(combo), detector: "coverage", kind: "missing-capture" });
+        continue;
+      }
+      image = cap.image;
+      if (!cap.masks?.body) {
+        unresolvedRequired.push(`${canonicalCaptureKey(combo)}:body`);
+        findings.push({ combo: canonicalCaptureKey(combo), detector: "layers", kind: "unresolved-required-layer", layer: "body" });
+      }
+      const confirmed = confirmedByLook.get(combo.lookId ?? combo.outfit);
+      const look = detectConfirmedLook({
+        confirmed,
+        actual: cap.look,
+        phase: cap.phase ?? "walk",
+      });
+      for (const f of look.findings) findings.push({ combo: canonicalCaptureKey(combo), detector: "slots", ...f });
+    } else {
+      try {
+        image = renderHeroCombo(enumerated.root, combo);
+      } catch (err) {
+        findings.push({ combo: comboKey(combo), detector: "coverage", kind: "missing-capture", detail: String(err.message ?? err) });
+        continue;
+      }
+      if (!image) {
+        findings.push({ combo: comboKey(combo), detector: "coverage", kind: "missing-capture" });
+        continue;
+      }
+    }
     if (cap?.masks) image.masks = cap.masks;
     heroImages.set(comboKey(combo), image);
     const rel = join("heroes", `outfit${combo.outfit}`, `${combo.direction}_${combo.pose}_${combo.frame}.png`);
@@ -215,16 +263,29 @@ export async function runAccept(argv = process.argv.slice(2)) {
   const rideByOutfit = new Map();
   if (adapter) {
     for (const combo of enumerated.riding ?? []) {
-      const cap = captures.get(comboKey(combo));
-      if (!cap?.image) continue;
+      const cap = captures.get(canonicalCaptureKey(combo));
+      if (!cap?.image) {
+        findings.push({ combo: canonicalCaptureKey(combo), detector: "coverage", kind: "missing-capture" });
+        continue;
+      }
       rideByOutfit.set(`${combo.outfit}:${combo.direction}`, cap);
       writePng(join(args.out, "ride", `outfit${combo.outfit}_${combo.direction}.png`), cap.image);
+      const confirmed = confirmedByLook.get(combo.lookId ?? combo.outfit);
+      const look = detectConfirmedLook({
+        confirmed,
+        actual: cap.look ?? cap.rider?.look,
+        phase: cap.phase ?? "ride",
+      });
+      for (const f of look.findings) findings.push({ combo: canonicalCaptureKey(combo), detector: "slots", ...f });
     }
   } else {
     const rideImages = loadRideImages(enumerated.root);
     for (const combo of enumerated.riding ?? []) {
       const image = renderRideCombo(enumerated.root, combo, rideImages);
-      if (!image) continue;
+      if (!image) {
+        findings.push({ combo: comboKey(combo), detector: "coverage", kind: "missing-capture" });
+        continue;
+      }
       rideByOutfit.set(`${combo.outfit}:${combo.direction}`, { image, rider: null });
       writePng(join(args.out, "ride", `outfit${combo.outfit}_${combo.direction}.png`), image);
     }
@@ -234,7 +295,14 @@ export async function runAccept(argv = process.argv.slice(2)) {
     for (const direction of ["down", "up", "left", "right"]) {
       const rideCap = rideByOutfit.get(`${outfit}:${direction}`);
       const walk = enumerated.heroes.find((h) => h.outfit === outfit && h.direction === direction && h.pose === "idle");
-      if (!rideCap?.image || !walk) continue;
+      if (!rideCap?.image || !walk) {
+        findings.push({
+          combo: `ride_${outfit}_${direction}`,
+          detector: "coverage",
+          kind: !rideCap?.image ? "missing-capture" : "missing-frame",
+        });
+        continue;
+      }
       const other = outfitIds.find((id) => id !== outfit);
       const riding = detectRiding(
         {
@@ -245,6 +313,9 @@ export async function runAccept(argv = process.argv.slice(2)) {
           rideFrameOtherOutfit: other ? rideByOutfit.get(`${other}:${direction}`)?.image : null,
           heroHiddenWhileRiding: mode.id === "legacy",
           rider: rideCap.rider ?? null,
+          confirmedLook: confirmedByLook.get(outfit) ?? null,
+          actualLook: rideCap.look ?? rideCap.rider?.look ?? null,
+          phase: rideCap.phase ?? "ride",
         },
         cfg,
       );
@@ -266,7 +337,11 @@ export async function runAccept(argv = process.argv.slice(2)) {
       const heroCombo = enumerated.heroes.find((h) => h.direction === direction && h.pose === "idle");
       const catCombo = catCombos.find((c) => c.direction === direction && c.pose === "idle") ?? catCombos.find((c) => c.direction === direction);
       if (!heroCombo || !catCombo) continue;
-      const hero = heroImages.get(comboKey(heroCombo)) ?? renderHeroCombo(enumerated.root, heroCombo);
+      const hero = heroImages.get(comboKey(heroCombo));
+      if (!hero) {
+        findings.push({ combo: comboKey(heroCombo), detector: "coverage", kind: "missing-capture" });
+        continue;
+      }
       let cat = cropFrame(decodeImageFile(publicFile(enumerated.root, catCombo.spec.src)), catCombo.spec, catCombo.frame);
       if (catCombo.mirror) cat = flipX(cat);
       writePng(join(args.out, "companion", `${args.companion}_${direction}.png`), cat);
@@ -310,8 +385,29 @@ export async function runAccept(argv = process.argv.slice(2)) {
       affectedCombos: hashes.missingCombos[file] ?? [],
     });
   }
+  const privateMap = args.privateHashes && existsSync(args.privateHashes)
+    ? JSON.parse(readFileSync(args.privateHashes, "utf8"))
+    : approvedManifest?.hashes ?? null;
+  let privateHashes = { ok: true, changed: [], missing: [], unapproved: [] };
+  if (adapter) {
+    const declared = enumerated.sources ?? [];
+    if (declared.length && !privateMap) {
+      privateHashes = { ok: false, changed: [], missing: [], unapproved: [...declared] };
+      findings.push({ combo: "private-hashes", detector: "hashes", kind: "unapproved-source", detail: "adapter mode requires a path to expected SHA-256 map" });
+    } else if (privateMap) {
+      privateHashes = comparePrivateHashes(enumerated.root, privateMap, { declaredSources: declared });
+      for (const file of privateHashes.changed) findings.push({ combo: file, detector: "hashes", kind: "private-hash-change", file });
+      for (const file of privateHashes.missing) findings.push({ combo: file, detector: "hashes", kind: "private-hash-missing", file });
+      for (const file of privateHashes.unapproved) findings.push({ combo: file, detector: "hashes", kind: "unapproved-source", file });
+    }
+  }
   if (!adapter) {
-    const currentFrames = hashFrames(enumerated.root, enumerated);
+    let currentFrames = {};
+    try {
+      currentFrames = hashFrames(enumerated.root, enumerated);
+    } catch (err) {
+      findings.push({ combo: "frames", detector: "coverage", kind: "missing-capture", detail: String(err.message ?? err) });
+    }
     const changedFrames = [];
     for (const [key, hash] of Object.entries(currentFrames)) {
       if (baseline.frames?.[key] && baseline.frames[key] !== hash) changedFrames.push(key);
@@ -339,7 +435,11 @@ export async function runAccept(argv = process.argv.slice(2)) {
       missing: hashes.missing,
       missingCombos: hashes.missingCombos,
       checked: hashFiles.length,
+      private: privateHashes,
     },
+    coverage: adapter ? { ok: coverage.ok, lookCount: coverage.lookCount, expectedCaptures: coverage.expectedCaptures } : null,
+    unresolvedRequired,
+    hold: true,
     companion: companionFindings,
     findings: reportFindings,
     review: findings.filter((f) => f.kind === "asymmetry-score" || f.review),
@@ -355,8 +455,23 @@ export async function runAccept(argv = process.argv.slice(2)) {
     hashChanged: hashes.changed.length,
     hashMissing: hashes.missing.length,
   }, null, 2));
-  if (hashes.changed.length || hashes.missing.length || (hashes.changedFrames ?? []).length) {
-    const err = new Error(`approved hash check failed: missing=${hashes.missing.join(",") || "none"} changed=${hashes.changed.join(",") || "none"}`);
+  const hashOk = hashes.changed.length === 0
+    && hashes.missing.length === 0
+    && (hashes.changedFrames ?? []).length === 0
+    && privateHashes.ok;
+  const exitCode = gateExitCode({
+    mode: mode.id,
+    findings: report.findings,
+    unresolvedRequired,
+    hashOk,
+    coverageOk: coverage.ok,
+  });
+  report.exitCode = exitCode;
+  writeFileSync(join(args.out, "report.json"), JSON.stringify(report, null, 2) + "\n");
+  if (exitCode !== 0) {
+    const err = new Error(
+      `visual acceptance failed closed: missing=${hashes.missing.join(",") || "none"} changed=${hashes.changed.join(",") || "none"} coverage=${coverage.ok} unresolved=${unresolvedRequired.length}`,
+    );
     err.report = report;
     throw err;
   }

@@ -647,6 +647,69 @@ function handBarDistance(image, cfg) {
   return Number.isFinite(best) ? best : null;
 }
 
+function sameList(a = [], b = []) {
+  if (a.length !== b.length) return false;
+  const left = [...a].map(String).sort();
+  const right = [...b].map(String).sort();
+  return left.every((value, i) => value === right[i]);
+}
+
+export function detectConfirmedLook({ confirmed, actual, phase = "walk" } = {}) {
+  const findings = [];
+  if (!confirmed?.slots || typeof confirmed.slots !== "object") {
+    findings.push({ kind: "missing-slot", slot: "*", detail: "confirmed look has no slots" });
+    return { ok: false, findings };
+  }
+  if (!actual?.slots || typeof actual.slots !== "object") {
+    for (const slot of Object.keys(confirmed.slots)) {
+      findings.push({ kind: "missing-slot", slot, phase });
+    }
+    return { ok: false, findings };
+  }
+  for (const [slot, expected] of Object.entries(confirmed.slots)) {
+    const got = actual.slots[slot];
+    if (!got) {
+      findings.push({ kind: "missing-slot", slot, phase });
+      continue;
+    }
+    if (got.id !== expected.id || String(got.version) !== String(expected.version)) {
+      findings.push({
+        kind: "slot-mismatch",
+        slot,
+        phase,
+        expectedId: expected.id,
+        expectedVersion: expected.version,
+        actualId: got.id,
+        actualVersion: got.version,
+      });
+    }
+  }
+  const requireDisplayMatch = phase !== "ride" && phase !== "trial";
+  if (requireDisplayMatch && !sameList(confirmed.visibleLayers ?? [], actual.visibleLayers ?? [])) {
+    findings.push({
+      kind: "layer-mismatch",
+      phase,
+      expected: confirmed.visibleLayers ?? [],
+      actual: actual.visibleLayers ?? [],
+    });
+  }
+  if (requireDisplayMatch && (confirmed.rendererBinding ?? null) !== (actual.rendererBinding ?? null)) {
+    findings.push({
+      kind: "renderer-mismatch",
+      phase,
+      expected: confirmed.rendererBinding ?? null,
+      actual: actual.rendererBinding ?? null,
+    });
+  }
+  if (phase === "after-trial" && (actual.rendererBinding === "trial-preview" || Object.values(actual.slots).some((slot) => String(slot.version) === "trial"))) {
+    findings.push({ kind: "stale-trial", phase });
+  }
+  if (phase === "after-ride" && (actual.rendererBinding === "ride-layers" || (actual.visibleLayers ?? []).includes("ride-body"))) {
+    findings.push({ kind: "stale-ride", phase });
+  }
+  return { ok: findings.length === 0, findings };
+}
+
 export function detectRiding(input, cfg) {
   const findings = [];
   const walkMean = meanColor(input.walkFrame, cfg);
@@ -661,6 +724,14 @@ export function detectRiding(input, cfg) {
         outfit: input.outfit,
         rider: input.rider ?? null,
       });
+    }
+    if (input.confirmedLook && (input.actualLook || input.rider?.look)) {
+      const look = detectConfirmedLook({
+        confirmed: input.confirmedLook,
+        actual: input.actualLook ?? input.rider.look,
+        phase: input.phase ?? "ride",
+      });
+      for (const f of look.findings) findings.push(f);
     }
   } else if (input.heroHiddenWhileRiding) {
     findings.push({

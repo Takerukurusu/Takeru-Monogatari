@@ -43,13 +43,18 @@ npm run visual:accept -- --source /path/to/68-private-snapshot --out /tmp/visual
 
 - `contractVersion`: `1`
 - `enumerateCombos(sourceRoot)`：返回 heroes / companions / riding / sources；left 与 right 各自独立，不得强制镜像
-- `captureCombo(sourceRoot, combo)`：返回 `image`、分层 ownership `masks`、`rider.{identity,visible,pieces}`、`displayedLayers`、确认过的 `outfit`
+- `captureCombo(sourceRoot, combo)`：返回 `image`、分层 ownership `masks`、`rider.{identity,visible,pieces,look}`、`displayedLayers`、确认过的 `look`（各 slot 的 ID 与 version、可见图层、renderer 绑定）以及 `phase`（`walk` / `ride` / `trial` / `after-trial` / `after-ride`）
+- adapter 枚举必须给出 `requiredActions` 与 `confirmedLooks`。覆盖校验按唯一 look ID 核对 **109** 组合 × 四方向 × 每个规定动作/帧，每张截图有唯一 canonical key；缺帧、缺图、重复 key 都记缺失并非零退出。禁止在缺图时回退到 legacy 重绘。
 
 ```bash
 node tools/visual-accept/run.mjs --source /path/to/68-private-snapshot --adapter /path/to/private-adapter.mjs --out /tmp/visual-accept-68
 ```
 
 哈希检查列表是已提交基线、可选 `--approved-manifest`、以及本次声明源文件的并集。缺文件或哈希变化会列出受影响组合并以非零退出。本轮禁止用 `--write-baseline` 重写基线来掩盖失败。
+
+私有源使用另一份 `path → SHA-256` 映射：`--private-hashes` 或 approved manifest 的 `hashes` 字段。校验实际文件内容；未批准新增、缺失或内容变化都非零退出。不得改写旧的公开哈希基线来掩盖私有源变更。
+
+adapter 的严重缺陷（槽位/图层/renderer 与确认 look 不符、缺捕获）或未 resolve 的必需层不能以 0 退出。报告诊断与发布门禁分开，始终保留 HOLD。
 
 阈值在 `tools/visual-accept/thresholds.json`，每项都有说明文字。禁止把阈值调成“永远通过”。
 
@@ -62,7 +67,7 @@ node tools/visual-accept/run.mjs --source /path/to/68-private-snapshot --adapter
 | c | 原稿哈希 | 源图集或切帧 SHA-256 与基线不一致，报告具体文件或帧键 |
 | d | 跨方向一致性 | 含 left。头大小/位置、面部与露腿肤色（hex + deltaE）、裤袜色、触地 bottom position；有 heel mask 时量每只脚的真实跟高，否则记 unresolved |
 | e | 镜像 | 仅 legacy：左向帧相对右向水平翻转的差异。adapter 模式左右独立，不做强制镜像 |
-| f | 骑行 | legacy 保持通用骑手已知失败。adapter 用 capture 的骑手身份/可见层，骑手部件与确认服装不一致则失败 |
+| f | 骑行 | legacy 保持通用骑手已知失败。adapter 按确认 look 核对每个 slot 的 ID、version、可见图层和 renderer 绑定；错鞋、错衣、缺 slot、试用退出或骑行退出后状态未恢复都失败 |
 | g | 伙伴遮挡 | 按运行时 z 序计算猫与主角重叠像素，并标出谁在前 |
 
 负例在 `tools/test_visual_accept.mjs` 里现场生成（1–3 px 接缝、重复手臂、改哈希、肤色偏移、错翻徽章），不提交为 public 素材。
