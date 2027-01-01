@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Grok 6.8 isolated rig preview</title>
+<style>
+  html,body{margin:0;background:#07152e;color:#f5d78a;font:14px sans-serif}
+  canvas{image-rendering:pixelated;background:#102342;border:1px solid #806337}
+  main{padding:12px}
+</style>
+<main>
+  <p>Isolated placeholder rig. Not production art.</p>
+  <canvas id="c" width="256" height="96"></canvas>
+</main>
+<script type="module">
+  import {DIRECTIONS, composeFrame} from "./rig.mjs"
+  const canvas=document.getElementById("c")
+  const ctx=canvas.getContext("2d")
+  const img=ctx.createImageData(64,96)
+  DIRECTIONS.forEach((direction,i)=>{
+    const composed=composeFrame({direction,frame:1,slots:{top:"tunic",pants:"slacks",hat:"cap",shoes:"heel",hosiery:"tights"}})
+    img.data.set(composed.buffer.px)
+    const off=document.createElement("canvas")
+    off.width=64;off.height=96
+    off.getContext("2d").putImageData(img,0,0)
+    ctx.drawImage(off,i*64,0)
+  })
+  document.documentElement.dataset.ready="true"
+</script>
+</html>
