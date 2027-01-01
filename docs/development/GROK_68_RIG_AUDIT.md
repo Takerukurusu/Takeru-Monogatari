@@ -118,6 +118,12 @@ The first prototype suite reported 16/16, but several of those checks were inval
 
 The replacement suite renders layered RGBA buffers and measures seams, offsets, duplicate-arm mass, hand-to-bar distance and shoe-to-ground contact. Tolerances live in `labs/grok-68-rig/tolerances.json`. Negative fixtures (1 px neck gap, 3 px part shifts, duplicate arm, hand off grip, lifted shoe, white fringe, recoloured skin/tights, naive mirror) must fail the same detectors. Placeholder geometry only; real approved art is still required before any production claim.
 
+Rear walking frames omit the chest badge. `visibleBadgePx` must be 0 for every rear top and walk frame; inserting one red badge pixel must fail that count.
+
+Placeholder left and right shoes use separate geometry. Each direction is checked against its own recorded toe and heel landmarks in `SHOE_LANDMARKS`. A left frame drawn with right shoes, a right frame drawn with left shoes, and a shared side placeholder must fail those landmark checks. Signature inequality alone is not proof of shoe correctness.
+
+Real-shoe acceptance must compare rendered left and right shoes against the original approved left and right assets. If those approved assets are missing, shoe acceptance stays HOLD. This public prototype does not include private shoe art.
+
 Measured on this VM, Node 24.24.0, placeholder 64×96 compositor, 16 direction-frames:
 
 | Metric | Value | Command |
@@ -138,6 +144,7 @@ WebKit Playwright screenshot of `labs/grok-68-rig/preview.html` (placeholder onl
 
 - Layered masters for any real outfit, including independent arms, waist, shoes, hosiery, hats.
 - CL heel direction shapes and ride ankles: art HOLD; do not mirror.
+- Real-shoe acceptance: compare against the original approved left and right assets. Missing approved left or right shoe assets stay HOLD. Placeholder landmark checks do not replace that comparison.
 - Bare-leg vs sheer vs black tights ramps, producer-approved.
 - Handlebar points per ride direction, including asymmetric vehicle details.
 - Whether DragonBones is wanted as an authoring tool only.
@@ -165,6 +172,6 @@ Commands from CONTRIBUTING.md, run on `grok/68-rig-prototype` after staging the 
 | `npm run typecheck` | 0 | pass |
 | `npm test` | 0 | gate: 109/109 passed, 0 failed |
 | `npm run build` | 0 | build + postbuild audit completed |
-| `node --test tools/test_grok_68_rig.mjs` | 0 | 28/28, including 11 negative fixtures that must fail their detectors |
+| `node --test tools/test_grok_68_rig.mjs` | 0 | 36/36, including rear-badge and left/right shoe landmark negatives |
 
 No test was skipped or weakened. Asset budget stayed green.

@@ -11,6 +11,8 @@
   "handBarMaxPx": 1,
   "shoeGroundMaxPx": 1,
   "badgeCenterMaxOffsetPx": 1,
+  "rearBadgeMaxPx": 0,
+  "shoeLandmarkMaxPx": 1,
   "skinChannelMaxDelta": 0,
   "tightsChannelMaxDelta": 0
 }

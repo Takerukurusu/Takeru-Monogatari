@@ -6,6 +6,20 @@ export const DIRECTIONS=["front","rear","left","right"]
 export const WALK_FRAMES=4
 export const SLOTS=["body","top","pants","hat","shoes","hosiery"]
 export const TOLERANCE=JSON.parse(readFileSync(new URL("./tolerances.json",import.meta.url),"utf8"))
+export const SHOE_LANDMARKS={
+  heel:{
+    front:{L:{toe:{dx:-2,dy:2},heel:{dx:1,dy:0}},R:{toe:{dx:3,dy:2},heel:{dx:0,dy:0}}},
+    rear:{L:{toe:{dx:-2,dy:0},heel:{dx:0,dy:3}},R:{toe:{dx:2,dy:0},heel:{dx:0,dy:3}}},
+    left:{L:{toe:{dx:-6,dy:2},heel:{dx:1,dy:0}},R:{toe:{dx:-6,dy:2},heel:{dx:1,dy:0}}},
+    right:{L:{toe:{dx:6,dy:2},heel:{dx:0,dy:0}},R:{toe:{dx:6,dy:2},heel:{dx:0,dy:0}}}
+  },
+  loafer:{
+    front:{L:{toe:{dx:-2,dy:2},heel:{dx:1,dy:1}},R:{toe:{dx:3,dy:2},heel:{dx:0,dy:1}}},
+    rear:{L:{toe:{dx:-2,dy:1},heel:{dx:0,dy:3}},R:{toe:{dx:2,dy:1},heel:{dx:0,dy:3}}},
+    left:{L:{toe:{dx:-5,dy:2},heel:{dx:1,dy:1}},R:{toe:{dx:-5,dy:2},heel:{dx:1,dy:1}}},
+    right:{L:{toe:{dx:5,dy:2},heel:{dx:0,dy:1}},R:{toe:{dx:5,dy:2},heel:{dx:0,dy:1}}}
+  }
+}
 
 const SKIN=[232,196,176,255]
 const TIGHTS=[28,24,32,255]
@@ -102,7 +116,8 @@ function drawTop(b,pose,top){
   fillRect(b,left,j.shoulderL.y-1,right-left+1,j.waist.y-j.shoulderL.y+1,c)
   fillRect(b,j.handL.x-1,j.shoulderL.y,3,Math.max(4,j.handL.y-j.shoulderL.y-4),c)
   fillRect(b,j.handR.x-1,j.shoulderR.y,3,Math.max(4,j.handR.y-j.shoulderR.y-4),c)
-  const badgeX=pose.direction==="front"?j.waist.x+4:pose.direction==="rear"?j.waist.x-7:pose.direction==="left"?j.waist.x+5:j.waist.x-7
+  if(pose.direction==="rear")return
+  const badgeX=pose.direction==="front"?j.waist.x+4:pose.direction==="left"?j.waist.x+5:j.waist.x-7
   fillRect(b,badgeX,j.shoulderL.y+3,3,3,BADGE)
 }
 function drawPants(b,pose,pants){
@@ -116,19 +131,47 @@ function drawHat(b,pose){
   fillRect(b,j.head.x-9,j.head.y-8,18,6,CAP)
   fillRect(b,j.head.x-10,j.head.y-3,20,3,CAP)
 }
-function drawShoes(b,pose,shoes,direction){
-  const j=pose.joints,c=shoes==="loafer"?LOAFER:HEEL
-  const plant=(heel,lifted)=>{
-    const y=lifted?heel.y:GROUND_Y-2
-    if(direction==="front")fillRect(b,heel.x-1,y,5,3,c)
-    else if(direction==="rear")fillRect(b,heel.x-2,y-1,4,4,c)
-    else{
-      fillRect(b,heel.x,y,7,3,c)
-      fillRect(b,heel.x,y-3,2,3,c)
-    }
+function shoePlantY(heel){return heel.y<90?heel.y:GROUND_Y-2}
+
+function drawOneShoe(b,heel,shoes,facing,foot){
+  const c=shoes==="loafer"?LOAFER:HEEL
+  const y=shoePlantY(heel)
+  const loafer=shoes==="loafer"
+  if(facing==="shared"){
+    fillRect(b,heel.x,y,7,3,c)
+    fillRect(b,heel.x,y-3,2,3,c)
+    return
   }
-  plant(j.heelL,j.heelL.y<90)
-  plant(j.heelR,j.heelR.y<90)
+  if(facing==="front"){
+    if(foot==="L")loafer?fillRect(b,heel.x-2,y+1,4,2,c):fillRect(b,heel.x-2,y,4,3,c)
+    else loafer?fillRect(b,heel.x,y+1,4,2,c):fillRect(b,heel.x,y,4,3,c)
+    return
+  }
+  if(facing==="rear"){
+    if(foot==="L")loafer?fillRect(b,heel.x-2,y+1,3,3,c):fillRect(b,heel.x-2,y,3,4,c)
+    else loafer?fillRect(b,heel.x,y+1,3,3,c):fillRect(b,heel.x,y,3,4,c)
+    return
+  }
+  if(facing==="left"){
+    if(loafer)fillRect(b,heel.x-5,y+1,7,2,c)
+    else{
+      fillRect(b,heel.x-6,y,8,3,c)
+      fillRect(b,heel.x,y-3,1,3,c)
+    }
+    return
+  }
+  if(loafer)fillRect(b,heel.x,y+1,6,2,c)
+  else{
+    fillRect(b,heel.x,y,7,3,c)
+    fillRect(b,heel.x,y-3,2,3,c)
+  }
+}
+
+function drawShoes(layers,pose,shoes,facing){
+  drawOneShoe(layers.shoeL,pose.joints.heelL,shoes,facing,"L")
+  drawOneShoe(layers.shoeR,pose.joints.heelR,shoes,facing,"R")
+  blit(layers.shoes,layers.shoeL)
+  blit(layers.shoes,layers.shoeR)
 }
 function drawHands(b,pose){
   fillRect(b,pose.joints.handL.x-1,pose.joints.handL.y-1,3,3,SKIN)
@@ -144,14 +187,14 @@ function composite(layers){
 export function composeFrame({direction,frame,slots}){
   const pose=poseAt(createBodyMaster(),direction,frame)
   const layers={
-    head:buf(),torso:buf(),top:buf(),pants:buf(),hat:buf(),shoes:buf(),extraArm:buf(),hands:buf()
+    head:buf(),torso:buf(),top:buf(),pants:buf(),hat:buf(),shoes:buf(),shoeL:buf(),shoeR:buf(),extraArm:buf(),hands:buf()
   }
   drawHead(layers.head,pose)
   drawTorso(layers.torso,pose,slots.hosiery)
   if(slots.pants)drawPants(layers.pants,pose,slots.pants)
   if(slots.top)drawTop(layers.top,pose,slots.top)
   if(slots.hat)drawHat(layers.hat,pose)
-  if(slots.shoes)drawShoes(layers.shoes,pose,slots.shoes,direction)
+  if(slots.shoes)drawShoes(layers,pose,slots.shoes,direction)
   const buffer=composite([layers.torso,layers.pants,layers.top,layers.head,layers.hat,layers.shoes])
   return {kind:"walk",direction,frame,pose,slots,layers,buffer,bars:null}
 }
@@ -277,6 +320,88 @@ function shoeSignature(layer){
   return s
 }
 
+function collectOpaque(layer){
+  const pts=[]
+  if(!layer)return pts
+  for(let y=0;y<layer.h;y++)for(let x=0;x<layer.w;x++)if(opaque(get(layer,x,y)))pts.push({x,y})
+  return pts
+}
+
+function pickPoint(pts,score){
+  let best=null,bestScore=-Infinity
+  for(const p of pts){
+    const s=score(p)
+    if(s>bestScore){best=p;bestScore=s}
+  }
+  return best
+}
+
+function measureFootLandmarks(layer,direction,foot){
+  const pts=collectOpaque(layer)
+  if(!pts.length)return null
+  const maxY=Math.max(...pts.map(p=>p.y))
+  const sole=pts.filter(p=>p.y>=maxY-2)
+  if(direction==="left"){
+    const toeX=Math.min(...pts.map(p=>p.x))
+    const heelX=Math.max(...sole.map(p=>p.x))
+    return {
+      toe:pickPoint(pts.filter(p=>p.x===toeX),p=>p.y),
+      heel:pickPoint(sole.filter(p=>p.x===heelX),p=>-p.y)
+    }
+  }
+  if(direction==="right"){
+    const toeX=Math.max(...pts.map(p=>p.x))
+    const heelX=Math.min(...sole.map(p=>p.x))
+    return {
+      toe:pickPoint(pts.filter(p=>p.x===toeX),p=>p.y),
+      heel:pickPoint(sole.filter(p=>p.x===heelX),p=>-p.y)
+    }
+  }
+  if(direction==="front"){
+    if(foot==="L"){
+      const toeX=Math.min(...pts.map(p=>p.x))
+      const heelX=Math.max(...pts.map(p=>p.x))
+      return {
+        toe:pickPoint(pts.filter(p=>p.x===toeX),p=>p.y),
+        heel:pickPoint(pts.filter(p=>p.x===heelX),p=>-p.y)
+      }
+    }
+    const toeX=Math.max(...pts.map(p=>p.x))
+    const heelX=Math.min(...pts.map(p=>p.x))
+    return {
+      toe:pickPoint(pts.filter(p=>p.x===toeX),p=>p.y),
+      heel:pickPoint(pts.filter(p=>p.x===heelX),p=>-p.y)
+    }
+  }
+  if(foot==="L"){
+    const toeX=Math.min(...pts.map(p=>p.x))
+    const heelX=Math.max(...pts.map(p=>p.x))
+    return {
+      toe:pickPoint(pts.filter(p=>p.x===toeX),p=>-p.y),
+      heel:pickPoint(pts.filter(p=>p.x===heelX),p=>p.y)
+    }
+  }
+  const toeX=Math.max(...pts.map(p=>p.x))
+  const heelX=Math.min(...pts.map(p=>p.x))
+  return {
+    toe:pickPoint(pts.filter(p=>p.x===toeX),p=>-p.y),
+    heel:pickPoint(pts.filter(p=>p.x===heelX),p=>p.y)
+  }
+}
+
+function measureShoeLandmarks(frame){
+  return {
+    L:measureFootLandmarks(frame.layers.shoeL,frame.direction,"L"),
+    R:measureFootLandmarks(frame.layers.shoeR,frame.direction,"R")
+  }
+}
+
+function visibleBadgePx(buffer){
+  let n=0
+  for(let y=0;y<buffer.h;y++)for(let x=0;x<buffer.w;x++)if(same(get(buffer,x,y),BADGE))n++
+  return n
+}
+
 function badgeSide(frame){
   const badge=sampleAvg(frame.buffer,(p)=>same(p,BADGE))
   const torso=bounds(frame.layers.torso)
@@ -314,6 +439,7 @@ export function inspectFrame(frame){
   const legs=sampleAvg(frame.layers.torso,(p,x,y)=>opaque(p)&&y>=frame.pose.joints.hip.y+2)
   const tights=frame.slots.hosiery==="tights"?legs:null
   const badge=badgeSide(frame)
+  const shoeLandmarks=measureShoeLandmarks(frame)
   const shoeBottom=shoes?shoes.maxY:-1
   const plantedHeel=Math.min(
     nearestOpaque(frame.layers.shoes,frame.pose.joints.heelL.x,Math.min(frame.pose.joints.heelL.y,GROUND_Y-1),6),
@@ -341,8 +467,11 @@ export function inspectFrame(frame){
     legSkinSource:"pixels",
     skinChannelDelta:frame.slots.hosiery==="bare"?channelDelta(face?.rgb,legs?.rgb):0,
     shoeSignature:shoeSignature(frame.layers.shoes),
+    shoeLandmarks,
+    shoeLandmarkSource:"pixels",
     shoeGroundPx:shoes?Math.max(0,GROUND_Y-shoeBottom):99,
     heelAttachPx:plantedHeel,
+    visibleBadgePx:visibleBadgePx(frame.buffer),
     outfitKey:[frame.slots.top,frame.slots.pants,frame.slots.hat,frame.slots.shoes,frame.slots.hosiery].join("|"),
     ...badge
   }
@@ -403,6 +532,14 @@ export function applyDefect(frame,defect){
   if(defect.shiftHandX)next.layers.hands=shiftBuf(next.layers.hands,defect.shiftHandX,0)
   if(defect.naiveMirror){
     for(const k of Object.keys(next.layers))next.layers[k]=mirrorBuffer(next.layers[k])
+  }
+  if(defect.swapSideShoes||defect.sharedSideShoes){
+    next.layers.shoeL=buf();next.layers.shoeR=buf();next.layers.shoes=buf()
+    const facing=defect.sharedSideShoes?"shared":next.direction==="left"?"right":next.direction==="right"?"left":next.direction
+    if(next.slots.shoes)drawShoes(next.layers,next.pose,next.slots.shoes,facing)
+  }
+  if(defect.insertRearBadge){
+    set(next.layers.top,next.pose.joints.waist.x,next.pose.joints.shoulderL.y+3,BADGE)
   }
   next.buffer=composite([next.layers.torso,next.layers.pants,next.layers.top,next.layers.head,next.layers.hat,next.layers.shoes,next.layers.extraArm,next.layers.hands,next.layers.bars])
   if(defect.whiteFringe){

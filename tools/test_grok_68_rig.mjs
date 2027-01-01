@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs"
 import {
   DIRECTIONS, WALK_FRAMES, SLOTS,
   createBodyMaster, poseAt, composeFrame, renderRide,
-  inspectFrame, inspectRide, applyDefect, TOLERANCE, measurePrototype
+  inspectFrame, inspectRide, applyDefect, TOLERANCE, measurePrototype, SHOE_LANDMARKS
 } from "../labs/grok-68-rig/rig.mjs"
 
 const runtime=readFileSync(new URL("../sites-v23/app/walk-scene-runtime.ts",import.meta.url),"utf8")
@@ -164,6 +164,92 @@ test("issue 8: shoe silhouettes are measured per direction from pixels",()=>{
   assert.notEqual(front.shoeSignature,rear.shoeSignature)
 })
 
+const RECORDED_SHOE_LANDMARKS={
+  heel:{
+    front:{L:{toe:{dx:-2,dy:2},heel:{dx:1,dy:0}},R:{toe:{dx:3,dy:2},heel:{dx:0,dy:0}}},
+    rear:{L:{toe:{dx:-2,dy:0},heel:{dx:0,dy:3}},R:{toe:{dx:2,dy:0},heel:{dx:0,dy:3}}},
+    left:{L:{toe:{dx:-6,dy:2},heel:{dx:1,dy:0}},R:{toe:{dx:-6,dy:2},heel:{dx:1,dy:0}}},
+    right:{L:{toe:{dx:6,dy:2},heel:{dx:0,dy:0}},R:{toe:{dx:6,dy:2},heel:{dx:0,dy:0}}}
+  },
+  loafer:{
+    front:{L:{toe:{dx:-2,dy:2},heel:{dx:1,dy:1}},R:{toe:{dx:3,dy:2},heel:{dx:0,dy:1}}},
+    rear:{L:{toe:{dx:-2,dy:1},heel:{dx:0,dy:3}},R:{toe:{dx:2,dy:1},heel:{dx:0,dy:3}}},
+    left:{L:{toe:{dx:-5,dy:2},heel:{dx:1,dy:1}},R:{toe:{dx:-5,dy:2},heel:{dx:1,dy:1}}},
+    right:{L:{toe:{dx:5,dy:2},heel:{dx:0,dy:1}},R:{toe:{dx:5,dy:2},heel:{dx:0,dy:1}}}
+  }
+}
+
+function shoeY(heel){return heel.y<90?heel.y:91}
+
+function expectedLandmark(pose,direction,shoes,foot,kind){
+  const rec=RECORDED_SHOE_LANDMARKS[shoes][direction][foot][kind]
+  const joint=pose.joints[foot==="L"?"heelL":"heelR"]
+  return {x:joint.x+rec.dx,y:shoeY(joint)+rec.dy}
+}
+
+function landmarkError(measured,expected){
+  if(!measured||!expected)return 99
+  return Math.max(Math.abs(measured.x-expected.x),Math.abs(measured.y-expected.y))
+}
+
+function assertDirectionLandmarks(direction,frame,shoes){
+  const composed=composeFrame({direction,frame,slots:{...walkSlots,hat:null,hosiery:"bare",pants:"skirt",shoes}})
+  const m=inspectFrame(composed)
+  assert.equal(m.shoeLandmarkSource,"pixels",direction+" "+shoes+" f"+frame)
+  for(const foot of ["L","R"]){
+    for(const kind of ["toe","heel"]){
+      const err=landmarkError(m.shoeLandmarks?.[foot]?.[kind],expectedLandmark(composed.pose,direction,shoes,foot,kind))
+      assert.ok(err<=TOLERANCE.shoeLandmarkMaxPx,direction+" "+shoes+" f"+frame+" "+foot+" "+kind+" err "+err)
+    }
+  }
+  return m
+}
+
+test("issue 8: recorded placeholder landmarks stay the prototype source of truth",()=>{
+  assert.deepEqual(SHOE_LANDMARKS,RECORDED_SHOE_LANDMARKS)
+})
+
+test("issue 8: each direction matches its own recorded toe and heel landmarks",()=>{
+  for(const shoes of ["heel","loafer"]){
+    walkAll((direction,frame)=>assertDirectionLandmarks(direction,frame,shoes))
+  }
+})
+
+test("issue 8: left and right side shoes point opposite ways from measured landmarks",()=>{
+  for(const shoes of ["heel","loafer"]){
+    for(let frame=0;frame<WALK_FRAMES;frame++){
+      const left=assertDirectionLandmarks("left",frame,shoes)
+      const right=assertDirectionLandmarks("right",frame,shoes)
+      assert.ok(left.shoeLandmarks.L.toe.x<left.shoeLandmarks.L.heel.x,"left "+shoes+" f"+frame)
+      assert.ok(right.shoeLandmarks.R.toe.x>right.shoeLandmarks.R.heel.x,"right "+shoes+" f"+frame)
+    }
+  }
+})
+
+test("issue 8 negative: a left frame drawn with right shoes fails its own landmarks",()=>{
+  const broken=applyDefect(composeFrame({direction:"left",frame:0,slots:{...walkSlots,hat:null,hosiery:"bare",pants:"skirt"}}),{swapSideShoes:true})
+  const m=inspectFrame(broken)
+  assert.equal(m.shoeLandmarkSource,"pixels")
+  const err=landmarkError(m.shoeLandmarks?.L?.toe,expectedLandmark(broken.pose,"left","heel","L","toe"))
+  assert.ok(err>TOLERANCE.shoeLandmarkMaxPx,"expected swapped left shoes to miss left toe, got "+err)
+})
+
+test("issue 8 negative: a right frame drawn with left shoes fails its own landmarks",()=>{
+  const broken=applyDefect(composeFrame({direction:"right",frame:0,slots:{...walkSlots,hat:null,hosiery:"bare",pants:"skirt"}}),{swapSideShoes:true})
+  const m=inspectFrame(broken)
+  assert.equal(m.shoeLandmarkSource,"pixels")
+  const err=landmarkError(m.shoeLandmarks?.R?.toe,expectedLandmark(broken.pose,"right","heel","R","toe"))
+  assert.ok(err>TOLERANCE.shoeLandmarkMaxPx,"expected swapped right shoes to miss right toe, got "+err)
+})
+
+test("issue 8 negative: one shared side placeholder fails left landmarks",()=>{
+  const broken=applyDefect(composeFrame({direction:"left",frame:1,slots:{...walkSlots,hat:null,hosiery:"bare",pants:"skirt",shoes:"loafer"}}),{sharedSideShoes:true})
+  const m=inspectFrame(broken)
+  assert.equal(m.shoeLandmarkSource,"pixels")
+  const err=landmarkError(m.shoeLandmarks?.L?.toe,expectedLandmark(broken.pose,"left","loafer","L","toe"))
+  assert.ok(err>TOLERANCE.shoeLandmarkMaxPx,"expected shared placeholder to miss left loafer toe, got "+err)
+})
+
 test("issue 9: shoe-to-ground contact is measured for every walk frame",()=>{
   walkAll((direction,frame)=>{
     const m=inspectFrame(composeFrame({direction,frame,slots:{...walkSlots,hat:null,hosiery:"bare"}}))
@@ -203,6 +289,22 @@ test("issue 11 negative: a naive mirror moves the badge to the other chest",()=>
   const mirrored=applyDefect(composeFrame({direction:"right",frame:0,slots:{...walkSlots,hat:null}}),{naiveMirror:true})
   const m=inspectFrame(mirrored)
   assert.equal(m.badgeSide,"characterRight")
+})
+
+test("rear walking frames have zero visible badge pixels for every top and frame",()=>{
+  for(const top of ["tunic","jacket"]){
+    for(let frame=0;frame<WALK_FRAMES;frame++){
+      const m=inspectFrame(composeFrame({direction:"rear",frame,slots:{...walkSlots,top,hat:null,hosiery:"bare"}}))
+      assert.equal(m.badgeSampleSource,"pixels")
+      assert.equal(m.visibleBadgePx,0,top+" rear f"+frame+" badge px "+m.visibleBadgePx)
+    }
+  }
+})
+
+test("rear badge negative: one inserted red badge pixel fails the rear count",()=>{
+  const broken=applyDefect(composeFrame({direction:"rear",frame:2,slots:{...walkSlots,hat:null,hosiery:"bare"}}),{insertRearBadge:true})
+  const m=inspectFrame(broken)
+  assert.ok(m.visibleBadgePx>TOLERANCE.rearBadgeMaxPx,"expected rear badge pixel, got "+m.visibleBadgePx)
 })
 
 test("slot list stays mix-and-match without baking every combination atlas",()=>{
