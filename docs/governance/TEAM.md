@@ -22,13 +22,19 @@ Personal 不再负责 Sites 发布。制作人保留最终决策。常规 PR 固
 2026-12-27 制作人确认：凡任一协作者收到对双方共同生效的明确要求，需主动同步本唯一规则源及对应 GitHub 研发议题；
 长期规则写本文件，具体任务/交付/验收记录归对应议题或 PR，不另建规则副本、不让制作人重复传话。敏感详情仅记录于已授权私有交接区。
 
+2027-01-01 制作人确认：新增协作者 Grok（Grok Bot），负责独立开发、代码审查与 QA；既有角色授权不变。
+全体协作者经同一 GitHub 账户 @Takerukurusu 发言，故拾音、Muse、Grok、Personal 的每条
+GitHub Issue 评论、PR 说明与审查须在开头署名（如 `Grok：` / `— Grok`）。交叉复核与
+不自审自合按署名判定，不以 GitHub 账户判定；未署名记录不作为复核证据。
+
 | 角色 | 交付内容 | 边界 |
 |---|---|---|
-| 制作人 | 产品决策、最终验收、发布范围 | 保留最终决策及正式发布批准 |
-| 拾音 | 联合开发、测试、原 Sites 版本保存及获准发布、GitHub 公开资料维护 | 独立分支；按上文合并；不自审自合、不擅自部署、改权限或访问真实存档 |
-| [Muse](../../MUSE.md) | 联合开发、独立审查与复测 | 独立分支；按上文合并；不自审自合或擅自部署 |
-| Personal | 研发建议或复核（另行安排） | 不再负责 Sites 发布 |
-| Business | 已正式退出；有效研发成果收敛主线 | 保留历史贡献；不再承担交接执行 |
+| 制作人 来栖猛 | 产品决策、最终验收、发布范围 | 保留最终决策及正式发布批准 |
+| 拾音（GPT） | 美术与原创音源主导、联合开发、测试、原 Sites 版本保存及获准发布、GitHub 公开资料维护 | 独立分支；按上文合并；不自审自合、不擅自部署、改权限或访问真实存档 |
+| [Muse](../../MUSE.md)（Meta Muse AI） | 联合开发、功能整合、独立审查与复测 | 独立分支；按上文合并；不自审自合或擅自部署 |
+| Grok（Grok Bot） | 独立开发、代码审查与 QA | 独立分支 `grok/*`；不自审自合、不部署、不访问真实存档/正式数据库/线上 Sites；零费用 |
+| Personal（制作人 ChatGPT 账户） | 研发建议或复核（另行安排） | 不再负责 Sites 发布 |
+| Business（制作人第二 ChatGPT 账户） | 已正式退出；有效研发成果收敛主线 | 保留历史贡献；不再承担交接执行 |
 
 ## 美术与场景共同规范（2026-12-24 制作人确认，12-25 更新）
 
@@ -226,7 +232,7 @@ PixiJS 按原方案独立验证，体验/性能确有收益再逐步接管。不
 2. 一项工单一位写入人，另一位核对同一提交与相关测试证据。独立分支：
    `main` 为公开脱敏源码与测试主线；`coordination/live` 为历史登记与
    生成视图（非当前认领来源），不与应用分支混写；`original/*` 为不可变交接引用；
-   `muse/*`、`shiyin/*` 等为各自独立工作分支（命名约定，非权限控制）。
+   `muse/*`、`shiyin/*`、`grok/*` 等为各自独立工作分支（命名约定，非权限控制）。
    从指定提交开分支，测试改动与被测代码分开；不推他人分支、不强推、
    不整树覆盖私有正式工程。
 3. PR 指向指定基线并关联工单，写明确切 head SHA；独立复核针对同一
@@ -334,24 +340,31 @@ TESTING / HANDOVER / START_HERE / governance README 的规则正文已并入
 
 ---
 
-English summary: Shiyin and Muse co-develop; the producer keeps final
-decisions. Routine PRs merge on a pinned head with passing checks and
-another contributor's review; live publication, production data or
-permission changes, history rewrites and unapproved deletions need
-separate approval. Minor versions (6.1/6.2/6.3) continue internal
-numbering; major versions restart as `V7-001`. Claim before editing,
-one writer per task, independent branches, fictional data only, never
-touch SAVE SLOT 001 or the live site/database. This file is the single
-source of collaboration rules; other files only point here. The historical 6.5 plan included eleven required items; V40 is now released: Motuan AI companion, Narita
+English summary: Shiyin and Muse co-develop; from 2027-01-01 Grok also
+does independent development, code review and QA on `grok/*` branches.
+The producer keeps final decisions. Routine PRs merge on a pinned head
+with passing checks and another contributor's review; live publication,
+production data or permission changes, history rewrites and unapproved
+deletions need separate approval. Collaborators share GitHub account
+@Takerukurusu and must sign issue comments, PR descriptions and reviews;
+unsigned notes are not review evidence. Minor versions (6.1/6.2/6.3)
+continue internal numbering; major versions restart as `V7-001`. Claim
+before editing, one writer per task, independent branches, fictional
+data only, never touch SAVE SLOT 001 or the live site/database. This
+file is the single source of collaboration rules; other files only
+point here. The historical 6.5 plan included eleven required items; V40 is now released: Motuan AI companion, Narita
 weather/season sync, home room with Rourou, angel Ruanruan and the
 memorial corner, outing preparation, GPT check bridge and evening
 summary (Shiyin); voice task splitting with confirmed settlement,
 chapter narratives, click-to-walk map movement, music venues/collection
 wall and the annual review (Muse).
 
-日本語要約：拾音と Muse が共同開発し、制作者が最終判断します。通常の
+日本語要約：拾音と Muse が共同開発し、2027-01-01 より Grok も `grok/*`
+で独立開発・コードレビュー・QA を担当し、制作者が最終判断します。通常の
 PR は固定 head・テスト成功・他担当の確認で統合でき、本番公開・実データ
-変更・履歴改変・未承認削除は別途承認が必要です。小バージョンは採番を
+変更・履歴改変・未承認削除は別途承認が必要です。共同作業者は同一 GitHub
+アカウント @Takerukurusu を使うため、Issue コメント・PR 説明・レビューは
+冒頭に署名し、無署名は確認証拠になりません。小バージョンは採番を
 継続し、大バージョンは `V7-001` から再採番します。着手前に担当を登録し、
 架空データのみで検証し、実存档・本番 DB には触れません。本ファイルが
 共同作業ルールの単一情報源です。6.5（V40 公開済み）の既定11項目：
