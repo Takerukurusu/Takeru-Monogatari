@@ -26,7 +26,7 @@
     "doc": "SHA-256 of every source atlas referenced by the runtime catalog plus riding/companion ride art. Any mismatch against the committed baseline is a failure and names the file."
   },
   "consistency": {
-    "doc": "Head bbox size and position relative to the body bbox (so 320-wide front cells and 512-wide side cells stay comparable), face vs exposed-leg skin samples (hex + CIE76 deltaE), tights colour, and heel height compared across front/side/back idle frames. Covered legs that are not skin-coloured are reported as tights, not as a face/leg skin mismatch.",
+    "doc": "Includes left. Head bbox size and position relative to the body bbox, face vs exposed-leg skin samples (hex + CIE76 deltaE), tights colour, ground bottom position, and per-foot heel height from a heel mask when present. Without a heel mask, heel height is unresolved. Covered legs that are not skin-coloured are reported as tights, not as a face/leg skin mismatch.",
     "maxHeadSizeDeltaPx": 18,
     "maxHeadPosDeltaPx": 12,
     "maxSkinDeltaE": 18,

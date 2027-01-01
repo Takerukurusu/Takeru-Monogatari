@@ -2,33 +2,45 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 import { enumerateCombos, publicFile, publicDir } from "./enumerate.mjs";
 import { loadThresholds } from "./thresholds.mjs";
 import {
   detectSeams,
   detectLimbs,
-  compareHashes,
   detectConsistency,
   detectMirror,
   detectRiding,
   detectCompanionOverlap,
   sha256File,
+  measureHeels,
 } from "./detectors.mjs";
 import { encodePng } from "./png.mjs";
 import { decodeImageFile, cropFrame, flipX } from "./decode.mjs";
 import { renderHeroCombo, renderRideCombo, contactSheet } from "./render.mjs";
+import { LEGACY_LABEL, resolveRunMode, shouldCheckForcedMirror } from "./mode.mjs";
+import { loadAdapter } from "./adapter-contract.mjs";
+import { buildHashCheckList, compareHashes } from "./hashes.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
 function parseArgs(argv) {
-  const args = { source: resolve(here, "../.."), out: "", writeBaseline: false, companion: "rourou" };
+  const args = {
+    source: resolve(here, "../.."),
+    out: "",
+    writeBaseline: false,
+    companion: "rourou",
+    adapter: "",
+    approvedManifest: "",
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === "--source") args.source = resolve(argv[++i]);
     else if (a === "--out") args.out = resolve(argv[++i]);
     else if (a === "--write-baseline") args.writeBaseline = true;
     else if (a === "--companion") args.companion = argv[++i];
+    else if (a === "--adapter") args.adapter = resolve(argv[++i]);
+    else if (a === "--approved-manifest") args.approvedManifest = resolve(argv[++i]);
     else throw new Error(`unknown argument: ${a}`);
   }
   if (!args.out) args.out = join(args.source, "tools/visual-accept/out");
@@ -39,18 +51,41 @@ function comboKey(c) {
   return [c.kind, c.outfit ?? c.cat, c.direction, c.pose, c.frame].join("_");
 }
 
-function collectHashFiles(enumerated) {
+function declaredHashFiles(enumerated) {
   const files = [];
-  for (const src of enumerated.sources) {
-    files.push(join("sites-v23/public", src.replace(/^\//, "")));
+  for (const src of enumerated.sources ?? []) {
+    const clean = String(src).split("?")[0].replace(/^\//, "");
+    files.push(clean.startsWith("sites-v23/") ? clean : join("sites-v23/public", clean));
   }
   files.push("sites-v23/app/walker-art-catalog.json");
   return [...new Set(files)].sort();
 }
 
+function combosByFile(enumerated) {
+  const map = {};
+  const add = (file, combo) => {
+    if (!map[file]) map[file] = [];
+    map[file].push(combo);
+  };
+  for (const combo of enumerated.heroes ?? []) {
+    const src = combo.spec?.src?.split("?")[0]?.replace(/^\//, "");
+    if (src) add(join("sites-v23/public", src), comboKey(combo));
+  }
+  for (const combo of enumerated.riding ?? []) {
+    for (const src of [
+      "sites-v23/public/vehicle-v66/front-rear-v6-alpha-v2.png",
+      "sites-v23/public/vehicle-v66/side-v9-master.webp",
+    ]) {
+      add(src, `ride_${combo.outfit}_${combo.direction}`);
+    }
+  }
+  return map;
+}
+
 function hashFrames(root, enumerated) {
   const frames = {};
   for (const combo of enumerated.heroes) {
+    if (!combo.spec) continue;
     const image = renderHeroCombo(root, combo);
     frames[comboKey(combo)] = sha256FileFromRgba(image);
   }
@@ -80,10 +115,12 @@ function markdownSummary(report) {
   const lines = [
     "# 视觉验收摘要",
     "",
+    `- 模式：\`${report.mode}\` · ${report.label}`,
     `- 源树：\`${report.source}\``,
     `- 组合数：英雄 ${report.counts.heroes}，骑行 ${report.counts.riding}，伙伴 ${report.counts.companions}，合计 ${report.counts.total}`,
     `- 缺陷条数：${report.findings.length}`,
     `- 哈希变更：${report.hashes.changed.length ? report.hashes.changed.join(", ") : "无"}`,
+    `- 哈希缺失：${report.hashes.missing.length ? report.hashes.missing.join(", ") : "无"}`,
     "",
     "## 缺陷",
     "",
@@ -99,24 +136,44 @@ function markdownSummary(report) {
     lines.push(`- \`${key}\`${n > 1 ? ` ×${n}` : ""}${sample?.knownFailure ? " · 已知失败" : ""}${sample?.detail ? ` · ${sample.detail}` : ""}`);
   }
   lines.push("", "## 阈值", "", "见 `tools/visual-accept/thresholds.json`。未把阈值调到让 main 通过。", "");
+  if (report.mode === "legacy") {
+    lines.push("本报告是 **legacy public-runtime only**，**not valid for 6.8 acceptance**。", "");
+  }
   return lines.join("\n");
+}
+
+async function captureAdapterCombos(adapter, root, enumerated, outDir) {
+  const captured = new Map();
+  for (const combo of [...enumerated.heroes, ...enumerated.riding, ...enumerated.companions]) {
+    const cap = await adapter.captureCombo(root, combo);
+    captured.set(comboKey(combo), cap);
+    if (cap?.image) writePng(join(outDir, "adapter", `${comboKey(combo)}.png`), cap.image);
+  }
+  return captured;
 }
 
 export async function runAccept(argv = process.argv.slice(2)) {
   const args = parseArgs(argv);
+  const mode = resolveRunMode({ source: args.source, adapter: args.adapter });
   const cfg = loadThresholds();
-  const enumerated = enumerateCombos(args.source);
+  const adapter = mode.id === "adapter" ? await loadAdapter(pathToFileURL(args.adapter).href) : null;
+  const enumerated = adapter ? await adapter.enumerateCombos(args.source) : enumerateCombos(args.source);
+  enumerated.root = enumerated.root ?? args.source;
   mkdirSync(args.out, { recursive: true });
+  console.log(mode.label);
   const findings = [];
   const heroImages = new Map();
   const idleRef = new Map();
+  const captures = adapter ? await captureAdapterCombos(adapter, enumerated.root, enumerated, args.out) : null;
 
   for (const combo of enumerated.heroes) {
-    const image = renderHeroCombo(enumerated.root, combo);
+    const cap = captures?.get(comboKey(combo));
+    const image = cap?.image ?? renderHeroCombo(enumerated.root, combo);
+    if (cap?.masks) image.masks = cap.masks;
     heroImages.set(comboKey(combo), image);
     const rel = join("heroes", `outfit${combo.outfit}`, `${combo.direction}_${combo.pose}_${combo.frame}.png`);
     writePng(join(args.out, rel), image);
-    if (combo.pose === "idle" && combo.frame === (combo.spec.idle?.[0] ?? 0)) {
+    if (combo.pose === "idle" && combo.frame === (combo.spec?.idle?.[0] ?? combo.frame ?? 0)) {
       idleRef.set(`${combo.outfit}:${combo.direction}`, image);
     }
     const seams = detectSeams(image, cfg);
@@ -124,6 +181,10 @@ export async function runAccept(argv = process.argv.slice(2)) {
     const ref = idleRef.get(`${combo.outfit}:${combo.direction}`) ?? image;
     const limbs = detectLimbs(image, ref, cfg, combo.pose);
     for (const f of limbs.findings) findings.push({ combo: comboKey(combo), detector: "limbs", ...f });
+    const heels = measureHeels(image, cap?.masks ?? image.masks ?? null, cfg);
+    if (heels.status === "unresolved") {
+      findings.push({ combo: comboKey(combo), detector: "consistency", kind: "heel-height", status: "unresolved", review: true });
+    }
   }
 
   const outfits = [...new Set(enumerated.heroes.map((h) => h.outfit))];
@@ -135,7 +196,7 @@ export async function runAccept(argv = process.argv.slice(2)) {
     }
     const cons = detectConsistency(frames, cfg);
     for (const f of cons.findings) findings.push({ combo: `hero_${outfit}_idle_cross`, detector: "consistency", ...f });
-    if (frames.left && frames.right) {
+    if (shouldCheckForcedMirror(mode.id) && frames.left && frames.right) {
       const mir = detectMirror(frames.left, frames.right, cfg);
       for (const f of mir.findings) findings.push({ combo: `hero_${outfit}_left_vs_right`, detector: "mirror", ...f, matchScore: mir.matchScore, asymmetryScore: mir.asymmetryScore });
       findings.push({
@@ -147,32 +208,43 @@ export async function runAccept(argv = process.argv.slice(2)) {
         asymmetryScore: mir.asymmetryScore,
       });
     }
-    const sheetFrames = enumerated.heroes.filter((h) => h.outfit === outfit).map((h) => heroImages.get(comboKey(h)));
-    writePng(join(args.out, "sheets", `outfit${outfit}.png`), contactSheet(sheetFrames));
+    const sheetFrames = enumerated.heroes.filter((h) => h.outfit === outfit).map((h) => heroImages.get(comboKey(h))).filter(Boolean);
+    if (sheetFrames.length) writePng(join(args.out, "sheets", `outfit${outfit}.png`), contactSheet(sheetFrames));
   }
 
-  const rideImages = loadRideImages(enumerated.root);
   const rideByOutfit = new Map();
-  for (const combo of enumerated.riding) {
-    const image = renderRideCombo(enumerated.root, combo, rideImages);
-    if (!image) continue;
-    rideByOutfit.set(`${combo.outfit}:${combo.direction}`, image);
-    writePng(join(args.out, "ride", `outfit${combo.outfit}_${combo.direction}.png`), image);
+  if (adapter) {
+    for (const combo of enumerated.riding ?? []) {
+      const cap = captures.get(comboKey(combo));
+      if (!cap?.image) continue;
+      rideByOutfit.set(`${combo.outfit}:${combo.direction}`, cap);
+      writePng(join(args.out, "ride", `outfit${combo.outfit}_${combo.direction}.png`), cap.image);
+    }
+  } else {
+    const rideImages = loadRideImages(enumerated.root);
+    for (const combo of enumerated.riding ?? []) {
+      const image = renderRideCombo(enumerated.root, combo, rideImages);
+      if (!image) continue;
+      rideByOutfit.set(`${combo.outfit}:${combo.direction}`, { image, rider: null });
+      writePng(join(args.out, "ride", `outfit${combo.outfit}_${combo.direction}.png`), image);
+    }
   }
-  const outfitIds = [...new Set(enumerated.riding.map((r) => r.outfit))];
+  const outfitIds = [...new Set((enumerated.riding ?? []).map((r) => r.outfit))];
   for (const outfit of outfitIds) {
     for (const direction of ["down", "up", "left", "right"]) {
-      const rideFrame = rideByOutfit.get(`${outfit}:${direction}`);
+      const rideCap = rideByOutfit.get(`${outfit}:${direction}`);
       const walk = enumerated.heroes.find((h) => h.outfit === outfit && h.direction === direction && h.pose === "idle");
-      if (!rideFrame || !walk) continue;
+      if (!rideCap?.image || !walk) continue;
       const other = outfitIds.find((id) => id !== outfit);
       const riding = detectRiding(
         {
+          mode: mode.id,
           outfit,
           walkFrame: heroImages.get(comboKey(walk)),
-          rideFrame,
-          rideFrameOtherOutfit: other ? rideByOutfit.get(`${other}:${direction}`) : null,
-          heroHiddenWhileRiding: true,
+          rideFrame: rideCap.image,
+          rideFrameOtherOutfit: other ? rideByOutfit.get(`${other}:${direction}`)?.image : null,
+          heroHiddenWhileRiding: mode.id === "legacy",
+          rider: rideCap.rider ?? null,
         },
         cfg,
       );
@@ -188,70 +260,106 @@ export async function runAccept(argv = process.argv.slice(2)) {
   }
 
   const companionFindings = [];
-  const catCombos = enumerated.companions.filter((c) => c.cat === args.companion);
-  for (const direction of ["down", "up", "left", "right"]) {
-    const heroCombo = enumerated.heroes.find((h) => h.direction === direction && h.pose === "idle");
-    const catCombo = catCombos.find((c) => c.direction === direction && c.pose === "idle") ?? catCombos.find((c) => c.direction === direction);
-    if (!heroCombo || !catCombo) continue;
-    const hero = heroImages.get(comboKey(heroCombo)) ?? renderHeroCombo(enumerated.root, heroCombo);
-    let cat = cropFrame(decodeImageFile(publicFile(enumerated.root, catCombo.spec.src)), catCombo.spec, catCombo.frame);
-    if (catCombo.mirror) cat = flipX(cat);
-    writePng(join(args.out, "companion", `${args.companion}_${direction}.png`), cat);
-    const lag = cfg.companion.followLagPx;
-    const heroPos = { x: 80, y: 120 };
-    const catPos =
-      direction === "down"
-        ? { x: 80, y: 120 - lag }
-        : direction === "up"
-          ? { x: 80, y: 120 + lag }
-          : direction === "right"
-            ? { x: 80 - lag, y: 120 }
-            : { x: 80 + lag, y: 120 };
-    const overlap = detectCompanionOverlap({ direction, hero, cat, heroPos, catPos }, cfg);
-    companionFindings.push({ direction, ...overlap });
-    for (const f of overlap.findings) findings.push({ combo: `companion_${args.companion}_${direction}`, detector: "companion", ...f });
+  if (!adapter) {
+    const catCombos = enumerated.companions.filter((c) => c.cat === args.companion);
+    for (const direction of ["down", "up", "left", "right"]) {
+      const heroCombo = enumerated.heroes.find((h) => h.direction === direction && h.pose === "idle");
+      const catCombo = catCombos.find((c) => c.direction === direction && c.pose === "idle") ?? catCombos.find((c) => c.direction === direction);
+      if (!heroCombo || !catCombo) continue;
+      const hero = heroImages.get(comboKey(heroCombo)) ?? renderHeroCombo(enumerated.root, heroCombo);
+      let cat = cropFrame(decodeImageFile(publicFile(enumerated.root, catCombo.spec.src)), catCombo.spec, catCombo.frame);
+      if (catCombo.mirror) cat = flipX(cat);
+      writePng(join(args.out, "companion", `${args.companion}_${direction}.png`), cat);
+      const lag = cfg.companion.followLagPx;
+      const heroPos = { x: 80, y: 120 };
+      const catPos =
+        direction === "down"
+          ? { x: 80, y: 120 - lag }
+          : direction === "up"
+            ? { x: 80, y: 120 + lag }
+            : direction === "right"
+              ? { x: 80 - lag, y: 120 }
+              : { x: 80 + lag, y: 120 };
+      const overlap = detectCompanionOverlap({ direction, hero, cat, heroPos, catPos }, cfg);
+      companionFindings.push({ direction, ...overlap });
+      for (const f of overlap.findings) findings.push({ combo: `companion_${args.companion}_${direction}`, detector: "companion", ...f });
+    }
   }
 
-  const hashFiles = collectHashFiles(enumerated).filter((f) => existsSync(join(enumerated.root, f)));
   const baselinePath = join(here, "hash-baseline.json");
   let baseline = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, "utf8")) : { files: {}, frames: {} };
+  const approvedManifest = args.approvedManifest && existsSync(args.approvedManifest)
+    ? JSON.parse(readFileSync(args.approvedManifest, "utf8"))
+    : null;
+  const hashFiles = buildHashCheckList({
+    baseline,
+    declaredSources: declaredHashFiles(enumerated),
+    approvedManifest,
+  });
   if (args.writeBaseline) {
-    const files = {};
-    for (const file of hashFiles) files[file] = sha256File(join(enumerated.root, file));
-    baseline = { generatedFrom: enumerated.root, files, frames: hashFrames(enumerated.root, enumerated) };
-    writeFileSync(baselinePath, JSON.stringify(baseline, null, 2) + "\n");
+    throw new Error("refusing to rewrite hash-baseline.json in this review cycle; baselines must not hide failures");
   }
-  const hashes = compareHashes(enumerated.root, baseline, hashFiles);
+  const hashes = compareHashes(enumerated.root, baseline, hashFiles, { combosByFile: combosByFile(enumerated) });
   for (const file of hashes.changed) findings.push({ combo: file, detector: "hashes", kind: "hash-change", file });
-  for (const file of hashes.missing) findings.push({ combo: file, detector: "hashes", kind: "hash-missing", file });
-  const currentFrames = hashFrames(enumerated.root, enumerated);
-  const changedFrames = [];
-  for (const [key, hash] of Object.entries(currentFrames)) {
-    if (baseline.frames?.[key] && baseline.frames[key] !== hash) changedFrames.push(key);
+  for (const file of hashes.missing) {
+    findings.push({
+      combo: file,
+      detector: "hashes",
+      kind: "hash-missing",
+      file,
+      affectedCombos: hashes.missingCombos[file] ?? [],
+    });
   }
-  for (const key of changedFrames) findings.push({ combo: key, detector: "hashes", kind: "frame-hash-change", file: key });
-  hashes.changedFrames = changedFrames;
+  if (!adapter) {
+    const currentFrames = hashFrames(enumerated.root, enumerated);
+    const changedFrames = [];
+    for (const [key, hash] of Object.entries(currentFrames)) {
+      if (baseline.frames?.[key] && baseline.frames[key] !== hash) changedFrames.push(key);
+    }
+    for (const key of changedFrames) findings.push({ combo: key, detector: "hashes", kind: "frame-hash-change", file: key });
+    hashes.changedFrames = changedFrames;
+  }
 
-  const reportFindings = findings.filter((f) => f.kind !== "asymmetry-score");
+  const reportFindings = findings.filter((f) => f.kind !== "asymmetry-score" && !f.review);
   const report = {
+    mode: mode.id,
+    label: mode.label,
     source: enumerated.root,
     generatedAt: new Date().toISOString(),
     thresholds: cfg,
     counts: {
       heroes: enumerated.heroes.length,
-      riding: enumerated.riding.length,
-      companions: enumerated.companions.length,
-      total: enumerated.heroes.length + enumerated.riding.length,
+      riding: (enumerated.riding ?? []).length,
+      companions: (enumerated.companions ?? []).length,
+      total: enumerated.heroes.length + (enumerated.riding ?? []).length,
     },
-    catalogs: enumerated.catalogs,
-    hashes: { changed: hashes.changed, missing: hashes.missing, checked: hashFiles.length },
+    catalogs: enumerated.catalogs ?? [],
+    hashes: {
+      changed: hashes.changed,
+      missing: hashes.missing,
+      missingCombos: hashes.missingCombos,
+      checked: hashFiles.length,
+    },
     companion: companionFindings,
     findings: reportFindings,
-    review: findings.filter((f) => f.kind === "asymmetry-score"),
+    review: findings.filter((f) => f.kind === "asymmetry-score" || f.review),
   };
   writeFileSync(join(args.out, "report.json"), JSON.stringify(report, null, 2) + "\n");
   writeFileSync(join(args.out, "summary.md"), markdownSummary(report));
-  console.log(JSON.stringify({ out: args.out, counts: report.counts, findings: report.findings.length, hashChanged: hashes.changed.length }, null, 2));
+  console.log(JSON.stringify({
+    mode: report.mode,
+    label: report.label,
+    out: args.out,
+    counts: report.counts,
+    findings: report.findings.length,
+    hashChanged: hashes.changed.length,
+    hashMissing: hashes.missing.length,
+  }, null, 2));
+  if (hashes.changed.length || hashes.missing.length || (hashes.changedFrames ?? []).length) {
+    const err = new Error(`approved hash check failed: missing=${hashes.missing.join(",") || "none"} changed=${hashes.changed.join(",") || "none"}`);
+    err.report = report;
+    throw err;
+  }
   return report;
 }
 
@@ -262,3 +370,5 @@ if (isMain) {
     process.exit(1);
   });
 }
+
+export { LEGACY_LABEL };

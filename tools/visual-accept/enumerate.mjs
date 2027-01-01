@@ -127,9 +127,9 @@ export function enumerateCombos(sourceRoot) {
     "/companion/rider-ride-left-nocat.webp",
     "/companion/rider-ride-right-nocat.webp",
   ];
+  for (const src of rideAssets) sources.add(src);
   const rideAvailable = rideAssets.filter((src) => existsSync(join(pub, src.slice(1))));
-  for (const src of rideAvailable) sources.add(src);
-  if (rideAvailable.length) {
+  if (rideAvailable.length || rideAssets.length) {
     const outfits = [...new Set(heroes.map((h) => h.outfit))];
     for (const outfit of outfits) {
       for (const direction of DIRECTIONS) {

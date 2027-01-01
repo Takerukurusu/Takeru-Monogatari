@@ -276,3 +276,161 @@ test("visual:accept script exists and is not wired into the default test gate", 
   const gate = readFileSync(join(here, "run_v61_gate.mjs"), "utf8");
   assert.equal(gate.includes("visual-accept/run.mjs"), false);
 });
+
+test("legacy mode is labelled as public-runtime only and not valid for 6.8 acceptance", async () => {
+  const { resolveRunMode, LEGACY_LABEL } = await load("mode.mjs");
+  const mode = resolveRunMode({ source: join(here, "..") });
+  assert.equal(mode.id, "legacy");
+  assert.match(LEGACY_LABEL, /legacy public-runtime only/i);
+  assert.match(LEGACY_LABEL, /not valid for 6\.8 acceptance/i);
+  const readme = readFileSync(join(here, "../docs/development/GROK_68_VISUAL_ACCEPTANCE.md"), "utf8");
+  assert.match(readme, /legacy public-runtime only/i);
+  assert.match(readme, /not valid for 6\.8 acceptance/i);
+});
+
+test("native-mix source without an adapter fails loudly instead of enumerating the legacy catalog", async () => {
+  const { resolveRunMode } = await load("mode.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "va-native-"));
+  const app = join(dir, "sites-v23", "app");
+  mkdirSync(app, { recursive: true });
+  writeFileSync(join(app, "walker-art-catalog.json"), JSON.stringify({ heroes: {}, cats: {} }));
+  writeFileSync(join(app, "native-runtime.mjs"), "export function compileNativeMix(){}\nexport function prepareNativeWalk(){}\nexport function prepareNativeRide(){}\n");
+  assert.throws(() => resolveRunMode({ source: dir }), /native-mix|adapter/i);
+});
+
+test("adapter contract enumerates independent left/right and captures layer masks plus rider identity", async () => {
+  const { assertAdapterContract } = await load("adapter-contract.mjs");
+  const adapter = {
+    contractVersion: 1,
+    enumerateCombos() {
+      return {
+        heroes: [
+          { kind: "hero", outfit: "mix-a", direction: "left", pose: "idle", frame: 0, mirror: false },
+          { kind: "hero", outfit: "mix-a", direction: "right", pose: "idle", frame: 0, mirror: false },
+        ],
+        companions: [],
+        riding: [{ kind: "ride", outfit: "mix-a", direction: "left", pose: "ride", frame: 0 }],
+        sources: ["declared/layer-a.bin"],
+      };
+    },
+    captureCombo(_root, combo) {
+      return {
+        image: solidBody(),
+        masks: { body: solidBody(), heelLeft: solidBody(), heelRight: solidBody() },
+        rider: { identity: combo.outfit, visible: true, pieces: [combo.outfit] },
+        displayedLayers: ["body", "shoes"],
+        outfit: combo.outfit,
+      };
+    },
+  };
+  assertAdapterContract(adapter);
+  const combos = adapter.enumerateCombos();
+  assert.equal(combos.heroes.find((c) => c.direction === "left").mirror, false);
+  assert.equal(combos.heroes.find((c) => c.direction === "right").mirror, false);
+  const cap = adapter.captureCombo(".", combos.riding[0]);
+  assert.equal(cap.rider.identity, "mix-a");
+  assert.ok(cap.masks.body);
+  assert.deepEqual(cap.displayedLayers, ["body", "shoes"]);
+});
+
+test("adapter riding fails when rider pieces differ from the confirmed outfit", async () => {
+  const { detectRiding } = await load("detectors.mjs");
+  const { loadThresholds } = await load("thresholds.mjs");
+  const walk = solidBody();
+  const ride = solidBody();
+  const result = detectRiding(
+    {
+      mode: "adapter",
+      outfit: "mix-a",
+      walkFrame: walk,
+      rideFrame: ride,
+      rider: { identity: "generic-baked", visible: true, pieces: ["generic-baked"] },
+      heroHiddenWhileRiding: false,
+    },
+    loadThresholds(),
+  );
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.kind === "rider-outfit-mismatch"));
+});
+
+test("adapter mode does not require left to equal flipped right", async () => {
+  const { shouldCheckForcedMirror } = await load("mode.mjs");
+  assert.equal(shouldCheckForcedMirror("legacy"), true);
+  assert.equal(shouldCheckForcedMirror("adapter"), false);
+});
+
+test("negative fixture: deleting an approved file is reported missing with affected combos", async () => {
+  const { buildHashCheckList, compareHashes } = await load("hashes.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "va-missing-"));
+  mkdirSync(join(dir, "sites-v23", "public", "vehicle-v66"), { recursive: true });
+  const approved = "sites-v23/public/vehicle-v66/front-rear-v6-alpha-v2.png";
+  writeFileSync(join(dir, approved), Buffer.from("approved-bytes"));
+  const baseline = { files: { [approved]: createHash("sha256").update("approved-bytes").digest("hex") } };
+  const files = buildHashCheckList({
+    baseline,
+    declaredSources: [approved],
+    approvedManifest: { files: [approved] },
+  });
+  assert.ok(files.includes(approved));
+  const { unlinkSync } = await import("node:fs");
+  unlinkSync(join(dir, approved));
+  const result = compareHashes(dir, baseline, files, {
+    combosByFile: { [approved]: ["ride_0_down", "ride_0_up"] },
+  });
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.missing, [approved]);
+  assert.deepEqual(result.missingCombos[approved], ["ride_0_down", "ride_0_up"]);
+});
+
+test("heel height uses a heel mask and differs for a cut-away heel; bottom position is ground only", async () => {
+  const { measureHeels, bottomPosition } = await load("detectors.mjs");
+  const { loadThresholds } = await load("thresholds.mjs");
+  const cfg = loadThresholds();
+  const flat = solidBody();
+  const cut = solidBody();
+  // Cut away the rear of each shoe so the heel bottom sits higher.
+  for (let y = 90; y < 94; y += 1) {
+    for (const x of [20, 21, 22, 23, 33, 34, 35, 36]) {
+      cut.data[(y * cut.width + x) * 4 + 3] = 0;
+    }
+  }
+  const flatMask = heelMaskFromShoes(flat);
+  const cutMask = heelMaskFromShoes(cut);
+  const flatHeels = measureHeels(flat, flatMask, cfg);
+  const cutHeels = measureHeels(cut, cutMask, cfg);
+  assert.equal(flatHeels.status, "measured");
+  assert.equal(cutHeels.status, "measured");
+  assert.notEqual(flatHeels.left, cutHeels.left);
+  assert.ok(flatHeels.left > cutHeels.left);
+  const unresolved = measureHeels(flat, null, cfg);
+  assert.equal(unresolved.status, "unresolved");
+  assert.equal(typeof bottomPosition(flat, cfg), "number");
+});
+
+function heelMaskFromShoes(image) {
+  const data = new Uint8ClampedArray(image.data.length);
+  const heelCols = [20, 21, 22, 23, 33, 34, 35, 36];
+  for (let y = 88; y < 94; y += 1) {
+    for (const x of heelCols) {
+      const i = (y * image.width + x) * 4;
+      if (image.data[i + 3] < 16) continue;
+      data[i] = 255;
+      data[i + 1] = 255;
+      data[i + 2] = 255;
+      data[i + 3] = 255;
+    }
+  }
+  return { heelLeft: { width: image.width, height: image.height, data }, heelRight: { width: image.width, height: image.height, data } };
+}
+
+test("consistency checks include the left direction", async () => {
+  const { detectConsistency } = await load("detectors.mjs");
+  const { loadThresholds } = await load("thresholds.mjs");
+  const front = solidBody({ fill: [196, 154, 122, 255] });
+  const side = solidBody({ fill: [196, 154, 122, 255] });
+  const back = solidBody({ fill: [196, 154, 122, 255] });
+  const left = solidBody({ fill: [90, 140, 200, 255] });
+  const result = detectConsistency({ down: front, right: side, up: back, left }, loadThresholds());
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.a === "left" || f.b === "left" || String(f.a).startsWith("left") || String(f.b).startsWith("left")));
+});

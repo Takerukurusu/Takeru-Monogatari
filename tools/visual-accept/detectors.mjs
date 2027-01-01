@@ -419,15 +419,41 @@ function headMetrics(image, cfg) {
   };
 }
 
-function heelHeight(image, cfg) {
+export function bottomPosition(image, cfg) {
   const box = bbox(image, cfg.alphaOpaque);
   if (!box) return null;
   return box.maxY;
 }
 
+function heelStats(mask, x0, x1, cfg) {
+  let junction = Infinity;
+  let bottom = -1;
+  for (let y = 0; y < mask.height; y += 1) {
+    for (let x = x0; x < x1; x += 1) {
+      if (mask.data[(y * mask.width + x) * 4 + 3] < cfg.alphaOpaque) continue;
+      if (y < junction) junction = y;
+      if (y > bottom) bottom = y;
+    }
+  }
+  if (bottom < 0) return null;
+  return { junction, bottom, height: bottom - junction };
+}
+
+export function measureHeels(image, masks, cfg) {
+  if (!masks) return { status: "unresolved", left: null, right: null };
+  const leftMask = masks.heelLeft ?? masks.heel ?? masks;
+  const rightMask = masks.heelRight ?? masks.heel ?? masks;
+  if (!leftMask?.data || !rightMask?.data) return { status: "unresolved", left: null, right: null };
+  const mid = Math.floor(image.width / 2);
+  const left = heelStats(leftMask, 0, masks.heelLeft ? leftMask.width : mid, cfg);
+  const right = heelStats(rightMask, masks.heelRight ? 0 : mid, rightMask.width, cfg);
+  if (!left || !right) return { status: "unresolved", left: left?.height ?? null, right: right?.height ?? null };
+  return { status: "measured", left: left.height, right: right.height, leftDetail: left, rightDetail: right };
+}
+
 export function detectConsistency(frames, cfg) {
   const findings = [];
-  const dirs = ["down", "right", "up"];
+  const dirs = ["down", "right", "up", "left"];
   const metrics = {};
   for (const dir of dirs) {
     const raw = frames[dir];
@@ -435,18 +461,23 @@ export function detectConsistency(frames, cfg) {
     const image = extractLargestComponent(raw, cfg).image;
     frames = { ...frames, [dir]: image };
     const box = bbox(image, cfg.alphaOpaque);
+    const heels = measureHeels(image, raw.masks ?? frames.masks?.[dir] ?? null, cfg);
     metrics[dir] = {
       head: headMetrics(image, cfg),
       face: box ? sampleSkin(image, box, cfg, 0.08, 0.28) : null,
       leg: box ? sampleSkin(image, box, cfg, 0.62, 0.86, cfg.consistency.exposedSkinMinRed ?? 140) : null,
       tights: box ? sampleBandColor(image, box, cfg, 0.68, 0.86) : null,
-      heel: heelHeight(image, cfg),
+      bottom: bottomPosition(image, cfg),
+      heel: heels,
     };
   }
   const pairs = [
     ["down", "right"],
     ["down", "up"],
+    ["down", "left"],
     ["right", "up"],
+    ["right", "left"],
+    ["up", "left"],
   ];
   for (const [a, b] of pairs) {
     const A = metrics[a];
@@ -481,8 +512,16 @@ export function detectConsistency(frames, cfg) {
         findings.push({ kind: "tights", a, b, deltaE: Number(d.toFixed(2)), aHex: hex(A.tights), bHex: hex(B.tights) });
       }
     }
-    if (A.heel != null && B.heel != null && Math.abs(A.heel - B.heel) > cfg.consistency.maxHeelDeltaPx) {
-      findings.push({ kind: "heel-height", a, b, delta: Math.abs(A.heel - B.heel) });
+    if (A.bottom != null && B.bottom != null && Math.abs(A.bottom - B.bottom) > cfg.consistency.maxHeelDeltaPx) {
+      findings.push({ kind: "bottom-position", a, b, delta: Math.abs(A.bottom - B.bottom), note: "ground contact only, not heel height" });
+    }
+    if (A.heel?.status === "measured" && B.heel?.status === "measured") {
+      const delta = Math.max(Math.abs(A.heel.left - B.heel.left), Math.abs(A.heel.right - B.heel.right));
+      if (delta > cfg.consistency.maxHeelDeltaPx) {
+        findings.push({ kind: "heel-height", a, b, delta, left: [A.heel.left, B.heel.left], right: [A.heel.right, B.heel.right] });
+      }
+    } else if (A.heel?.status === "unresolved" || B.heel?.status === "unresolved") {
+      findings.push({ kind: "heel-height", a, b, status: "unresolved", review: true });
     }
   }
   for (const dir of dirs) {
@@ -501,7 +540,7 @@ export function detectConsistency(frames, cfg) {
       }
     }
   }
-  return { ok: findings.length === 0, findings, metrics };
+  return { ok: findings.filter((f) => !f.review).length === 0, findings, metrics };
 }
 
 function meanAbsDiff(a, b) {
@@ -613,7 +652,17 @@ export function detectRiding(input, cfg) {
   const walkMean = meanColor(input.walkFrame, cfg);
   const rideMean = meanColor(input.rideFrame, cfg);
   const outfitDistance = deltaE(walkMean, rideMean);
-  if (input.heroHiddenWhileRiding) {
+  if (input.mode === "adapter") {
+    const identity = input.rider?.identity;
+    const pieces = input.rider?.pieces ?? [];
+    if (!input.rider?.visible || identity !== input.outfit || pieces.some((piece) => piece !== input.outfit)) {
+      findings.push({
+        kind: "rider-outfit-mismatch",
+        outfit: input.outfit,
+        rider: input.rider ?? null,
+      });
+    }
+  } else if (input.heroHiddenWhileRiding) {
     findings.push({
       kind: "generic-rider",
       knownFailure: true,

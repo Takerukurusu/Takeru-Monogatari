@@ -1,6 +1,8 @@
 # Grok 6.8 四方向全动作自动截图验收
 
-本文说明如何在当前公开 `main` 与日后的 6.8 私有源树上，对主角与同行猫做离屏截图和自动缺陷检测。不改已批准美术，不新增 `sites-v23/public` 字节，不碰正式站、真实存档或生产库。
+**当前公开工具是 legacy public-runtime only，not valid for 6.8 acceptance。** 真正的 6.8 检查要走私有 adapter（`compileNativeMix` / `prepareNativeWalk` / `prepareNativeRide`，Chromium+WebKit），不在本公开仓实现，也不写入私有素材名。
+
+本文说明如何在当前公开 `main` 做 legacy 离屏检查，以及私有 adapter 必须遵守的合同。不改已批准美术，不新增 `sites-v23/public` 字节，不碰正式站、真实存档或生产库。
 
 合作规则见 [TEAM.md](../governance/TEAM.md)。本工具是验收夹具，不是发布批准。
 
@@ -35,11 +37,19 @@ npm run visual:accept -- --source /path/to/68-private-snapshot --out /tmp/visual
 
 `--source` 可以指向仓库根（含 `sites-v23/app/walker-art-catalog.json`），也可以指向已经是应用根的目录（含 `app/walker-art-catalog.json`）。
 
-首次或美术合法更新后，才允许重写哈希基线：
+若 `--source` 树里出现 native-mix 运行时符号（`compileNativeMix`、`prepareNativeWalk`、`prepareNativeRide`）却没有 `--adapter`，命令必须大声失败，不得静默改走 legacy 清单。
+
+私有 adapter 合同（`tools/visual-accept/adapter-contract.mjs`）：
+
+- `contractVersion`: `1`
+- `enumerateCombos(sourceRoot)`：返回 heroes / companions / riding / sources；left 与 right 各自独立，不得强制镜像
+- `captureCombo(sourceRoot, combo)`：返回 `image`、分层 ownership `masks`、`rider.{identity,visible,pieces}`、`displayedLayers`、确认过的 `outfit`
 
 ```bash
-node tools/visual-accept/run.mjs --write-baseline
+node tools/visual-accept/run.mjs --source /path/to/68-private-snapshot --adapter /path/to/private-adapter.mjs --out /tmp/visual-accept-68
 ```
+
+哈希检查列表是已提交基线、可选 `--approved-manifest`、以及本次声明源文件的并集。缺文件或哈希变化会列出受影响组合并以非零退出。本轮禁止用 `--write-baseline` 重写基线来掩盖失败。
 
 阈值在 `tools/visual-accept/thresholds.json`，每项都有说明文字。禁止把阈值调成“永远通过”。
 
@@ -50,16 +60,17 @@ node tools/visual-accept/run.mjs --write-baseline
 | a | 异常接缝 / 白边 | 颈、肩、腰、踝带内 1–8 px 透明或近背景跑段；封闭内洞；轮廓边缘近白像素达到计数阈值 |
 | b | 重复肢体 | 臂带/腿带连通域数量多于同服装同方向待机参考帧 |
 | c | 原稿哈希 | 源图集或切帧 SHA-256 与基线不一致，报告具体文件或帧键 |
-| d | 跨方向一致性 | 头大小/位置、面部与露腿肤色（hex + deltaE）、裤袜色、鞋跟高度 |
-| e | 镜像 | 左向帧相对右向水平翻转的差异；错翻徽章会抬高分数供复核 |
-| f | 骑行 | 骑手是否跟所选服装；主角被隐藏并改画烘焙骑手记为已知失败；能量到车把距离则报告 |
+| d | 跨方向一致性 | 含 left。头大小/位置、面部与露腿肤色（hex + deltaE）、裤袜色、触地 bottom position；有 heel mask 时量每只脚的真实跟高，否则记 unresolved |
+| e | 镜像 | 仅 legacy：左向帧相对右向水平翻转的差异。adapter 模式左右独立，不做强制镜像 |
+| f | 骑行 | legacy 保持通用骑手已知失败。adapter 用 capture 的骑手身份/可见层，骑手部件与确认服装不一致则失败 |
 | g | 伙伴遮挡 | 按运行时 z 序计算猫与主角重叠像素，并标出谁在前 |
 
 负例在 `tools/test_visual_accept.mjs` 里现场生成（1–3 px 接缝、重复手臂、改哈希、肤色偏移、错翻徽章），不提交为 public 素材。
 
 ## 限制
 
+- 公开仓这条路径是 legacy public-runtime only，not valid for 6.8 acceptance。CI 绿不等于 109 组合覆盖，也不等于美术通过。
 - 这是图集级离屏重绘，不是 iPhone 真机，也不是完整 Pixi 场景截图。
 - 当前 `main` 的骑行本来就是烘焙通用骑手；报告会列出，不会为了让 main 通过而放宽阈值。
-- 6.8 自由搭配衣柜只要仍走清单 + 图集，把 `--source` 指到该树即可；若运行时改成实时分层合成，需要再补一层合成器，但枚举仍应读清单。
+- 6.8 自由搭配必须走 private adapter；没有 adapter 时不得把 native-mix 树当成 legacy 清单来扫。
 - 全量渲染依赖 `ffmpeg` 解码 WebP；门禁单元测试不依赖它。
