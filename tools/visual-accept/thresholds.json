@@ -1,0 +1,57 @@
+{
+  "alphaOpaque": 16,
+  "seams": {
+    "doc": "Runs on the largest body component. Interior holes of at least minHolePixels unreachable from the border, plus 1-8 px transparent runs bounded by opaque pixels on both sides at neck/shoulder/waist/ankle. Centred waist/ankle gaps are treated as between-leg space. Opaque pixels outside the largest component are stray art. White fringe is counted on the head/hat band only, so white shoes are not treated as hat fringe.",
+    "minRunPx": 1,
+    "maxRunPx": 8,
+    "nearBackgroundMaxChannel": 18,
+    "whiteFringeMinChannel": 232,
+    "whiteFringeMinCount": 3,
+    "minHolePixels": 4,
+    "strayMinPixels": 8,
+    "bands": {
+      "neck": [0.16, 0.28],
+      "shoulder": [0.28, 0.4],
+      "waist": [0.48, 0.6],
+      "ankle": [0.82, 0.96]
+    }
+  },
+  "limbs": {
+    "doc": "4-connected opaque components in the arm band and leg band. Extra components versus the same outfit/direction idle reference are flagged. Walk poses may separate into two legs or two arms plus torso; idle may not.",
+    "extraComponentMinPixels": 12,
+    "armBand": [0.32, 0.62],
+    "legBand": [0.62, 0.98]
+  },
+  "hashes": {
+    "doc": "SHA-256 of every source atlas referenced by the runtime catalog plus riding/companion ride art. Any mismatch against the committed baseline is a failure and names the file."
+  },
+  "consistency": {
+    "doc": "Head bbox size and position relative to the body bbox (so 320-wide front cells and 512-wide side cells stay comparable), face vs exposed-leg skin samples (hex + CIE76 deltaE), tights colour, and heel height compared across front/side/back idle frames. Covered legs that are not skin-coloured are reported as tights, not as a face/leg skin mismatch.",
+    "maxHeadSizeDeltaPx": 18,
+    "maxHeadPosDeltaPx": 12,
+    "maxSkinDeltaE": 18,
+    "maxTightsDeltaE": 22,
+    "maxHeelDeltaPx": 6,
+    "skinMinRed": 70,
+    "exposedSkinMinRed": 140,
+    "skinMinRedOverBlue": 8
+  },
+  "mirror": {
+    "doc": "Left-facing frames must match a horizontal flip of the right-facing frame within maxMeanAbsDiff. A larger score means a wrongly flipped or unmirrored asymmetric detail such as a badge.",
+    "maxMeanAbsDiff": 6,
+    "minChangedPixels": 8,
+    "minChangedRatio": 0.002,
+    "minAsymmetryScore": 0.4
+  },
+  "riding": {
+    "doc": "Riding art must change with the selected outfit. Identical ride frames across outfits, or a hidden walking hero replaced by a baked rider, is a known failure on current main. Hand-to-handlebar distance is reported when skin and dark bar pixels are measurable.",
+    "maxOutfitMatchDistance": 28,
+    "maxHandBarDistancePx": 36,
+    "skinSampleMin": 8
+  },
+  "companion": {
+    "doc": "Hero and companion cat are composited with runtime z-order groups[at].zIndex = point.y, so the actor with larger y draws in front. Overlap pixel counts are reported per direction. A finding is raised only when computed z-order disagrees with y.",
+    "minOverlapPixels": 1,
+    "followLagPx": 72
+  }
+}

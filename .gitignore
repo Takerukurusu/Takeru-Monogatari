@@ -20,6 +20,9 @@ coverage/
 *.pfx
 *.log
 
+# Visual acceptance screenshots and reports (hashes-only baseline stays tracked).
+/tools/visual-accept/out/
+
 __pycache__/
 *.pyc
 *.sav

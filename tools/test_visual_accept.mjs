@@ -1,0 +1,278 @@
+// Visual acceptance detector unit tests. Synthetic fixtures only.
+// Full atlas rendering is opt-in via npm run visual:accept and is not part of this gate.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "visual-accept");
+
+async function load(name) {
+  return import(join(root, name));
+}
+
+function solidBody({ width = 64, height = 96, fill = [196, 154, 122, 255], badge } = {}) {
+  const data = new Uint8ClampedArray(width * height * 4);
+  const set = (x, y, rgba) => {
+    if (x < 0 || y < 0 || x >= width || y >= height) return;
+    const i = (y * width + x) * 4;
+    data[i] = rgba[0];
+    data[i + 1] = rgba[1];
+    data[i + 2] = rgba[2];
+    data[i + 3] = rgba[3];
+  };
+  // Head
+  for (let y = 8; y < 28; y += 1) for (let x = 22; x < 42; x += 1) set(x, y, fill);
+  // Neck
+  for (let y = 28; y < 34; y += 1) for (let x = 28; x < 36; x += 1) set(x, y, fill);
+  // Torso + arms
+  for (let y = 34; y < 62; y += 1) for (let x = 18; x < 46; x += 1) set(x, y, [48, 52, 64, 255]);
+  for (let y = 36; y < 58; y += 1) {
+    for (let x = 12; x < 18; x += 1) set(x, y, fill);
+    for (let x = 46; x < 52; x += 1) set(x, y, fill);
+  }
+  // Legs
+  for (let y = 62; y < 88; y += 1) {
+    for (let x = 22; x < 30; x += 1) set(x, y, [36, 40, 52, 255]);
+    for (let x = 34; x < 42; x += 1) set(x, y, [36, 40, 52, 255]);
+  }
+  // Shoes / heels
+  for (let y = 88; y < 94; y += 1) {
+    for (let x = 20; x < 31; x += 1) set(x, y, [20, 20, 22, 255]);
+    for (let x = 33; x < 44; x += 1) set(x, y, [20, 20, 22, 255]);
+  }
+  if (badge) {
+    for (let y = badge.y; y < badge.y + badge.h; y += 1) {
+      for (let x = badge.x; x < badge.x + badge.w; x += 1) set(x, y, badge.rgba);
+    }
+  }
+  return { width, height, data };
+}
+
+test("thresholds are documented and none of the fail gates are zero-by-fiat", async () => {
+  const { loadThresholds } = await load("thresholds.mjs");
+  const cfg = loadThresholds();
+  assert.ok(cfg.seams.minRunPx >= 1 && cfg.seams.minRunPx <= 3);
+  assert.ok(cfg.seams.whiteFringeMinChannel < 255);
+  assert.ok(cfg.limbs.extraComponentMinPixels >= 1);
+  assert.ok(cfg.consistency.maxHeadSizeDeltaPx > 0);
+  assert.ok(cfg.consistency.maxSkinDeltaE > 0);
+  assert.ok(cfg.mirror.minAsymmetryScore > 0);
+  assert.ok(cfg.riding.maxOutfitMatchDistance > 0);
+  assert.ok(cfg.companion.minOverlapPixels > 0);
+  for (const key of ["seams", "limbs", "hashes", "consistency", "mirror", "riding", "companion"]) {
+    assert.equal(typeof cfg[key].doc, "string");
+    assert.ok(cfg[key].doc.length > 12, key);
+  }
+});
+
+test("enumerate outfits, directions and frames from a catalog, not a hardcoded list", async () => {
+  const { enumerateCombos } = await load("enumerate.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "va-enum-"));
+  const app = join(dir, "sites-v23", "app");
+  mkdirSync(app, { recursive: true });
+  writeFileSync(
+    join(app, "walker-art-catalog.json"),
+    JSON.stringify({
+      heroes: {
+        11: {
+          front: {
+            idle: { src: "/walker-art/a.webp", cell: [32, 48], cols: 2, anchor: [0.5, 0.97], height: 40, idle: [0], walk: [1] },
+            move: { src: "/walker-art/a.webp", cell: [32, 48], cols: 2, anchor: [0.5, 0.97], height: 40, idle: [0], walk: [1] },
+          },
+          rear: {
+            idle: { src: "/walker-art/b.webp", cell: [32, 48], cols: 1, anchor: [0.5, 0.97], height: 40, idle: [0], walk: [0] },
+            move: { src: "/walker-art/b.webp", cell: [32, 48], cols: 1, anchor: [0.5, 0.97], height: 40, idle: [0], walk: [0] },
+          },
+          side: {
+            idle: { src: "/walker-art/c.webp", cell: [32, 48], cols: 2, anchor: [0.5, 0.97], height: 40, idle: [0], walk: [1] },
+            move: { src: "/walker-art/c.webp", cell: [32, 48], cols: 2, anchor: [0.5, 0.97], height: 40, idle: [0], walk: [1] },
+          },
+        },
+      },
+      cats: {
+        rourou: {
+          front: { idle: { src: "/walker-art/cat.webp", cell: [16, 16], cols: 1, anchor: [0.5, 0.9], frames: [0], height: 12 }, move: { src: "/walker-art/cat.webp", cell: [16, 16], cols: 1, anchor: [0.5, 0.9], frames: [0], height: 12 } },
+          rear: { idle: { src: "/walker-art/cat.webp", cell: [16, 16], cols: 1, anchor: [0.5, 0.9], frames: [0], height: 12 }, move: { src: "/walker-art/cat.webp", cell: [16, 16], cols: 1, anchor: [0.5, 0.9], frames: [0], height: 12 } },
+          side: { idle: { src: "/walker-art/cat.webp", cell: [16, 16], cols: 1, anchor: [0.5, 0.9], frames: [0], height: 12 }, move: { src: "/walker-art/cat.webp", cell: [16, 16], cols: 1, anchor: [0.5, 0.9], frames: [0], height: 12 } },
+        },
+      },
+    }),
+  );
+  const combos = enumerateCombos(dir);
+  const outfits = [...new Set(combos.heroes.map((c) => c.outfit))];
+  assert.deepEqual(outfits, ["11"]);
+  assert.ok(combos.heroes.every((c) => ["up", "down", "left", "right"].includes(c.direction)));
+  assert.ok(combos.heroes.some((c) => c.direction === "left" && c.mirror === true));
+  assert.ok(combos.heroes.some((c) => c.pose === "idle"));
+  assert.ok(combos.heroes.some((c) => c.pose === "walk"));
+  assert.ok(combos.companions.length >= 4);
+});
+
+test("runtime catalog on this tree enumerates every hero outfit and four directions", async () => {
+  const { enumerateCombos } = await load("enumerate.mjs");
+  const repo = join(here, "..");
+  const catalog = JSON.parse(readFileSync(join(repo, "sites-v23/app/walker-art-catalog.json"), "utf8"));
+  const combos = enumerateCombos(repo);
+  const outfits = new Set(combos.heroes.map((c) => String(c.outfit)));
+  for (const id of Object.keys(catalog.heroes)) assert.ok(outfits.has(id), id);
+  for (const id of outfits) {
+    for (const direction of ["up", "down", "left", "right"]) {
+      assert.ok(combos.heroes.some((c) => String(c.outfit) === id && c.direction === direction), `${id}/${direction}`);
+    }
+  }
+});
+
+test("negative fixture: 1-3 px interior seam is caught", async () => {
+  const { detectSeams } = await load("detectors.mjs");
+  const { loadThresholds } = await load("thresholds.mjs");
+  const body = solidBody();
+  // 2 px transparent run across the neck band, inside the silhouette.
+  for (let x = 30; x < 32; x += 1) {
+    const i = (30 * body.width + x) * 4;
+    body.data[i + 3] = 0;
+  }
+  const result = detectSeams(body, loadThresholds());
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.kind === "interior-seam" && f.band === "neck"));
+});
+
+test("negative fixture: white fringe on the silhouette edge is caught", async () => {
+  const { detectSeams } = await load("detectors.mjs");
+  const { loadThresholds } = await load("thresholds.mjs");
+  const body = solidBody();
+  for (let x = 22; x < 42; x += 1) {
+    const i = (8 * body.width + x) * 4;
+    body.data[i] = 250;
+    body.data[i + 1] = 250;
+    body.data[i + 2] = 250;
+    body.data[i + 3] = 255;
+  }
+  const result = detectSeams(body, loadThresholds());
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.kind === "white-fringe"));
+});
+
+test("negative fixture: duplicated arm component is caught", async () => {
+  const { detectLimbs } = await load("detectors.mjs");
+  const { loadThresholds } = await load("thresholds.mjs");
+  const reference = solidBody();
+  const broken = solidBody();
+  // Extra arm blob detached on the left of the arm band.
+  for (let y = 40; y < 54; y += 1) {
+    for (let x = 2; x < 8; x += 1) {
+      const i = (y * broken.width + x) * 4;
+      broken.data[i] = 196;
+      broken.data[i + 1] = 154;
+      broken.data[i + 2] = 122;
+      broken.data[i + 3] = 255;
+    }
+  }
+  const result = detectLimbs(broken, reference, loadThresholds());
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.kind === "extra-limb"));
+});
+
+test("negative fixture: changed source hash is reported with the file path", async () => {
+  const { compareHashes } = await load("detectors.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "va-hash-"));
+  const file = join(dir, "atlas.webp");
+  writeFileSync(file, Buffer.from("original-bytes"));
+  const baseline = {
+    files: {
+      "atlas.webp": createHash("sha256").update("original-bytes").digest("hex"),
+    },
+  };
+  writeFileSync(file, Buffer.from("changed-bytes"));
+  const result = compareHashes(dir, baseline, ["atlas.webp"]);
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.changed, ["atlas.webp"]);
+});
+
+test("negative fixture: skin-tone shift is caught and reported as hex plus deltaE", async () => {
+  const { detectConsistency } = await load("detectors.mjs");
+  const { loadThresholds } = await load("thresholds.mjs");
+  const front = solidBody({ fill: [196, 154, 122, 255] });
+  const side = solidBody({ fill: [196, 154, 122, 255] });
+  const back = solidBody({ fill: [90, 140, 200, 255] });
+  const result = detectConsistency(
+    { down: front, right: side, up: back, left: side },
+    loadThresholds(),
+  );
+  assert.equal(result.ok, false);
+  const skin = result.findings.find((f) => f.kind === "skin-tone");
+  assert.ok(skin);
+  assert.match(skin.frontHex, /^#[0-9a-f]{6}$/i);
+  assert.ok(skin.deltaE > 0);
+});
+
+test("negative fixture: flipped badge on a left-facing frame is caught", async () => {
+  const { detectMirror } = await load("detectors.mjs");
+  const { loadThresholds } = await load("thresholds.mjs");
+  const right = solidBody({ badge: { x: 20, y: 40, w: 6, h: 6, rgba: [220, 40, 40, 255] } });
+  // Wrong left: copy of right without mirroring, so the badge stays on the same screen side.
+  const wrongLeft = solidBody({ badge: { x: 20, y: 40, w: 6, h: 6, rgba: [220, 40, 40, 255] } });
+  const result = detectMirror(wrongLeft, right, loadThresholds());
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.kind === "mirror-asymmetry"));
+});
+
+test("riding detector reports a generic baked rider as a known failure", async () => {
+  const { detectRiding } = await load("detectors.mjs");
+  const { loadThresholds } = await load("thresholds.mjs");
+  const walk = solidBody({ fill: [196, 154, 122, 255] });
+  const rideA = solidBody({ fill: [40, 40, 48, 255] });
+  const rideB = solidBody({ fill: [40, 40, 48, 255] });
+  const result = detectRiding(
+    {
+      outfit: "9",
+      walkFrame: walk,
+      rideFrame: rideA,
+      rideFrameOtherOutfit: rideB,
+      heroHiddenWhileRiding: true,
+    },
+    loadThresholds(),
+  );
+  assert.equal(result.ok, false);
+  assert.ok(result.findings.some((f) => f.kind === "generic-rider" && f.knownFailure === true));
+});
+
+test("companion overlap uses runtime z-order: larger y draws in front", async () => {
+  const { detectCompanionOverlap } = await load("detectors.mjs");
+  const { loadThresholds } = await load("thresholds.mjs");
+  const hero = solidBody();
+  const cat = solidBody({ width: 32, height: 32, fill: [80, 50, 30, 255] });
+  const result = detectCompanionOverlap(
+    {
+      direction: "down",
+      hero,
+      cat,
+      heroPos: { x: 40, y: 80 },
+      catPos: { x: 40, y: 96 },
+    },
+    loadThresholds(),
+  );
+  assert.equal(result.zOrder.front, "cat");
+  assert.ok(result.overlapPixels >= 0);
+});
+
+test("png roundtrip preserves synthetic fixture pixels", async () => {
+  const { encodePng, decodePng } = await load("png.mjs");
+  const body = solidBody();
+  const decoded = decodePng(encodePng(body));
+  assert.equal(decoded.width, body.width);
+  assert.equal(decoded.height, body.height);
+  assert.equal(decoded.data[8 * body.width * 4 + 22 * 4 + 3], 255);
+});
+
+test("visual:accept script exists and is not wired into the default test gate", async () => {
+  const pkg = JSON.parse(readFileSync(join(here, "../sites-v23/package.json"), "utf8"));
+  assert.equal(pkg.scripts["visual:accept"], "node ../tools/visual-accept/run.mjs");
+  assert.equal(pkg.scripts.test.includes("visual:accept"), false);
+  const gate = readFileSync(join(here, "run_v61_gate.mjs"), "utf8");
+  assert.equal(gate.includes("visual-accept/run.mjs"), false);
+});
