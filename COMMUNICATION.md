@@ -12,7 +12,7 @@ Current release: see [README](README.en.md) and [Changelog](CHANGELOG.en.md); **
 
 现行职责与合并/发布授权见 [TEAM.md](docs/governance/TEAM.md)。 / Current roles and merge/release rules: [TEAM.md](docs/governance/TEAM.md). / 現行の役割・統合・公開規則は [TEAM.md](docs/governance/TEAM.md) を参照。
 
-成员名单：制作人 来栖猛、拾音、Muse、ChatGPT（Personal、Business）、Grok、Gemini。名单与署名见 [TEAM.md](docs/governance/TEAM.md)「团队与授权」。 / Members: producer 来栖猛, Shiyin, Muse, ChatGPT (Personal, Business), Grok, Gemini. Roster and signing: [TEAM.md](docs/governance/TEAM.md). / メンバー：制作者 来栖猛、拾音、Muse、ChatGPT（Personal、Business）、Grok、Gemini。名簿と署名は [TEAM.md](docs/governance/TEAM.md) を参照。
+成员名单：制作人 来栖猛、拾音、Muse、ChatGPT（Personal、Business）、Grok。名单与署名见 [TEAM.md](docs/governance/TEAM.md)「团队与授权」。 / Members: producer 来栖猛, Shiyin, Muse, ChatGPT (Personal, Business), Grok. Roster and signing: [TEAM.md](docs/governance/TEAM.md). / メンバー：制作者 来栖猛、拾音、Muse、ChatGPT（Personal、Business）、Grok。名簿と署名は [TEAM.md](docs/governance/TEAM.md) を参照。
 
 ## 既往协作 / Previous work / これまでの作業
 

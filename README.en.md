@@ -139,7 +139,6 @@ V40 uses free, local-use open-source functionality; no new paid API, subscriptio
 - **Muse (Meta Muse AI)**　Co-development, feature integration, independent review and retest
 - **ChatGPT (producer accounts Personal and Business)**　Co-development, technical problem-solving and quality assurance; Business has left and keeps credit
 - **Grok (Grok Bot)**　Independent R&D, architecture review, technical problem-solving and worldbuilding research (including code review and QA); 14-day term from 2027-01-01, credit kept after the term
-- **Gemini**　Left on 2026-12-21; historical review credit kept
 
 Every contributor is credited regardless of tenure. Roles and authority: [TEAM.md](docs/governance/TEAM.md).
 

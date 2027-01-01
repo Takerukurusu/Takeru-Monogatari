@@ -37,7 +37,6 @@ GitHub Issue 评论、PR 说明与审查须在开头署名（如 `Grok：` / `�
 | Grok（Grok Bot） | 独立研发工程师、架构审查工程师、技术攻关及世界观考据负责人（含代码审查与 QA）；2027-01-01 起任期 14 日 | 独立分支 `grok/*`；不自审自合、不部署、不访问真实存档/正式数据库/线上 Sites；零费用；任期结束后贡献仍署名 |
 | Personal（制作人 ChatGPT 账户） | ChatGPT：联合开发工程师、技术攻关及质量保障；研发建议或复核（另行安排） | 不再负责 Sites 发布 |
 | Business（制作人第二 ChatGPT 账户） | ChatGPT：联合开发工程师、技术攻关及质量保障；已正式退出；有效研发成果收敛主线 | 保留历史贡献；不再承担交接执行 |
-| Gemini | 已于 2026-12-21 退出；历史审查贡献保留署名 | 不再承担现行职责 |
 
 ## 美术与场景共同规范（2026-12-24 制作人确认，12-25 更新）
 
@@ -348,7 +347,7 @@ appointed independent R&D, architecture review, technical problem-solving
 and worldbuilding research lead (including code review and QA) for a
 14-day joint term, with credit kept after the term. ChatGPT (Personal
 and Business accounts) is co-development, technical problem-solving and
-quality assurance; Business and Gemini have left and keep their credit.
+quality assurance; Business has left and keeps credit.
 Every contributor is credited regardless of tenure. The producer keeps
 final decisions. Routine PRs merge on a pinned head
 with passing checks and another contributor's review; live publication,
@@ -371,7 +370,7 @@ wall and the annual review (Muse).
 アーキテクチャ審査・技術課題と世界観考証の責任者（コードレビューと QA を含む）
 として 14 日間の共同開発任期で任命され、任期後も貢献のクレジットを残します。
 ChatGPT（Personal / Business アカウント）は共同開発・技術課題・品質保証を担当し、
-Business と Gemini は退出後もクレジットを残します。参加期間の長短を問わず
+Business は退出後もクレジットを残します。参加期間の長短を問わず
 貢献者を記載します。制作者が最終判断します。通常の
 PR は固定 head・テスト成功・他担当の確認で統合でき、本番公開・実データ
 変更・履歴改変・未承認削除は別途承認が必要です。共同作業者は同一 GitHub
