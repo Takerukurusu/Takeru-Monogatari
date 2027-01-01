@@ -29,17 +29,17 @@ export function DailyCheckBridgeV1({tasks,all,today,rev,ja,title,open,onDelta}:{
   {onDelta&&<button className="line" type="button" onClick={onDelta}>{l("返回差量核对","差分確認に戻る")}</button>}
   <p>{l("不连接外部服务，也不需要付费 API。预览后由你手动复制任务，粘贴 GPT 的建议；不会自动发送、修改或结算任何任务。","外部サービス・有料APIは不要です。プレビュー後に手動コピーし、GPTの提案を貼り付けます。自動送信・変更・精算はしません。")}</p>
   <label><input type="checkbox" checked={titles} onChange={e=>{Titles(e.target.checked);Snapshot(null);Response(null);Raw("");Message("")}}/>{l("包含任务标题（默认关闭，先检查是否有隐私）","タスク名を含める（初期値オフ、個人情報を確認）")}</label>
-  <button className="line" onClick={prepare}>{l("生成核对清单","確認リストを生成")}</button>
+  <button className="line" type="button" onClick={prepare}>{l("生成核对清单","確認リストを生成")}</button>
   {snapshot&&!current&&<p role="status">{l("任务或日期已变化，请重新生成。","タスクまたは日付が変更されました。再生成してください。")}</p>}
   {current&&<>
    <small>{l("仅显示任务编号、状态、日期、优先级；不包括真实 ID、备注、金额、经验。","番号・状態・日付・優先度のみ。実ID・メモ・金額・EXPは含みません。")}{current.payload.omitted>0?l(` 另有 ${current.payload.omitted} 项未列出。`,` 他 ${current.payload.omitted} 件は省略。`):""}</small>
    <label>{l("复制内容预览","コピー内容の確認")}<textarea readOnly rows={6} value={clipboardText(current,ja)}/></label>
-   <button className="gold" onClick={()=>void copy()}>{l("确认复制清单","確認してコピー")}</button>
+   <button className="gold" type="button" onClick={()=>void copy()}>{l("确认复制清单","確認してコピー")}</button>
    <label>{l("粘贴 GPT 返回的 JSON 建议","GPTのJSON提案を貼り付け")}<textarea rows={4} value={raw} maxLength={12000} onChange={e=>{Raw(e.target.value);Response(null)}}/></label>
-   <button className="line" disabled={!raw.trim()} onClick={check}>{l("校验并预览建议","検証して提案を確認")}</button>
+   <button className="line" type="button" disabled={!raw.trim()} onClick={check}>{l("校验并预览建议","検証して提案を確認")}</button>
    {response&&<section><p>{response.summary}</p>{response.suggestions.map(p=>{
     const task=tasks.find(t=>t.id===current.ids[p.slot-1])
-    return task?<button className="line" key={p.slot} onClick={()=>open(task)}><span className="grow"><strong>{title(task)}</strong><small>{intents[p.intent]} {p.date} · {p.reason}</small></span><small>{l("打开原任务","元タスクを開く")}</small></button>:null
+    return task?<button className="line" type="button" key={p.slot} onClick={()=>open(task)}><span className="grow"><strong>{title(task)}</strong><small>{intents[p.intent]} {p.date} · {p.reason}</small></span><small>{l("打开原任务","元タスクを開く")}</small></button>:null
    })}</section>}
   </>}
   {message&&<small role="status">{message}</small>}

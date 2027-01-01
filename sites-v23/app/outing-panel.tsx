@@ -18,17 +18,17 @@ export function OutingPanel({tasks,all,today,ja,title,open}:{tasks:readonly Task
   <p>{l("从现有任务选择同趟事项；系统不猜距离或顺路、不假定地点、材料和费用。仅本次临时清单，离开此页不保存，不生成新任务或结算。","既存タスクから同じ外出の予定を選択します。距離や経路、場所・書類・費用は推測しません。この画面だけの一時リストで、保存・新規タスク・精算は行いません。")}</p>
   <label>{l("出征日期","出発日")}<input type="date" value={day} onChange={e=>Day(e.target.value)}/></label>
   <label>{l("查找任务","タスクを検索")}<input type="search" maxLength={80} value={query} onChange={e=>Query(e.target.value)}/></label>
-  <small>{l("已选","選択済み")} {selected.length}/12 · {l("可查看原任务核实其下一步。","元タスクで次の手順を確認できます。")}</small>
+  <small role="status">{l("已选","選択済み")} {selected.length}/12 · {l("可查看原任务核实其下一步。","元タスクで次の手順を確認できます。")}</small>
   <details><summary>{l("选择可安排的任务","計画候補を選択")} · {rows.filter(r=>r.state==="ready").length}</summary>
    {rows.filter(r=>r.state==="ready"&&title(r.task).toLocaleLowerCase().includes(query.toLocaleLowerCase())).map(r=><label className="check" key={r.task.id}><input type="checkbox" checked={ids.includes(r.task.id)} disabled={!ids.includes(r.task.id)&&selected.length>=12} onChange={()=>toggle(r.task.id)}/>{title(r.task)} · {timing[r.timing]} {r.task.date} {r.task.due}</label>)}
-   {!rows.some(r=>r.state==="ready"&&title(r.task).toLocaleLowerCase().includes(query.toLocaleLowerCase()))&&<p>{l("没有符合的任务。","該当タスクなし。")}</p>}
+   {!rows.some(r=>r.state==="ready"&&title(r.task).toLocaleLowerCase().includes(query.toLocaleLowerCase()))&&<p role="status">{l("没有符合的任务。","該当タスクなし。")}</p>}
   </details>
   {!!selected.length&&<section><h3>{l("同趟办事清单","同じ外出の確認リスト")}</h3>
    {selected.map(r=><details key={r.task.id}><summary>{title(r.task)} · {r.ready?l("待确认","確認待ち"):states[r.state]} · {l("未知","未確認")} {r.unknown.length}/5</summary>
     <small>{l("原任务已有日期/截止：","元タスクの予定・期限：")} {r.task.date||"—"} / {r.task.due||"—"}</small>
     {r.task.next&&<p>{l("原任务下一步（仅供核对）：","元タスクの次の手順（確認用）：")} {ja?r.task.jNext||r.task.next:r.task.next}</p>}
     {!r.ready&&<p role="status">{states[r.state]}</p>}
-    {OUTING_FIELDS.map(k=><label key={k}>{fieldLabels[k]}<input value={details[r.task.id]?.[k]||""} placeholder={l("未知／本人补充","未確認／入力")} maxLength={300} onChange={e=>input(r.task.id,k,e.target.value)}/></label>)}
+    {OUTING_FIELDS.map(k=><label key={k}>{fieldLabels[k]}<input aria-label={`${title(r.task)} · ${fieldLabels[k]}`} value={details[r.task.id]?.[k]||""} placeholder={l("未知／本人补充","未確認／入力")} maxLength={300} onChange={e=>input(r.task.id,k,e.target.value)}/></label>)}
     <div className="buttons"><button type="button" onClick={()=>open(r.task)}>{l("打开原任务","元タスクを開く")}</button><button type="button" onClick={()=>toggle(r.task.id)}>{l("从本次清单移除","今回のリストから外す")}</button></div>
    </details>)}
    <button type="button" className="line" onClick={()=>{Ids([]);Details({})}}>{l("清空本次临时清单","一時リストをクリア")}</button>
