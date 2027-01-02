@@ -11,7 +11,7 @@ const t=(id,x={})=>({...blank,id,title:"Synthetic "+id,jTitle:"サンプル "+id
 const map=arr=>new Map(arr.map(t=>[t.id,t]))
 const today="2035-06-15"
 const source=file=>readFileSync(new URL("../sites-v23/app/"+file,import.meta.url),"utf8")
-const data=source("data.ts"),page=source("page.tsx"),store=source("store.ts")
+const data=source("data.ts"),page=source("page.tsx"),store=source("store.ts"),widgets=source("page-widgets.tsx")
 const extract=(s,a,b)=>{const start=s.indexOf(a),end=s.indexOf(b,start+1);assert(start>=0&&end>start);return s.slice(start,end)}
 // Extract just the restore algorithm and general helper functions from the pinned
 // source. The injectable baseline defaults to a synthetic empty fixture (seed=[]
@@ -211,11 +211,11 @@ test("new backup format explicitly gates old readers while accepting V1",async()
 })
 
 test("quick entry focuses the numeric field after showModal, and summary marker hides vehicle mileage",()=>{
-  assert(page.includes("showModal();modal.current?.querySelector<HTMLInputElement>"));
+  assert(widgets.includes("modal.current?.showModal();modal.current?.querySelector<HTMLElement>('[data-quick-focus=\"true\"],input,select,textarea')?.focus()"));
   assert(page.includes('data-quick-focus={!t.id&&t.kind>=6?"true":undefined}'));
   assert(page.includes('data-quick-focus={!t.id&&t.kind<=2?"true":undefined}'));
   assert(page.includes('data-quick-focus="true" required'));
-  assert(page.includes('reveal?n(car.km)+" km · "+car.date:l("里程已隐藏"'));
+  assert(page.includes('reveal?n(numValue(car.km))+" km · "+textValue(car.date):l("里程已隐藏"'));
   assert(page.includes('edit&&isBudgetRecord(edit)?l("月度预算"'));
 })
 

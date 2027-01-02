@@ -234,13 +234,118 @@ REPO_NAME_ALLOWLIST={
 # Ratchet budgets (#95): the two largest source files may only shrink.
 # Growing one fails CI; split code into a new module instead, and lower
 # the budget here after a split so the gain cannot silently rebound.
-# Measured on main 90faa48e: page.tsx 76553 B (ratchet tightened from
-# 76706 B after the file shrank; Game spans lines 133-484),
+# page.tsx 70053 B (ratchet tightened from 70617 B: record-card icons
+# table and onDemand panel definitions split to page-widgets, paying
+# for restoring the icons table card() reads and the window. prefixes
+# typecheck requires; 70617 B: Escape also
+# leaves the Narita map, paid for by moving ageOf to page-widgets
+# unchanged; 70636 B: closing global
+# search / quick entry returns focus to its trigger via
+# useReturnFocus, paid for by moving agendaOf to page-widgets
+# unchanged; 70650 B: leaving the
+# Narita map returns focus to the map button via useReturnFocus,
+# paid for by moving fetchLog to page-widgets unchanged;
+# 71174 B: leaving the
+# wide viewer returns focus to the eye button via useReturnFocus
+# in page-widgets, paid for by dropping redundant window. prefixes;
+# 71179 B: wide viewer back button autoFocus on entry; 71183 B: Escape also
+# leaves the wide scenery viewer, paid for by dropping redundant
+# window. prefixes; 71188 B: Ctrl+K
+# useSearchShortcut() split to page-widgets, disabled under the
+# open room; 71394 B: one layered
+# useEscapeClose() for quick entry + global search, search closes
+# first; 71406 B: useEscapeClose() split to page-widgets;
+# 71588 B: toast/reward
+# useNotice() split to page-widgets paid for the repeat-notice timer
+# and re-announce counter; 71659 B: maintenance list
+# and low-fuel flag computed once per render paid for the corrupted
+# garage-cost guard; 71664 B after reminder count
+# length++(...) crash fix drops a byte; 71665 B after kmJump() split
+# to page-widgets paid for the odometer-jump guard, annual-review
+# date check deduped to validDay(); 71727 B after validDay()
+# split to page-widgets paid for the agenda garbage-due guard and
+# deduped the calendar regex; 71750 B after subEquipped()
+# split to page-widgets paid for the blank sub-title guard; 71751 B
+# after textJoin() split
+# to page-widgets paid for the quest-search guard; 71752 B after
+# partChoice() split
+# to page-widgets paid for the garage part-code guard; 71771 B after
+# calDates() split
+# to page-widgets paid for the month-calendar date guard; 71783 B
+# after dayMath() split
+# to page-widgets paid for the saved date/due guard; 71850 B after
+# albumCount()
+# call site is shorter than the inline note parse it replaces;
+# 71874 B after stc() call site
+# is shorter than raw status concat, paying for the badge guard;
+# 71876 B after act() call sites paid for the saved-action guard;
+# 71878 B after ord() call sites paid for the saved-section guard,
+# #95; 71914 B after merging the duplicate ./data import paid for
+# the saved-arch guard, #95;
+# 71933 B after the saved full/priority checkbox guard, #95; 71952 B after the sectAt
+# section lookup paid for itself, #95; 71955 B after motion/sound
+# destructuring and unary-plus simplifications paid for saved-label
+# normalization, #95; 71990 B after stampDay
+# paid for annual/hall stamp guards, #95; 71990 B after unary-plus
+# simplifications paid for grades-note normalization, #95; 72000 B
+# after the back-target
+# check simplification paid for saved-id/day normalization, #95;
+# 72008 B after the save-error
+# notice split to page-widgets paid for saved-number normalization,
+# #95; 72652 B after the batch bar
+# split to page-widgets paid for list/history saved-text normalization,
+# #95; 72692 B after the useOffline
+# hook split to page-widgets paid for remaining raw saved-text render
+# normalization, #95; 73013 B after the Tokyo stamp
+# formatter split to page-widgets paid for raw saved-text render
+# normalization, #95; 73014 B after the calendar
+# item builder dedup paid for saved-date normalization, #95; 73017 B
+# after the dead menu-icons table and its unused lucide imports were
+# removed, paying for saved-text normalization, #95; 73150 B after sub-title
+# ids split to page-widgets paid for saved-toggle normalization,
+# #95; 73157 B after study
+# glossary split to page-widgets paid for saved-volume
+# normalization, #95; 73255 B after study
+# menu short names split to page-widgets paid for saved theme/
+# weather normalization, #95; 73269 B after scene
+# theme/weather name tables split to page-widgets paid for saved-
+# language normalization, #95; 73477 B after language
+# names table split to page-widgets, #95; 73535 B after achievement
+# rank table/helpers split to page-widgets, #95; 73772 B after growth-focus
+# label tables split to page-widgets and the duplicated inline zh copy
+# removed, #95; 74141 B after menu/filter
+# label tables split to page-widgets and the duplicated inline sect
+# lookup in global search removed, #95; 74582 B after jaCats/jaState/
+# jaAction split to page-widgets paid for task/record dialog-trigger
+# labels, #14/#95; 74598 B after subs/sect lookup tables split to
+# page-widgets paid for batch dialog-trigger label, #14/#95;
+# 74634 B after jaKinds split
+# to page-widgets paid for search/quick dialog-trigger labels, #14/#95;
+# 74656 B after default-options
+# split to page-widgets paid for select labels naming what they change,
+# #14/#95; 74701 B after readings split
+# to page-widgets paid for localized scene-time/rank select labels,
+# #14/#95; 74871 B after fieldLabel split
+# to page-widgets paid for quest-filter aria-expanded/controls, #14/#95;
+# 75755 B after album track
+# aria-hidden beside its count heading, #14/#95;
+# 75759 B after decorative
+# title image alt emptied inside named brand button, #14/#95;
+# 75768 B after batch-bar cancel label localized, #95; 75974 B after volume sliders moved
+# to shared Vol with aria-valuetext percent, #14/#95;
+# 75974 B after collision/
+# discard/review alerts and the Warn split, #14/#95; 76011 B after reward/
+# save-error live regions and identical-label inlining, #14/#95;
+# 76024 B after language chips reused Pick and toast/saving gained
+# live regions;
+# earlier 76053 B after the Pick split, 76088 B, 76296 B
+# after the BottomNav split, 76553 B
+# before the useModalFocus split),
 # globals.css 74414 B + map-wall.css 13426 B after the #95 tail split
 # (vinyl wall / map / emote / weather sections, cascade order kept by
 # layout.tsx importing map-wall.css right after globals.css).
 SOURCE_SIZE_BUDGET={
-    'sites-v23/app/page.tsx':76553,
+    'sites-v23/app/page.tsx':70053,
     'sites-v23/app/globals.css':74414,
     'sites-v23/app/map-wall.css':13426,
 }

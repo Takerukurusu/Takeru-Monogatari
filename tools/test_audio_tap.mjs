@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs"
 
 const world = readFileSync("sites-v23/app/World.tsx", "utf8")
 const page = readFileSync("sites-v23/app/page.tsx", "utf8")
+const widgets = readFileSync("sites-v23/app/page-widgets.tsx", "utf8")
 const player = readFileSync("sites-v23/app/music-player.tsx", "utf8")
 
 test("one shared AudioContext: tap lives in World, page has none", () => {
@@ -37,16 +38,18 @@ test("relative balance: amb/motor ceilings lowered, defaults stay opt-in", () =>
   assert.match(world, /export const AMBIENT_VOLUME_MAX=70/)
   assert.match(world, /export const MOTOR_VOLUME_MAX=50/)
   assert.match(world, /Math\.min\(volume,id==="engine"\|\|id==="stop"\?MOTOR_VOLUME_MAX:AMBIENT_VOLUME_MAX\)/)
-  assert.match(page, /amb:0,motor:0/)
-  assert.match(page, /sound:false,volume:55/)
-  assert.match(page, /max=\{max\} value=\{Math\.min\(opts\[k\],max\)\}/)
+  assert.match(widgets, /amb:0,motor:0/)
+  assert.match(widgets, /sound:false,volume:55/)
+  assert.match(page, /value=\{k==="amb"\?amb:motor\} max=\{max\}/)
+  assert.match(page, /amb=volumeChoice\(opts\.amb,AMBIENT_VOLUME_MAX,0\),motor=volumeChoice\(opts\.motor,MOTOR_VOLUME_MAX,0\)/)
 })
 
 test("slider previews read the latest input value, not stale state", () => {
-  assert.match(page, /onPointerUp=\{e=>effect\(k==="amb"\?"wind":"engine",\+e\.currentTarget\.value\)\}/)
-  assert.match(page, /onPointerUp=\{e=>tap\(\+e\.currentTarget\.value\)\}/)
-  assert.doesNotMatch(page, /onPointerUp=\{\(\)=>effect\(/)
-  assert.doesNotMatch(page, /onPointerUp=\{\(\)=>tap\(opts\.volume\)\}/)
+  // Vol (page-widgets) reads the live input value on pointer-up and hands
+  // it to onUp; page wires onUp to effect/tap. Same latest-value guarantee.
+  assert.match(widgets, /onPointerUp=\{e=>onUp\(\+e\.currentTarget\.value\)\}/)
+  assert.match(page, /onUp=\{v=>effect\(k==="amb"\?"wind":"engine",v\)\}/)
+  assert.match(page, /onUp=\{tap\}/)
 })
 
 test("no ineffective BGM volume control is added for iPhone", () => {

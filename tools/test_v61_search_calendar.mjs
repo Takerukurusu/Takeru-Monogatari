@@ -97,14 +97,16 @@ test("calendar counts events and flags only unfinished overdue", () => {
 
 test("page wires search, calendar and directional transition", () => {
   const page = readFileSync(new URL("../sites-v23/app/page.tsx", import.meta.url), "utf8")
+  const widgets = readFileSync(new URL("../sites-v23/app/page-widgets.tsx", import.meta.url), "utf8")
   assert.match(page, /import \{GlobalSearch,MonthCalendar\} from "\.\/search-calendar"/)
   assert.match(page, /<GlobalSearch records=\{all\}/)
   assert.match(page, /<MonthCalendar items=\{calItems\} today=\{today\}/)
   // Cmd/Ctrl+K opens search only on a loaded save with no editor open.
-  assert.match(page, /\(e\.metaKey\|\|e\.ctrlKey\)&&e\.key\.toLowerCase\(\)==="k"&&ready&&!edit&&!report/)
+  assert.match(widgets, /\(e\.metaKey\|\|e\.ctrlKey\)&&e\.key\.toLowerCase\(\)==="k"/)
+  assert.match(page, /useSearchShortcut\(ready&&!edit&&!report/)
   // Direction is set in go() and applied only when motion is on.
   assert.match(page, /Dir\(i>view\?1:i<view\?-1:0\)/)
-  assert.match(page, /opts\.motion\?\(dir>0\?" slideFwd":dir<0\?" slideBack":""\)/)
+  assert.match(page, /motion\?\(dir>0\?" slideFwd":dir<0\?" slideBack":""\)/)
   const css = readFileSync(new URL("../sites-v23/app/globals.css", import.meta.url), "utf8")
   assert.match(css, /@keyframes pageFwd/)
   assert.match(css, /prefers-reduced-motion:reduce\)\{main\.slideFwd/)

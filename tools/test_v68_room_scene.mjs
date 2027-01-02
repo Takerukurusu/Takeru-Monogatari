@@ -7,7 +7,7 @@ test("room is an independent scene: opening it unmounts the outdoor layer",()=>{
  const page=view("page.tsx"),room=view("home-room.tsx")
  // Page owns the open state so it can swap scenes instead of overlaying a dialog.
  assert.match(page,/const \[roomOpen,RoomOpen\]=useState\(false\)/)
- assert.match(page,/<HomeRoomEntry ja=\{ja\} hour=\{hour\} today=\{today\} weather=\{skyFx\} motion=\{opts\.motion\} labels=\{roomLabels\} shown=\{roomOpen\} onShownChange=\{RoomOpen\}/)
+ assert.match(page,/<HomeRoomEntry ja=\{ja\} hour=\{hour\} today=\{today\} weather=\{skyFx\} motion=\{motion\} labels=\{roomLabels\} shown=\{roomOpen\} onShownChange=\{RoomOpen\} quick=\{\{/)
  // The room branch returns before NaritaHub / WorldScene, so no outdoor
  // actor, vehicle, garage key or ambience stays mounted while indoors.
  const roomBranch=page.indexOf("if(roomOpen&&room)return")
@@ -21,7 +21,7 @@ test("room is an independent scene: opening it unmounts the outdoor layer",()=>{
  assert.match(room,/shown\?:boolean;onShownChange\?:\(shown:boolean\)=>void/)
  assert.match(room,/const \[ownShown,OwnShow\]=useState\(false\),shown=shownProp\?\?ownShown/)
  assert.match(room,/const Show=\(next:boolean\)=>\{OwnShow\(next\);onShownChange\?\.\(next\)\}/)
- assert.match(room,/\{!shown&&<button type="button" className="roomEntry"/)
+ assert.match(room,/\{!shown&&<button ref=\{entryRef\} type="button" className="roomEntry"/)
 })
 
 test("existing room interactions and root music player survive the scene swap",()=>{
@@ -29,7 +29,7 @@ test("existing room interactions and root music player survive the scene swap",(
  // Quick links still close the room first, then navigate / open music.
  assert.match(room,/const calendar=quick\?\(\)=>\{onClose\(\);quick\.calendar\(\)\}:undefined/)
  assert.match(room,/const music=quick\?\(\)=>\{onClose\(\);quick\.music\(\)\}:undefined/)
- assert.match(page,/calendar:\(\)=>\{go\(1\);More\(true\)\},music:\(\)=>window\.dispatchEvent\(new Event\("mou:open-music"\)\)/)
+ assert.match(page,/calendar:\(\)=>\{go\(1\);More\(true\)\},music:\(\)=>dispatchEvent\(new Event\("mou:open-music"\)\)/)
  // MusicPlayer stays mounted at the root around home(), so entering or
  // leaving the room never interrupts playback (CD keeps priority).
  assert.match(page,/<MusicPlayer ja=\{ja\} sceneLocation=\{locationSlot\} sceneId=\{newId\}>/)
