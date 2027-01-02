@@ -29,7 +29,7 @@ test("private entry, explicit user interactions, no task/save or reward mutation
  assert.match(layer,/angelVisible&&<AngelVisual[^>]+motion=\{motion\}[^>]+angelManifestation[^>]+opacity:1/)
  assert.match(layer,/minWidth:44,minHeight:44/)
  assert.match(layer,/date&&<svg role="img" aria-label=\{\(ja\?"カレンダー ":"挂历 "\)\+today\}/)
- assert.match(room,/corner&&<section>/)
+ assert.match(room,/corner&&<section id="room-memorial">/)
  for(const source of [room,layer])assert.doesNotMatch(source,/fetch\(|localStorage|sessionStorage|\.put\(|\bsave\(/)
 })
 
