@@ -45,5 +45,5 @@ test("owner-only server boundary and visibility/online/offline cancellation wire
  for(const name of ["visibilitychange","online","offline","controller?.abort()","WEATHER_REFRESH_MS","parseWeather(reading,now)"])assert.ok(hook.includes(name),name)
  const page=readFileSync(new URL("../sites-v23/app/page.tsx",import.meta.url),"utf8")
  assert.match(page,/useSky\(opts\.sky&&!entry\.publicFixture,now\)/)
- assert.match(page,/sceneEffect\(\+today\.slice\(5,7\),opts\.weather,code\)/)
+ assert.match(page,/sceneEffect\(\+today\.slice\(5,7\),weather,code\)/)
 })

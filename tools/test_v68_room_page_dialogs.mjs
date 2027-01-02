@@ -477,7 +477,7 @@ test("corrupted saved toggles fall back to defaults, never truthy strings", () =
   // value (array/number/string) is ignored instead of spread. Normal
   // saves keep their exact meaning.
   assert.match(widgets, /export function boolChoice\(v:unknown,fallback:boolean\)\{return typeof v==="boolean"\?v:fallback\}/);
-  assert.match(widgets, /export function cleanOpts\(v:unknown,motion:boolean\)\{const s=\(v&&typeof v==="object"&&!Array\.isArray\(v\)\?v:\{\}\) as Partial<typeof def>;return \{\.\.\.def,motion,\.\.\.s,motion:boolChoice\(s\.motion,motion\),sound:boolChoice\(s\.sound,def\.sound\),alerts:boolChoice\(s\.alerts,def\.alerts\),sky:boolChoice\(s\.sky,def\.sky\),sprites:boolChoice\(s\.sprites,def\.sprites\),palette:indexChoice\(s\.palette,4\)\}\}/);
+  assert.match(widgets, /export function cleanOpts\(v:unknown,motion:boolean\)\{const s=\(v&&typeof v==="object"&&!Array\.isArray\(v\)\?v:\{\}\) as Partial<typeof def>;return \{\.\.\.def,\.\.\.s,motion:boolChoice\(s\.motion,motion\),sound:boolChoice\(s\.sound,def\.sound\),alerts:boolChoice\(s\.alerts,def\.alerts\),sky:boolChoice\(s\.sky,def\.sky\),sprites:boolChoice\(s\.sprites,def\.sprites\),palette:indexChoice\(s\.palette,4\)\}\}/);
   assert.match(page, /Opt\(cleanOpts\(JSON\.parse\(localStorage\.getItem\("mou5"\)\|\|"\{\}"\),!matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\)\)/);
   assert.doesNotMatch(page, /\.\.\.JSON\.parse\(localStorage\.getItem\("mou5"\)/);
 });
@@ -559,9 +559,10 @@ test("corrupted saved text fields never crash title/note rendering", () => {
   assert.match(page, /txt=\(t:Task,k:"note"\|"next"\)=>textValue\(ja\?jp\(t,k,baseline\):t\[k\]\)/);
   assert.doesNotMatch(page, /profile\.note\.(includes|split)/);
   assert.doesNotMatch(page, /at\("r6-0"\)\.note\.match/);
-  // The dead menu-icons table (defined, never read) and its now-unused
-  // lucide imports go with it, keeping page.tsx under its ratchet (#95).
-  assert.doesNotMatch(page, /const icons=\[/);
+  // The menu-icons table is NOT dead: card() reads icons[view] for the
+  // record icon. Removing it broke typecheck (TS2552, CI run 53303146031).
+  assert.match(widgets, /export const icons=\[Swords,Swords,UserRound,Backpack,Trophy,BookMarked,Bike,Settings,History,Music,Users,Compass,CalendarDays,Save,BookMarked\]/);
+  assert.match(page, /const I=icons\[view\]/);
 });
 
 test("corrupted saved dates never crash the agenda sort", () => {
@@ -1030,7 +1031,7 @@ test("reminder count never calls the maintenance length as a function", () => {
   // the boolean directly keeps the exact count (true adds 1) and
   // shrinks page.tsx by a byte for the ratchet. The boolean now
   // rides in the once-per-render low flag (see garage-cost test).
-  assert.match(page, /mnt\.filter\(t=>t\.alert\)\.length\+low/);
+  assert.match(page, /mnt\.filter\(t=>t\.alert\)\.length\+\(low\?1:0\)/);
   assert.doesNotMatch(page, /length\+\+\(/);
 });
 
@@ -1044,7 +1045,7 @@ test("corrupted saved garage cost never spawns a linked expense", () => {
   // that normalized number. The maintenance list and low-fuel flag
   // are computed once per render instead of twice, paying the
   // page size ratchet.
-  assert.match(page, /const mnt=maintenance\(all,today,baseline\),low=car\.remain<=200,reminders=agenda\.filter\(a=>delta\(a\.d\)<=1\)\.length\+mnt\.filter\(t=>t\.alert\)\.length\+low/);
+  assert.match(page, /const mnt=maintenance\(all,today,baseline\),low=car\.remain<=200,reminders=agenda\.filter\(a=>delta\(a\.d\)<=1\)\.length\+mnt\.filter\(t=>t\.alert\)\.length\+\(low\?1:0\)/);
   assert.match(page, /\(low\|\|mnt\.some\(a=>a\.alert\)\)&&<TriangleAlert\/>/);
   assert.equal(page.match(/maintenance\(all,today,baseline\)/g).length, 1);
   assert.match(page, /const t=changes\[0\],cost=numValue\(t\.cost\)/);
@@ -1097,7 +1098,12 @@ test("opening splash skips itself for reduced-motion users", () => {
   // in-game animation toggle off). Check it on mount -- not in the state
   // initializer, which also runs during server prerender where matchMedia
   // does not exist -- and dismiss immediately instead of starting the timer.
-  assert.match(world, /useEffect\(\(\)=>\{if\(matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\)\{S\(false\);return\}const t=setTimeout\(\(\)=>S\(false\),1980\);return\(\)=>clearTimeout\(t\)\},\[\]\)/);
+  // Read via useSyncExternalStore (server snapshot false, so prerender never
+  // touches matchMedia); a synchronous setState in the effect fails lint
+  // (react-hooks/set-state-in-effect, CI run 53303146031).
+  assert.match(world, /const reduced=useSyncExternalStore\(subscribeReduced,\(\)=>matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches,\(\)=>false\)/);
+  assert.match(world, /useEffect\(\(\)=>\{if\(reduced\)return;const t=setTimeout\(\(\)=>S\(false\),1980\);return\(\)=>clearTimeout\(t\)\},\[reduced\]\)/);
+  assert.match(world, /return on&&!reduced\?<button className="opening"/);
   assert.doesNotMatch(world, /useState\(\(\)=>!matchMedia/);
 });
 
