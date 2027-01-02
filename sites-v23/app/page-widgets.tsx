@@ -1,6 +1,11 @@
 "use client"
-import {useEffect,useRef,useState,type RefObject,type ReactNode} from "react"
-import {ChevronDown} from "./hud-tool-icons"
+import {useEffect,useRef,useState,type RefObject,type ReactNode,type ComponentProps} from "react"
+import {onDemand} from "./on-demand"
+import type {GaragePanel as GaragePanelType} from "./garage-panel"
+import type {AnnualPanel as AnnualPanelType} from "./annual-panel"
+import type {Chronicle as ChronicleType} from "./Chronicle"
+import {ChevronDown,Settings,CalendarDays,Save} from "./hud-tool-icons"
+import {Swords,UserRound,Backpack,Trophy,BookMarked,Users,History,Bike,Compass,Music} from "lucide-react"
 import {Emblem} from "./Emblem"
 import type {Task,EventRow} from "./data"
 
@@ -122,7 +127,7 @@ export const def={palette:0,wear:7,amb:0,motor:0,lang:0,theme:0,weather:0,motion
 // matched no theme and left every picker button unpressed, so only
 // an integer index inside the four themes survives (indexChoice).
 export function boolChoice(v:unknown,fallback:boolean){return typeof v==="boolean"?v:fallback}
-export function cleanOpts(v:unknown,motion:boolean){const s=(v&&typeof v==="object"&&!Array.isArray(v)?v:{}) as Partial<typeof def>;return {...def,motion,...s,motion:boolChoice(s.motion,motion),sound:boolChoice(s.sound,def.sound),alerts:boolChoice(s.alerts,def.alerts),sky:boolChoice(s.sky,def.sky),sprites:boolChoice(s.sprites,def.sprites),palette:indexChoice(s.palette,4)}}
+export function cleanOpts(v:unknown,motion:boolean){const s=(v&&typeof v==="object"&&!Array.isArray(v)?v:{}) as Partial<typeof def>;return {...def,...s,motion:boolChoice(s.motion,motion),sound:boolChoice(s.sound,def.sound),alerts:boolChoice(s.alerts,def.alerts),sky:boolChoice(s.sky,def.sky),sprites:boolChoice(s.sprites,def.sprites),palette:indexChoice(s.palette,4)}}
 
 // Japanese quest-kind labels: pure constant split out of page.tsx
 // (shrink-only ratchet, #95).
@@ -326,3 +331,9 @@ export async function fetchLog(init:RequestInit,onDenied:()=>void):Promise<Event
  return rows
  }finally{clearTimeout(timer)}
 }
+
+// Record-card icon per view (card() in page.tsx reads icons[view]).
+export const icons=[Swords,Swords,UserRound,Backpack,Trophy,BookMarked,Bike,Settings,History,Music,Users,Compass,CalendarDays,Save,BookMarked]
+export const GaragePanel=onDemand<ComponentProps<typeof GaragePanelType>>(()=>import("./garage-panel").then(m=>m.GaragePanel))
+export const AnnualPanel=onDemand<ComponentProps<typeof AnnualPanelType>>(()=>import("./annual-panel").then(m=>m.AnnualPanel))
+export const Chronicle=onDemand<ComponentProps<typeof ChronicleType>>(()=>import("./Chronicle").then(m=>m.Chronicle))

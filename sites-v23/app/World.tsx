@@ -1,5 +1,5 @@
 import SiteImage from "next/image"
-import {useEffect,useState} from "react"
+import {useEffect,useState,useSyncExternalStore} from "react"
 import type {L} from "./language"
 import {MEMORY_OUTFIT,memoryStyle} from "./outfit-nine"
 import {SEASONAL_OUTFIT,normalizeWardrobeChoice,resolveOutfit} from "./wardrobe-logic"
@@ -98,10 +98,12 @@ export function Wardrobe({l,choice,set}:{l:L,choice:number,set:(i:number)=>void}
  <button type="button" className="line" aria-pressed={selected===SEASONAL_OUTFIT} onClick={()=>set(SEASONAL_OUTFIT)}>{l("随季节自动换装","季節に合わせる")}<em>{selected===SEASONAL_OUTFIT?"ON":"OFF"}</em></button></details>
 }
 export function Kitty({index}:{index:number}){return <span aria-hidden className="kitten" style={{backgroundPosition:index%3*50+"% "+Math.floor(index/3)*100+"%"}}/>}
+const subscribeReduced=(cb:()=>void)=>{const q=matchMedia("(prefers-reduced-motion: reduce)");q.addEventListener("change",cb);return()=>q.removeEventListener("change",cb)}
 export function Opening(){
+ const reduced=useSyncExternalStore(subscribeReduced,()=>matchMedia("(prefers-reduced-motion: reduce)").matches,()=>false)
  const [on,S]=useState(true)
- useEffect(()=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches){S(false);return}const t=setTimeout(()=>S(false),1980);return()=>clearTimeout(t)},[])
- return on?<button className="opening" aria-label="猛物語 · Takeru Monogatari · 跳过 / スキップ" onClick={()=>S(false)}>
+ useEffect(()=>{if(reduced)return;const t=setTimeout(()=>S(false),1980);return()=>clearTimeout(t)},[reduced])
+ return on&&!reduced?<button className="opening" aria-label="猛物語 · Takeru Monogatari · 跳过 / スキップ" onClick={()=>S(false)}>
  <span className="titleArt" aria-hidden><SiteImage unoptimized width={1200} height={400} loading="eager" src="/takeru-title.webp" alt=""/><i/></span>
  <span className="signature">Takeru Monogatari<b aria-hidden="true"/></span>
  </button>:null

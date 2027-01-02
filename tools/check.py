@@ -234,7 +234,10 @@ REPO_NAME_ALLOWLIST={
 # Ratchet budgets (#95): the two largest source files may only shrink.
 # Growing one fails CI; split code into a new module instead, and lower
 # the budget here after a split so the gain cannot silently rebound.
-# page.tsx 70617 B (ratchet tightened from 70636 B: Escape also
+# page.tsx 70053 B (ratchet tightened from 70617 B: record-card icons
+# table and onDemand panel definitions split to page-widgets, paying
+# for restoring the icons table card() reads and the window. prefixes
+# typecheck requires; 70617 B: Escape also
 # leaves the Narita map, paid for by moving ageOf to page-widgets
 # unchanged; 70636 B: closing global
 # search / quick entry returns focus to its trigger via
@@ -342,7 +345,7 @@ REPO_NAME_ALLOWLIST={
 # (vinyl wall / map / emote / weather sections, cascade order kept by
 # layout.tsx importing map-wall.css right after globals.css).
 SOURCE_SIZE_BUDGET={
-    'sites-v23/app/page.tsx':70617,
+    'sites-v23/app/page.tsx':70053,
     'sites-v23/app/globals.css':74414,
     'sites-v23/app/map-wall.css':13426,
 }

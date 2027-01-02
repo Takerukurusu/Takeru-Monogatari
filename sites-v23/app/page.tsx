@@ -46,7 +46,7 @@ import {WeeklyReview} from "./weekly-review"
 import {LevelOutlook} from "./level-outlook"
 import {MotuanAdvisor} from "./motuan-advisor"
 import {HomeRoomEntry} from "./home-room"
-import {Select,LoadingSkeleton,useModalFocus,useReturnFocus,agendaOf,ageOf,fetchLog,useEscapeClose,useSearchShortcut,useOffline,useNotice,BottomNav,ToggleLine,Pick,Warn,Vol,fieldLabel,readings,def,jaKinds,subs,sectAt,jaCats,jaState,jaAction,menuZh,menuJa,filtersZh,filtersJa,focusZh,focusJa,rankItems,rankIndex,rankCode,rankLabel,textValue,numValue,stampText,stampDay,langNames,langChoice,themeZh,themeJa,weatherZh,weatherJa,indexChoice,menuShort,volumeChoice,studyTerms,cleanOpts,subIds,BatchBar,SaveError,arc,ord,act,stc,albumCount,dayMath,calDates,partChoice,textJoin,subEquipped,validDay,kmJump} from "./page-widgets"
+import {Select,LoadingSkeleton,useModalFocus,useReturnFocus,agendaOf,ageOf,fetchLog,useEscapeClose,useSearchShortcut,useOffline,useNotice,BottomNav,ToggleLine,Pick,Warn,Vol,fieldLabel,readings,def,jaKinds,subs,sectAt,jaCats,jaState,jaAction,menuZh,menuJa,filtersZh,filtersJa,focusZh,focusJa,rankItems,rankIndex,rankCode,rankLabel,textValue,numValue,stampText,stampDay,langNames,langChoice,themeZh,themeJa,weatherZh,weatherJa,indexChoice,menuShort,volumeChoice,studyTerms,cleanOpts,subIds,BatchBar,SaveError,arc,ord,act,stc,albumCount,dayMath,calDates,partChoice,textJoin,subEquipped,validDay,kmJump,icons,GaragePanel,AnnualPanel,Chronicle} from "./page-widgets"
 import {EveningSummaryPanel} from "./evening-summary-panel"
 import {useCompanion} from "./companion-store"
 import {companionLabel,outdoorCompanion} from "./companion-logic"
@@ -67,14 +67,6 @@ import {MusicPlayer} from "./music-player"
 import {AiQuest,AiDiary} from "./ai-assist"
 import {ShareCard} from "./share-card"
 import {MusicWall} from "./music-wall"
-import {onDemand} from "./on-demand"
-import type {ComponentProps} from "react"
-import type {GaragePanel as GaragePanelType} from "./garage-panel"
-import type {AnnualPanel as AnnualPanelType} from "./annual-panel"
-import type {Chronicle as ChronicleType} from "./Chronicle"
-const GaragePanel=onDemand<ComponentProps<typeof GaragePanelType>>(()=>import("./garage-panel").then(m=>m.GaragePanel))
-const AnnualPanel=onDemand<ComponentProps<typeof AnnualPanelType>>(()=>import("./annual-panel").then(m=>m.AnnualPanel))
-const Chronicle=onDemand<ComponentProps<typeof ChronicleType>>(()=>import("./Chronicle").then(m=>m.Chronicle))
 export default function Page(){return <Gate><BootstrapGame/></Gate>}
 function BootstrapGame(){
  const [state,Set]=useState<EntryResult|{kind:"loading"}>({kind:"loading"}),[attempt,Attempt]=useState(0)
@@ -187,7 +179,7 @@ const selected=live.filter(t=>pick.includes(t.id)),reward=(t:Task)=>paid.has(t.i
 const paired=planToday.paired&&!q&&!f&&!cat&&!st&&!filterKind
 const list=tasks.filter(t=>(!paired||t.id!=="q6")&&(!filterKind||filterKind===1+t.kind)&&(f===6?arc(t):!arc(t))&&(!st||t.status===st-1)&&(!cat||t.cat===cat-1)&&(!f||f===6||(f===5?t.status===2:t.status!==2&&[false,soon(t.date)||soon(t.due),soon(t.due),act(t),delta(t.due)<0][f]))&&textJoin(t.title,t.next,t.note,t.code,jp(t,"title",baseline),jp(t,"note",baseline),jp(t,"next",baseline)).toLowerCase().includes(q.trim().toLowerCase()))
 const week=new Date(today);week.setUTCDate(week.getUTCDate()-(week.getUTCDay()+6)%7)
-const mnt=maintenance(all,today,baseline),low=car.remain<=200,reminders=agenda.filter(a=>delta(a.d)<=1).length+mnt.filter(t=>t.alert).length+low
+const mnt=maintenance(all,today,baseline),low=car.remain<=200,reminders=agenda.filter(a=>delta(a.d)<=1).length+mnt.filter(t=>t.alert).length+(low?1:0)
 const sub=subs[view]
 const currentLog=useRef(log)
 currentLog.current=log
@@ -211,7 +203,7 @@ async function load(){
 }
 useEffect(()=>{if(location.hash==="#garage")V(6);if(location.hash==="#settings")V(7);RestoreHash();try{Opt(cleanOpts(JSON.parse(localStorage.getItem("mou5")||"{}"),!matchMedia("(prefers-reduced-motion: reduce)").matches))}catch{};if("serviceWorker"in navigator&&process.env.NODE_ENV==="production")navigator.serviceWorker.register("/mou-sw.js",{updateViaCache:"none"}).catch(()=>{});Year(+dateJ().slice(0,4))},[RestoreHash])
 useEffect(()=>{document.documentElement.lang=ja?"ja":"zh-CN";document.body.classList.toggle("still",!motion)},[ja,motion])
-useEffect(()=>{let t=0;function refresh(){clearTimeout(t);if(document.hidden)return;D(Date.now());if(!lock.current)load();t=setTimeout(refresh,60000)}refresh();addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",refresh);removeEventListener("focus",refresh)}},[])
+useEffect(()=>{let t=0;function refresh(){clearTimeout(t);if(document.hidden)return;D(Date.now());if(!lock.current)load();t=window.setTimeout(refresh,60000)}refresh();addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{clearInterval(t);document.removeEventListener("visibilitychange",refresh);removeEventListener("focus",refresh)}},[])
 const modalOpen=!!edit||report
 useModalFocus(modal,modalOpen)
 useEffect(()=>{
@@ -254,7 +246,7 @@ function go(i:number,skip=false,ridden=false){K(0);Dir(i>view?1:i<view?-1:0);
  if(i===6){GarageRide(ridden);Arrival(undefined)}
  if(!i)stack.current=[]
  else if(!skip&&view!==i){stack.current.push({v:view,y:scrollY,f,st,q,cat,filterKind,drawer,more});if(stack.current.length>15)stack.current.shift()}
- if(location.hash)history.replaceState(null,"",location.pathname+location.search);V(i);G(false);F(0);S(0);C(0);Q("");P([]);Z(false);More(false);J(0);scrollTo(0,0)}
+ if(location.hash)window.history.replaceState(null,"",location.pathname+location.search);V(i);G(false);F(0);S(0);C(0);Q("");P([]);Z(false);More(false);J(0);scrollTo(0,0)}
 function open(t:Task){if(t.id===cash.id){go(3);return}Collision(null);const id=textValue(t.id);if(id.startsWith("linked-")&&at(id.slice(7)))t=at(id.slice(7));if(!ready||busy){T(l("读取存档中","読込中"));return}H("");Discard(false);initialLink.current=!!at("linked-"+t.id)&&at("linked-"+t.id).code!=="detached";Link(initialLink.current);initial.current=JSON.stringify(t);lock.current=true;let restored:DraftSnapshot<Task>|null=null;if(!entry.publicFixture)try{restored=restorableDraft<Task>(localStorage,t,initialLink.current)}catch{}if(restored){Link(restored.link);E({...t,...restored.task});T(l("已恢复未保存草稿","未保存の下書きを復元しました"))}else E({...t})}
 function close(force=false){if(!busy){if(!force&&collision){Discard(true);return}if(!force&&edit&&draftChanged(edit,initial.current,link,initialLink.current)){Discard(true);return}if(force&&edit&&!entry.publicFixture){try{clearDraft(localStorage,edit.id,initial.current)}catch{}}Collision(null);Discard(false);lock.current=false;E(null);Y(false);H("");load()}}
 async function recheck(){
